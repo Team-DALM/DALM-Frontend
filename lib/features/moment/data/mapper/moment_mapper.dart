@@ -1,0 +1,68 @@
+import '../../domain/entities/moment_page.dart';
+import '../../domain/entities/moment_status.dart';
+import '../../domain/entities/moment_summary.dart';
+import '../dtos/moment_page_dto.dart';
+import '../dtos/moment_summary_dto.dart';
+
+/// 순간 관련 DTO를 Domain Entity로 변환한다.
+final class MomentMapper {
+  const MomentMapper._();
+
+  /// 목록 API 응답 DTO를 페이지 Entity로 변환한다.
+  static MomentPage toPageEntity(MomentPageDto dto) {
+    return MomentPage(
+      items: List.unmodifiable(dto.items.map(toSummaryEntity)),
+      hasNext: dto.hasNext,
+      nextCursor: dto.nextCursor,
+    );
+  }
+
+  /// 순간 한 건의 DTO를 목록용 Entity로 변환한다.
+  static MomentSummary toSummaryEntity(MomentSummaryDto dto) {
+    final status = _toMomentStatus(dto.status);
+
+    _validateStatusData(dto, status);
+
+    return MomentSummary(
+      photoId: dto.photoId,
+      imageUrl: dto.imageUrl,
+      aiTitle: dto.aiTitle,
+      status: status,
+      registeredAt: dto.registeredAt,
+      searchExpiresAt: dto.searchExpiresAt,
+      remainingDays: dto.remainingDays,
+      matchId: dto.matchId,
+      matchedAt: dto.matchedAt,
+    );
+  }
+
+  /// 서버의 문자열 상태를 앱에서 사용하는 enum으로 변환한다.
+  static MomentStatus _toMomentStatus(String status) {
+    return switch (status.toUpperCase()) {
+      'SEARCHING' => MomentStatus.searching,
+      'MATCHED' => MomentStatus.matched,
+      'EXPIRED' => MomentStatus.expired,
+      'HIDDEN' => MomentStatus.hidden,
+      _ => throw FormatException('지원하지 않는 순간 상태입니다: $status'),
+    };
+  }
+
+  /// 상태별로 반드시 필요한 데이터가 존재하는지 검사한다.
+  static void _validateStatusData(MomentSummaryDto dto, MomentStatus status) {
+    switch (status) {
+      case MomentStatus.searching:
+        if (dto.searchExpiresAt == null || dto.remainingDays == null) {
+          throw const FormatException('탐색 중인 순간의 탐색 진행 정보가 부족합니다.');
+        }
+
+      case MomentStatus.matched:
+        if (dto.matchId == null || dto.matchedAt == null) {
+          throw const FormatException('매칭 완료 순간의 매칭 정보가 부족합니다.');
+        }
+
+      case MomentStatus.expired:
+      case MomentStatus.hidden:
+        break;
+    }
+  }
+}
