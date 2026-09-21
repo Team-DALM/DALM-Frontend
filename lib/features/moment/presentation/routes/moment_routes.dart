@@ -2,6 +2,8 @@ import 'package:dalm/app/router/app_placeholder_page.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../pages/moment_page.dart';
+
 abstract final class MomentRouteLocations {
   static const detailPattern = '${AppRoutes.moments}/:momentId';
 
@@ -10,15 +12,21 @@ abstract final class MomentRouteLocations {
   }
 }
 
+/// 바텀 내비게이션이 표시되는 순간들 메인 화면
 final momentShellRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.moments,
     builder: (context, state) {
-      return const AppPlaceholderPage(title: '순간들');
+      return MomentPage(
+        onRecordPressed: () {
+          // TODO: 나의 기록 또는 숨긴 순간 화면으로 이동
+        },
+      );
     },
   ),
 ];
 
+/// 바텀 내비게이션 없이 표시되는 순간 상세 화면
 final momentRootRoutes = <RouteBase>[
   GoRoute(
     path: MomentRouteLocations.detailPattern,
