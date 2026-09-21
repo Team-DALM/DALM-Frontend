@@ -13,34 +13,31 @@ class MomentPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      child: SafeArea(
-        bottom: false,
-        child: ColoredBox(
-          color: DalmColors.background,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DalmAppBar(
-                title: 'PARALLEL',
-                actionLabel: '나의 기록',
-                onActionPressed: onRecordPressed,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        appBar: DalmAppBar(
+          title: 'PARALLEL',
+          actionLabel: '나의 기록',
+          onActionPressed: onRecordPressed,
+        ),
+        body: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
+              child: Text('나의 순간들', style: DalmTypography.serifHeadline),
+            ),
+            _MomentTabBar(),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _MomentTabPlaceholder(label: '탐색 중'),
+                  _MomentTabPlaceholder(label: '발견'),
+                  _MomentTabPlaceholder(label: '지나간 순간'),
+                ],
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Text('나의 순간들', style: DalmTypography.serifHeadline),
-              ),
-              const _MomentTabBar(),
-              const Expanded(
-                child: TabBarView(
-                  children: [
-                    _MomentTabPlaceholder(label: '탐색 중'),
-                    _MomentTabPlaceholder(label: '발견'),
-                    _MomentTabPlaceholder(label: '지나간 순간'),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -48,27 +45,55 @@ class MomentPage extends StatelessWidget {
 }
 
 class _MomentTabBar extends StatelessWidget {
-  const _MomentTabBar();
+  const _MomentTabBar({
+    this.searchingCount,
+    this.matchedCount,
+    this.expiredCount,
+  });
+
+  final int? searchingCount;
+  final int? matchedCount;
+  final int? expiredCount;
 
   @override
   Widget build(BuildContext context) {
     return TabBar(
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      labelPadding: EdgeInsets.zero,
-      indicatorSize: TabBarIndicatorSize.tab,
-      dividerColor: DalmColors.border,
-      indicatorColor: DalmColors.textPrimary,
-      indicatorWeight: 2,
+      labelPadding: const EdgeInsets.only(right: 40),
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: Colors.transparent,
+      indicator: const UnderlineTabIndicator(
+        borderSide: BorderSide(color: DalmColors.secondaryAction, width: 3),
+      ),
       labelColor: DalmColors.textPrimary,
       unselectedLabelColor: DalmColors.textSecondary,
       labelStyle: DalmTypography.bodyBold,
       unselectedLabelStyle: DalmTypography.body,
-      tabs: const [
-        Tab(text: '탐색 중'),
-        Tab(text: '발견'),
-        Tab(text: '지나간 순간'),
+      tabs: [
+        Tab(
+          height: 48,
+          text: _labelWithCount(label: '탐색 중', count: searchingCount),
+        ),
+        Tab(
+          height: 48,
+          text: _labelWithCount(label: '발견', count: matchedCount),
+        ),
+        Tab(
+          height: 48,
+          text: _labelWithCount(label: '지나간 순간', count: expiredCount),
+        ),
       ],
     );
+  }
+
+  String _labelWithCount({required String label, required int? count}) {
+    if (count == null) {
+      return label;
+    }
+
+    return '$label $count';
   }
 }
 
