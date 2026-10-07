@@ -19,7 +19,10 @@ final momentShellRoutes = <RouteBase>[
     builder: (context, state) {
       return MomentPage(
         onRecordPressed: () {
-          // TODO: 나의 기록 또는 숨긴 순간 화면으로 이동
+          // TODO: 나의 기록 화면으로 이동
+        },
+        onSearchingMomentTap: (photoId) {
+          context.push(MomentRouteLocations.detail(photoId));
         },
       );
     },

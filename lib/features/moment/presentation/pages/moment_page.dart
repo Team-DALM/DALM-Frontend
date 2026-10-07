@@ -3,11 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
+import '../widgets/moment_searching_list_view.dart';
 
 class MomentPage extends StatelessWidget {
-  const MomentPage({super.key, required this.onRecordPressed});
+  const MomentPage({
+    super.key,
+    required this.onRecordPressed,
+    required this.onSearchingMomentTap,
+  });
 
   final VoidCallback onRecordPressed;
+  final ValueChanged<String> onSearchingMomentTap;
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +26,20 @@ class MomentPage extends StatelessWidget {
           actionLabel: '나의 기록',
           onActionPressed: onRecordPressed,
         ),
-        body: const Column(
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
+            const Padding(
               padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
               child: Text('나의 순간들', style: DalmTypography.serifHeadline),
             ),
-            _MomentTabBar(),
+            const _MomentTabBar(),
             Expanded(
               child: TabBarView(
                 children: [
-                  _MomentTabPlaceholder(label: '탐색 중'),
-                  _MomentTabPlaceholder(label: '발견'),
-                  _MomentTabPlaceholder(label: '지나간 순간'),
+                  MomentSearchingListView(onMomentTap: onSearchingMomentTap),
+                  const _MomentTabPlaceholder(label: '발견'),
+                  const _MomentTabPlaceholder(label: '지나간 순간'),
                 ],
               ),
             ),
