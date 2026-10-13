@@ -12,6 +12,12 @@ import 'features/home/domain/entities/home_searching_moment.dart';
 import 'features/home/domain/entities/home_today_photo.dart';
 import 'features/home/domain/repositories/home_repository.dart';
 
+import 'features/moment/data/providers/moment_data_providers.dart';
+import 'features/moment/domain/entities/moment_page.dart' as moments;
+import 'features/moment/domain/entities/moment_status.dart';
+import 'features/moment/domain/entities/moment_summary.dart';
+import 'features/moment/domain/repositories/moment_repository.dart';
+
 // false: 오늘 사진 탐색 화면 / true: 최근 매칭 아래의 compact 탐색 화면
 const _showRecentMatch = false;
 
@@ -29,6 +35,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         homeRepositoryProvider.overrideWithValue(_FakeHomeRepository()),
+        momentRepositoryProvider.overrideWithValue(_FakeMomentRepository()),
       ],
       child: const DalmApp(),
     ),
@@ -117,4 +124,38 @@ HomeTodayPhoto _fakeTodayPhoto() {
       ),
     ),
   };
+}
+
+/// 순간들 화면의 카드 및 빈 목록을 확인하는 개발용 데이터.
+final class _FakeMomentRepository implements MomentRepository {
+  @override
+  Future<moments.MomentPage> getMoments({
+    required MomentStatus status,
+    String? cursor,
+    int size = 20,
+  }) async {
+    if (status != MomentStatus.matched) {
+      return const moments.MomentPage(items: [], hasNext: false);
+    }
+    final now = DateTime.now();
+    const titles = ['같은 방향을 바라본 두 장면', '비가 그친 뒤 같은 빛을 본 순간', '서로 다른 창가에 머문 햇빛'];
+    const images = [1060, 1011, 1039];
+    const days = [0, 3, 5];
+    return moments.MomentPage(
+      hasNext: false,
+      items: List.generate(
+        3,
+        (index) => MomentSummary(
+          photoId: 'preview-photo-$index',
+          matchId: 'preview-match-$index',
+          imageUrl: 'https://picsum.photos/id/${images[index]}/400/600',
+          aiTitle: titles[index],
+          status: MomentStatus.matched,
+          registeredAt: now.subtract(Duration(days: days[index] + 1)),
+          matchedAt: now.subtract(Duration(days: days[index])),
+          postcardStatus: MomentPostcardStatus.values[index],
+        ),
+      ),
+    );
+  }
 }

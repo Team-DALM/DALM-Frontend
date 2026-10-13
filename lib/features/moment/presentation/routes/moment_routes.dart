@@ -3,6 +3,7 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pages/moment_page.dart';
+import '../../../match/presentation/routes/match_routes.dart';
 
 abstract final class MomentRouteLocations {
   static const detailPattern = '${AppRoutes.moments}/:momentId';
@@ -20,6 +21,9 @@ final momentShellRoutes = <RouteBase>[
       return MomentPage(
         onRecordPressed: () {
           // TODO: 나의 기록 화면으로 이동
+        },
+        onMatchedMomentTap: (matchId) {
+          context.push(MatchRouteLocations.detail(matchId));
         },
         onSearchingMomentTap: (photoId) {
           context.push(MomentRouteLocations.detail(photoId));

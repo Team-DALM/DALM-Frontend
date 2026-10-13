@@ -4,16 +4,19 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../widgets/moment_searching_list_view.dart';
+import '../widgets/moment_matched_list_view.dart';
 
 class MomentPage extends StatelessWidget {
   const MomentPage({
     super.key,
     required this.onRecordPressed,
     required this.onSearchingMomentTap,
+    required this.onMatchedMomentTap,
   });
 
   final VoidCallback onRecordPressed;
   final ValueChanged<String> onSearchingMomentTap;
+  final ValueChanged<String> onMatchedMomentTap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,7 @@ class MomentPage extends StatelessWidget {
               child: TabBarView(
                 children: [
                   MomentSearchingListView(onMomentTap: onSearchingMomentTap),
-                  const _MomentTabPlaceholder(label: '발견'),
+                  MomentMatchedListView(onMomentTap: onMatchedMomentTap),
                   const _MomentTabPlaceholder(label: '지나간 순간'),
                 ],
               ),
