@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/error/network_exception.dart';
+import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
@@ -79,6 +80,8 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
           await _deleteTemporaryFile(outputPath);
           return;
         }
+
+        ref.invalidate(homeViewModelProvider);
 
         PhotoFlowCoordinator.openAnalysis(
           context,
