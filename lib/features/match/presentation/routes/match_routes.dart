@@ -1,5 +1,7 @@
 import 'package:dalm/app/router/app_placeholder_page.dart';
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/features/match/presentation/views/match_evaluation_screen.dart';
+import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class MatchRouteLocations {
@@ -43,13 +45,15 @@ final matchRootRoutes = <RouteBase>[
       GoRoute(
         path: 'postcard/write',
         builder: (context, state) {
-          return const AppPlaceholderPage(title: '익명 엽서 쓰기');
+          return PostcardWriteScreen(matchId: state.pathParameters['matchId']!);
         },
       ),
       GoRoute(
         path: 'evaluation',
         builder: (context, state) {
-          return const AppPlaceholderPage(title: '매칭 평가');
+          return MatchEvaluationScreen(
+            matchId: state.pathParameters['matchId']!,
+          );
         },
       ),
       GoRoute(
