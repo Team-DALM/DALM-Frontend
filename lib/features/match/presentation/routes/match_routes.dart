@@ -2,6 +2,8 @@ import 'package:dalm/app/router/app_placeholder_page.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/match/presentation/views/match_evaluation_screen.dart';
 import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.dart';
+import 'package:dalm/features/safety/presentation/views/photo_report_complete_screen.dart';
+import 'package:dalm/features/safety/presentation/views/photo_report_screen.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class MatchRouteLocations {
@@ -19,6 +21,8 @@ abstract final class MatchRouteLocations {
   static String evaluation(String matchId) => '${detail(matchId)}/evaluation';
 
   static String report(String matchId) => '${detail(matchId)}/report';
+
+  static String reportComplete(String matchId) => '${report(matchId)}/complete';
 }
 
 final matchRootRoutes = <RouteBase>[
@@ -59,8 +63,25 @@ final matchRootRoutes = <RouteBase>[
       GoRoute(
         path: 'report',
         builder: (context, state) {
-          return const AppPlaceholderPage(title: '사진 신고');
+          final matchId = state.pathParameters['matchId']!;
+
+          return PhotoReportScreen(
+            matchId: matchId,
+            onSubmit: (reason, description) {
+              context.go(MatchRouteLocations.reportComplete(matchId));
+            },
+          );
         },
+        routes: [
+          GoRoute(
+            path: 'complete',
+            builder: (context, state) {
+              return const PhotoReportCompleteScreen(
+                reportId: 'PAR-260809-041',
+              );
+            },
+          ),
+        ],
       ),
     ],
   ),

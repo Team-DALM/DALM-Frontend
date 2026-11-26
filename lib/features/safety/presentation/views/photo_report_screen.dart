@@ -1,0 +1,182 @@
+import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/features/safety/presentation/widgets/report_description_field.dart';
+import 'package:dalm/features/safety/presentation/widgets/report_reason_tile.dart';
+import 'package:flutter/material.dart';
+
+enum PhotoReportReason {
+  inappropriate('불쾌하거나 선정적인 사진'),
+  hateful('혐오·폭력적인 내용'),
+  advertising('광고 또는 외부 연락처 유도'),
+  stolen('타인의 사진 도용'),
+  notPhoto('사진이 아닌 이미지 및 밈'),
+  other('기타');
+
+  const PhotoReportReason(this.label);
+  final String label;
+}
+
+class PhotoReportScreen extends StatefulWidget {
+  const PhotoReportScreen({
+    super.key,
+    required this.matchId,
+    this.travelerName = '평범한 여행자 41',
+    this.image = const NetworkImage('https://picsum.photos/id/1060/800/1000'),
+    this.onSubmit,
+  });
+
+  final String matchId;
+  final String travelerName;
+  final ImageProvider image;
+  final void Function(PhotoReportReason reason, String description)? onSubmit;
+
+  @override
+  State<PhotoReportScreen> createState() => _PhotoReportScreenState();
+}
+
+class _PhotoReportScreenState extends State<PhotoReportScreen> {
+  final _descriptionController = TextEditingController();
+  PhotoReportReason? _selectedReason = PhotoReportReason.inappropriate;
+
+  @override
+  void dispose() {
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final reason = _selectedReason;
+    if (reason == null) return;
+    widget.onSubmit?.call(reason, _descriptionController.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: DalmColors.background,
+      appBar: const DalmAppBar(
+        title: '사진 신고',
+        showBackButton: true,
+        leadingWidth: 44,
+        dividerIndent: 20,
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ReportedPhotoSummary(
+                image: widget.image,
+                travelerName: widget.travelerName,
+              ),
+              const SizedBox(height: 22),
+              const Divider(height: 1, color: DalmColors.border),
+              const SizedBox(height: 20),
+              Text(
+                '어떤 문제가 있었나요?',
+                style: DalmTypography.serifHeadline.copyWith(
+                  color: DalmColors.textInk,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '가장 가까운 사유 하나를 선택해주세요.',
+                style: DalmTypography.caption.copyWith(
+                  fontSize: 10,
+                  color: DalmColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ...PhotoReportReason.values.map(
+                (reason) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ReportReasonTile(
+                    label: reason.label,
+                    isSelected: _selectedReason == reason,
+                    onTap: () => setState(() => _selectedReason = reason),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ReportDescriptionField(controller: _descriptionController),
+              const SizedBox(height: 18),
+              DalmButton(
+                label: '신고 접수하기',
+                variant: DalmButtonVariant.destructive,
+                onPressed: _selectedReason == null ? null : _submit,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
+                textAlign: TextAlign.center,
+                style: DalmTypography.caption.copyWith(
+                  fontSize: 9,
+                  color: DalmColors.textDisabled,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportedPhotoSummary extends StatelessWidget {
+  const _ReportedPhotoSummary({required this.image, required this.travelerName});
+
+  final ImageProvider image;
+  final String travelerName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 80,
+          child: DalmPhotoFrame(
+            image: image,
+            aspectRatio: 4 / 5,
+            semanticLabel: '신고 대상 사진',
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$travelerName 사진',
+                style: DalmTypography.bodyBold.copyWith(
+                  fontSize: 12,
+                  color: DalmColors.textInk,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '신고하면 검토가 끝날 때까지 숨겨져요.',
+                style: DalmTypography.caption.copyWith(
+                  fontSize: 9,
+                  color: DalmColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '상대에게 신고자 정보는 공개되지 않아요.',
+                style: DalmTypography.caption.copyWith(
+                  fontSize: 9,
+                  color: DalmColors.secondaryAction,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
