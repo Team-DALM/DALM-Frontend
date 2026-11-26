@@ -1,4 +1,5 @@
 import 'package:dalm/app/router/app_placeholder_page.dart';
+import 'package:dalm/features/safety/presentation/views/hidden_items_screen.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class SafetyRouteLocations {
@@ -15,7 +16,7 @@ final safetyRootRoutes = <RouteBase>[
   GoRoute(
     path: SafetyRouteLocations.hiddenPostcards,
     builder: (context, state) {
-      return const AppPlaceholderPage(title: '숨긴 엽서');
+      return const HiddenItemsScreen();
     },
   ),
   GoRoute(
