@@ -1,6 +1,7 @@
-import 'package:dalm/app/router/app_placeholder_page.dart';
 import 'package:dalm/features/safety/presentation/views/blocked_users_screen.dart';
 import 'package:dalm/features/safety/presentation/views/hidden_items_screen.dart';
+import 'package:dalm/features/safety/presentation/views/report_detail_screen.dart';
+import 'package:dalm/features/safety/presentation/views/report_history_screen.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class SafetyRouteLocations {
@@ -29,7 +30,7 @@ final safetyRootRoutes = <RouteBase>[
   GoRoute(
     path: SafetyRouteLocations.reports,
     builder: (context, state) {
-      return const AppPlaceholderPage(title: '신고 내역');
+      return const ReportHistoryScreen();
     },
   ),
   GoRoute(
@@ -37,7 +38,7 @@ final safetyRootRoutes = <RouteBase>[
     builder: (context, state) {
       final reportId = state.pathParameters['reportId']!;
 
-      return AppPlaceholderPage(title: '신고 내역 상세: $reportId');
+      return ReportDetailScreen(reportId: reportId);
     },
   ),
 ];
