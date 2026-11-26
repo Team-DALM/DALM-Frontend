@@ -1,4 +1,5 @@
 import 'package:dalm/app/router/app_placeholder_page.dart';
+import 'package:dalm/features/safety/presentation/views/blocked_users_screen.dart';
 import 'package:dalm/features/safety/presentation/views/hidden_items_screen.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,7 +23,7 @@ final safetyRootRoutes = <RouteBase>[
   GoRoute(
     path: SafetyRouteLocations.blockedUsers,
     builder: (context, state) {
-      return const AppPlaceholderPage(title: '차단된 익명 사용자');
+      return const BlockedUsersScreen();
     },
   ),
   GoRoute(

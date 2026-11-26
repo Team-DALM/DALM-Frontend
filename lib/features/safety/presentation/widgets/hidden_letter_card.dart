@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_outline_button.dart';
 import 'package:flutter/material.dart';
 
 class HiddenLetterItem {
@@ -92,25 +93,10 @@ class HiddenLetterCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        SizedBox(
+                        SafetyOutlineButton(
+                          label: '다시 표시',
                           width: 76,
-                          height: 34,
-                          child: OutlinedButton(
-                            onPressed: onRestore,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: DalmColors.secondaryAction,
-                              padding: EdgeInsets.zero,
-                              side: const BorderSide(
-                                color: DalmColors.secondaryAction,
-                              ),
-                              shape: const StadiumBorder(),
-                              textStyle: DalmTypography.caption.copyWith(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            child: const Text('다시 표시'),
-                          ),
+                          onPressed: onRestore,
                         ),
                       ],
                     ),
