@@ -107,7 +107,6 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
                       PhotoAnalysisImage(
                         width: imageWidth,
                         imagePath: widget.imagePath,
-                        progress: analysis.progress,
                       ),
                       const SizedBox(height: 30),
                       Text(
