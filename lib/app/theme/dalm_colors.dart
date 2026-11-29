@@ -31,6 +31,17 @@ abstract final class DalmColors {
 
   static const overlay = Color(0x66000000);
 
+  // 사진 검증 실패 사유 칩 배경
+  static const rejectionBlurBackground = DalmPalette.goldSoft;
+  static const rejectionDarkBackground = DalmPalette.coralSoft;
+  static const rejectionScreenshotBackground = DalmPalette.slateBlueSoft;
+  static const rejectionTextBackground = DalmPalette.brandBlueSoft;
+  static const rejectionQrBackground = DalmPalette.amberSoft;
+  static const rejectionSensitiveBackground = DalmPalette.sageSoft;
+  static const rejectionUnsafeBackground = DalmPalette.inkSoft;
+  static const rejectionAdBackground = DalmPalette.warmSoft;
+  static const rejectionDuplicateBackground = DalmPalette.stoneSoft;
+
   // 사진 편집 화면
   static const photoEditorBackground = DalmPalette.deepInk;
   static const photoEditorSurface = DalmPalette.ink;
