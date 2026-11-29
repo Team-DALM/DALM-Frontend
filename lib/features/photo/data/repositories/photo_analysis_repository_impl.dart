@@ -49,10 +49,12 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
           );
           return;
         case PhotoUploadStatus.rejected:
-          yield const PhotoAnalysisProgress(
+          yield PhotoAnalysisProgress(
             status: PhotoAnalysisStatus.rejected,
             progress: 1,
             activeStep: 3,
+            rejectionCode: photo.rejectionCode,
+            rejectionMessage: photo.rejectionMessage,
           );
           return;
         case PhotoUploadStatus.unknown:

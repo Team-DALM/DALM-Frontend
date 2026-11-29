@@ -1,18 +1,17 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/features/photo/presentation/states/photo_rejection_reason_style.dart';
 import 'package:flutter/material.dart';
 
 class PhotoRejectionReasons extends StatelessWidget {
-  const PhotoRejectionReasons({super.key});
+  const PhotoRejectionReasons({super.key, required this.code});
 
-  static const _reasons = [
-    ('빛 정보 부족', DalmColors.destructive, Color(0xFFFFF1EB)),
-    ('피사체 인식 어려움', DalmColors.secondaryAction, Color(0xFFF2F4F8)),
-    ('낮은 선명도', DalmColors.emotionalAccent, Color(0xFFF8F4E8)),
-  ];
+  final String code;
 
   @override
   Widget build(BuildContext context) {
+    final chipStyle = PhotoRejectionReasonStyle.fromCode(code);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
@@ -32,29 +31,20 @@ class PhotoRejectionReasons extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _reasons.map((reason) {
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: reason.$3,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  reason.$1,
-                  textAlign: TextAlign.center,
-                  style: DalmTypography.caption.copyWith(
-                    fontSize: 12,
-                    color: reason.$2,
-                  ),
-                ),
-              );
-            }).toList(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: chipStyle.background,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              chipStyle.label,
+              textAlign: TextAlign.center,
+              style: DalmTypography.caption.copyWith(
+                fontSize: 12,
+                color: chipStyle.foreground,
+              ),
+            ),
           ),
         ],
       ),

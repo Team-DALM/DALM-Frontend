@@ -16,11 +16,15 @@ class PhotoRejectedScreen extends ConsumerStatefulWidget {
     super.key,
     required this.imagePath,
     required this.photoId,
+    this.rejectionCode,
+    this.rejectionMessage,
     this.deleteImageOnDispose = true,
   });
 
   final String imagePath;
   final String photoId;
+  final String? rejectionCode;
+  final String? rejectionMessage;
   final bool deleteImageOnDispose;
 
   @override
@@ -90,7 +94,8 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
               ),
               const SizedBox(height: 15),
               Text(
-                '빛과 피사체가 너무 흐려 평행한 순간을 찾기 어려워요.\n조금 더 선명한 오늘의 장면을 골라주세요.',
+                widget.rejectionMessage ??
+                    '사진 검증 기준을 충족하지 못했어요.\n다른 사진을 선택해 주세요.',
                 textAlign: TextAlign.center,
                 style: DalmTypography.caption.copyWith(
                   fontSize: 10,
@@ -98,7 +103,9 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                 ),
               ),
               const SizedBox(height: 30),
-              const PhotoRejectionReasons(),
+              PhotoRejectionReasons(
+                code: widget.rejectionCode ?? 'UNKNOWN',
+              ),
               const SizedBox(height: 32),
               DalmButton(
                 label: '다른 사진 선택하기',

@@ -16,7 +16,10 @@ void main() {
         'data': {
           'id': 'photo-id',
           'status': 'REJECTED',
-          'rejection_code': 'TOO_BLURRY',
+          'rejection': {
+            'code': 'TOO_BLURRY',
+            'message': '사진이 너무 흐려요.',
+          },
         },
         'error': null,
       });
@@ -27,6 +30,7 @@ void main() {
 
     expect(result.status, PhotoUploadStatus.rejected);
     expect(result.rejectionCode, 'TOO_BLURRY');
+    expect(result.rejectionMessage, '사진이 너무 흐려요.');
   });
 
   test('사진 ID로 삭제를 요청한다', () async {
