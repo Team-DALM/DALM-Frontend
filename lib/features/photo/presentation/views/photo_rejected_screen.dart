@@ -103,6 +103,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
               DalmButton(
                 label: '다른 사진 선택하기',
                 onPressed: () => _deleteAndGo(AppRoutes.photoUpload),
+                fontSize: 12,
                 isLoading: _isDeleting,
               ),
               const SizedBox(height: 24),
