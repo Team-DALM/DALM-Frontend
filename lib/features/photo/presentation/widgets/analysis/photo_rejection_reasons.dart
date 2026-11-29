@@ -39,7 +39,7 @@ class PhotoRejectionReasons extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 9,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
                   color: reason.$3,

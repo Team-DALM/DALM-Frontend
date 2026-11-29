@@ -57,9 +57,9 @@ class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
               Text(
                 '장면을 충분히 읽지 못했어요.',
                 textAlign: TextAlign.center,
-                style: DalmTypography.serifHeadline.copyWith(fontSize: 22),
+                style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 15),
               Text(
                 '빛과 피사체가 너무 흐려 평행한 순간을 찾기 어려워요.\n조금 더 선명한 오늘의 장면을 골라주세요.',
                 textAlign: TextAlign.center,
@@ -68,14 +68,14 @@ class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
                   color: DalmColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 28),
-              const PhotoRejectionReasons(),
               const SizedBox(height: 30),
+              const PhotoRejectionReasons(),
+              const SizedBox(height: 32),
               DalmButton(
                 label: '다른 사진 선택하기',
                 onPressed: () => context.go(AppRoutes.photoUpload),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               TextButton(
                 onPressed: () => context.go(AppRoutes.home),
                 child: Text(
