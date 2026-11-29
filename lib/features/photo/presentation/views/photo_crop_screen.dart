@@ -82,7 +82,6 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
         }
 
         ref.invalidate(homeViewModelProvider);
-
         PhotoFlowCoordinator.openAnalysis(
           context,
           imagePath: outputPath,

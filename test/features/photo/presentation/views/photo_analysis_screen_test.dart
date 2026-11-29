@@ -38,10 +38,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(_buildTestApp(imageFile.path));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('장면을 읽는 중'), findsOneWidget);
-    expect(find.text('64%'), findsOneWidget);
+    expect(
+      find.byKey(const Key('photoAnalysisLoadingIndicator')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('%'), findsNothing);
     expect(find.text('사진 속 빛과 구도를 읽고 있어요.'), findsOneWidget);
     expect(find.text('잠시만 기다리면 오늘의 탐색이 시작돼요.'), findsOneWidget);
     expect(find.text('장면 이해'), findsOneWidget);
@@ -64,7 +68,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(_buildTestApp(imageFile.path));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.byKey(const Key('photoAnalysisProgressBadge')), findsOneWidget);
     expect(find.byKey(const Key('photoAnalysisSteps')), findsOneWidget);
@@ -106,6 +110,9 @@ final class _ErrorAnalysisRepository implements PhotoAnalysisRepository {
   const _ErrorAnalysisRepository();
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) {
     return Stream.error(StateError('status lookup failed'));
   }
@@ -113,6 +120,9 @@ final class _ErrorAnalysisRepository implements PhotoAnalysisRepository {
 
 final class _FixedAnalysisRepository implements PhotoAnalysisRepository {
   const _FixedAnalysisRepository();
+
+  @override
+  Future<void> deletePhoto(String photoId) async {}
 
   @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) {

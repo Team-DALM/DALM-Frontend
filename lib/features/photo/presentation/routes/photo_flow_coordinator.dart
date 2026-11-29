@@ -54,7 +54,12 @@ abstract final class PhotoFlowCoordinator {
       case PhotoAnalysisStatus.rejected:
         context.pushReplacement(
           AppRoutes.photoRejected,
-          extra: PhotoRejectedRouteArgs(imagePath: imagePath, photoId: photoId),
+          extra: PhotoRejectedRouteArgs(
+            imagePath: imagePath,
+            photoId: photoId,
+            rejectionCode: progress.rejectionCode,
+            rejectionMessage: progress.rejectionMessage,
+          ),
         );
         return true;
       case PhotoAnalysisStatus.validating:

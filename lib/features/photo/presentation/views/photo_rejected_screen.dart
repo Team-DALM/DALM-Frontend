@@ -3,29 +3,38 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_rejected_image.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_rejection_reasons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class PhotoRejectedScreen extends StatefulWidget {
+class PhotoRejectedScreen extends ConsumerStatefulWidget {
   const PhotoRejectedScreen({
     super.key,
     required this.imagePath,
     required this.photoId,
+    this.rejectionCode,
+    this.rejectionMessage,
     this.deleteImageOnDispose = true,
   });
 
   final String imagePath;
   final String photoId;
+  final String? rejectionCode;
+  final String? rejectionMessage;
   final bool deleteImageOnDispose;
 
   @override
-  State<PhotoRejectedScreen> createState() => _PhotoRejectedScreenState();
+  ConsumerState<PhotoRejectedScreen> createState() =>
+      _PhotoRejectedScreenState();
 }
 
-class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
+class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
+  bool _isDeleting = false;
+
   @override
   void dispose() {
     if (widget.deleteImageOnDispose) _deleteTemporaryImage();
@@ -36,17 +45,41 @@ class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
     await PhotoTemporaryFileManager.deleteOwnedFile(widget.imagePath);
   }
 
+  Future<void> _deleteAndGo(String location) async {
+    if (_isDeleting) return;
+    setState(() => _isDeleting = true);
+
+    try {
+      await ref
+          .read(photoAnalysisRepositoryProvider)
+          .deletePhoto(widget.photoId);
+      if (!mounted) return;
+      context.go(location);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('사진을 삭제하지 못했어요. 다시 시도해 주세요.')),
+        );
+    } finally {
+      if (mounted) setState(() => _isDeleting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '사진을 다시 골라주세요',
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-      ),
-      body: SafeArea(
+    return PopScope(
+      canPop: !_isDeleting,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        appBar: const DalmAppBar(
+          title: '사진을 다시 골라주세요',
+          showBackButton: true,
+          leadingWidth: 44,
+          dividerIndent: 20,
+        ),
+        body: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 30, 20, 24),
@@ -57,27 +90,34 @@ class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
               Text(
                 '장면을 충분히 읽지 못했어요.',
                 textAlign: TextAlign.center,
-                style: DalmTypography.serifHeadline.copyWith(fontSize: 22),
+                style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 15),
               Text(
-                '빛과 피사체가 너무 흐려 평행한 순간을 찾기 어려워요.\n조금 더 선명한 오늘의 장면을 골라주세요.',
+                widget.rejectionMessage ??
+                    '사진 검증 기준을 충족하지 못했어요.\n다른 사진을 선택해 주세요.',
                 textAlign: TextAlign.center,
                 style: DalmTypography.caption.copyWith(
                   fontSize: 10,
                   color: DalmColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 28),
-              const PhotoRejectionReasons(),
               const SizedBox(height: 30),
+              PhotoRejectionReasons(
+                code: widget.rejectionCode ?? 'UNKNOWN',
+              ),
+              const SizedBox(height: 32),
               DalmButton(
                 label: '다른 사진 선택하기',
-                onPressed: () => context.go(AppRoutes.photoUpload),
+                onPressed: () => _deleteAndGo(AppRoutes.photoUpload),
+                fontSize: 12,
+                isLoading: _isDeleting,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               TextButton(
-                onPressed: () => context.go(AppRoutes.home),
+                onPressed: _isDeleting
+                    ? null
+                    : () => _deleteAndGo(AppRoutes.home),
                 child: Text(
                   '오늘은 나중에 남기기',
                   style: DalmTypography.caption.copyWith(
@@ -112,6 +152,7 @@ class _PhotoRejectedScreenState extends State<PhotoRejectedScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

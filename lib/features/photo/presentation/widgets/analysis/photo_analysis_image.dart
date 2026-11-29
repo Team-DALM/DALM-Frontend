@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:flutter/material.dart';
 
@@ -10,12 +9,10 @@ class PhotoAnalysisImage extends StatelessWidget {
     super.key,
     required this.width,
     required this.imagePath,
-    required this.progress,
   });
 
   final double width;
   final String imagePath;
-  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -28,53 +25,31 @@ class PhotoAnalysisImage extends StatelessWidget {
         semanticLabel: '분석 중인 오늘의 장면',
         overlay: ColoredBox(
           color: const Color(0x26000000),
-          child: Center(child: _ProgressBadge(progress: progress)),
+          child: const Center(child: _LoadingIndicator()),
         ),
       ),
     );
   }
 }
 
-class _ProgressBadge extends StatelessWidget {
-  const _ProgressBadge({required this.progress});
-
-  final double progress;
+class _LoadingIndicator extends StatelessWidget {
+  const _LoadingIndicator();
 
   @override
   Widget build(BuildContext context) {
-    final normalizedProgress = progress.clamp(0.0, 1.0);
-
     return Container(
       key: const Key('photoAnalysisProgressBadge'),
-      width: 84,
+      width: 52,
       height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: DalmColors.primaryAction.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(28),
+        shape: BoxShape.circle,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox.square(
-            dimension: 19,
-            child: CircularProgressIndicator(
-              value: normalizedProgress,
-              strokeWidth: 2,
-              backgroundColor: DalmColors.textInverse.withValues(alpha: 0.25),
-              color: DalmColors.emotionalAccent,
-            ),
-          ),
-          const SizedBox(width: 9),
-          Text(
-            '${(normalizedProgress * 100).round()}%',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: DalmColors.textInverse,
-            ),
-          ),
-        ],
+      child: const CircularProgressIndicator(
+        key: Key('photoAnalysisLoadingIndicator'),
+        strokeWidth: 2,
+        color: DalmColors.emotionalAccent,
       ),
     );
   }

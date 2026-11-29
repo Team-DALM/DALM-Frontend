@@ -5,6 +5,9 @@ final class PendingPhotoAnalysisRepository implements PhotoAnalysisRepository {
   const PendingPhotoAnalysisRepository();
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) {
     return Stream.value(
       const PhotoAnalysisProgress(

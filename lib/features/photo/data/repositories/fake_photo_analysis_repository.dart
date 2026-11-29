@@ -18,6 +18,9 @@ final class FakePhotoAnalysisRepository implements PhotoAnalysisRepository {
   ];
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) async* {
     for (final step in _steps) {
       yield PhotoAnalysisProgress(
@@ -28,6 +31,16 @@ final class FakePhotoAnalysisRepository implements PhotoAnalysisRepository {
       await Future<void>.delayed(stepDuration);
     }
 
-    yield PhotoAnalysisProgress(status: result, progress: 1, activeStep: 3);
+    yield PhotoAnalysisProgress(
+      status: result,
+      progress: 1,
+      activeStep: 3,
+      rejectionCode: result == PhotoAnalysisStatus.rejected
+          ? 'TOO_BLURRY'
+          : null,
+      rejectionMessage: result == PhotoAnalysisStatus.rejected
+          ? '사진이 너무 흐려 장면을 확인하기 어려워요.'
+          : null,
+    );
   }
 }

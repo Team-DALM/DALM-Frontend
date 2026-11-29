@@ -48,11 +48,13 @@ class _PhotoUploadFailureScreenState
     setState(() => _isRetrying = true);
 
     try {
+      // 실패한 크롭 파일로 사진 등록을 다시 요청한다.
       final result = await ref
           .read(photoUploadViewModelProvider)
           .uploadPhoto(widget.imagePath);
       if (!mounted) return;
 
+      // 등록에 성공하면 새 photoId로 분석 상태 확인을 시작한다.
       _transferredImage = true;
       PhotoFlowCoordinator.openAnalysis(
         context,
@@ -119,27 +121,24 @@ class _PhotoUploadFailureScreenState
                       const SizedBox(height: 45),
                       PhotoUploadFailureImage(imagePath: widget.imagePath),
                       const SizedBox(height: 28),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: DalmButton(
-                              label: '다시 시도하기',
-                              onPressed: _retry,
-                              isLoading: _isRetrying,
-                            ),
+                      DalmButton(
+                        label: '다시 시도하기',
+                        onPressed: _retry,
+                        isLoading: _isRetrying,
+                        fontSize: 12,
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: _isRetrying
+                            ? null
+                            : () => context.go(AppRoutes.home),
+                        child: Text(
+                          '나중에',
+                          style: DalmTypography.caption.copyWith(
+                            fontSize: 11,
+                            color: DalmColors.textSecondary,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DalmButton(
-                              label: '나중에',
-                              variant: DalmButtonVariant.secondary,
-                              onPressed: _isRetrying
-                                  ? null
-                                  : () => context.go(AppRoutes.home),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

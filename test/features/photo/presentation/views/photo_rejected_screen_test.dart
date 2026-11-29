@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dalm/features/photo/presentation/views/photo_rejected_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,11 +35,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: PhotoRejectedScreen(
-          imagePath: imageFile.path,
-          photoId: 'test-photo-id',
-          deleteImageOnDispose: false,
+      ProviderScope(
+        child: MaterialApp(
+          home: PhotoRejectedScreen(
+            imagePath: imageFile.path,
+            photoId: 'test-photo-id',
+            rejectionCode: 'TOO_BLURRY',
+            rejectionMessage: '사진이 너무 흐려요.',
+            deleteImageOnDispose: false,
+          ),
         ),
       ),
     );
@@ -46,9 +51,10 @@ void main() {
 
     expect(find.text('사진을 다시 골라주세요'), findsOneWidget);
     expect(find.text('장면을 충분히 읽지 못했어요.'), findsOneWidget);
-    expect(find.text('빛 정보 부족'), findsOneWidget);
-    expect(find.text('피사체 인식 어려움'), findsOneWidget);
+    expect(find.text('사진이 너무 흐려요.'), findsOneWidget);
     expect(find.text('낮은 선명도'), findsOneWidget);
+    expect(find.text('빛 정보 부족'), findsNothing);
+    expect(find.text('피사체 인식 어려움'), findsNothing);
     expect(find.text('다른 사진 선택하기'), findsOneWidget);
     expect(find.text('오늘은 나중에 남기기'), findsOneWidget);
 
@@ -66,22 +72,25 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: PhotoRejectedScreen(
-            imagePath: imageFile.path,
-            photoId: 'test-photo-id',
-            deleteImageOnDispose: false,
+      ProviderScope(
+        child: MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: PhotoRejectedScreen(
+              imagePath: imageFile.path,
+              photoId: 'test-photo-id',
+              rejectionCode: 'TOO_DARK',
+              rejectionMessage: '사진이 너무 어두워요.',
+              deleteImageOnDispose: false,
+            ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('사진이 너무 어두워요.'), findsOneWidget);
     expect(find.text('빛 정보 부족'), findsOneWidget);
-    expect(find.text('피사체 인식 어려움'), findsOneWidget);
-    expect(find.text('낮은 선명도'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
