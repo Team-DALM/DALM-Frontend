@@ -110,6 +110,9 @@ final class _ErrorAnalysisRepository implements PhotoAnalysisRepository {
   const _ErrorAnalysisRepository();
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) {
     return Stream.error(StateError('status lookup failed'));
   }
@@ -117,6 +120,9 @@ final class _ErrorAnalysisRepository implements PhotoAnalysisRepository {
 
 final class _FixedAnalysisRepository implements PhotoAnalysisRepository {
   const _FixedAnalysisRepository();
+
+  @override
+  Future<void> deletePhoto(String photoId) async {}
 
   @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) {

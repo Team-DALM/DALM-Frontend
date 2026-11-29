@@ -61,6 +61,9 @@ final class _FakePhotoAnalysisRemoteDataSource
   var requestCount = 0;
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Future<PhotoDetailDto> getPhoto(String photoId) async {
     final status = _statuses[requestCount];
     requestCount++;

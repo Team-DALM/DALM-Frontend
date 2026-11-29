@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dalm/features/photo/presentation/views/photo_rejected_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,11 +35,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: PhotoRejectedScreen(
-          imagePath: imageFile.path,
-          photoId: 'test-photo-id',
-          deleteImageOnDispose: false,
+      ProviderScope(
+        child: MaterialApp(
+          home: PhotoRejectedScreen(
+            imagePath: imageFile.path,
+            photoId: 'test-photo-id',
+            deleteImageOnDispose: false,
+          ),
         ),
       ),
     );
@@ -66,13 +69,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: PhotoRejectedScreen(
-            imagePath: imageFile.path,
-            photoId: 'test-photo-id',
-            deleteImageOnDispose: false,
+      ProviderScope(
+        child: MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: PhotoRejectedScreen(
+              imagePath: imageFile.path,
+              photoId: 'test-photo-id',
+              deleteImageOnDispose: false,
+            ),
           ),
         ),
       ),

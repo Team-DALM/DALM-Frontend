@@ -18,6 +18,9 @@ final class FakePhotoAnalysisRepository implements PhotoAnalysisRepository {
   ];
 
   @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) async* {
     for (final step in _steps) {
       yield PhotoAnalysisProgress(

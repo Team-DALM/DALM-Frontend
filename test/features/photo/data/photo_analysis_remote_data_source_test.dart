@@ -28,6 +28,18 @@ void main() {
     expect(result.status, PhotoUploadStatus.rejected);
     expect(result.rejectionCode, 'TOO_BLURRY');
   });
+
+  test('사진 ID로 삭제를 요청한다', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+      expect(options.method, 'DELETE');
+      expect(options.uri.path, '/v1/photos/photo-id');
+      return ResponseBody.fromString('', 204);
+    });
+    final dataSource = DioPhotoAnalysisRemoteDataSource(dio);
+
+    await dataSource.deletePhoto('photo-id');
+  });
 }
 
 final class _FakeHttpClientAdapter implements HttpClientAdapter {

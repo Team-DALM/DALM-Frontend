@@ -18,6 +18,11 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   static const _visualProgress = [0.16, 0.38, 0.64, 0.86];
 
   @override
+  Future<void> deletePhoto(String photoId) {
+    return _remoteDataSource.deletePhoto(photoId);
+  }
+
+  @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) async* {
     final elapsed = Stopwatch()..start();
 

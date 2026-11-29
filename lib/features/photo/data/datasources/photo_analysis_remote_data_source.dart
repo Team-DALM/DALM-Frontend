@@ -7,6 +7,9 @@ import '../dtos/photo_detail_dto.dart';
 abstract interface class PhotoAnalysisRemoteDataSource {
   /// 업로드한 사진의 현재 검사 상태를 조회한다.
   Future<PhotoDetailDto> getPhoto(String photoId);
+
+  /// 검증에 실패한 사진을 서버에서 삭제한다.
+  Future<void> deletePhoto(String photoId);
 }
 
 final class DioPhotoAnalysisRemoteDataSource
@@ -53,6 +56,13 @@ final class DioPhotoAnalysisRemoteDataSource
       }
 
       return data;
+    });
+  }
+
+  @override
+  Future<void> deletePhoto(String photoId) {
+    return executeApiCall(() async {
+      await _dio.delete<void>('photos/$photoId');
     });
   }
 }
