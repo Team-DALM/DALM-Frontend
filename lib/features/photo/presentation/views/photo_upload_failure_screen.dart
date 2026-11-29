@@ -48,11 +48,13 @@ class _PhotoUploadFailureScreenState
     setState(() => _isRetrying = true);
 
     try {
+      // 실패한 크롭 파일로 사진 등록을 다시 요청한다.
       final result = await ref
           .read(photoUploadViewModelProvider)
           .uploadPhoto(widget.imagePath);
       if (!mounted) return;
 
+      // 등록에 성공하면 새 photoId로 분석 상태 확인을 시작한다.
       _transferredImage = true;
       PhotoFlowCoordinator.openAnalysis(
         context,
