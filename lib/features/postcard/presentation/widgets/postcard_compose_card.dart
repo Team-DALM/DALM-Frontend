@@ -28,74 +28,126 @@ class PostcardComposeCard extends StatelessWidget {
           color: DalmColors.surfaceMuted,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DalmPhotoPair(
-                leftImage: myImage,
-                rightImage: theirImage,
-                status: DalmPhotoPairStatus.revealed,
-                imageAspectRatio: 4 / 5,
-                gap: 50,
-                connectorWidth: 50,
-              ),
-              const SizedBox(height: 9),
-              const Row(
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: IgnorePointer(child: _CardDashedEdgeLines()),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 32, 22, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _PhotoCaption('나의 장면')),
-                  SizedBox(width: 50),
-                  Expanded(child: _PhotoCaption('닮은 시선')),
-                ],
-              ),
-              const SizedBox(height: 17),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    'TO. THEIR',
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 9,
-                      letterSpacing: 0.4,
-                      color: DalmColors.secondaryAction,
-                    ),
+                  DalmPhotoPair(
+                    leftImage: myImage,
+                    rightImage: theirImage,
+                    status: DalmPhotoPairStatus.revealed,
+                    imageAspectRatio: 4 / 5,
+                    gap: 50,
+                    connectorWidth: 50,
                   ),
-                  const _PostalMarkIcon(),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _LinedMessageField(controller: controller, maxLength: maxLength),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '상대에게 건네고 싶은 마음을 적어주세요.',
-                      style: DalmTypography.caption.copyWith(
-                        fontSize: 10,
-                        color: DalmColors.textDisabled,
+                  const SizedBox(height: 9),
+                  const Row(
+                    children: [
+                      Expanded(child: _PhotoCaption('나의 장면')),
+                      SizedBox(width: 50),
+                      Expanded(child: _PhotoCaption('닮은 시선')),
+                    ],
+                  ),
+                  const SizedBox(height: 17),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'TO. THEIR',
+                        style: DalmTypography.caption.copyWith(
+                          fontSize: 9,
+                          letterSpacing: 0.4,
+                          color: DalmColors.secondaryAction,
+                        ),
                       ),
-                    ),
+                      const _PostalMarkIcon(),
+                    ],
                   ),
-                  Text(
-                    '$characterCount / $maxLength',
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 9,
-                      color: DalmColors.textSecondary,
-                    ),
+                  const SizedBox(height: 8),
+                  _LinedMessageField(
+                    controller: controller,
+                    maxLength: maxLength,
                   ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '상대에게 건네고 싶은 마음을 적어주세요.',
+                          style: DalmTypography.caption.copyWith(
+                            fontSize: 10,
+                            color: DalmColors.textDisabled,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$characterCount / $maxLength',
+                        style: DalmTypography.caption.copyWith(
+                          fontSize: 9,
+                          color: DalmColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  const _PrivacyNotice(),
                 ],
               ),
-              const SizedBox(height: 32),
-              const _PrivacyNotice(),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _CardDashedEdgeLines extends StatelessWidget {
+  const _CardDashedEdgeLines();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(painter: const _CardDashedEdgePainter());
+  }
+}
+
+class _CardDashedEdgePainter extends CustomPainter {
+  const _CardDashedEdgePainter();
+
+  static const _edgeInset = 12.0;
+  static const _horizontalInset = 12.0;
+  static const _dashWidth = 3.0;
+  static const _dashGap = 4.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = DalmColors.warmBorder
+      ..strokeWidth = 1;
+
+    _drawDashedLine(canvas, paint, _edgeInset, size.width);
+    _drawDashedLine(canvas, paint, size.height - _edgeInset, size.width);
+  }
+
+  void _drawDashedLine(Canvas canvas, Paint paint, double y, double width) {
+    var x = _horizontalInset;
+    final endX = width - _horizontalInset;
+
+    while (x < endX) {
+      final dashEnd = x + _dashWidth < endX ? x + _dashWidth : endX;
+      canvas.drawLine(Offset(x, y), Offset(dashEnd, y), paint);
+      x += _dashWidth + _dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CardDashedEdgePainter oldDelegate) => false;
 }
 
 class _PhotoCaption extends StatelessWidget {
