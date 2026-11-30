@@ -41,6 +41,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         body: _buildEvaluationContent(
           myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
           theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
+          partnerNickname: '상대의 장면',
         ),
       );
     }
@@ -60,6 +61,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         data: (detail) => _buildEvaluationContent(
           myImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
           theirImage: AuthenticatedNetworkImageProvider(detail.partnerImageUrl),
+          partnerNickname: detail.partner.nickname,
         ),
       ),
     );
@@ -81,6 +83,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   Widget _buildEvaluationContent({
     required ImageProvider myImage,
     required ImageProvider theirImage,
+    required String partnerNickname,
   }) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
@@ -95,11 +98,11 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             connectorWidth: 42,
           ),
           const SizedBox(height: 9),
-          const Row(
+          Row(
             children: [
-              Expanded(child: _PhotoCaption('나의 장면')),
-              SizedBox(width: 42),
-              Expanded(child: _PhotoCaption('평범한 여행자 41')),
+              const Expanded(child: _PhotoCaption('나의 장면')),
+              const SizedBox(width: 42),
+              Expanded(child: _PhotoCaption(partnerNickname)),
             ],
           ),
           const SizedBox(height: 13),

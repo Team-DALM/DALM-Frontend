@@ -15,6 +15,11 @@ final class MatchRepositoryImpl implements MatchRepository {
       matchId: dto.matchId,
       myImageUrl: dto.myImageUrl,
       partnerImageUrl: dto.partnerImageUrl,
+      partner: MatchPartner(
+        id: dto.partner.id,
+        nickname: dto.partner.nickname,
+        profileImageUrl: dto.partner.profileImageUrl,
+      ),
     );
   }
 }

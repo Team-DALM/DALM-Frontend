@@ -79,6 +79,11 @@ final class _FakeMatchRepository implements MatchRepository {
       matchId: matchId,
       myImageUrl: '/images/mine.jpg',
       partnerImageUrl: '/images/partner.jpg',
+      partner: const MatchPartner(
+        id: 'partner-1',
+        nickname: '평범한 여행자 41',
+        profileImageUrl: null,
+      ),
     );
   }
 }

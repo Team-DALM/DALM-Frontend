@@ -19,6 +19,11 @@ void main() {
           'match_id': 'match-1',
           'my_image_url': '/images/mine.jpg',
           'partner_image_url': '/images/partner.jpg',
+          'partner': {
+            'id': 'partner-1',
+            'nickname': '평범한 여행자 41',
+            'profile_image_url': null,
+          },
         },
         'error': null,
       });
@@ -30,6 +35,7 @@ void main() {
     expect(result.matchId, 'match-1');
     expect(result.myImageUrl, '/images/mine.jpg');
     expect(result.partnerImageUrl, '/images/partner.jpg');
+    expect(result.partner.nickname, '평범한 여행자 41');
 
     dio.close(force: true);
   });
