@@ -1,3 +1,4 @@
+import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
@@ -9,16 +10,19 @@ import 'package:dalm/features/match/presentation/widgets/match_evaluation_option
 import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class MatchEvaluationScreen extends ConsumerStatefulWidget {
   const MatchEvaluationScreen({
     super.key,
     required this.matchId,
     this.onSubmit,
+    this.onReport,
   });
 
   final String matchId;
   final ValueChanged<MatchEvaluationOption>? onSubmit;
+  final VoidCallback? onReport;
 
   @override
   ConsumerState<MatchEvaluationScreen> createState() =>
@@ -33,6 +37,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     final option = _selectedOption;
     if (option == null) return;
     widget.onSubmit?.call(option);
+    context.go(AppRoutes.home);
   }
 
   @override
@@ -81,7 +86,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             context,
             onSaveToPostcards: () {},
             onHide: () {},
-            onReport: () {},
+            onReport: widget.onReport ?? () {},
             onBlock: () {},
           );
         },
