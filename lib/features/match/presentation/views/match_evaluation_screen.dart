@@ -1,32 +1,31 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MatchEvaluationScreen extends StatefulWidget {
+class MatchEvaluationScreen extends ConsumerStatefulWidget {
   const MatchEvaluationScreen({
     super.key,
     required this.matchId,
-    this.myImage = const NetworkImage('https://picsum.photos/id/1060/800/1000'),
-    this.theirImage = const NetworkImage(
-      'https://picsum.photos/id/1040/800/1000',
-    ),
     this.onSubmit,
   });
 
   final String matchId;
-  final ImageProvider myImage;
-  final ImageProvider theirImage;
   final ValueChanged<MatchEvaluationOption>? onSubmit;
 
   @override
-  State<MatchEvaluationScreen> createState() => _MatchEvaluationScreenState();
+  ConsumerState<MatchEvaluationScreen> createState() =>
+      _MatchEvaluationScreenState();
 }
 
-class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
+class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
+  static const _previewMatchId = 'preview';
   MatchEvaluationOption? _selectedOption;
 
   void _submit() {
@@ -37,6 +36,36 @@ class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.matchId == _previewMatchId) {
+      return _buildScaffold(
+        body: _buildEvaluationContent(
+          myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
+          theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
+        ),
+      );
+    }
+
+    final provider = matchEvaluationViewModelProvider(widget.matchId);
+    final detailState = ref.watch(provider);
+
+    return _buildScaffold(
+      body: detailState.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: DalmColors.primaryAction),
+        ),
+        error: (error, stackTrace) => _MatchEvaluationLoadFailure(
+          message: error.toString().replaceFirst('NetworkException: ', ''),
+          onRetry: () => ref.invalidate(provider),
+        ),
+        data: (detail) => _buildEvaluationContent(
+          myImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
+          theirImage: AuthenticatedNetworkImageProvider(detail.partnerImageUrl),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScaffold({required Widget body}) {
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: const DalmAppBar(
@@ -45,72 +74,118 @@ class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
         leadingWidth: 44,
         dividerIndent: 20,
       ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-          child: Column(
+      body: SafeArea(top: false, child: body),
+    );
+  }
+
+  Widget _buildEvaluationContent({
+    required ImageProvider myImage,
+    required ImageProvider theirImage,
+  }) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+      child: Column(
+        children: [
+          DalmPhotoPair(
+            leftImage: myImage,
+            rightImage: theirImage,
+            status: DalmPhotoPairStatus.revealed,
+            imageAspectRatio: 4 / 5,
+            gap: 42,
+            connectorWidth: 42,
+          ),
+          const SizedBox(height: 9),
+          const Row(
             children: [
-              DalmPhotoPair(
-                leftImage: widget.myImage,
-                rightImage: widget.theirImage,
-                status: DalmPhotoPairStatus.revealed,
-                imageAspectRatio: 4 / 5,
-                gap: 42,
-                connectorWidth: 42,
-              ),
-              const SizedBox(height: 9),
-              const Row(
-                children: [
-                  Expanded(child: _PhotoCaption('나의 장면')),
-                  SizedBox(width: 42),
-                  Expanded(child: _PhotoCaption('평범한 여행자 41')),
-                ],
-              ),
-              const SizedBox(height: 13),
-              Text(
-                '두 장면이 얼마나 닮았나요?',
-                style: DalmTypography.serifHeadline.copyWith(
-                  color: DalmColors.textInk,
-                  fontSize: 22
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
-                  color: DalmColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 34),
-              ...MatchEvaluationOption.values.map(
-                (option) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: MatchEvaluationOptionCard(
-                    option: option,
-                    isSelected: _selectedOption == option,
-                    onTap: () => setState(() => _selectedOption = option),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-              DalmButton(
-                label: '평가 보내기',
-                onPressed: _selectedOption == null ? null : _submit,
-                fontSize: 12,
-              ),
-              const SizedBox(height: 23),
-              Text(
-                '상대방에게는 평가 내용이 공개되지 않아요.',
-                textAlign: TextAlign.center,
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
-                  color: DalmColors.textDisabled,
-                ),
-              ),
+              Expanded(child: _PhotoCaption('나의 장면')),
+              SizedBox(width: 42),
+              Expanded(child: _PhotoCaption('평범한 여행자 41')),
             ],
           ),
+          const SizedBox(height: 13),
+          Text(
+            '두 장면이 얼마나 닮았나요?',
+            style: DalmTypography.serifHeadline.copyWith(
+              color: DalmColors.textInk,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
+            style: DalmTypography.caption.copyWith(
+              fontSize: 10,
+              color: DalmColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 34),
+          ...MatchEvaluationOption.values.map(
+            (option) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: MatchEvaluationOptionCard(
+                option: option,
+                isSelected: _selectedOption == option,
+                onTap: () => setState(() => _selectedOption = option),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          DalmButton(
+            label: '평가 보내기',
+            onPressed: _selectedOption == null ? null : _submit,
+            fontSize: 12,
+          ),
+          const SizedBox(height: 23),
+          Text(
+            '상대방에게는 평가 내용이 공개되지 않아요.',
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              fontSize: 9,
+              color: DalmColors.textDisabled,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MatchEvaluationLoadFailure extends StatelessWidget {
+  const _MatchEvaluationLoadFailure({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 32,
+              color: DalmColors.textDisabled,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: 160,
+              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+            ),
+          ],
         ),
       ),
     );
