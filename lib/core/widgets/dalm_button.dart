@@ -25,6 +25,7 @@ class DalmButton extends StatelessWidget {
     required this.onPressed,
     this.variant = DalmButtonVariant.primary,
     this.isLoading = false,
+    this.fontSize,
   });
 
   final String label;
@@ -35,6 +36,9 @@ class DalmButton extends StatelessWidget {
 
   /// `true`이면 로딩 표시를 보여주고 중복 클릭을 막습니다.
   final bool isLoading;
+
+  /// 화면별 디자인에서 지정한 버튼 글자 크기입니다.
+  final double? fontSize;
 
   static const double _height = 56;
   static const double _borderRadius = 6;
@@ -90,7 +94,7 @@ class DalmButton extends StatelessWidget {
           disabledBackgroundColor: disabledBackgroundColor,
           disabledForegroundColor: disabledForegroundColor,
           elevation: 0,
-          textStyle: DalmTypography.button,
+          textStyle: DalmTypography.button.copyWith(fontSize: fontSize),
           padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_borderRadius),
