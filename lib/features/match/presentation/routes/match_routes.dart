@@ -2,6 +2,7 @@ import 'package:dalm/app/router/app_placeholder_page.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/match/presentation/views/match_evaluation_screen.dart';
 import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.dart';
+import 'package:dalm/features/safety/presentation/routes/photo_report_complete_route_args.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_complete_screen.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -72,10 +73,13 @@ final matchRootRoutes = <RouteBase>[
 
           return PhotoReportScreen(
             matchId: matchId,
-            onSubmit: (report) {
+            onSubmit: (report, partnerUserId) {
               context.go(
                 MatchRouteLocations.reportComplete(matchId),
-                extra: report.id,
+                extra: PhotoReportCompleteRouteArgs(
+                  reportId: report.id,
+                  partnerUserId: partnerUserId,
+                ),
               );
             },
           );
@@ -84,8 +88,13 @@ final matchRootRoutes = <RouteBase>[
           GoRoute(
             path: 'complete',
             builder: (context, state) {
+              final args = state.extra is PhotoReportCompleteRouteArgs
+                  ? state.extra! as PhotoReportCompleteRouteArgs
+                  : null;
+
               return PhotoReportCompleteScreen(
-                reportId: state.extra as String? ?? '-',
+                reportId: args?.reportId ?? '-',
+                partnerUserId: args?.partnerUserId,
               );
             },
           ),

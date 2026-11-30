@@ -42,8 +42,72 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     context.go(AppRoutes.home);
   }
 
+  void _showBlockDialog() {
+    final String? partnerUserId;
+    if (widget.matchId == _previewMatchId) {
+      partnerUserId = _previewMatchId;
+    } else {
+      final detailState = ref.read(
+        matchEvaluationViewModelProvider(widget.matchId),
+      );
+      partnerUserId = detailState.value?.partner?.id;
+    }
+
+    if (partnerUserId == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('차단할 사용자 정보를 찾을 수 없어요.')));
+      return;
+    }
+
+    BlockUserDialog.show(
+      context,
+      onBlock: () => _blockUser(partnerUserId),
+    );
+  }
+
+  Future<void> _blockUser(String userId) async {
+    if (widget.matchId == _previewMatchId) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('프리뷰에서는 사용자를 차단하지 않아요.')));
+      return;
+    }
+
+    final succeeded = await ref
+        .read(blockUserViewModelProvider.notifier)
+        .block(userId);
+
+    if (!mounted) return;
+
+    if (succeeded) {
+      context.go(AppRoutes.moments);
+      return;
+    }
+
+    final message = ref.read(blockUserViewModelProvider).errorMessage ??
+        '사용자를 차단하지 못했어요.';
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(blockUserViewModelProvider);
+
+    if (widget.matchId == _previewMatchId) {
+      return _buildScaffold(
+        body: _buildEvaluationContent(
+          myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
+          theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
+          partnerNickname: '평범한 여행자 41',
+        ),
+      );
+    }
+
     final provider = matchEvaluationViewModelProvider(widget.matchId);
     final detailState = ref.watch(provider);
 

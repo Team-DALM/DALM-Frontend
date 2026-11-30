@@ -25,6 +25,9 @@ enum PhotoReportReason {
   final String code;
 }
 
+typedef PhotoReportSubmitted =
+    void Function(Report report, String? partnerUserId);
+
 class PhotoReportScreen extends ConsumerStatefulWidget {
   const PhotoReportScreen({
     super.key,
@@ -37,7 +40,7 @@ class PhotoReportScreen extends ConsumerStatefulWidget {
   final String matchId;
   final String travelerName;
   final ImageProvider image;
-  final ValueChanged<Report>? onSubmit;
+  final PhotoReportSubmitted? onSubmit;
 
   @override
   ConsumerState<PhotoReportScreen> createState() => _PhotoReportScreenState();
@@ -54,14 +57,22 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     super.dispose();
   }
 
-  Future<void> _submit(String photoId) async {
+  Future<void> _submit(String photoId, String? partnerUserId) async {
     final reason = _selectedReason;
     if (reason == null) return;
 
     if (widget.matchId == _previewMatchId) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('프리뷰에서는 신고를 접수하지 않아요.')));
+      widget.onSubmit?.call(
+        Report(
+          id: 'PAR-260809-041',
+          targetType: 'PHOTO',
+          targetId: _previewMatchId,
+          reasonCode: reason.code,
+          status: 'PENDING',
+          createdAt: DateTime.now(),
+        ),
+        null,
+      );
       return;
     }
 
@@ -76,7 +87,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     if (!mounted) return;
 
     if (report != null) {
-      widget.onSubmit?.call(report);
+      widget.onSubmit?.call(report, partnerUserId);
       return;
     }
 
@@ -94,6 +105,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     final content = widget.matchId == _previewMatchId
         ? _buildReportContent(
             photoId: _previewMatchId,
+          partnerUserId: _previewMatchId,
             image: widget.image,
             travelerName: widget.travelerName,
             isSubmitting: false,
@@ -112,6 +124,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             ),
             data: (detail) => _buildReportContent(
               photoId: detail.partnerPhoto.id,
+              partnerUserId: detail.partner?.id,
               image: AuthenticatedNetworkImageProvider(
                 detail.partnerPhoto.imageUrl,
               ),
@@ -137,6 +150,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
 
   Widget _buildReportContent({
     required String photoId,
+    required String? partnerUserId,
     required ImageProvider image,
     required String travelerName,
     required bool isSubmitting,
@@ -187,7 +201,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             variant: DalmButtonVariant.destructive,
             onPressed: _selectedReason == null
                 ? null
-                : () => _submit(photoId),
+                : () => _submit(photoId, partnerUserId),
             isLoading: isSubmitting,
             fontSize: 13,
           ),
