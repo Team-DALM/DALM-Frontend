@@ -6,6 +6,7 @@ import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
+import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,11 +71,20 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   Widget _buildScaffold({required Widget body}) {
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
+      appBar: DalmAppBar(
         title: '매칭 평가',
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
+        onMorePressed: () {
+          showMatchManagementBottomSheet(
+            context,
+            onSaveToPostcards: () {},
+            onHide: () {},
+            onReport: () {},
+            onBlock: () {},
+          );
+        },
       ),
       body: SafeArea(top: false, child: body),
     );

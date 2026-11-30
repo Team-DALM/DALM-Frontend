@@ -66,9 +66,10 @@ class MatchManagementBottomSheet extends StatelessWidget {
               '이 평범한 순간 관리',
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textInk,
+                fontSize: 14,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 19),
             _ManagementActionTile(
               key: const Key('saveMatchToPostcards'),
               title: '내 기록만 보관하기',
@@ -76,14 +77,14 @@ class MatchManagementBottomSheet extends StatelessWidget {
               titleColor: DalmColors.secondaryAction,
               onTap: () => _closeThen(context, onSaveToPostcards),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _ManagementActionTile(
               key: const Key('hideMatch'),
               title: '이 순간 숨기기',
               description: '목록에서 숨기며 언제든 다시 표시할 수 있어요.',
               onTap: () => _closeThen(context, onHide),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _ManagementActionTile(
               key: const Key('reportMatchPhoto'),
               title: '사진 신고하기',
@@ -91,7 +92,7 @@ class MatchManagementBottomSheet extends StatelessWidget {
               titleColor: DalmColors.destructive,
               onTap: () => _closeThen(context, onReport),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _ManagementActionTile(
               key: const Key('blockMatchUser'),
               title: '익명 사용자 차단',
@@ -99,7 +100,7 @@ class MatchManagementBottomSheet extends StatelessWidget {
               titleColor: DalmColors.destructive,
               onTap: () => _closeThen(context, onBlock),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 37),
             SizedBox(
               width: double.infinity,
               child: TextButton(
@@ -129,7 +130,7 @@ class _BottomSheetHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 46,
+      width: 60,
       height: 5,
       decoration: BoxDecoration(
         color: DalmColors.warmBorder,
@@ -172,22 +173,22 @@ class _ManagementActionTile extends StatelessWidget {
                     Text(
                       title,
                       style: DalmTypography.bodyBold.copyWith(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: titleColor,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 9),
                     Text(
                       description,
                       style: DalmTypography.caption.copyWith(
-                        fontSize: 9,
+                        fontSize: 8,
                         color: DalmColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 20),
               const Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
