@@ -20,6 +20,15 @@ abstract final class DalmPalette {
   static const amber = Color(0xFFEEB239);
   static const coral = Color(0xFFE98B72);
   static const sage = Color(0xFF728B7A);
+  static const coralSoft = Color(0xFFFFF1EB);
+  static const slateBlueSoft = Color(0xFFF2F4F8);
+  static const goldSoft = Color(0xFFF8F4E8);
+  static const sageSoft = Color(0xFFEDF3EE);
+  static const amberSoft = Color(0xFFFFF6DD);
+  static const brandBlueSoft = Color(0xFFEEF0F7);
+  static const stoneSoft = Color(0xFFF2F0EC);
+  static const warmSoft = Color(0xFFF7F1EC);
+  static const inkSoft = Color(0xFFEDEEF0);
   static const kakaoYellow = Color(0xFFFEE500);
   static const kakaoText = Color(0xD9000000);
 }
