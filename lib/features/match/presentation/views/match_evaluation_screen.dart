@@ -30,7 +30,6 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 }
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
-  static const _previewMatchId = 'preview';
   MatchEvaluationOption? _selectedOption;
 
   void _submit() {
@@ -42,16 +41,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.matchId == _previewMatchId) {
-      return _buildScaffold(
-        body: _buildEvaluationContent(
-          myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
-          theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
-          partnerNickname: '상대의 장면',
-        ),
-      );
-    }
-
     final provider = matchEvaluationViewModelProvider(widget.matchId);
     final detailState = ref.watch(provider);
 

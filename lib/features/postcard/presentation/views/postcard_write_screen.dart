@@ -19,7 +19,6 @@ class PostcardWriteScreen extends ConsumerStatefulWidget {
 }
 
 class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
-  static const _previewMatchId = 'preview';
   static const _maxLength = 200;
   final _messageController = TextEditingController();
 
@@ -42,13 +41,6 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
   Future<void> _send() async {
     final message = _messageController.text.trim();
     if (message.isEmpty) return;
-
-    if (widget.matchId == _previewMatchId) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('프리뷰에서는 엽서를 발송하지 않아요.')));
-      return;
-    }
 
     final postcard = await ref
         .read(postcardWriteViewModelProvider(widget.matchId).notifier)
@@ -80,16 +72,6 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.matchId == _previewMatchId) {
-      return _buildScaffold(
-        content: _buildPostcardContent(
-          myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
-          theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
-          isSending: false,
-        ),
-      );
-    }
-
     final provider = postcardWriteViewModelProvider(widget.matchId);
     final screenState = ref.watch(provider);
 
