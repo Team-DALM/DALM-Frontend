@@ -20,13 +20,13 @@ class ReportDescriptionField extends StatelessWidget {
       minLines: 1,
       maxLines: 3,
       style: DalmTypography.body.copyWith(
-        fontSize: 12,
+        fontSize: 10,
         color: DalmColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: '추가 설명을 입력할 수 있어요. (선택)',
         hintStyle: DalmTypography.caption.copyWith(
-          fontSize: 10,
+          fontSize: 9,
           color: DalmColors.textDisabled,
         ),
         counterText: '',

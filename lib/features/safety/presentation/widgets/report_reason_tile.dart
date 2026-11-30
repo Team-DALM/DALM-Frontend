@@ -62,7 +62,7 @@ class ReportReasonTile extends StatelessWidget {
                   child: Text(
                     label,
                     style: DalmTypography.bodyBold.copyWith(
-                      fontSize: 11,
+                      fontSize: 10,
                       color: DalmColors.textInk,
                     ),
                   ),
