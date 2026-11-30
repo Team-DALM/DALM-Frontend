@@ -8,6 +8,11 @@ final class SafetyRepositoryImpl implements SafetyRepository {
   final SafetyRemoteDataSource _remoteDataSource;
 
   @override
+  Future<void> blockUser(String userId) {
+    return _remoteDataSource.blockUser(userId);
+  }
+
+  @override
   Future<Report> reportPhoto({
     required String photoId,
     required String reasonCode,

@@ -8,6 +8,8 @@ import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
 import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
+import 'package:dalm/features/safety/presentation/view_models/block_user_view_model.dart';
+import 'package:dalm/features/safety/presentation/widgets/block_user_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +32,7 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 }
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
+  static const _previewMatchId = 'preview';
   MatchEvaluationOption? _selectedOption;
 
   void _submit() {
@@ -76,7 +79,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             onSaveToPostcards: () {},
             onHide: () {},
             onReport: widget.onReport ?? () {},
-            onBlock: () {},
+            onBlock: _showBlockDialog,
           );
         },
       ),

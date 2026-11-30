@@ -7,6 +7,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('사용자 차단 요청의 경로와 204 응답을 처리한다', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+      expect(options.method, 'POST');
+      expect(options.uri.path, '/v1/blocks/user-1');
+
+      return ResponseBody.fromString('', 204);
+    });
+
+    await DioSafetyRemoteDataSource(dio).blockUser('user-1');
+    dio.close(force: true);
+  });
+
   test('사진 신고 요청과 201 응답을 처리한다', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
     dio.httpClientAdapter = _FakeHttpClientAdapter((options) {

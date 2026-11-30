@@ -5,6 +5,8 @@ import '../../../../core/network/execute_api_call.dart';
 import '../dtos/report_dto.dart';
 
 abstract interface class SafetyRemoteDataSource {
+  Future<void> blockUser(String userId);
+
   Future<ReportDto> reportPhoto({
     required String photoId,
     required String reasonCode,
@@ -16,6 +18,22 @@ final class DioSafetyRemoteDataSource implements SafetyRemoteDataSource {
   const DioSafetyRemoteDataSource(this._dio);
 
   final Dio _dio;
+
+  @override
+  Future<void> blockUser(String userId) {
+    return executeApiCall(() async {
+      final response = await _dio.post<void>('blocks/$userId');
+
+      if (response.statusCode != 204) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          type: DioExceptionType.badResponse,
+          message: '사용자 차단 응답이 올바르지 않습니다.',
+        );
+      }
+    });
+  }
 
   @override
   Future<ReportDto> reportPhoto({
