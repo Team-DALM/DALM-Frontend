@@ -21,6 +21,7 @@ class ReportResultCard extends StatelessWidget {
       ),
       child: Container(
         width: double.infinity,
+        height: 350,
         padding: const EdgeInsets.fromLTRB(20, 54, 20, 38),
         decoration: BoxDecoration(
           color: DalmColors.surface,
@@ -28,12 +29,21 @@ class ReportResultCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Image.asset(
-              'assets/icons/photo_analysis_rejected.png',
-              width: 58,
-              height: 58,
+            Container(
+              width: 60,
+              height: 60,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: DalmColors.surfaceMuted,
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                'assets/icons/eyes.png',
+                width: 38,
+                height: 38,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 15),
             Text(
               '신고한 사진을 숨겼어요.',
               style: DalmTypography.bodyBold.copyWith(
@@ -41,7 +51,7 @@ class ReportResultCard extends StatelessWidget {
                 color: DalmColors.textInk,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 14),
             Text(
               '검토 결과는 알림으로 알려드릴게요.',
               style: DalmTypography.caption.copyWith(
@@ -51,7 +61,7 @@ class ReportResultCard extends StatelessWidget {
             ),
             const SizedBox(height: 30),
             const Divider(height: 1, color: DalmColors.border),
-            const SizedBox(height: 18),
+            const SizedBox(height: 21),
             _ResultRow(label: '접수 번호', value: reportId),
             const SizedBox(height: 18),
             _ResultRow(label: '처리 예상', value: processingTime),
@@ -75,7 +85,7 @@ class _ResultRow extends StatelessWidget {
         Text(
           label,
           style: DalmTypography.caption.copyWith(
-            fontSize: 9,
+            fontSize: 8,
             color: DalmColors.textSecondary,
           ),
         ),
