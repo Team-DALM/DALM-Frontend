@@ -32,14 +32,10 @@ class PhotoReportScreen extends ConsumerStatefulWidget {
   const PhotoReportScreen({
     super.key,
     required this.matchId,
-    this.travelerName = '평범한 여행자 41',
-    this.image = const NetworkImage('https://picsum.photos/id/1060/800/1000'),
     this.onSubmit,
   });
 
   final String matchId;
-  final String travelerName;
-  final ImageProvider image;
   final PhotoReportSubmitted? onSubmit;
 
   @override
@@ -47,7 +43,6 @@ class PhotoReportScreen extends ConsumerStatefulWidget {
 }
 
 class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
-  static const _previewMatchId = 'preview';
   final _descriptionController = TextEditingController();
   PhotoReportReason? _selectedReason = PhotoReportReason.inappropriate;
 
@@ -60,21 +55,6 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
   Future<void> _submit(String photoId, String? partnerUserId) async {
     final reason = _selectedReason;
     if (reason == null) return;
-
-    if (widget.matchId == _previewMatchId) {
-      widget.onSubmit?.call(
-        Report(
-          id: 'PAR-260809-041',
-          targetType: 'PHOTO',
-          targetId: _previewMatchId,
-          reasonCode: reason.code,
-          status: 'PENDING',
-          createdAt: DateTime.now(),
-        ),
-        null,
-      );
-      return;
-    }
 
     final report = await ref
         .read(photoReportViewModelProvider.notifier)
@@ -102,36 +82,27 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
   @override
   Widget build(BuildContext context) {
     final submitState = ref.watch(photoReportViewModelProvider);
-    final content = widget.matchId == _previewMatchId
-        ? _buildReportContent(
-            photoId: _previewMatchId,
-          partnerUserId: _previewMatchId,
-            image: widget.image,
-            travelerName: widget.travelerName,
-            isSubmitting: false,
-          )
-        : ref.watch(matchEvaluationViewModelProvider(widget.matchId)).when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(
-                color: DalmColors.primaryAction,
-              ),
+    final provider = matchEvaluationViewModelProvider(widget.matchId);
+    final content = ref.watch(provider).when(
+          loading: () => const Center(
+            child: CircularProgressIndicator(
+              color: DalmColors.primaryAction,
             ),
-            error: (error, stackTrace) => _PhotoReportLoadFailure(
-              message: error.toString().replaceFirst('NetworkException: ', ''),
-              onRetry: () => ref.invalidate(
-                matchEvaluationViewModelProvider(widget.matchId),
-              ),
+          ),
+          error: (error, stackTrace) => _PhotoReportLoadFailure(
+            message: error.toString().replaceFirst('NetworkException: ', ''),
+            onRetry: () => ref.invalidate(provider),
+          ),
+          data: (detail) => _buildReportContent(
+            photoId: detail.partnerPhoto.id,
+            partnerUserId: detail.partner?.id,
+            image: AuthenticatedNetworkImageProvider(
+              detail.partnerPhoto.imageUrl,
             ),
-            data: (detail) => _buildReportContent(
-              photoId: detail.partnerPhoto.id,
-              partnerUserId: detail.partner?.id,
-              image: AuthenticatedNetworkImageProvider(
-                detail.partnerPhoto.imageUrl,
-              ),
-              travelerName: detail.partner?.nickname ?? '익명 사용자',
-              isSubmitting: submitState.isSubmitting,
-            ),
-          );
+            travelerName: detail.partner?.nickname ?? '익명 사용자',
+            isSubmitting: submitState.isSubmitting,
+          ),
+        );
 
     return Scaffold(
       backgroundColor: DalmColors.background,

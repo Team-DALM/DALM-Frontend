@@ -32,7 +32,6 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 }
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
-  static const _previewMatchId = 'preview';
   MatchEvaluationOption? _selectedOption;
 
   void _submit() {
@@ -43,15 +42,10 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   }
 
   void _showBlockDialog() {
-    final String? partnerUserId;
-    if (widget.matchId == _previewMatchId) {
-      partnerUserId = _previewMatchId;
-    } else {
-      final detailState = ref.read(
-        matchEvaluationViewModelProvider(widget.matchId),
-      );
-      partnerUserId = detailState.value?.partner?.id;
-    }
+    final detailState = ref.read(
+      matchEvaluationViewModelProvider(widget.matchId),
+    );
+    final partnerUserId = detailState.value?.partner?.id;
 
     if (partnerUserId == null) {
       ScaffoldMessenger.of(context)
@@ -67,14 +61,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   }
 
   Future<void> _blockUser(String userId) async {
-    if (widget.matchId == _previewMatchId) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('프리뷰에서는 사용자를 차단하지 않아요.')));
-      return;
-    }
-
     final succeeded = await ref
         .read(blockUserViewModelProvider.notifier)
         .block(userId);
@@ -97,16 +83,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(blockUserViewModelProvider);
-
-    if (widget.matchId == _previewMatchId) {
-      return _buildScaffold(
-        body: _buildEvaluationContent(
-          myImage: const AssetImage('assets/images/onboarding_bus_1.png'),
-          theirImage: const AssetImage('assets/images/onboarding_bus_2.png'),
-          partnerNickname: '평범한 여행자 41',
-        ),
-      );
-    }
 
     final provider = matchEvaluationViewModelProvider(widget.matchId);
     final detailState = ref.watch(provider);
