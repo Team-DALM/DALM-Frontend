@@ -1,0 +1,31 @@
+import '../../domain/entities/report.dart';
+import '../../domain/repositories/safety_repository.dart';
+import '../datasources/safety_remote_data_source.dart';
+
+final class SafetyRepositoryImpl implements SafetyRepository {
+  const SafetyRepositoryImpl(this._remoteDataSource);
+
+  final SafetyRemoteDataSource _remoteDataSource;
+
+  @override
+  Future<Report> reportPhoto({
+    required String photoId,
+    required String reasonCode,
+    String? detail,
+  }) async {
+    final dto = await _remoteDataSource.reportPhoto(
+      photoId: photoId,
+      reasonCode: reasonCode,
+      detail: detail,
+    );
+
+    return Report(
+      id: dto.id,
+      targetType: dto.targetType,
+      targetId: dto.targetId,
+      reasonCode: dto.reasonCode,
+      status: dto.status,
+      createdAt: dto.createdAt,
+    );
+  }
+}

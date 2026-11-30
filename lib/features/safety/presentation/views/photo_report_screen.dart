@@ -5,21 +5,24 @@ import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/presentation/view_models/photo_report_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_description_field.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_reason_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum PhotoReportReason {
-  inappropriate('불쾌하거나 선정적인 사진'),
-  hateful('혐오·폭력적인 내용'),
-  advertising('광고 또는 외부 연락처 유도'),
-  stolen('타인의 사진 도용'),
-  notPhoto('사진이 아닌 이미지 및 밈'),
-  other('기타');
+  inappropriate('불쾌하거나 부적절한 사진', 'INAPPROPRIATE_PHOTO'),
+  sexualOrViolent('선정적이거나 폭력적인 내용', 'SEXUAL_OR_VIOLENT'),
+  hateOrDiscrimination('혐오 또는 차별적 내용', 'HATE_OR_DISCRIMINATION'),
+  personalInformation('개인정보가 노출된 사진', 'PERSONAL_INFORMATION'),
+  advertisement('광고 또는 외부 연락처 유도', 'ADVERTISEMENT'),
+  other('기타', 'OTHER');
 
-  const PhotoReportReason(this.label);
+  const PhotoReportReason(this.label, this.code);
   final String label;
+  final String code;
 }
 
 class PhotoReportScreen extends ConsumerStatefulWidget {
@@ -34,7 +37,7 @@ class PhotoReportScreen extends ConsumerStatefulWidget {
   final String matchId;
   final String travelerName;
   final ImageProvider image;
-  final void Function(PhotoReportReason reason, String description)? onSubmit;
+  final ValueChanged<Report>? onSubmit;
 
   @override
   ConsumerState<PhotoReportScreen> createState() => _PhotoReportScreenState();
@@ -51,18 +54,49 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit(String photoId) async {
     final reason = _selectedReason;
     if (reason == null) return;
-    widget.onSubmit?.call(reason, _descriptionController.text.trim());
+
+    if (widget.matchId == _previewMatchId) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('프리뷰에서는 신고를 접수하지 않아요.')));
+      return;
+    }
+
+    final report = await ref
+        .read(photoReportViewModelProvider.notifier)
+        .submit(
+          photoId: photoId,
+          reasonCode: reason.code,
+          detail: _descriptionController.text,
+        );
+
+    if (!mounted) return;
+
+    if (report != null) {
+      widget.onSubmit?.call(report);
+      return;
+    }
+
+    final errorMessage = ref.read(photoReportViewModelProvider).errorMessage;
+    if (errorMessage != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(errorMessage)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final submitState = ref.watch(photoReportViewModelProvider);
     final content = widget.matchId == _previewMatchId
         ? _buildReportContent(
+            photoId: _previewMatchId,
             image: widget.image,
             travelerName: widget.travelerName,
+            isSubmitting: false,
           )
         : ref.watch(matchEvaluationViewModelProvider(widget.matchId)).when(
             loading: () => const Center(
@@ -77,10 +111,12 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               ),
             ),
             data: (detail) => _buildReportContent(
+              photoId: detail.partnerPhoto.id,
               image: AuthenticatedNetworkImageProvider(
                 detail.partnerPhoto.imageUrl,
               ),
               travelerName: detail.partner?.nickname ?? '익명 사용자',
+              isSubmitting: submitState.isSubmitting,
             ),
           );
 
@@ -100,8 +136,10 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
   }
 
   Widget _buildReportContent({
+    required String photoId,
     required ImageProvider image,
     required String travelerName,
+    required bool isSubmitting,
   }) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -147,7 +185,10 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
           DalmButton(
             label: '신고 접수하기',
             variant: DalmButtonVariant.destructive,
-            onPressed: _selectedReason == null ? null : _submit,
+            onPressed: _selectedReason == null
+                ? null
+                : () => _submit(photoId),
+            isLoading: isSubmitting,
             fontSize: 13,
           ),
           const SizedBox(height: 18),
@@ -231,7 +272,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$travelerName 사진',
+                '$travelerName 의 사진',
                 style: DalmTypography.bodyBold.copyWith(
                   fontSize: 12,
                   color: DalmColors.textInk,

@@ -72,8 +72,11 @@ final matchRootRoutes = <RouteBase>[
 
           return PhotoReportScreen(
             matchId: matchId,
-            onSubmit: (reason, description) {
-              context.go(MatchRouteLocations.reportComplete(matchId));
+            onSubmit: (report) {
+              context.go(
+                MatchRouteLocations.reportComplete(matchId),
+                extra: report.id,
+              );
             },
           );
         },
@@ -81,8 +84,8 @@ final matchRootRoutes = <RouteBase>[
           GoRoute(
             path: 'complete',
             builder: (context, state) {
-              return const PhotoReportCompleteScreen(
-                reportId: 'PAR-260809-041',
+              return PhotoReportCompleteScreen(
+                reportId: state.extra as String? ?? '-',
               );
             },
           ),

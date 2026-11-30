@@ -6,7 +6,7 @@ class ReportDescriptionField extends StatelessWidget {
   const ReportDescriptionField({
     super.key,
     required this.controller,
-    this.maxLength = 300,
+    this.maxLength = 1000,
   });
 
   final TextEditingController controller;
