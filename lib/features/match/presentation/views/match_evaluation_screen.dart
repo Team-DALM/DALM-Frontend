@@ -56,23 +56,26 @@ class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
                 rightImage: widget.theirImage,
                 status: DalmPhotoPairStatus.revealed,
                 imageAspectRatio: 4 / 5,
+                gap: 42,
+                connectorWidth: 42,
               ),
               const SizedBox(height: 9),
               const Row(
                 children: [
-                  Expanded(child: _PhotoCaption('나의 장면 · 18:42')),
-                  SizedBox(width: 8),
-                  Expanded(child: _PhotoCaption('평창한 여행자 41 · 19:06')),
+                  Expanded(child: _PhotoCaption('나의 장면')),
+                  SizedBox(width: 42),
+                  Expanded(child: _PhotoCaption('평범한 여행자 41')),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 13),
               Text(
                 '두 장면이 얼마나 닮았나요?',
                 style: DalmTypography.serifHeadline.copyWith(
                   color: DalmColors.textInk,
+                  fontSize: 22
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
                 style: DalmTypography.caption.copyWith(
@@ -80,7 +83,7 @@ class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
                   color: DalmColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 34),
               ...MatchEvaluationOption.values.map(
                 (option) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -91,12 +94,13 @@ class _MatchEvaluationScreenState extends State<MatchEvaluationScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 32),
               DalmButton(
                 label: '평가 보내기',
                 onPressed: _selectedOption == null ? null : _submit,
+                fontSize: 12,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 23),
               Text(
                 '상대방에게는 평가 내용이 공개되지 않아요.',
                 textAlign: TextAlign.center,

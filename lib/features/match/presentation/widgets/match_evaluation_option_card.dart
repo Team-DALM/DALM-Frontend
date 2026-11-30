@@ -37,14 +37,14 @@ class MatchEvaluationOptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           side: BorderSide(
             color: isSelected ? DalmColors.emotionalAccent : DalmColors.border,
-            width: isSelected ? 2 : 1,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
                 _SelectionIndicator(isSelected: isSelected),
@@ -56,15 +56,15 @@ class MatchEvaluationOptionCard extends StatelessWidget {
                       Text(
                         option.title,
                         style: DalmTypography.bodyBold.copyWith(
-                          fontSize: 12,
+                          fontSize: 11,
                           color: DalmColors.textInk,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         option.description,
                         style: DalmTypography.caption.copyWith(
-                          fontSize: 9,
+                          fontSize: 8,
                           color: DalmColors.textSecondary,
                         ),
                       ),
@@ -89,8 +89,8 @@ class _SelectionIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      width: 22,
-      height: 22,
+      width: 20,
+      height: 20,
       decoration: BoxDecoration(
         color: isSelected
             ? DalmColors.emotionalAccent
@@ -99,7 +99,7 @@ class _SelectionIndicator extends StatelessWidget {
         border: isSelected ? null : Border.all(color: DalmColors.warmBorder),
       ),
       child: isSelected
-          ? const Icon(Icons.check_rounded, size: 15, color: DalmColors.textInk)
+          ? const Icon(Icons.check_rounded, size: 14, color: DalmColors.textInk)
           : null,
     );
   }
