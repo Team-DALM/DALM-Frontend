@@ -17,8 +17,8 @@ class ReportDescriptionField extends StatelessWidget {
     return TextField(
       controller: controller,
       maxLength: maxLength,
-      minLines: 2,
-      maxLines: 4,
+      minLines: 1,
+      maxLines: 3,
       style: DalmTypography.body.copyWith(
         fontSize: 12,
         color: DalmColors.textPrimary,

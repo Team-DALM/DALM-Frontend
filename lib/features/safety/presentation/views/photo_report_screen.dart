@@ -66,7 +66,7 @@ class _PhotoReportScreenState extends State<PhotoReportScreen> {
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -76,22 +76,23 @@ class _PhotoReportScreenState extends State<PhotoReportScreen> {
               ),
               const SizedBox(height: 22),
               const Divider(height: 1, color: DalmColors.border),
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
               Text(
                 '어떤 문제가 있었나요?',
                 style: DalmTypography.serifHeadline.copyWith(
                   color: DalmColors.textInk,
+                  fontSize: 20,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '가장 가까운 사유 하나를 선택해주세요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
+                  fontSize: 9,
                   color: DalmColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 23),
               ...PhotoReportReason.values.map(
                 (reason) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -102,20 +103,21 @@ class _PhotoReportScreenState extends State<PhotoReportScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 24),
               ReportDescriptionField(controller: _descriptionController),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               DalmButton(
                 label: '신고 접수하기',
                 variant: DalmButtonVariant.destructive,
                 onPressed: _selectedReason == null ? null : _submit,
+                fontSize: 13,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
               Text(
                 '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
                 textAlign: TextAlign.center,
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
+                  fontSize: 8,
                   color: DalmColors.textDisabled,
                 ),
               ),
@@ -145,7 +147,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
             semanticLabel: '신고 대상 사진',
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +159,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
                   color: DalmColors.textInk,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Text(
                 '신고하면 검토가 끝날 때까지 숨겨져요.',
                 style: DalmTypography.caption.copyWith(
@@ -165,7 +167,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
                   color: DalmColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
               Text(
                 '상대에게 신고자 정보는 공개되지 않아요.',
                 style: DalmTypography.caption.copyWith(
