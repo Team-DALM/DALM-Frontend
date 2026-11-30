@@ -55,8 +55,13 @@ final matchRootRoutes = <RouteBase>[
       GoRoute(
         path: 'evaluation',
         builder: (context, state) {
+          final matchId = state.pathParameters['matchId']!;
+
           return MatchEvaluationScreen(
-            matchId: state.pathParameters['matchId']!,
+            matchId: matchId,
+            onReport: () {
+              context.push(MatchRouteLocations.report(matchId));
+            },
           );
         },
       ),

@@ -56,7 +56,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         data: (detail) => _buildEvaluationContent(
           myImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
           theirImage: AuthenticatedNetworkImageProvider(detail.partnerImageUrl),
-          partnerNickname: detail.partner.nickname,
+          partnerNickname: detail.partner?.nickname ?? '익명 사용자',
         ),
       ),
     );

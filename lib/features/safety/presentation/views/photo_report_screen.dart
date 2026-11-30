@@ -1,11 +1,14 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_description_field.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_reason_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum PhotoReportReason {
   inappropriate('불쾌하거나 선정적인 사진'),
@@ -19,7 +22,7 @@ enum PhotoReportReason {
   final String label;
 }
 
-class PhotoReportScreen extends StatefulWidget {
+class PhotoReportScreen extends ConsumerStatefulWidget {
   const PhotoReportScreen({
     super.key,
     required this.matchId,
@@ -34,10 +37,11 @@ class PhotoReportScreen extends StatefulWidget {
   final void Function(PhotoReportReason reason, String description)? onSubmit;
 
   @override
-  State<PhotoReportScreen> createState() => _PhotoReportScreenState();
+  ConsumerState<PhotoReportScreen> createState() => _PhotoReportScreenState();
 }
 
-class _PhotoReportScreenState extends State<PhotoReportScreen> {
+class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
+  static const _previewMatchId = 'preview';
   final _descriptionController = TextEditingController();
   PhotoReportReason? _selectedReason = PhotoReportReason.inappropriate;
 
@@ -55,6 +59,31 @@ class _PhotoReportScreenState extends State<PhotoReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final content = widget.matchId == _previewMatchId
+        ? _buildReportContent(
+            image: widget.image,
+            travelerName: widget.travelerName,
+          )
+        : ref.watch(matchEvaluationViewModelProvider(widget.matchId)).when(
+            loading: () => const Center(
+              child: CircularProgressIndicator(
+                color: DalmColors.primaryAction,
+              ),
+            ),
+            error: (error, stackTrace) => _PhotoReportLoadFailure(
+              message: error.toString().replaceFirst('NetworkException: ', ''),
+              onRetry: () => ref.invalidate(
+                matchEvaluationViewModelProvider(widget.matchId),
+              ),
+            ),
+            data: (detail) => _buildReportContent(
+              image: AuthenticatedNetworkImageProvider(
+                detail.partnerPhoto.imageUrl,
+              ),
+              travelerName: detail.partner?.nickname ?? '익명 사용자',
+            ),
+          );
+
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: const DalmAppBar(
@@ -65,64 +94,113 @@ class _PhotoReportScreenState extends State<PhotoReportScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ReportedPhotoSummary(
-                image: widget.image,
-                travelerName: widget.travelerName,
-              ),
-              const SizedBox(height: 22),
-              const Divider(height: 1, color: DalmColors.border),
-              const SizedBox(height: 15),
-              Text(
-                '어떤 문제가 있었나요?',
-                style: DalmTypography.serifHeadline.copyWith(
-                  color: DalmColors.textInk,
-                  fontSize: 20,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '가장 가까운 사유 하나를 선택해주세요.',
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
-                  color: DalmColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 23),
-              ...PhotoReportReason.values.map(
-                (reason) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: ReportReasonTile(
-                    label: reason.label,
-                    isSelected: _selectedReason == reason,
-                    onTap: () => setState(() => _selectedReason = reason),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              ReportDescriptionField(controller: _descriptionController),
-              const SizedBox(height: 20),
-              DalmButton(
-                label: '신고 접수하기',
-                variant: DalmButtonVariant.destructive,
-                onPressed: _selectedReason == null ? null : _submit,
-                fontSize: 13,
-              ),
-              const SizedBox(height: 18),
-              Text(
-                '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
-                textAlign: TextAlign.center,
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 8,
-                  color: DalmColors.textDisabled,
-                ),
-              ),
-            ],
+        child: content,
+      ),
+    );
+  }
+
+  Widget _buildReportContent({
+    required ImageProvider image,
+    required String travelerName,
+  }) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ReportedPhotoSummary(
+            image: image,
+            travelerName: travelerName,
           ),
+          const SizedBox(height: 22),
+          const Divider(height: 1, color: DalmColors.border),
+          const SizedBox(height: 15),
+          Text(
+            '어떤 문제가 있었나요?',
+            style: DalmTypography.serifHeadline.copyWith(
+              color: DalmColors.textInk,
+              fontSize: 20,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '가장 가까운 사유 하나를 선택해주세요.',
+            style: DalmTypography.caption.copyWith(
+              fontSize: 9,
+              color: DalmColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 23),
+          ...PhotoReportReason.values.map(
+            (reason) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ReportReasonTile(
+                label: reason.label,
+                isSelected: _selectedReason == reason,
+                onTap: () => setState(() => _selectedReason = reason),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          ReportDescriptionField(controller: _descriptionController),
+          const SizedBox(height: 20),
+          DalmButton(
+            label: '신고 접수하기',
+            variant: DalmButtonVariant.destructive,
+            onPressed: _selectedReason == null ? null : _submit,
+            fontSize: 13,
+          ),
+          const SizedBox(height: 18),
+          Text(
+            '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              fontSize: 8,
+              color: DalmColors.textDisabled,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoReportLoadFailure extends StatelessWidget {
+  const _PhotoReportLoadFailure({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 32,
+              color: DalmColors.textDisabled,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: 160,
+              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+            ),
+          ],
         ),
       ),
     );

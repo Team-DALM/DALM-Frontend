@@ -16,9 +16,19 @@ void main() {
 
       return _jsonResponse(200, {
         'data': {
-          'match_id': 'match-1',
-          'my_image_url': '/images/mine.jpg',
-          'partner_image_url': '/images/partner.jpg',
+          'id': 'match-1',
+          'my_photo': {
+            'id': 'my-photo-1',
+            'image_url': '/images/mine.jpg',
+            'registered_at': '2026-11-30T06:00:00Z',
+            'deleted': false,
+          },
+          'partner_photo': {
+            'id': 'partner-photo-1',
+            'image_url': '/images/partner.jpg',
+            'registered_at': '2026-11-30T06:00:00Z',
+            'deleted': false,
+          },
           'partner': {
             'id': 'partner-1',
             'nickname': '평범한 여행자 41',
@@ -35,7 +45,8 @@ void main() {
     expect(result.matchId, 'match-1');
     expect(result.myImageUrl, '/images/mine.jpg');
     expect(result.partnerImageUrl, '/images/partner.jpg');
-    expect(result.partner.nickname, '평범한 여행자 41');
+    expect(result.partnerPhoto.id, 'partner-photo-1');
+    expect(result.partner?.nickname, '평범한 여행자 41');
 
     dio.close(force: true);
   });

@@ -1,15 +1,32 @@
 final class MatchDetail {
   const MatchDetail({
     required this.matchId,
-    required this.myImageUrl,
-    required this.partnerImageUrl,
+    required this.myPhoto,
+    required this.partnerPhoto,
     required this.partner,
   });
 
   final String matchId;
-  final String myImageUrl;
-  final String partnerImageUrl;
-  final MatchPartner partner;
+  final MatchPhoto myPhoto;
+  final MatchPhoto partnerPhoto;
+  final MatchPartner? partner;
+
+  String get myImageUrl => myPhoto.imageUrl;
+  String get partnerImageUrl => partnerPhoto.imageUrl;
+}
+
+final class MatchPhoto {
+  const MatchPhoto({
+    required this.id,
+    required this.imageUrl,
+    required this.registeredAt,
+    required this.deleted,
+  });
+
+  final String id;
+  final String imageUrl;
+  final DateTime registeredAt;
+  final bool deleted;
 }
 
 final class MatchPartner {

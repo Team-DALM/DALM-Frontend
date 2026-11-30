@@ -77,8 +77,18 @@ final class _FakeMatchRepository implements MatchRepository {
   Future<MatchDetail> getMatchDetail(String matchId) async {
     return MatchDetail(
       matchId: matchId,
-      myImageUrl: '/images/mine.jpg',
-      partnerImageUrl: '/images/partner.jpg',
+      myPhoto: MatchPhoto(
+        id: 'my-photo-1',
+        imageUrl: '/images/mine.jpg',
+        registeredAt: DateTime.utc(2026, 11, 30, 6),
+        deleted: false,
+      ),
+      partnerPhoto: MatchPhoto(
+        id: 'partner-photo-1',
+        imageUrl: '/images/partner.jpg',
+        registeredAt: DateTime.utc(2026, 11, 30, 6),
+        deleted: false,
+      ),
       partner: const MatchPartner(
         id: 'partner-1',
         nickname: '평범한 여행자 41',

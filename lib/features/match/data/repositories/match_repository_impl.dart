@@ -13,13 +13,25 @@ final class MatchRepositoryImpl implements MatchRepository {
 
     return MatchDetail(
       matchId: dto.matchId,
-      myImageUrl: dto.myImageUrl,
-      partnerImageUrl: dto.partnerImageUrl,
-      partner: MatchPartner(
-        id: dto.partner.id,
-        nickname: dto.partner.nickname,
-        profileImageUrl: dto.partner.profileImageUrl,
+      myPhoto: MatchPhoto(
+        id: dto.myPhoto.id,
+        imageUrl: dto.myPhoto.imageUrl,
+        registeredAt: dto.myPhoto.registeredAt,
+        deleted: dto.myPhoto.deleted,
       ),
+      partnerPhoto: MatchPhoto(
+        id: dto.partnerPhoto.id,
+        imageUrl: dto.partnerPhoto.imageUrl,
+        registeredAt: dto.partnerPhoto.registeredAt,
+        deleted: dto.partnerPhoto.deleted,
+      ),
+      partner: dto.partner == null
+          ? null
+          : MatchPartner(
+              id: dto.partner!.id,
+              nickname: dto.partner!.nickname,
+              profileImageUrl: dto.partner!.profileImageUrl,
+            ),
     );
   }
 }
