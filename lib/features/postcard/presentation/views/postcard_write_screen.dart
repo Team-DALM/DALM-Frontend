@@ -52,42 +52,98 @@ class _PostcardWriteScreenState extends State<PostcardWriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final message = _messageController.text.trim();
-
     return Scaffold(
       backgroundColor: DalmColors.primaryAction,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
-          child: Column(
-            children: [
-              _PostcardHeader(onBackPressed: () => Navigator.maybePop(context)),
-              const SizedBox(height: 16),
-              PostcardComposeCard(
-                myImage: widget.myImage,
-                theirImage: widget.theirImage,
-                controller: _messageController,
-                characterCount: _messageController.text.length,
-                maxLength: _maxLength,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _PostcardBackgroundDecoration()),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+              child: Column(
+                children: [
+                  _PostcardHeader(
+                    onBackPressed: () => Navigator.maybePop(context),
+                  ),
+                  const SizedBox(height: 16),
+                  PostcardComposeCard(
+                    myImage: widget.myImage,
+                    theirImage: widget.theirImage,
+                    controller: _messageController,
+                    characterCount: _messageController.text.length,
+                    maxLength: _maxLength,
+                  ),
+                  const SizedBox(height: 24),
+                  DalmButton(
+                    label: '이 엽서 보내기',
+                    onPressed: _send,
+                    fontSize: 12,
+                    variant: DalmButtonVariant.accent,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '엽서는 이 특별한 순간에 단 한 번만 보낼 수 있어요.',
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.caption.copyWith(
+                      fontSize: 9,
+                      color: DalmColors.textDisabled,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 28),
-              DalmButton(
-                label: '이 엽서 보내기',
-                onPressed: message.isEmpty ? null : _send,
-                variant: DalmButtonVariant.accent,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                '엽서는 이 특별한 순간에 단 한 번만 보낼 수 있어요.',
-                textAlign: TextAlign.center,
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
-                  color: DalmColors.textDisabled,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PostcardBackgroundDecoration extends StatelessWidget {
+  const _PostcardBackgroundDecoration();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        children: [
+          Positioned(
+            right: -70,
+            top: -72,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0x08000000),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -80,
+            bottom: 90,
+            child: Transform.rotate(
+              angle: -0.62,
+              child: Container(
+                width: 240,
+                height: 1,
+                color: const Color(0x0FFFFFFF),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -105,
+            bottom: -100,
+            child: Container(
+              width: 230,
+              height: 230,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0x0AFFFFFF)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

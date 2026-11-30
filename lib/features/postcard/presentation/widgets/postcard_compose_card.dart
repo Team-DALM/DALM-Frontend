@@ -21,93 +21,77 @@ class PostcardComposeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: DalmColors.warmBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DalmPhotoPair(
-              leftImage: myImage,
-              rightImage: theirImage,
-              status: DalmPhotoPairStatus.revealed,
-              imageAspectRatio: 4 / 5,
-            ),
-            const SizedBox(height: 9),
-            const Row(
-              children: [
-                Expanded(child: _PhotoCaption('나의 장면')),
-                SizedBox(width: 8),
-                Expanded(child: _PhotoCaption('닮은 시선')),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'TO. THEIR',
-                  style: DalmTypography.caption.copyWith(
-                    fontSize: 9,
-                    letterSpacing: 0.4,
-                    color: DalmColors.secondaryAction,
-                  ),
-                ),
-                const _PostcardStamp(),
-              ],
-            ),
-            TextField(
-              key: const Key('postcardMessageField'),
-              controller: controller,
-              maxLength: maxLength,
-              minLines: 4,
-              maxLines: 4,
-              style: DalmTypography.serifBody.copyWith(
-                color: DalmColors.textInk,
-                height: 1.7,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 600),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: DalmColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DalmPhotoPair(
+                leftImage: myImage,
+                rightImage: theirImage,
+                status: DalmPhotoPairStatus.revealed,
+                imageAspectRatio: 4 / 5,
+                gap: 50,
+                connectorWidth: 50,
               ),
-              decoration: InputDecoration(
-                hintText: '오늘 당신의 장면 덕분에\n제 하루도 조금 다르게 보였어요.',
-                hintStyle: DalmTypography.serifBody.copyWith(
-                  color: DalmColors.textWarm,
-                  height: 1.7,
-                ),
-                counterText: '',
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.only(top: 8),
+              const SizedBox(height: 9),
+              const Row(
+                children: [
+                  Expanded(child: _PhotoCaption('나의 장면')),
+                  SizedBox(width: 50),
+                  Expanded(child: _PhotoCaption('닮은 시선')),
+                ],
               ),
-            ),
-            const _WritingLines(),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '상대에게 건네고 싶은 마음을 적어주세요.',
+              const SizedBox(height: 17),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    'TO. THEIR',
                     style: DalmTypography.caption.copyWith(
                       fontSize: 9,
-                      color: DalmColors.textDisabled,
+                      letterSpacing: 0.4,
+                      color: DalmColors.secondaryAction,
                     ),
                   ),
-                ),
-                Text(
-                  '$characterCount / $maxLength',
-                  style: DalmTypography.caption.copyWith(
-                    fontSize: 9,
-                    color: DalmColors.textSecondary,
+                  const _PostalMarkIcon(),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _LinedMessageField(controller: controller, maxLength: maxLength),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '상대에게 건네고 싶은 마음을 적어주세요.',
+                      style: DalmTypography.caption.copyWith(
+                        fontSize: 10,
+                        color: DalmColors.textDisabled,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            const _PrivacyNotice(),
-          ],
+                  Text(
+                    '$characterCount / $maxLength',
+                    style: DalmTypography.caption.copyWith(
+                      fontSize: 9,
+                      color: DalmColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              const _PrivacyNotice(),
+            ],
+          ),
         ),
       ),
     );
@@ -132,17 +116,57 @@ class _PhotoCaption extends StatelessWidget {
   }
 }
 
+class _LinedMessageField extends StatelessWidget {
+  const _LinedMessageField({required this.controller, required this.maxLength});
+
+  final TextEditingController controller;
+  final int maxLength;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 206,
+      child: Stack(
+        children: [
+          const Positioned.fill(child: _WritingLines()),
+          TextField(
+            key: const Key('postcardMessageField'),
+            controller: controller,
+            maxLength: maxLength,
+            maxLines: 6,
+            style: DalmTypography.serifBody.copyWith(
+              color: DalmColors.textInk,
+              height: 1.85,
+            ),
+            decoration: InputDecoration(
+              counterText: '',
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _WritingLines extends StatelessWidget {
   const _WritingLines();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Stack(
       children: List.generate(
-        3,
-        (_) => const Padding(
-          padding: EdgeInsets.only(bottom: 22),
-          child: Divider(height: 1, color: DalmColors.warmBorder),
+        6,
+        (index) => Positioned(
+          top: 29.0 + (index * 30.0),
+          left: 0,
+          right: 0,
+          child: const Divider(
+            height: 1,
+            thickness: 1,
+            color: DalmColors.warmBorder,
+          ),
         ),
       ),
     );
@@ -199,51 +223,17 @@ class _PrivacyNotice extends StatelessWidget {
   }
 }
 
-class _PostcardStamp extends StatelessWidget {
-  const _PostcardStamp();
+class _PostalMarkIcon extends StatelessWidget {
+  const _PostalMarkIcon();
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 62,
-      height: 34,
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          Positioned(
-            right: 0,
-            child: Column(
-              children: List.generate(
-                3,
-                (_) => Container(
-                  width: 30,
-                  height: 1,
-                  margin: const EdgeInsets.symmetric(vertical: 2),
-                  color: DalmColors.matched,
-                ),
-              ),
-            ),
-          ),
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: DalmColors.matched),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              'DALM\nONE NOTE',
-              textAlign: TextAlign.center,
-              style: DalmTypography.caption.copyWith(
-                fontSize: 5,
-                height: 1.1,
-                color: DalmColors.matched,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return Image.asset(
+      'assets/icons/postal_mark.png',
+      width: 60,
+      height: 30,
+      fit: BoxFit.contain,
+      semanticLabel: 'DALM 우편 소인',
     );
   }
 }
