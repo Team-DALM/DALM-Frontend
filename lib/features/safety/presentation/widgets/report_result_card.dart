@@ -90,11 +90,16 @@ class _ResultRow extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Text(
-          value,
-          style: DalmTypography.caption.copyWith(
-            fontSize: 9,
-            color: DalmColors.textInk,
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: DalmTypography.caption.copyWith(
+              fontSize: 9,
+              color: DalmColors.textInk,
+            ),
           ),
         ),
       ],
