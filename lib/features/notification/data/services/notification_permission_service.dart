@@ -43,7 +43,8 @@ final class FirebaseNotificationPermissionService
         AppNotificationPermissionStatus.authorized,
       AuthorizationStatus.provisional =>
         AppNotificationPermissionStatus.provisional,
-      AuthorizationStatus.denied => AppNotificationPermissionStatus.denied,
+      AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently =>
+        AppNotificationPermissionStatus.denied,
       AuthorizationStatus.notDetermined =>
         AppNotificationPermissionStatus.notDetermined,
     };

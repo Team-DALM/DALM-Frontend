@@ -8,7 +8,12 @@ import '../datasources/device_token_remote_data_source.dart';
 import '../datasources/notification_remote_data_source.dart';
 import '../repositories/device_token_repository_impl.dart';
 import '../repositories/notification_repository_impl.dart';
+import '../services/fcm_messaging_service.dart';
 import '../services/notification_permission_service.dart';
+
+final fcmMessagingServiceProvider = Provider<FcmMessagingService>((ref) {
+  return FirebaseFcmMessagingService(FirebaseMessaging.instance);
+});
 
 final notificationPermissionServiceProvider =
     Provider<NotificationPermissionService>((ref) {
