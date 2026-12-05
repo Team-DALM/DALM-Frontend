@@ -1,32 +1,65 @@
+import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
+import 'package:dalm/features/notification/domain/entities/app_notification.dart';
+import 'package:dalm/features/notification/domain/entities/notification_page.dart';
+import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
 import 'package:dalm/features/notification/presentation/views/notification_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('알림 목록과 읽지 않은 개수를 보여준다', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: NotificationScreen()));
+  testWidgets('조회된 알림 목록과 읽지 않은 개수를 보여준다', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(
+            _FakeNotificationRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: NotificationScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('알림'), findsOneWidget);
-    expect(find.byTooltip('뒤로 가기'), findsOneWidget);
-    expect(find.text('모두 읽음'), findsOneWidget);
-    expect(find.text('읽지 않은 알림'), findsOneWidget);
-    expect(find.text('3개'), findsOneWidget);
-    expect(find.text('새로운 닮은 순간을 발견했어요'), findsOneWidget);
-    expect(find.text('탐색이 종료되었어요'), findsOneWidget);
+    expect(find.text('1개'), findsOneWidget);
+    expect(find.text('새 엽서가 도착했어요'), findsOneWidget);
+    expect(find.text('방금 전'), findsOneWidget);
   });
+}
 
-  testWidgets('안 읽은 알림만 필터링하고 모두 읽을 수 있다', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: NotificationScreen()));
+final class _FakeNotificationRepository implements NotificationRepository {
+  @override
+  Future<NotificationPage> getNotifications({
+    bool unreadOnly = false,
+    int size = 20,
+    String? cursor,
+  }) async {
+    return NotificationPage(
+      items: [
+        AppNotification(
+          id: 'notification-id',
+          type: 'POSTCARD_RECEIVED',
+          title: '새 엽서가 도착했어요',
+          message: '당신의 순간에 따뜻한 답장이 도착했어요.',
+          targetType: 'POSTCARD',
+          targetId: 'postcard-id',
+          isRead: false,
+          createdAt: DateTime.now(),
+        ),
+      ],
+      unreadCount: 1,
+      nextCursor: null,
+      hasNext: false,
+    );
+  }
 
-    await tester.tap(find.text('안 읽은 알림만'));
-    await tester.pump();
+  @override
+  Future<AppNotification> markAsRead(String notificationId) {
+    throw UnimplementedError();
+  }
 
-    expect(find.text('탐색이 종료되었어요'), findsNothing);
-
-    await tester.tap(find.text('모두 읽음'));
-    await tester.pump();
-
-    expect(find.text('0개'), findsOneWidget);
-    expect(find.text('읽지 않은 알림이 없어요.'), findsOneWidget);
-  });
+  @override
+  Future<void> markAllAsRead() {
+    throw UnimplementedError();
+  }
 }

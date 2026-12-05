@@ -1,47 +1,89 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/features/notification/domain/entities/app_notification.dart';
+import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NotificationScreen extends StatefulWidget {
+class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
 
   @override
-  State<NotificationScreen> createState() => _NotificationScreenState();
+  ConsumerState<NotificationScreen> createState() => _NotificationScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
-  // TODO: API 연결 후 ViewModel의 AsyncValue.loading 상태로 교체한다.
-  var _isLoading = false;
-  var _showUnreadOnly = false;
-  var _notifications = _previewNotifications;
+class _NotificationScreenState extends ConsumerState<NotificationScreen> {
+  late final ScrollController _scrollController;
 
-  int get _unreadCount =>
-      _notifications.where((notification) => !notification.isRead).length;
-
-  List<_NotificationPreviewData> get _visibleNotifications {
-    if (!_showUnreadOnly) return _notifications;
-    return _notifications
-        .where((notification) => !notification.isRead)
-        .toList();
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController()..addListener(_onScroll);
   }
 
-  void _readAll() {
-    if (_unreadCount == 0) return;
-    setState(() {
-      _notifications = _notifications
-          .map((notification) => notification.copyWith(isRead: true))
-          .toList();
-    });
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
   }
 
-  void _toggleUnreadOnly() {
-    setState(() => _showUnreadOnly = !_showUnreadOnly);
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 200) return;
+
+    _loadMore();
+  }
+
+  Future<void> _loadMore() async {
+    final succeeded = await ref
+        .read(notificationListViewModelProvider.notifier)
+        .loadMore();
+
+    if (!succeeded && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('알림을 더 불러오지 못했어요.')));
+    }
+  }
+
+  Future<void> _markAsRead(AppNotification notification) async {
+    final succeeded = await ref
+        .read(notificationListViewModelProvider.notifier)
+        .markAsRead(notification.id);
+
+    if (!succeeded && mounted) {
+      _showErrorSnackBar('알림을 읽음 처리하지 못했어요.');
+    }
+
+    // 10단계에서 읽음 여부와 관계없이 target 화면 이동을 연결한다.
+  }
+
+  Future<void> _markAllAsRead() async {
+    final succeeded = await ref
+        .read(notificationListViewModelProvider.notifier)
+        .markAllAsRead();
+
+    if (!succeeded && mounted) {
+      _showErrorSnackBar('모든 알림을 읽음 처리하지 못했어요.');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final visibleNotifications = _visibleNotifications;
+    final notificationState = ref.watch(notificationListViewModelProvider);
+    final data = notificationState.value;
+    final isLoading = notificationState.isLoading && data == null;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
@@ -50,40 +92,144 @@ class _NotificationScreenState extends State<NotificationScreen> {
         showBackButton: true,
         leadingWidth: 44,
         actionLabel: '모두 읽음',
-        onActionPressed: _readAll,
+        onActionPressed: _markAllAsRead,
       ),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
             _NotificationToolbar(
-              isLoading: _isLoading,
-              unreadCount: _unreadCount,
-              showUnreadOnly: _showUnreadOnly,
-              onFilterPressed: _toggleUnreadOnly,
+              isLoading: isLoading,
+              unreadCount: data?.unreadCount ?? 0,
+              showUnreadOnly: data?.unreadOnly ?? false,
+              onFilterPressed: () {
+                ref
+                    .read(notificationListViewModelProvider.notifier)
+                    .toggleUnreadOnly();
+              },
             ),
             Expanded(
-              child: _isLoading
-                  ? const _NotificationSkeletonList()
-                  : visibleNotifications.isEmpty
-                  ? _EmptyNotificationView(unreadOnly: _showUnreadOnly)
-                  : ListView.separated(
-                      padding: EdgeInsets.zero,
-                      itemCount: visibleNotifications.length,
-                      separatorBuilder: (context, index) => const Divider(
-                        height: 1,
-                        thickness: 1,
-                        indent: 38,
-                        endIndent: 20,
-                        color: DalmColors.border,
+              child: notificationState.when(
+                loading: () => const _NotificationSkeletonList(),
+                error: (error, stackTrace) => _NotificationErrorView(
+                  onRetry: () {
+                    ref.invalidate(notificationListViewModelProvider);
+                  },
+                ),
+                data: (state) => state.items.isEmpty
+                    ? _RefreshableEmptyNotificationView(
+                        unreadOnly: state.unreadOnly,
+                        onRefresh: () => ref
+                            .read(notificationListViewModelProvider.notifier)
+                            .refresh(),
+                      )
+                    : _NotificationList(
+                        notifications: state.items,
+                        controller: _scrollController,
+                        isLoadingMore: state.isLoadingMore,
+                        onNotificationPressed: _markAsRead,
+                        onRefresh: () => ref
+                            .read(notificationListViewModelProvider.notifier)
+                            .refresh(),
                       ),
-                      itemBuilder: (context, index) => _NotificationItem(
-                        notification: visibleNotifications[index],
-                      ),
-                    ),
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NotificationList extends StatelessWidget {
+  const _NotificationList({
+    required this.notifications,
+    required this.controller,
+    required this.isLoadingMore,
+    required this.onNotificationPressed,
+    required this.onRefresh,
+  });
+
+  final List<AppNotification> notifications;
+  final ScrollController controller;
+  final bool isLoadingMore;
+  final ValueChanged<AppNotification> onNotificationPressed;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView.separated(
+        controller: controller,
+        padding: EdgeInsets.zero,
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: notifications.length + (isLoadingMore ? 1 : 0),
+        separatorBuilder: (context, index) => const Divider(
+          height: 1,
+          thickness: 1,
+          indent: 38,
+          endIndent: 20,
+          color: DalmColors.border,
+        ),
+        itemBuilder: (context, index) {
+          if (index == notifications.length) {
+            return const _LoadMoreIndicator();
+          }
+
+          final notification = notifications[index];
+          return _NotificationItem(
+            notification: notification,
+            onPressed: () => onNotificationPressed(notification),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LoadMoreIndicator extends StatelessWidget {
+  const _LoadMoreIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 20),
+      child: Center(
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: DalmColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RefreshableEmptyNotificationView extends StatelessWidget {
+  const _RefreshableEmptyNotificationView({
+    required this.unreadOnly,
+    required this.onRefresh,
+  });
+
+  final bool unreadOnly;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _EmptyNotificationView(unreadOnly: unreadOnly),
+          ),
+        ],
       ),
     );
   }
@@ -130,9 +276,10 @@ class _NotificationSkeletonItemState extends State<_NotificationSkeletonItem>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
-    _opacity = Tween<double>(begin: 0.35, end: 0.75).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _opacity = Tween<double>(
+      begin: 0.35,
+      end: 0.75,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -288,9 +435,13 @@ class _UnreadFilterButton extends StatelessWidget {
 }
 
 class _NotificationItem extends StatelessWidget {
-  const _NotificationItem({required this.notification});
+  const _NotificationItem({
+    required this.notification,
+    required this.onPressed,
+  });
 
-  final _NotificationPreviewData notification;
+  final AppNotification notification;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -302,9 +453,7 @@ class _NotificationItem extends StatelessWidget {
         : DalmColors.textWarm;
 
     return InkWell(
-      onTap: () {
-        // TODO: API 연결 후 읽음 처리와 target 화면 이동을 연결한다.
-      },
+      onTap: onPressed,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
         child: Row(
@@ -349,7 +498,7 @@ class _NotificationItem extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          notification.timeLabel,
+                          _formatCreatedAt(notification.createdAt),
                           style: DalmTypography.caption.copyWith(
                             fontSize: 11,
                             color: notification.isRead
@@ -373,6 +522,46 @@ class _NotificationItem extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatCreatedAt(DateTime createdAt) {
+    final difference = DateTime.now().difference(createdAt.toLocal());
+
+    if (difference.isNegative || difference.inMinutes < 1) return '방금 전';
+    if (difference.inHours < 1) return '${difference.inMinutes}분 전';
+    if (difference.inDays < 1) return '${difference.inHours}시간 전';
+    if (difference.inDays == 1) return '어제';
+
+    final local = createdAt.toLocal();
+    return '${local.month}월 ${local.day}일';
+  }
+}
+
+class _NotificationErrorView extends StatelessWidget {
+  const _NotificationErrorView({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '알림을 불러오지 못했어요.',
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],
         ),
       ),
@@ -411,53 +600,3 @@ class _EmptyNotificationView extends StatelessWidget {
     );
   }
 }
-
-final class _NotificationPreviewData {
-  const _NotificationPreviewData({
-    required this.title,
-    required this.message,
-    required this.timeLabel,
-    required this.isRead,
-  });
-
-  final String title;
-  final String message;
-  final String timeLabel;
-  final bool isRead;
-
-  _NotificationPreviewData copyWith({bool? isRead}) {
-    return _NotificationPreviewData(
-      title: title,
-      message: message,
-      timeLabel: timeLabel,
-      isRead: isRead ?? this.isRead,
-    );
-  }
-}
-
-const _previewNotifications = [
-  _NotificationPreviewData(
-    title: '새로운 닮은 순간을 발견했어요',
-    message: '서로 닮은 두 순간이 연결되었어요.',
-    timeLabel: '방금 전',
-    isRead: false,
-  ),
-  _NotificationPreviewData(
-    title: '새 엽서가 도착했어요',
-    message: '당신의 순간에 따뜻한 답장이 도착했어요.',
-    timeLabel: '12분 전',
-    isRead: false,
-  ),
-  _NotificationPreviewData(
-    title: '사진 검증이 완료됐어요',
-    message: '오늘의 사진이 정상적으로 등록되었어요.',
-    timeLabel: '1시간 전',
-    isRead: false,
-  ),
-  _NotificationPreviewData(
-    title: '탐색이 종료되었어요',
-    message: '이번에는 닮은 순간을 찾지 못했어요.',
-    timeLabel: '어제',
-    isRead: true,
-  ),
-];
