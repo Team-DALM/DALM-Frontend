@@ -14,4 +14,5 @@ abstract final class AppRoutes {
   static const photoUpload = '/photo/upload'; // 사진 업로드 화면
   static const photoCrop = '/photo/crop'; // 사진 4:5 맞추기 화면
   static const matching = '/matching'; // 매칭 화면
+  static const notifications = '/notifications'; // 알림 목록 화면
 }
