@@ -13,6 +13,8 @@ void main() {
           items: [_createSearchingDto()],
           hasNext: true,
           nextCursor: 'next-cursor',
+          searchingCount: 23,
+          matchedCount: 4,
         ),
       );
       final repository = MomentRepositoryImpl(dataSource);
@@ -30,6 +32,7 @@ void main() {
       expect(result.items.single.status, MomentStatus.searching);
       expect(result.nextCursor, 'next-cursor');
       expect(result.hasNext, isTrue);
+      expect(result.totalCount, 23);
     });
 
     test('각 Domain 상태를 백엔드 상태 문자열로 변환한다', () async {

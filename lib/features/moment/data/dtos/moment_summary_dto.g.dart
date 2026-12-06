@@ -21,4 +21,5 @@ MomentSummaryDto _$MomentSummaryDtoFromJson(Map<String, dynamic> json) =>
       matchedAt: json['matched_at'] == null
           ? null
           : DateTime.parse(json['matched_at'] as String),
+      postcardPermission: json['postcard_permission'] as String?,
     );

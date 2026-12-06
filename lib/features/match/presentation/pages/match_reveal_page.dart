@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_button.dart';
@@ -84,8 +85,12 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                           .toDouble();
                       final photoWidth = width * 0.65;
                       return DalmOverlappingPhotos(
-                        firstImage: NetworkImage(match.myImageUrl),
-                        secondImage: NetworkImage(match.partnerImageUrl),
+                        firstImage: AuthenticatedNetworkImageProvider(
+                          match.myImageUrl,
+                        ),
+                        secondImage: AuthenticatedNetworkImageProvider(
+                          match.partnerImageUrl,
+                        ),
                         firstLabel: '나의 장면',
                         secondLabel: '낯선 이의 장면',
                         photoWidth: photoWidth,

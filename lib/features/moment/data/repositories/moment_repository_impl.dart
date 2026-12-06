@@ -23,7 +23,7 @@ final class MomentRepositoryImpl implements MomentRepository {
       cursor: cursor,
       size: size,
     );
-    return MomentMapper.toPageEntity(pageDto);
+    return MomentMapper.toPageEntity(pageDto, status: status);
   }
 
   /// 프론트의 상태 enum을 백엔드 쿼리 문자열로 변환한다.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../domain/entities/moment_summary.dart';
@@ -31,6 +32,10 @@ class MomentMatchedCard extends StatelessWidget {
         '받은 엽서를 보관했어요',
         DalmColors.secondaryAction,
       ),
+      MomentPostcardStatus.blocked => (
+        '지금은 엽서를 보낼 수 없어요',
+        DalmColors.textSecondary,
+      ),
       null => ('엽서를 확인해 보세요', DalmColors.secondaryAction),
     };
     return Material(
@@ -49,8 +54,8 @@ class MomentMatchedCard extends StatelessWidget {
                   width: 92,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(7),
-                    child: Image.network(
-                      moment.imageUrl,
+                    child: Image(
+                      image: AuthenticatedNetworkImageProvider(moment.imageUrl),
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const ColoredBox(

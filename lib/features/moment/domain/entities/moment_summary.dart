@@ -4,7 +4,14 @@ import 'moment_status.dart';
 ///
 /// 탐색 중, 매칭 완료, 만료된 순간에서 공통으로 사용한다.
 /// 상태에 따라 일부 값은 null일 수 있다.
-enum MomentPostcardStatus { received, sent, notSent, waiting, receivedRead }
+enum MomentPostcardStatus {
+  received,
+  sent,
+  notSent,
+  waiting,
+  receivedRead,
+  blocked,
+}
 
 final class MomentSummary {
   const MomentSummary({

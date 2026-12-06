@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../config/app_config.dart';
@@ -17,10 +18,16 @@ final class AuthenticatedNetworkImageProvider
 
   @override
   Future<NetworkImage> obtainKey(ImageConfiguration configuration) async {
-    final accessToken = await _tokenStorage.readAccessToken();
+    final resolvedUrl = resolveImageUrl(imageUrl);
+    final canUseToken =
+        dotenv.isInitialized &&
+        Uri.parse(resolvedUrl).origin == Uri.parse(AppConfig.apiBaseUrl).origin;
+    final accessToken = canUseToken
+        ? await _tokenStorage.readAccessToken()
+        : null;
 
     return NetworkImage(
-      resolveImageUrl(imageUrl),
+      resolvedUrl,
       headers: accessToken == null || accessToken.isEmpty
           ? null
           : {'Authorization': 'Bearer $accessToken'},
@@ -36,6 +43,8 @@ final class AuthenticatedNetworkImageProvider
   }
 
   static String resolveImageUrl(String imageUrl) {
-    return Uri.parse(AppConfig.apiBaseUrl).resolve(imageUrl).toString();
+    final uri = Uri.parse(imageUrl);
+    if (uri.hasScheme) return imageUrl;
+    return Uri.parse(AppConfig.apiBaseUrl).resolveUri(uri).toString();
   }
 }

@@ -18,6 +18,7 @@ final class MomentSummaryDto {
     this.remainingDays,
     this.matchId,
     this.matchedAt,
+    this.postcardPermission,
   });
 
   /// 사진 고유 ID
@@ -52,6 +53,7 @@ final class MomentSummaryDto {
   ///
   /// MATCHED 상태에서만 값이 존재한다.
   final DateTime? matchedAt;
+  final String? postcardPermission;
 
   factory MomentSummaryDto.fromJson(Map<String, dynamic> json) {
     return _$MomentSummaryDtoFromJson(json);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
@@ -99,8 +100,12 @@ class _MatchDetailContent extends StatelessWidget {
             child: Column(
               children: [
                 DalmPhotoPair(
-                  leftImage: NetworkImage(detail.myImageUrl),
-                  rightImage: NetworkImage(detail.partnerImageUrl),
+                  leftImage: AuthenticatedNetworkImageProvider(
+                    detail.myImageUrl,
+                  ),
+                  rightImage: AuthenticatedNetworkImageProvider(
+                    detail.partnerImageUrl,
+                  ),
                   status: DalmPhotoPairStatus.revealed,
                   imageAspectRatio: 2 / 3,
                 ),

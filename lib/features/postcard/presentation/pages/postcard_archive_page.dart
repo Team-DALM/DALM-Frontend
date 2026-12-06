@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
@@ -182,7 +183,9 @@ class _PostcardCard extends StatelessWidget {
               SizedBox(
                 width: 62,
                 child: DalmPhotoFrame(
-                  image: NetworkImage(postcard.thumbnailUrl),
+                  image: AuthenticatedNetworkImageProvider(
+                    postcard.thumbnailUrl,
+                  ),
                   excludeFromSemantics: true,
                 ),
               ),

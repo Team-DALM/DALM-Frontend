@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
@@ -83,8 +84,8 @@ class _MomentImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(7),
-      child: Image.network(
-        imageUrl,
+      child: Image(
+        image: AuthenticatedNetworkImageProvider(imageUrl),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
           return const ColoredBox(
