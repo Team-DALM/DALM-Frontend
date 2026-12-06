@@ -48,7 +48,7 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
       appBar: AppBar(
         backgroundColor: DalmColors.primaryAction,
         foregroundColor: DalmColors.textInverse,
-        title: const Text('PARALLEL', style: DalmTypography.title),
+        title: const Text('DALM', style: DalmTypography.title),
       ),
       body: SafeArea(
         top: false,
