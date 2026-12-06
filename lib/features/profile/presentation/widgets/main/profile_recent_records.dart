@@ -11,11 +11,13 @@ class ProfileRecentRecords extends StatelessWidget {
     required this.moments,
     required this.totalCount,
     required this.onRetry,
+    required this.onViewAll,
   });
 
   final AsyncValue<MomentPage> moments;
   final int? totalCount;
   final VoidCallback onRetry;
+  final VoidCallback onViewAll;
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +34,19 @@ class ProfileRecentRecords extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Text(
-              '전체 보기',
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.secondaryAction,
-                fontSize: 9,
+            InkWell(
+              key: const Key('profile-view-all-moments'),
+              onTap: onViewAll,
+              borderRadius: BorderRadius.circular(4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                child: Text(
+                  '전체 보기',
+                  style: DalmTypography.caption.copyWith(
+                    color: DalmColors.secondaryAction,
+                    fontSize: 9,
+                  ),
+                ),
               ),
             ),
           ],
@@ -97,7 +107,7 @@ class ProfileRecentRecords extends StatelessWidget {
                     if (remaining > 0)
                       SizedBox(
                         width: itemWidth,
-                        child: _MoreRecords(count: remaining),
+                        child: _MoreRecords(count: remaining, onTap: onViewAll),
                       ),
                   ],
                 );
@@ -111,38 +121,41 @@ class ProfileRecentRecords extends StatelessWidget {
 }
 
 class _MoreRecords extends StatelessWidget {
-  const _MoreRecords({required this.count});
+  const _MoreRecords({required this.count, required this.onTap});
 
   final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 0.78,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: DalmColors.surfaceMuted,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '+$count',
-              style: DalmTypography.body.copyWith(
-                color: DalmColors.secondaryAction,
-                fontSize: 14,
+    return Material(
+      color: DalmColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(5),
+        child: AspectRatio(
+          aspectRatio: 0.78,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '+$count',
+                style: DalmTypography.body.copyWith(
+                  color: DalmColors.secondaryAction,
+                  fontSize: 14,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '더보기',
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.textSecondary,
-                fontSize: 8,
+              const SizedBox(height: 4),
+              Text(
+                '더보기',
+                style: DalmTypography.caption.copyWith(
+                  color: DalmColors.textSecondary,
+                  fontSize: 8,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

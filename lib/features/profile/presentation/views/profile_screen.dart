@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
@@ -113,6 +114,7 @@ class ProfileScreen extends ConsumerWidget {
                   error: (error, stackTrace) => null,
                 ),
                 onRetry: () => ref.invalidate(currentMonthMomentsProvider),
+                onViewAll: () => context.go(AppRoutes.moments),
               ),
               const SizedBox(height: 28),
               ProfileSettingsTile(
