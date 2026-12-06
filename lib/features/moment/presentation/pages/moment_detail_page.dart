@@ -33,7 +33,7 @@ class MomentDetailPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: 'PARALLEL',
+        title: 'DALM',
         showBackButton: true,
         actionLabel: isExpired ? '탐색 상세' : null,
         onActionPressed: isExpired

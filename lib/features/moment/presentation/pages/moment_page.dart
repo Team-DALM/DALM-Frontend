@@ -31,7 +31,7 @@ class MomentPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: DalmColors.background,
         appBar: DalmAppBar(
-          title: 'PARALLEL',
+          title: 'DALM',
           actionLabel: '나의 기록',
           onActionPressed: onRecordPressed,
         ),

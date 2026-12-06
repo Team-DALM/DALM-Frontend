@@ -18,7 +18,7 @@ Widget _previewFrame(PreferredSizeWidget appBar) {
 Widget dalmAppBarTextActionPreview() {
   return _previewFrame(
     DalmAppBar(
-      title: 'PARALLEL',
+      title: 'DALM',
       actionLabel: '나의 기록',
       onActionPressed: _onPreviewPressed,
     ),

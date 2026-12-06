@@ -19,7 +19,7 @@ class PostcardArchivePage extends StatelessWidget {
     length: 2,
     child: Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(title: 'PARALLEL'),
+      appBar: const DalmAppBar(title: 'DALM'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
