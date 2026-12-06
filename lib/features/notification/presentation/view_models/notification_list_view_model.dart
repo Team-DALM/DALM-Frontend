@@ -79,9 +79,7 @@ final class NotificationListViewModel
           isLoadingMore: false,
         ),
       );
-      ref
-          .read(unreadNotificationCountProvider.notifier)
-          .setCount(page.unreadCount);
+      _updateBadge(page.unreadCount);
       return true;
     } on Object {
       state = AsyncData(current.copyWith(isLoadingMore: false));
@@ -116,9 +114,7 @@ final class NotificationListViewModel
         unreadCount: current.unreadCount > 0 ? current.unreadCount - 1 : 0,
       ),
     );
-    ref
-        .read(unreadNotificationCountProvider.notifier)
-        .setCount(current.unreadCount > 0 ? current.unreadCount - 1 : 0);
+    _updateBadge(current.unreadCount > 0 ? current.unreadCount - 1 : 0);
 
     try {
       final repository = ref.read(notificationRepositoryProvider);
@@ -137,9 +133,7 @@ final class NotificationListViewModel
       return true;
     } on Object {
       state = AsyncData(current);
-      ref
-          .read(unreadNotificationCountProvider.notifier)
-          .setCount(current.unreadCount);
+      _updateBadge(current.unreadCount);
       return false;
     } finally {
       _markingAsReadIds.remove(notificationId);
@@ -158,7 +152,7 @@ final class NotificationListViewModel
         : current.items.map((item) => item.copyWith(isRead: true)).toList();
 
     state = AsyncData(current.copyWith(items: optimisticItems, unreadCount: 0));
-    ref.read(unreadNotificationCountProvider.notifier).setCount(0);
+    _updateBadge(0);
 
     try {
       final repository = ref.read(notificationRepositoryProvider);
@@ -166,9 +160,7 @@ final class NotificationListViewModel
       return true;
     } on Object {
       state = AsyncData(current);
-      ref
-          .read(unreadNotificationCountProvider.notifier)
-          .setCount(current.unreadCount);
+      _updateBadge(current.unreadCount);
       return false;
     } finally {
       _isMarkingAllAsRead = false;
@@ -191,6 +183,12 @@ final class NotificationListViewModel
     return result;
   }
 
+  void _updateBadge(int count) {
+    if (ref.exists(unreadNotificationCountProvider)) {
+      ref.read(unreadNotificationCountProvider.notifier).setCount(count);
+    }
+  }
+
   Future<NotificationListState> _fetchFirstPage({
     required bool unreadOnly,
   }) async {
@@ -199,9 +197,7 @@ final class NotificationListViewModel
       unreadOnly: unreadOnly,
       size: pageSize,
     );
-    ref
-        .read(unreadNotificationCountProvider.notifier)
-        .setCount(page.unreadCount);
+    _updateBadge(page.unreadCount);
 
     return NotificationListState(
       items: page.items,

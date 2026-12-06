@@ -6,6 +6,8 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../notification/presentation/providers/unread_notification_count_provider.dart';
+import '../../../match/presentation/routes/match_routes.dart';
+import '../../../moment/presentation/routes/moment_routes.dart';
 import '../view_models/home_view_model.dart';
 import '../widgets/home_content.dart';
 
@@ -46,10 +48,10 @@ class HomePage extends ConsumerWidget {
             context.push(AppRoutes.photoUpload);
           },
           onMatchTap: (matchId) {
-            // TODO: 매칭 결과 화면 이동
+            context.push(MatchRouteLocations.reveal(matchId));
           },
           onSearchingMomentTap: (photoId) {
-            // TODO: 탐색 중인 사진 상세 화면 이동
+            context.push(MomentRouteLocations.detail(photoId));
           },
         ),
       ),

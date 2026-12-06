@@ -9,47 +9,41 @@ abstract interface class MatchRemoteDataSource {
 }
 
 final class DioMatchRemoteDataSource implements MatchRemoteDataSource {
-  const DioMatchRemoteDataSource(this._dio);
+  DioMatchRemoteDataSource(this._dio);
 
   final Dio _dio;
 
   @override
   Future<MatchDetailDto> getMatchDetail(String matchId) {
     return executeApiCall(() async {
-      final response = await _dio.get<Map<String, dynamic>>('matches/$matchId');
-      final responseBody = response.data;
-
-      if (responseBody == null) {
-        throw DioException(
-          requestOptions: response.requestOptions,
-          response: response,
-          type: DioExceptionType.badResponse,
-          message: '매칭 상세 응답이 비어 있습니다.',
-        );
-      }
-
-      final apiResponse = ApiResponseDto<MatchDetailDto>.fromJson(
-        responseBody,
-        (json) {
-          if (json is! Map) {
-            throw const FormatException('매칭 상세 응답 형식이 올바르지 않습니다.');
-          }
-
-          return MatchDetailDto.fromJson(Map<String, dynamic>.from(json));
-        },
+      final response = await _dio.get<Map<String, dynamic>>(
+        'matches/${Uri.encodeComponent(matchId)}',
       );
-      final detail = apiResponse.data;
-
-      if (detail == null) {
+      final body = response.data;
+      if (body == null) {
         throw DioException(
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '매칭 정보를 불러오지 못했습니다.',
+          message: '서버 응답이 비어 있습니다.',
         );
       }
-
-      return detail;
+      final apiResponse = ApiResponseDto<MatchDetailDto>.fromJson(body, (json) {
+        if (json is! Map) {
+          throw const FormatException('매칭 상세 응답의 data 형식이 올바르지 않습니다.');
+        }
+        return MatchDetailDto.fromJson(Map<String, dynamic>.from(json));
+      });
+      final data = apiResponse.data;
+      if (!apiResponse.isSuccess || data == null) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          type: DioExceptionType.badResponse,
+          message: apiResponse.error?.message ?? '매칭 상세를 불러오지 못했습니다.',
+        );
+      }
+      return data;
     });
   }
 }

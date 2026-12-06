@@ -4,12 +4,21 @@ final class MatchDetailDto {
     required this.myPhoto,
     required this.partnerPhoto,
     required this.partner,
+    this.explanation,
+    this.matchedAt,
+    this.postcardPermission,
   });
 
+  final String? explanation;
+  final DateTime? matchedAt;
+  final String? postcardPermission;
   final String matchId;
   final MatchPhotoDto myPhoto;
   final MatchPhotoDto partnerPhoto;
   final MatchPartnerDto? partner;
+
+  String get myImageUrl => myPhoto.imageUrl;
+  String get partnerImageUrl => partnerPhoto.imageUrl;
 
   factory MatchDetailDto.fromJson(Map<String, dynamic> json) {
     final myPhoto = json['my_photo'];
@@ -22,6 +31,9 @@ final class MatchDetailDto {
 
     return MatchDetailDto(
       matchId: json['id'] as String,
+      explanation: json['explanation'] as String?,
+      matchedAt: DateTime.tryParse(json['matched_at'] as String? ?? ''),
+      postcardPermission: json['postcard_permission'] as String?,
       myPhoto: MatchPhotoDto.fromJson(Map<String, dynamic>.from(myPhoto)),
       partnerPhoto: MatchPhotoDto.fromJson(
         Map<String, dynamic>.from(partnerPhoto),
