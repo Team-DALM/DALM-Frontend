@@ -5,6 +5,7 @@ import 'package:dalm/features/notification/data/services/fcm_messaging_service.d
 import 'package:dalm/features/notification/data/services/notification_permission_service.dart';
 import 'package:dalm/features/notification/domain/entities/device_platform.dart';
 import 'package:dalm/features/notification/domain/repositories/device_token_repository.dart';
+import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
 import 'package:dalm/features/notification/presentation/view_models/fcm_registration_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,8 +17,10 @@ void main() {
       permissionService: _FakeNotificationPermissionService(),
       messagingService: messaging,
       deviceTokenRepository: repository,
+      notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
       onForegroundMessage: () {},
+      onNotificationOpened: (_, _) {},
     );
     addTearDown(controller.dispose);
 
@@ -38,8 +41,10 @@ void main() {
       permissionService: _FakeNotificationPermissionService(),
       messagingService: _FakeFcmMessagingService(),
       deviceTokenRepository: repository,
+      notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: null),
       onForegroundMessage: () {},
+      onNotificationOpened: (_, _) {},
     );
     addTearDown(controller.dispose);
 
@@ -65,6 +70,8 @@ final class _FakeNotificationPermissionService
 final class _FakeFcmMessagingService implements FcmMessagingService {
   final tokenRefreshController = StreamController<String>.broadcast();
   final foregroundMessageController = StreamController<void>.broadcast();
+  final notificationOpenedController =
+      StreamController<FcmNotificationData>.broadcast();
 
   @override
   DevicePlatform? get currentPlatform => DevicePlatform.android;
@@ -76,7 +83,30 @@ final class _FakeFcmMessagingService implements FcmMessagingService {
   Stream<void> get onForegroundMessage => foregroundMessageController.stream;
 
   @override
+  Stream<FcmNotificationData> get onNotificationOpened =>
+      notificationOpenedController.stream;
+
+  @override
+  Future<FcmNotificationData?> getInitialNotification() async => null;
+
+  @override
   Stream<String> get onTokenRefresh => tokenRefreshController.stream;
+}
+
+final class _FakeNotificationRepository implements NotificationRepository {
+  @override
+  Future<Never> getNotifications({
+    bool unreadOnly = false,
+    int size = 20,
+    String? cursor,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Never> markAsRead(String notificationId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> markAllAsRead() => throw UnimplementedError();
 }
 
 final class _FakeDeviceTokenRepository implements DeviceTokenRepository {

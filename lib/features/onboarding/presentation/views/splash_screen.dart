@@ -52,7 +52,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       try {
         // Refresh Token으로 새 로그인 토큰 발급
         await ref.read(tokenRefresherProvider).refreshTokens();
-        unawaited(ref.read(startFcmRegistrationProvider)());
+        await ref.read(startFcmRegistrationProvider)();
+        final notificationLocation = ref
+            .read(pendingNotificationLocationProvider.notifier)
+            .take();
+        if (notificationLocation != null) return notificationLocation;
         return AppRoutes.home;
       } on DioException catch (error) {
         final statusCode = error.response?.statusCode;

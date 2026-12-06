@@ -2,9 +2,11 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
+import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -56,11 +58,15 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         .read(notificationListViewModelProvider.notifier)
         .markAsRead(notification.id);
 
-    if (!succeeded && mounted) {
+    if (!mounted) return;
+
+    if (!succeeded) {
       _showErrorSnackBar('알림을 읽음 처리하지 못했어요.');
+      return;
     }
 
-    // 10단계에서 읽음 여부와 관계없이 target 화면 이동을 연결한다.
+    final location = notificationTargetLocation(notification);
+    if (location != null) context.push(location);
   }
 
   Future<void> _markAllAsRead() async {
