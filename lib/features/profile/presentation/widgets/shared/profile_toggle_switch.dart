@@ -10,7 +10,7 @@ class ProfileToggleSwitch extends StatelessWidget {
   });
 
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class ProfileToggleSwitch extends StatelessWidget {
       toggled: value,
       button: true,
       child: GestureDetector(
-        onTap: () => onChanged(!value),
+        onTap: onChanged == null ? null : () => onChanged!(!value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           width: 40,

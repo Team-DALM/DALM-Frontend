@@ -29,6 +29,25 @@ final class MomentManagementRepositoryImpl
   }
 
   @override
+  Future<SearchNotificationSettings> setNotificationSetting(
+    NotificationSetting setting,
+    bool enabled,
+  ) async {
+    final field = switch (setting) {
+      NotificationSetting.dailyRecord => 'validation_enabled',
+      NotificationSetting.match => 'match_enabled',
+      NotificationSetting.postcard => 'postcard_enabled',
+      NotificationSetting.searchExpired => 'search_expired_enabled',
+    };
+    final data = await _requestData(
+      'notification-settings',
+      method: 'PATCH',
+      body: {field: enabled},
+    );
+    return _settings(data);
+  }
+
+  @override
   Future<void> deletePhoto(String photoId) {
     return executeApiCall(() async {
       await _dio.delete<void>(
@@ -46,8 +65,11 @@ final class MomentManagementRepositoryImpl
 
   SearchNotificationSettings _settings(Map<String, dynamic> data) {
     return SearchNotificationSettings(
+      validationEnabled: data['validation_enabled'] as bool,
       matchEnabled: data['match_enabled'] as bool,
+      postcardEnabled: data['postcard_enabled'] as bool,
       searchExpiredEnabled: data['search_expired_enabled'] as bool,
+      systemEnabled: data['system_enabled'] as bool,
     );
   }
 

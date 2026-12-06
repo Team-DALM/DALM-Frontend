@@ -197,6 +197,12 @@ final class _ManagementRepository implements MomentManagementRepository {
   }
 
   @override
+  Future<SearchNotificationSettings> setNotificationSetting(
+    NotificationSetting setting,
+    bool enabled,
+  ) async => throw UnimplementedError();
+
+  @override
   Future<void> deletePhoto(String photoId) async {
     deleteCalls++;
     if (deleteError) throw Exception('삭제 실패');

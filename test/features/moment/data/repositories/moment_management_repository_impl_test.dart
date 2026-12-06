@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/moment/data/repositories/moment_management_repository_impl.dart';
+import 'package:dalm/features/moment/domain/entities/moment_management.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,22 @@ void main() {
     expect(result.matchEnabled, isTrue);
     expect(result.searchExpiredEnabled, isFalse);
     expect(result.isMixed, isTrue);
+  });
+
+  test('개별 알림 설정 필드만 변경한다', () async {
+    final adapter = _Adapter({
+      'data': {..._settings(true), 'postcard_enabled': false},
+      'error': null,
+    });
+    final dio = _dio(adapter);
+    addTearDown(dio.close);
+
+    final result = await MomentManagementRepositoryImpl(dio)
+        .setNotificationSetting(NotificationSetting.postcard, false);
+
+    expect(adapter.request?.method, 'PATCH');
+    expect(adapter.request?.data, {'postcard_enabled': false});
+    expect(result.postcardEnabled, isFalse);
   });
 
   test('사진 삭제는 DELETE 요청과 204 성공 응답을 사용한다', () async {
