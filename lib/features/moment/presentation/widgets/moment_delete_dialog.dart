@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_button.dart';
@@ -62,7 +63,9 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
                 child: SizedBox(
                   width: 76,
                   child: DalmPhotoFrame(
-                    image: NetworkImage(widget.moment.imageUrl),
+                    image: AuthenticatedNetworkImageProvider(
+                      widget.moment.imageUrl,
+                    ),
                     semanticLabel: '삭제할 사진',
                   ),
                 ),

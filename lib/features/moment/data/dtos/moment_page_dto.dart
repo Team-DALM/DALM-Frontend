@@ -14,6 +14,9 @@ final class MomentPageDto {
     required this.items,
     required this.hasNext,
     this.nextCursor,
+    this.searchingCount,
+    this.matchedCount,
+    this.expiredCount,
   });
 
   /// 현재 페이지에서 조회한 순간 목록
@@ -21,6 +24,9 @@ final class MomentPageDto {
 
   /// 다음 페이지 존재 여부
   final bool hasNext;
+  final int? searchingCount;
+  final int? matchedCount;
+  final int? expiredCount;
 
   /// 다음 페이지 요청에 사용할 커서
   ///

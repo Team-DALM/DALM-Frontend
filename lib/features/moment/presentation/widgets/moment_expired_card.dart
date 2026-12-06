@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../domain/entities/moment_status.dart';
@@ -33,8 +34,10 @@ class MomentExpiredCard extends StatelessWidget {
                     width: 92,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(7),
-                      child: Image.network(
-                        moment.imageUrl,
+                      child: Image(
+                        image: AuthenticatedNetworkImageProvider(
+                          moment.imageUrl,
+                        ),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return const ColoredBox(

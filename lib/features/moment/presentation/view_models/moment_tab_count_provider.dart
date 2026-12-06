@@ -4,7 +4,7 @@ import '../../data/providers/moment_data_providers.dart';
 import '../../domain/entities/moment_status.dart';
 import 'moment_list_view_model.dart';
 
-/// 현재 로드된 목록을 재사용하고, 남은 페이지만 조회해 전체 개수를 계산한다.
+/// 서버 집계를 우선 표시하고, 집계가 없는 응답은 목록에서 계산한다.
 final momentTabCountProvider = FutureProvider.autoDispose
     .family<int?, MomentStatus>((ref, status) async {
       final repository = ref.watch(momentRepositoryProvider);
@@ -13,11 +13,13 @@ final momentTabCountProvider = FutureProvider.autoDispose
           final value = state.asData?.value;
           return (
             items: value?.items,
+            totalCount: value?.totalCount,
             hasNext: value?.hasNext,
             cursor: value?.nextCursor,
           );
         }),
       );
+      if (list.totalCount case final totalCount?) return totalCount;
       final items = list.items;
       if (items == null) return null;
 

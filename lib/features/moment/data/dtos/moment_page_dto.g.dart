@@ -13,4 +13,7 @@ MomentPageDto _$MomentPageDtoFromJson(Map<String, dynamic> json) =>
           .toList(),
       hasNext: json['has_next'] as bool,
       nextCursor: json['next_cursor'] as String?,
+      searchingCount: (json['searching_count'] as num?)?.toInt(),
+      matchedCount: (json['matched_count'] as num?)?.toInt(),
+      expiredCount: (json['expired_count'] as num?)?.toInt(),
     );

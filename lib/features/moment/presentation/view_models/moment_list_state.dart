@@ -11,6 +11,7 @@ final class MomentListState {
     required this.hasNext,
     required this.isLoadingMore,
     this.nextCursor,
+    this.totalCount,
   });
 
   /// 현재까지 불러온 전체 순간 목록
@@ -21,6 +22,7 @@ final class MomentListState {
 
   /// 다음 페이지 요청에 사용할 커서
   final String? nextCursor;
+  final int? totalCount;
 
   /// 다음 페이지를 불러오는 중인지 여부
   final bool isLoadingMore;
@@ -31,6 +33,7 @@ final class MomentListState {
       items: List.unmodifiable(page.items),
       hasNext: page.hasNext,
       nextCursor: page.nextCursor,
+      totalCount: page.totalCount,
       isLoadingMore: false,
     );
   }
@@ -41,6 +44,7 @@ final class MomentListState {
       items: items,
       hasNext: hasNext,
       nextCursor: nextCursor,
+      totalCount: totalCount,
       isLoadingMore: true,
     );
   }
@@ -55,6 +59,7 @@ final class MomentListState {
       ),
       hasNext: page.hasNext,
       nextCursor: page.nextCursor,
+      totalCount: page.totalCount,
       isLoadingMore: false,
     );
   }
@@ -65,6 +70,7 @@ final class MomentListState {
       items: items,
       hasNext: hasNext,
       nextCursor: nextCursor,
+      totalCount: totalCount,
       isLoadingMore: false,
     );
   }

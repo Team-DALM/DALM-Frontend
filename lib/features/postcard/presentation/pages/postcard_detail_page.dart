@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
@@ -162,8 +163,8 @@ class _PostcardPhotos extends ConsumerWidget {
         : ref.watch(matchDetailViewModelProvider(id)).asData?.value;
     if (match != null) {
       return DalmPhotoPair(
-        leftImage: NetworkImage(match.myImageUrl),
-        rightImage: NetworkImage(match.partnerImageUrl),
+        leftImage: AuthenticatedNetworkImageProvider(match.myImageUrl),
+        rightImage: AuthenticatedNetworkImageProvider(match.partnerImageUrl),
         status: DalmPhotoPairStatus.revealed,
         imageAspectRatio: 2 / 3,
       );
@@ -172,7 +173,7 @@ class _PostcardPhotos extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 240),
         child: DalmPhotoFrame(
-          image: NetworkImage(postcard.thumbnailUrl),
+          image: AuthenticatedNetworkImageProvider(postcard.thumbnailUrl),
           semanticLabel: '엽서에 연결된 사진',
         ),
       ),

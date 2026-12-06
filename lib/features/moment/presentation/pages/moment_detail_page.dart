@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
@@ -153,7 +154,7 @@ class _MomentDetailContent extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: DalmPhotoFrame(
-              image: NetworkImage(moment.imageUrl),
+              image: AuthenticatedNetworkImageProvider(moment.imageUrl),
               semanticLabel: moment.aiTitle ?? '내가 남긴 사진',
               overlay: MomentPhotoDateBadge(date: moment.registeredAt),
             ),

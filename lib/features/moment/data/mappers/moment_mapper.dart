@@ -9,11 +9,17 @@ final class MomentMapper {
   const MomentMapper._();
 
   /// 목록 API 응답 DTO를 페이지 Entity로 변환한다.
-  static MomentPage toPageEntity(MomentPageDto dto) {
+  static MomentPage toPageEntity(MomentPageDto dto, {MomentStatus? status}) {
     return MomentPage(
       items: List.unmodifiable(dto.items.map(toSummaryEntity)),
       hasNext: dto.hasNext,
       nextCursor: dto.nextCursor,
+      totalCount: switch (status) {
+        MomentStatus.searching => dto.searchingCount,
+        MomentStatus.matched => dto.matchedCount,
+        MomentStatus.expired => dto.expiredCount,
+        _ => null,
+      },
     );
   }
 
@@ -33,6 +39,13 @@ final class MomentMapper {
       remainingDays: dto.remainingDays,
       matchId: dto.matchId,
       matchedAt: dto.matchedAt,
+      postcardStatus: switch (dto.postcardPermission) {
+        'CAN_SEND' => MomentPostcardStatus.notSent,
+        'WAITING_FOR_FIRST' ||
+        'WAITING_FOR_REPLY' => MomentPostcardStatus.waiting,
+        'BLOCKED' => MomentPostcardStatus.blocked,
+        _ => null,
+      },
     );
   }
 

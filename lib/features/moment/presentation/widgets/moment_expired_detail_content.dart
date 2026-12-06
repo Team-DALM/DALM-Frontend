@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_photo_frame.dart';
@@ -36,7 +37,7 @@ class MomentExpiredDetailContent extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: DalmPhotoFrame(
-              image: NetworkImage(moment.imageUrl),
+              image: AuthenticatedNetworkImageProvider(moment.imageUrl),
               semanticLabel: moment.aiTitle ?? '내가 남긴 사진',
               overlay: MomentPhotoDateBadge(
                 date: moment.registeredAt,
