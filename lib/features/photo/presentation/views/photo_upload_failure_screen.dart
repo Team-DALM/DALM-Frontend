@@ -3,8 +3,10 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
+import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_upload_failure_image.dart';
 import 'package:flutter/material.dart';
@@ -15,10 +17,12 @@ class PhotoUploadFailureScreen extends ConsumerStatefulWidget {
   const PhotoUploadFailureScreen({
     super.key,
     required this.imagePath,
+    this.initialFailure = PhotoUploadFailure.unknown,
     this.deleteImageOnDispose = true,
   });
 
   final String imagePath;
+  final PhotoUploadFailure initialFailure;
   final bool deleteImageOnDispose;
 
   @override
@@ -28,6 +32,7 @@ class PhotoUploadFailureScreen extends ConsumerStatefulWidget {
 
 class _PhotoUploadFailureScreenState
     extends ConsumerState<PhotoUploadFailureScreen> {
+  late PhotoUploadFailure _failure = widget.initialFailure;
   bool _isRetrying = false;
   bool _transferredImage = false;
 
@@ -43,6 +48,11 @@ class _PhotoUploadFailureScreenState
     await PhotoTemporaryFileManager.deleteOwnedFile(widget.imagePath);
   }
 
+  void _goHome() {
+    ref.invalidate(homeViewModelProvider);
+    context.go(AppRoutes.home);
+  }
+
   Future<void> _retry() async {
     if (_isRetrying) return;
     setState(() => _isRetrying = true);
@@ -56,18 +66,21 @@ class _PhotoUploadFailureScreenState
 
       // 등록에 성공하면 새 photoId로 분석 상태 확인을 시작한다.
       _transferredImage = true;
+      ref.invalidate(homeViewModelProvider);
       PhotoFlowCoordinator.openAnalysis(
         context,
         imagePath: widget.imagePath,
         uploadResult: result,
       );
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('업로드에 다시 실패했어요. 잠시 후 시도해 주세요.')),
-        );
+      final failure = PhotoUploadFailure.fromError(error);
+      if (failure.message == _failure.message) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('업로드에 다시 실패했어요.')));
+      }
+      _failure = failure;
     } finally {
       if (mounted) setState(() => _isRetrying = false);
     }
@@ -75,6 +88,16 @@ class _PhotoUploadFailureScreenState
 
   @override
   Widget build(BuildContext context) {
+    final recovery = _failure.recovery;
+    final onRecover = switch (recovery) {
+      PhotoUploadRecovery.retry => _retry,
+      PhotoUploadRecovery.choosePhoto => () => context.go(
+        AppRoutes.photoUpload,
+      ),
+      PhotoUploadRecovery.home => _goHome,
+      PhotoUploadRecovery.login => () => context.go(AppRoutes.login),
+    };
+
     return PopScope(
       canPop: !_isRetrying,
       child: Scaffold(
@@ -111,7 +134,7 @@ class _PhotoUploadFailureScreenState
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        '연결이 불안정해 업로드가 멈췄어요.\n선택한 사진은 기기에 안전하게 남아 있어요.',
+                        _failure.message,
                         textAlign: TextAlign.center,
                         style: DalmTypography.caption.copyWith(
                           fontSize: 10,
@@ -122,24 +145,24 @@ class _PhotoUploadFailureScreenState
                       PhotoUploadFailureImage(imagePath: widget.imagePath),
                       const SizedBox(height: 28),
                       DalmButton(
-                        label: '다시 시도하기',
-                        onPressed: _retry,
+                        label: recovery.label,
+                        onPressed: onRecover,
                         isLoading: _isRetrying,
                         fontSize: 12,
                       ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: _isRetrying
-                            ? null
-                            : () => context.go(AppRoutes.home),
-                        child: Text(
-                          '나중에',
-                          style: DalmTypography.caption.copyWith(
-                            fontSize: 11,
-                            color: DalmColors.textSecondary,
+                      if (recovery != PhotoUploadRecovery.home) ...[
+                        const SizedBox(height: 12),
+                        TextButton(
+                          onPressed: _isRetrying ? null : _goHome,
+                          child: Text(
+                            '나중에',
+                            style: DalmTypography.caption.copyWith(
+                              fontSize: 11,
+                              color: DalmColors.textSecondary,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
