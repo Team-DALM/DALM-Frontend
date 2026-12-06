@@ -9,14 +9,12 @@ class PostcardComposeCard extends StatelessWidget {
     required this.myImage,
     required this.theirImage,
     required this.controller,
-    required this.characterCount,
     this.maxLength = 120,
   });
 
   final ImageProvider myImage;
   final ImageProvider theirImage;
   final TextEditingController controller;
-  final int characterCount;
   final int maxLength;
 
   @override
@@ -87,11 +85,14 @@ class PostcardComposeCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        '$characterCount / $maxLength',
-                        style: DalmTypography.caption.copyWith(
-                          fontSize: 9,
-                          color: DalmColors.textSecondary,
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: controller,
+                        builder: (context, value, _) => Text(
+                          '${value.text.length} / $maxLength',
+                          style: DalmTypography.caption.copyWith(
+                            fontSize: 9,
+                            color: DalmColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -186,6 +187,7 @@ class _LinedMessageField extends StatelessWidget {
             controller: controller,
             maxLength: maxLength,
             maxLines: 6,
+            textInputAction: TextInputAction.done,
             style: DalmTypography.serifBody.copyWith(
               color: DalmColors.textInk,
               height: 1.85,

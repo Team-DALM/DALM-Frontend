@@ -27,11 +27,23 @@ class PhotoAnalysisScreen extends ConsumerStatefulWidget {
       _PhotoAnalysisScreenState();
 }
 
-class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
+class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
+    with SingleTickerProviderStateMixin {
+  late final _analysisAnimation = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 5),
+  )..addStatusListener(_onAnimationStatus);
   bool _transferredImage = false;
 
   @override
+  void initState() {
+    super.initState();
+    _analysisAnimation.forward();
+  }
+
+  @override
   void dispose() {
+    _analysisAnimation.dispose();
     if (widget.deleteImageOnDispose && !_transferredImage) {
       _deleteTemporaryImage();
     }
@@ -42,46 +54,48 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
     await PhotoTemporaryFileManager.deleteOwnedFile(widget.imagePath);
   }
 
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+
+    _openResultIfReady(
+      ref.read(photoAnalysisProgressProvider(widget.photoId)).asData?.value,
+    );
+  }
+
+  void _openResultIfReady(PhotoAnalysisProgress? progress) {
+    if (!_analysisAnimation.isCompleted ||
+        progress == null ||
+        !progress.isComplete ||
+        _transferredImage) {
+      return;
+    }
+
+    _transferredImage = PhotoFlowCoordinator.openAnalysisResult(
+      context,
+      progress: progress,
+      imagePath: widget.imagePath,
+      photoId: widget.photoId,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    ref.listen(photoAnalysisProgressProvider(widget.photoId), (previous, next) {
-      final progress = next.value;
-      if (progress == null || progress.progress < 1 || _transferredImage) {
-        return;
-      }
+    final provider = photoAnalysisProgressProvider(widget.photoId);
+    ref.listen(provider, (_, next) => _openResultIfReady(next.asData?.value));
 
-      _transferredImage = PhotoFlowCoordinator.openAnalysisResult(
-        context,
-        progress: progress,
-        imagePath: widget.imagePath,
-        photoId: widget.photoId,
-      );
-    });
-
-    final analysisState = ref.watch(
-      photoAnalysisProgressProvider(widget.photoId),
-    );
-    if (analysisState.hasError) {
+    if (ref.watch(provider).hasError) {
       return _PhotoAnalysisErrorView(
-        onRetry: () =>
-            ref.invalidate(photoAnalysisProgressProvider(widget.photoId)),
+        onRetry: () {
+          _analysisAnimation.forward(from: 0);
+          ref.invalidate(provider);
+        },
       );
     }
-    final analysis = switch (analysisState) {
-      AsyncData(:final value) => value,
-      _ => const PhotoAnalysisProgress(
-        status: PhotoAnalysisStatus.validating,
-        progress: 0,
-        activeStep: 0,
-      ),
-    };
-    final isRejected = analysis.status == PhotoAnalysisStatus.rejected;
-    final isCompleted = analysis.isComplete;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: isCompleted ? '사진 확인 완료' : '장면을 읽는 중',
+        title: '장면을 읽는 중',
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -110,11 +124,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
                       ),
                       const SizedBox(height: 30),
                       Text(
-                        isRejected
-                            ? '사진을 충분히 읽지 못했어요.'
-                            : isCompleted
-                            ? '오늘의 장면을 모두 읽었어요.'
-                            : '사진 속 빛과 구도를 읽고 있어요.',
+                        '사진 속 빛과 구도를 읽고 있어요.',
                         textAlign: TextAlign.center,
                         style: DalmTypography.serifHeadline.copyWith(
                           fontSize: 18,
@@ -123,11 +133,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
                       ),
                       const SizedBox(height: 9),
                       Text(
-                        isRejected
-                            ? '다른 사진으로 다시 시도해 주세요.'
-                            : isCompleted
-                            ? '닮은 순간을 찾을 준비가 됐어요.'
-                            : '잠시만 기다리면 오늘의 탐색이 시작돼요.',
+                        '잠시만 기다리면 오늘의 탐색이 시작돼요.',
                         textAlign: TextAlign.center,
                         style: DalmTypography.caption.copyWith(
                           fontSize: 10,
@@ -135,7 +141,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen> {
                         ),
                       ),
                       const SizedBox(height: 38),
-                      PhotoAnalysisSteps(activeStep: analysis.activeStep),
+                      PhotoAnalysisSteps(progress: _analysisAnimation),
                       const Spacer(),
                       Padding(
                         padding: const EdgeInsets.only(top: 60, bottom: 18),

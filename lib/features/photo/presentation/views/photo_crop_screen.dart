@@ -176,8 +176,7 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
           child: Column(
             children: [
               _CropHeader(
-                isExporting: _isExporting,
-                canProceed: _isImageReady,
+                canProceed: !_isExporting && _isImageReady,
                 onBack: _isExporting
                     ? null
                     : () => Navigator.of(context).maybePop(),
@@ -212,14 +211,21 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
                               cropWidth: cropWidth,
                               onImageReadyChanged: _setImageReady,
                             ),
-                            Text(
-                              '손가락으로 확대하고 움직여 장면을 맞춰주세요.',
-                              style: DalmTypography.caption.copyWith(
-                                fontSize: 10,
-                                color: DalmColors.photoEditorTextSecondary,
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Center(
+                                child: _isExporting
+                                    ? const _RegistrationProgress()
+                                    : Text(
+                                        '손가락으로 확대하고 움직여 장면을 맞춰주세요.',
+                                        style: DalmTypography.caption.copyWith(
+                                          fontSize: 10,
+                                          color: DalmColors
+                                              .photoEditorTextSecondary,
+                                        ),
+                                      ),
                               ),
                             ),
-                            const SizedBox(height: 37),
                             SizedBox(
                               width: (cropAreaWidth - 44).clamp(0.0, 346.0),
                               child: Divider(
@@ -255,16 +261,48 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
   }
 }
 
+class _RegistrationProgress extends StatelessWidget {
+  const _RegistrationProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 30),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 330),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '사진을 등록하고 있어요.',
+              style: DalmTypography.caption.copyWith(
+                fontSize: 10,
+                color: DalmColors.photoEditorTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(
+              color: DalmColors.emotionalAccent,
+              backgroundColor: DalmColors.photoEditorDivider,
+              minHeight: 3,
+              borderRadius: BorderRadius.all(Radius.circular(2)),
+              semanticsLabel: '사진 등록 진행 중',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// 사진 크롭 화면의 뒤로 가기와 완료 헤더
 class _CropHeader extends StatelessWidget {
   const _CropHeader({
-    required this.isExporting,
     required this.canProceed,
     required this.onBack,
     required this.onNext,
   });
 
-  final bool isExporting;
   final bool canProceed;
   final VoidCallback? onBack;
   final VoidCallback onNext;
@@ -295,22 +333,16 @@ class _CropHeader extends StatelessWidget {
             ),
             const Spacer(),
             TextButton(
-              onPressed: isExporting || !canProceed ? null : onNext,
-              child: isExporting
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: DalmColors.emotionalAccent,
-                      ),
-                    )
-                  : Text(
-                      '다음',
-                      style: DalmTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: DalmColors.emotionalAccent,
-                      ),
-                    ),
+              onPressed: canProceed ? onNext : null,
+              child: Text(
+                '다음',
+                style: DalmTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: canProceed
+                      ? DalmColors.emotionalAccent
+                      : DalmColors.photoEditorTextSecondary,
+                ),
+              ),
             ),
           ],
         ),
