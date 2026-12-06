@@ -18,4 +18,5 @@ abstract final class AppRoutes {
   static const photoUploadFailure = '/photo/upload/failure'; // 사진 업로드 실패 화면
   static const photoRejected = '/photo/rejected'; // 사진 AI 검증 실패 화면
   static const matching = '/matching'; // 매칭 화면
+  static const notifications = '/notifications'; // 알림 목록 화면
 }

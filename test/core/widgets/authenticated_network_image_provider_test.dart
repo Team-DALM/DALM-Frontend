@@ -23,6 +23,15 @@ void main() {
     expect(key.headers, {'Authorization': 'Bearer access-token'});
   });
 
+  test('같은 API 서버의 절대 이미지 URL에는 토큰을 추가한다', () async {
+    final provider = AuthenticatedNetworkImageProvider(
+      'https://api.example.com/v1/photos/photo-1/image',
+      tokenStorage: _MemoryTokenStorage('access-token'),
+    );
+    final key = await provider.obtainKey(ImageConfiguration.empty);
+    expect(key.headers, {'Authorization': 'Bearer access-token'});
+  });
+
   test('이미 완전한 이미지 URL이면 주소를 변경하지 않는다', () async {
     final provider = AuthenticatedNetworkImageProvider(
       'https://cdn.example.com/photo.jpg',
@@ -32,6 +41,7 @@ void main() {
     final key = await provider.obtainKey(ImageConfiguration.empty);
 
     expect(key.url, 'https://cdn.example.com/photo.jpg');
+    expect(key.headers, isNull);
   });
 }
 

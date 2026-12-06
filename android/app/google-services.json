@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "661113863033",
+    "project_id": "dalm-8c65b",
+    "storage_bucket": "dalm-8c65b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:661113863033:android:43b0f057fa40ba0381cda8",
+        "android_client_info": {
+          "package_name": "com.goodshot.dalm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAK8DSISMcUFiEbxqf0nYjGyT8i3jm8V_A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

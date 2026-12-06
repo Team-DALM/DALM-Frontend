@@ -96,6 +96,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('다시 시도하기'));
     await tester.tap(find.text('다시 시도하기'));
     await tester.pumpAndSettle();
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="780" viewBox="0 0 375 780">
+  <title>업로드 실패 — 세로 버튼 배치 제안</title>
+  <desc>다시 시도하기는 전체 너비 기본 버튼으로, 나중에는 아래 중앙의 텍스트 버튼으로 배치합니다.</desc>
+  <rect width="375" height="780" fill="#F5F1E8"/>
+  <g font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif">
+    <path d="M32 44l-7 7 7 7" fill="none" stroke="#30333B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="56" fill="#30333B" font-size="13" font-weight="650">업로드하지 못했어요</text>
+    <path d="M24 75h327" stroke="#DED8CD"/>
+    <circle cx="187.5" cy="150" r="31" fill="#FFFCF7"/>
+    <path d="M187.5 134v23" stroke="#E98B72" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="187.5" cy="166" r="1.3" fill="#E98B72"/>
+    <text x="187.5" y="218" text-anchor="middle" fill="#30333B" font-family="Noto Serif KR, Batang, serif" font-size="23">사진을 남기지 못했어요.</text>
+    <text x="187.5" y="245" text-anchor="middle" fill="#858078" font-size="11">연결이 불안정해 업로드가 멈췄어요.</text>
+    <text x="187.5" y="262" text-anchor="middle" fill="#858078" font-size="11">선택한 사진은 기기에 안전하게 남아 있어요.</text>
+    <rect x="62" y="298" width="251" height="298" rx="8" fill="#E3DDD2"/>
+    <g fill="none" stroke="#B6AD9F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="170" y="428" width="35" height="28" rx="4"/>
+      <circle cx="181" cy="437" r="3"/>
+      <path d="M172 452l10-10 7 7 6-5 8 8"/>
+    </g>
+    <text x="187.5" y="478" text-anchor="middle" fill="#9B9285" font-size="11">사진 미리보기</text>
+    <g id="primary-action">
+      <rect x="24" y="620" width="327" height="52" rx="8" fill="#161920"/>
+      <text x="187.5" y="651" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="650">다시 시도하기</text>
+    </g>
+    <g id="secondary-action">
+      <rect x="24" y="680" width="327" height="44" rx="8" fill="#F5F1E8"/>
+      <text x="187.5" y="707" text-anchor="middle" fill="#77736C" font-size="13" font-weight="500">나중에</text>
+    </g>
+  </g>
+</svg>
