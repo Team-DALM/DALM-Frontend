@@ -256,10 +256,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
             const SizedBox(height: 14),
             loginProviderState.when(
               data: (provider) => ProfileLoginCard(provider: provider),
-              loading: () => const SizedBox(
-                height: 70,
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
+              loading: () => const ProfileLoginCardSkeleton(),
               error: (error, stackTrace) => TextButton(
                 onPressed: () => ref.invalidate(profileLoginProviderProvider),
                 child: const Text('로그인 정보를 불러오지 못했어요. 다시 시도'),

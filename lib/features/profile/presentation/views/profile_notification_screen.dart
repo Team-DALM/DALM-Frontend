@@ -52,7 +52,7 @@ class _ProfileNotificationScreenState
         ),
       ),
       body: settings.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ProfileNotificationSettingsSkeleton(),
         error: (_, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(searchNotificationSettingsProvider),
