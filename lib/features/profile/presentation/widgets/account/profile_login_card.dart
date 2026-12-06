@@ -1,9 +1,12 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/features/profile/domain/entities/profile_login_provider.dart';
 import 'package:flutter/material.dart';
 
 class ProfileLoginCard extends StatelessWidget {
-  const ProfileLoginCard({super.key});
+  const ProfileLoginCard({super.key, required this.provider});
+
+  final ProfileLoginProvider provider;
 
   @override
   Widget build(BuildContext context) {
@@ -16,27 +19,16 @@ class ProfileLoginCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: const BoxDecoration(
-                color: DalmColors.kakao,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Image.asset(
-                'assets/icons/login_kakao.png',
-                width: 21,
-                height: 21,
-              ),
-            ),
+            _ProviderIcon(provider),
             const SizedBox(width: 15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '카카오 계정',
+                    provider == ProfileLoginProvider.apple
+                        ? 'Apple 계정'
+                        : '카카오 계정',
                     style: DalmTypography.bodyBold.copyWith(
                       color: DalmColors.textPrimary,
                       fontSize: 12,
@@ -63,6 +55,39 @@ class ProfileLoginCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ProviderIcon extends StatelessWidget {
+  const _ProviderIcon(this.provider);
+
+  final ProfileLoginProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    if (provider == ProfileLoginProvider.apple) {
+      return const SizedBox.square(
+        dimension: 38,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.black,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.apple, color: Colors.white, size: 24),
+        ),
+      );
+    }
+
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(
+        color: DalmColors.kakao,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Image.asset('assets/icons/login_kakao.png', width: 21, height: 21),
     );
   }
 }

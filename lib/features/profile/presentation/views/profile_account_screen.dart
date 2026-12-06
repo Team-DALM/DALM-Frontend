@@ -214,6 +214,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(profileViewModelProvider);
+    final loginProviderState = ref.watch(profileLoginProviderProvider);
     final appVersion = ref.watch(profileAppVersionProvider);
 
     return Scaffold(
@@ -253,7 +254,17 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
             const SizedBox(height: 26),
             const _SectionLabel('로그인 정보'),
             const SizedBox(height: 14),
-            const ProfileLoginCard(),
+            loginProviderState.when(
+              data: (provider) => ProfileLoginCard(provider: provider),
+              loading: () => const SizedBox(
+                height: 70,
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              ),
+              error: (error, stackTrace) => TextButton(
+                onPressed: () => ref.invalidate(profileLoginProviderProvider),
+                child: const Text('로그인 정보를 불러오지 못했어요. 다시 시도'),
+              ),
+            ),
             const SizedBox(height: 32),
             const _SectionLabel('앱 설정'),
             const SizedBox(height: 14),

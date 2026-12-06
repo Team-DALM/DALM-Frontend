@@ -6,6 +6,8 @@ import 'package:dio/dio.dart';
 abstract interface class ProfileRemoteDataSource {
   Future<ProfileDto> getMyProfile();
 
+  Future<String> getMyLoginProvider();
+
   Future<void> withdrawMyAccount();
 }
 
@@ -50,6 +52,44 @@ final class DioProfileRemoteDataSource implements ProfileRemoteDataSource {
       }
 
       return data;
+    });
+  }
+
+  @override
+  Future<String> getMyLoginProvider() {
+    return executeApiCall(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        'users/me/login-provider',
+      );
+      final responseBody = response.data;
+
+      if (responseBody == null) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          type: DioExceptionType.badResponse,
+          message: '서버 응답이 비어 있습니다.',
+        );
+      }
+
+      final apiResponse = ApiResponseDto<String>.fromJson(responseBody, (json) {
+        if (json is! Map || json['provider'] is! String) {
+          throw const FormatException('로그인 제공자 응답 형식이 올바르지 않습니다.');
+        }
+        return json['provider'] as String;
+      });
+
+      final provider = apiResponse.data;
+      if (provider == null) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          type: DioExceptionType.badResponse,
+          message: apiResponse.error?.message ?? '로그인 제공자를 불러오지 못했습니다.',
+        );
+      }
+
+      return provider;
     });
   }
 

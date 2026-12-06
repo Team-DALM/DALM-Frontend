@@ -1,0 +1,1 @@
+enum ProfileLoginProvider { kakao, apple }
