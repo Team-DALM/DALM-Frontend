@@ -6,15 +6,19 @@ class ProfileAccountMenu extends StatelessWidget {
   const ProfileAccountMenu({
     super.key,
     required this.isLoggingOut,
+    required this.isDeletingAccount,
     required this.onLogout,
     required this.onTermsTap,
     required this.onDeleteAccount,
+    required this.appVersion,
   });
 
   final bool isLoggingOut;
+  final bool isDeletingAccount;
   final VoidCallback onLogout;
   final VoidCallback onTermsTap;
   final VoidCallback onDeleteAccount;
+  final String appVersion;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +30,7 @@ class ProfileAccountMenu extends StatelessWidget {
             decoration: const BoxDecoration(color: DalmColors.surfaceMuted),
             child: Column(
               children: [
-                const ProfileMenuTile(
-                  label: '앱 정보',
-                  caption: '버전 1.0.0',
-                ),
+                ProfileMenuTile(label: '앱 정보', caption: appVersion),
                 const ProfileMenuDivider(),
                 ProfileMenuTile(label: '이용약관', onTap: onTermsTap),
                 const ProfileMenuDivider(),
@@ -47,10 +48,10 @@ class ProfileAccountMenu extends StatelessWidget {
           child: DecoratedBox(
             decoration: const BoxDecoration(color: DalmColors.surfaceMuted),
             child: ProfileMenuTile(
-              label: '회원 탈퇴',
+              label: isDeletingAccount ? '탈퇴 처리 중...' : '회원 탈퇴',
               caption: '모든 사진·매칭·엽서가 영구적으로 삭제돼요.',
               labelColor: DalmColors.destructive,
-              onTap: onDeleteAccount,
+              onTap: isDeletingAccount ? null : onDeleteAccount,
             ),
           ),
         ),

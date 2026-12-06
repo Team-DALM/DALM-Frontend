@@ -20,4 +20,9 @@ final class ProfileRepositoryImpl implements ProfileRepository {
       receivedPostcardCount: dto.receivedPostcardCount,
     );
   }
+
+  @override
+  Future<void> withdrawMyAccount() {
+    return _remoteDataSource.withdrawMyAccount();
+  }
 }

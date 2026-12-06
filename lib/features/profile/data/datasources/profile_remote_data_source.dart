@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 
 abstract interface class ProfileRemoteDataSource {
   Future<ProfileDto> getMyProfile();
+
+  Future<void> withdrawMyAccount();
 }
 
 final class DioProfileRemoteDataSource implements ProfileRemoteDataSource {
@@ -27,16 +29,15 @@ final class DioProfileRemoteDataSource implements ProfileRemoteDataSource {
         );
       }
 
-      final apiResponse = ApiResponseDto<ProfileDto>.fromJson(
-        responseBody,
-        (json) {
-          if (json is! Map) {
-            throw const FormatException('프로필 응답 형식이 올바르지 않습니다.');
-          }
+      final apiResponse = ApiResponseDto<ProfileDto>.fromJson(responseBody, (
+        json,
+      ) {
+        if (json is! Map) {
+          throw const FormatException('프로필 응답 형식이 올바르지 않습니다.');
+        }
 
-          return ProfileDto.fromJson(Map<String, dynamic>.from(json));
-        },
-      );
+        return ProfileDto.fromJson(Map<String, dynamic>.from(json));
+      });
 
       final data = apiResponse.data;
       if (data == null) {
@@ -49,6 +50,16 @@ final class DioProfileRemoteDataSource implements ProfileRemoteDataSource {
       }
 
       return data;
+    });
+  }
+
+  @override
+  Future<void> withdrawMyAccount() {
+    return executeApiCall(() async {
+      await _dio.delete<void>(
+        'users/me',
+        data: const <String, dynamic>{'confirmation': true},
+      );
     });
   }
 }

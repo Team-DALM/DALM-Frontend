@@ -8,6 +8,8 @@ abstract final class DalmColors {
   static const navigationBackground = DalmPalette.cream;
   static const surface = DalmPalette.white;
   static const surfaceMuted = DalmPalette.cream;
+  static const profileRecordSurface = DalmPalette.goldSoft;
+  static const profileRecordBorder = DalmPalette.warmBorder;
   static const textPrimary = DalmPalette.deepInk;
   static const textSecondary = DalmPalette.secondary;
   static const textWarm = DalmPalette.warmSecondary;

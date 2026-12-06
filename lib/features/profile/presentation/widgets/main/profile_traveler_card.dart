@@ -10,12 +10,14 @@ class ProfileTravelerCard extends StatelessWidget {
     required this.recordSince,
     this.onTap,
     this.isLoading = false,
+    this.showChevron = true,
   });
 
   final String nickname;
   final String recordSince;
   final VoidCallback? onTap;
   final bool isLoading;
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +61,12 @@ class ProfileTravelerCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: DalmColors.textWarm,
-                        size: 20,
-                      ),
+                      if (showChevron)
+                        const Icon(
+                          Icons.chevron_right,
+                          color: DalmColors.textWarm,
+                          size: 20,
+                        ),
                     ],
                   ),
           ),
