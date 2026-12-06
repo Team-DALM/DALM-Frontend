@@ -1,12 +1,18 @@
-import 'package:dalm/app/router/app_placeholder_page.dart';
+import 'dart:typed_data';
+
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
+
+import '../pages/photo_selection_page.dart';
 
 final photoRootRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.photoUpload,
     builder: (context, state) {
-      return const AppPlaceholderPage(title: '사진 등록');
+      final photo = state.extra;
+      return PhotoSelectionPage(
+        initialPhoto: photo is Uint8List ? photo : null,
+      );
     },
   ),
 ];

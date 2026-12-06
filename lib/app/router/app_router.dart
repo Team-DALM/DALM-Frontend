@@ -12,9 +12,11 @@ import 'package:go_router/go_router.dart';
 import 'app_routes.dart';
 import 'dalm_navigation_shell.dart';
 
+final appInitialLocationProvider = Provider<String>((ref) => AppRoutes.splash);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: AppRoutes.splash,
+    initialLocation: ref.read(appInitialLocationProvider),
     routes: [
       // 바텀 네비게이션 없이 열리는 화면
       ...authRootRoutes,

@@ -20,7 +20,15 @@ class MomentMatchedCard extends StatelessWidget {
       MomentPostcardStatus.received => ('새 엽서가 도착했어요', DalmColors.destructive),
       MomentPostcardStatus.sent => ('내가 엽서를 보냈어요', DalmColors.emotionalAccent),
       MomentPostcardStatus.notSent => (
-        '아직 엽서를 보내지 않았어요',
+        '엽서 한 장을 건네보세요',
+        DalmColors.secondaryAction,
+      ),
+      MomentPostcardStatus.waiting => (
+        '상대의 엽서를 기다리는 중',
+        DalmColors.textSecondary,
+      ),
+      MomentPostcardStatus.receivedRead => (
+        '받은 엽서를 보관했어요',
         DalmColors.secondaryAction,
       ),
       null => ('엽서를 확인해 보세요', DalmColors.secondaryAction),

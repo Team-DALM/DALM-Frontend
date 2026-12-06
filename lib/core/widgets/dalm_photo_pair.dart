@@ -93,6 +93,16 @@ class DalmPhotoPair extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const ColoredBox(
+        color: DalmColors.surfaceMuted,
+        child: Center(
+          child: Icon(
+            Icons.broken_image_outlined,
+            color: DalmColors.textSecondary,
+            semanticLabel: '사진을 불러오지 못했습니다',
+          ),
+        ),
+      ),
     );
   }
 

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
+import '../../domain/entities/moment_status.dart';
+import '../view_models/moment_tab_count_provider.dart';
 import '../widgets/moment_searching_list_view.dart';
 import '../widgets/moment_matched_list_view.dart';
+import '../widgets/moment_expired_list_view.dart';
 
 class MomentPage extends StatelessWidget {
   const MomentPage({
@@ -12,11 +16,13 @@ class MomentPage extends StatelessWidget {
     required this.onRecordPressed,
     required this.onSearchingMomentTap,
     required this.onMatchedMomentTap,
+    required this.onExpiredMomentTap,
   });
 
   final VoidCallback onRecordPressed;
   final ValueChanged<String> onSearchingMomentTap;
   final ValueChanged<String> onMatchedMomentTap;
+  final ValueChanged<String> onExpiredMomentTap;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,7 @@ class MomentPage extends StatelessWidget {
                 children: [
                   MomentSearchingListView(onMomentTap: onSearchingMomentTap),
                   MomentMatchedListView(onMomentTap: onMatchedMomentTap),
-                  const _MomentTabPlaceholder(label: '지나간 순간'),
+                  MomentExpiredListView(onMomentTap: onExpiredMomentTap),
                 ],
               ),
             ),
@@ -53,24 +59,28 @@ class MomentPage extends StatelessWidget {
   }
 }
 
-class _MomentTabBar extends StatelessWidget {
-  const _MomentTabBar({
-    this.searchingCount,
-    this.matchedCount,
-    this.expiredCount,
-  });
-
-  final int? searchingCount;
-  final int? matchedCount;
-  final int? expiredCount;
+class _MomentTabBar extends ConsumerWidget {
+  const _MomentTabBar();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final searchingCount = ref
+        .watch(momentTabCountProvider(MomentStatus.searching))
+        .asData
+        ?.value;
+    final matchedCount = ref
+        .watch(momentTabCountProvider(MomentStatus.matched))
+        .asData
+        ?.value;
+    final expiredCount = ref
+        .watch(momentTabCountProvider(MomentStatus.expired))
+        .asData
+        ?.value;
     return TabBar(
       isScrollable: true,
       tabAlignment: TabAlignment.start,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      labelPadding: const EdgeInsets.only(right: 40),
+      labelPadding: const EdgeInsets.only(right: 24),
       indicatorSize: TabBarIndicatorSize.label,
       dividerColor: Colors.transparent,
       indicator: const UnderlineTabIndicator(
@@ -103,21 +113,5 @@ class _MomentTabBar extends StatelessWidget {
     }
 
     return '$label $count';
-  }
-}
-
-class _MomentTabPlaceholder extends StatelessWidget {
-  const _MomentTabPlaceholder({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        '$label 목록',
-        style: DalmTypography.body.copyWith(color: DalmColors.textSecondary),
-      ),
-    );
   }
 }

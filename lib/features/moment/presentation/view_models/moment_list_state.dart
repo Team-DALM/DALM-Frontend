@@ -48,7 +48,11 @@ final class MomentListState {
   /// 다음 페이지 결과를 기존 목록 뒤에 추가한다.
   MomentListState appendPage(MomentPage page) {
     return MomentListState(
-      items: List.unmodifiable([...items, ...page.items]),
+      items: List.unmodifiable(
+        {
+          for (final item in [...items, ...page.items]) item.photoId: item,
+        }.values,
+      ),
       hasNext: page.hasNext,
       nextCursor: page.nextCursor,
       isLoadingMore: false,

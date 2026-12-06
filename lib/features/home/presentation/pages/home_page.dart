@@ -1,14 +1,36 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../match/presentation/routes/match_routes.dart';
+import '../../../moment/presentation/routes/moment_routes.dart';
 
 import '../view_models/home_view_model.dart';
 import '../widgets/home_content.dart';
 
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  Uint8List? _selectedPhoto;
+
+  Future<void> _selectPhoto() async {
+    final photo = await context.push<Uint8List>(
+      AppRoutes.photoUpload,
+      extra: _selectedPhoto,
+    );
+    if (mounted && photo != null) setState(() => _selectedPhoto = photo);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final homeState = ref.watch(homeViewModelProvider);
 
     return SafeArea(
@@ -26,14 +48,13 @@ class HomePage extends ConsumerWidget {
           onRefresh: () {
             return ref.read(homeViewModelProvider.notifier).refresh();
           },
-          onPhotoUpload: () {
-            // TODO: 사진 등록 화면 이동
-          },
+          selectedPhoto: home.canRegister ? _selectedPhoto : null,
+          onPhotoUpload: _selectPhoto,
           onMatchTap: (matchId) {
-            // TODO: 매칭 결과 화면 이동
+            context.push(MatchRouteLocations.reveal(matchId));
           },
           onSearchingMomentTap: (photoId) {
-            // TODO: 탐색 중인 사진 상세 화면 이동
+            context.push(MomentRouteLocations.detail(photoId));
           },
         ),
       ),

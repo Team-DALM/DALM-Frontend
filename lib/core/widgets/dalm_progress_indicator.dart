@@ -12,6 +12,7 @@ class DalmProgressIndicator extends StatelessWidget {
     this.totalDays = 7,
   }) : _variant = _DalmProgressVariant.linear,
        showDayLabels = false,
+       isComplete = false,
        assert(totalDays > 1, 'totalDays는 2 이상이어야 합니다.'),
        assert(
          currentDay >= 1 && currentDay <= totalDays,
@@ -23,7 +24,9 @@ class DalmProgressIndicator extends StatelessWidget {
     required this.currentDay,
     this.totalDays = 7,
     this.showDayLabels = true,
+    this.isComplete = false,
   }) : _variant = _DalmProgressVariant.daily,
+       assert(!isComplete || currentDay == totalDays, '종료 상태는 마지막 일차여야 합니다.'),
        assert(totalDays > 1, 'totalDays는 2 이상이어야 합니다.'),
        assert(
          currentDay >= 1 && currentDay <= totalDays,
@@ -35,6 +38,9 @@ class DalmProgressIndicator extends StatelessWidget {
   final int currentDay;
   final int totalDays;
   final bool showDayLabels;
+
+  /// 종료된 탐색은 완료된 선과 종료 라벨을 표시한다.
+  final bool isComplete;
 
   static const double _trackHeight = 2;
   static const double _smallDotSize = 8;
@@ -83,7 +89,7 @@ class DalmProgressIndicator extends StatelessWidget {
                 ),
               ),
               Text(
-                'DAY $totalDays',
+                'DAY $totalDays${isComplete ? ' · 종료' : ''}',
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                 ),
@@ -124,7 +130,10 @@ class DalmProgressIndicator extends StatelessWidget {
                 top: (_currentDotSize - _trackHeight) / 2,
                 child: Container(
                   height: _trackHeight,
-                  decoration: const BoxDecoration(gradient: _activeGradient),
+                  decoration: BoxDecoration(
+                    color: isComplete ? DalmColors.secondaryAction : null,
+                    gradient: isComplete ? null : _activeGradient,
+                  ),
                 ),
               ),
 

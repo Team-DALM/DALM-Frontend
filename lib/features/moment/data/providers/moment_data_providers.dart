@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_provider.dart';
 import '../../domain/repositories/moment_repository.dart';
+import '../../domain/repositories/moment_management_repository.dart';
+import '../repositories/moment_management_repository_impl.dart';
 import '../datasources/moment_remote_data_source.dart';
 import '../repositories/moment_repository_impl.dart';
 
@@ -18,3 +20,9 @@ final momentRepositoryProvider = Provider<MomentRepository>((ref) {
 
   return MomentRepositoryImpl(remoteDataSource);
 });
+
+final momentManagementRepositoryProvider = Provider<MomentManagementRepository>(
+  (ref) {
+    return MomentManagementRepositoryImpl(ref.watch(dioProvider));
+  },
+);

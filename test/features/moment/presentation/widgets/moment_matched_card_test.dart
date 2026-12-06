@@ -9,7 +9,9 @@ void main() {
     final cases = <MomentPostcardStatus?, String>{
       MomentPostcardStatus.received: '새 엽서가 도착했어요',
       MomentPostcardStatus.sent: '내가 엽서를 보냈어요',
-      MomentPostcardStatus.notSent: '아직 엽서를 보내지 않았어요',
+      MomentPostcardStatus.notSent: '엽서 한 장을 건네보세요',
+      MomentPostcardStatus.waiting: '상대의 엽서를 기다리는 중',
+      MomentPostcardStatus.receivedRead: '받은 엽서를 보관했어요',
       null: '엽서를 확인해 보세요',
     };
     for (final entry in cases.entries) {
