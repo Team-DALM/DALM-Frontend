@@ -23,8 +23,7 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
         title: 'PARALLEL',
-        actionLabel: '설정',
-        onActionPressed: () {},
+        infoLabel: '설정',
         dividerIndent: 20,
         titleStyle: DalmTypography.caption.copyWith(
           color: DalmColors.textPrimary,

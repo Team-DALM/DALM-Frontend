@@ -4,6 +4,7 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/profile/data/providers/profile_data_providers.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
 import 'package:dalm/features/profile/presentation/widgets/account/profile_account_menu.dart';
@@ -40,9 +41,19 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
     if (_isLoggingOut) return;
 
     setState(() => _isLoggingOut = true);
-    await ref.read(tokenStorageProvider).clearTokens();
 
-    if (mounted) context.go(AppRoutes.login);
+    try {
+      await ref.read(authRepositoryProvider).logout();
+
+      if (mounted) context.go(AppRoutes.login);
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() => _isLoggingOut = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('로그아웃에 실패했어요. 다시 시도해 주세요.')));
+    }
   }
 
   Future<void> _confirmLogout() async {

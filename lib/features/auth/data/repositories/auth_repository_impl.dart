@@ -26,6 +26,17 @@ final class AuthRepositoryImpl implements AuthRepository {
     return result.onboardingRequired;
   }
 
+  @override
+  Future<void> logout() async {
+    final refreshToken = await _tokenStorage.readRefreshToken();
+
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await _remoteDataSource.logout(refreshToken);
+    }
+
+    await _tokenStorage.clearTokens();
+  }
+
   Future<void> _saveTokens(String accessToken, String refreshToken) async {
     await _tokenStorage.saveTokens(
       accessToken: accessToken,
