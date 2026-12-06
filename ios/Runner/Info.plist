@@ -93,7 +93,7 @@
 		<dict>
 			<key>NSExceptionDomains</key>
 			<dict>
-				<key>$(DALM_HTTP_HOST)</key>
+				<key>DALM_HTTP_HOST_VALUE</key>
 				<dict>
 					<key>NSExceptionAllowsInsecureHTTPLoads</key>
 					<true/>
