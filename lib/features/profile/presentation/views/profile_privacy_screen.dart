@@ -5,16 +5,8 @@ import 'package:dalm/features/profile/presentation/widgets/privacy/profile_priva
 import 'package:dalm/features/profile/presentation/widgets/privacy/profile_privacy_toggle_card.dart';
 import 'package:flutter/material.dart';
 
-class ProfilePrivacyScreen extends StatefulWidget {
+class ProfilePrivacyScreen extends StatelessWidget {
   const ProfilePrivacyScreen({super.key});
-
-  @override
-  State<ProfilePrivacyScreen> createState() => _ProfilePrivacyScreenState();
-}
-
-class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
-  bool _removePhotoMetadata = true;
-  bool _joinAnonymousLearning = false;
 
   @override
   Widget build(BuildContext context) {
@@ -33,60 +25,22 @@ class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
         padding: const EdgeInsets.fromLTRB(22, 28, 22, 40),
         child: Column(
           children: [
-            ProfilePrivacyToggleCard(
+            const ProfilePrivacyInfoCard(
               title: '사진 촬영 정보 자동 제거',
               description: '날짜·기기·위치가 포함된 EXIF를 공유 전에 제거해요.',
               helperText: '상대에게는 사진과 익명 번호만 보여요.',
-              value: _removePhotoMetadata,
-              onChanged: (value) {
-                setState(() => _removePhotoMetadata = value);
-              },
             ),
             const SizedBox(height: 20),
-            ProfilePrivacyToggleCard(
-              title: '서비스 개선을 위한 익명 학습 참여',
-              description: '동의한 사진만 모델 개선에 사용돼요.',
-              helperText: '기본값은 참여하지 않음이에요.',
-              helperColor: DalmColors.destructive,
-              value: _joinAnonymousLearning,
-              onChanged: (value) {
-                setState(() => _joinAnonymousLearning = value);
-              },
+            const ProfilePrivacyInfoCard(
+              title: '서비스 개선을 위한 데이터 활용',
+              description: '개인을 식별할 수 없도록 처리한 일부 데이터가 서비스 개선에 활용될 수 있어요.',
+              helperText: '자세한 내용은 개인정보 처리방침에서 확인할 수 있어요.',
             ),
             const SizedBox(height: 22),
             ProfilePrivacyMenu(
               onHiddenPostcardsTap: () {},
               onBlockedUsersTap: () {},
               onReportsTap: () {},
-            ),
-            const SizedBox(height: 22),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Text(
-                    '개인정보 처리방침',
-                    style: DalmTypography.caption.copyWith(
-                      color: DalmColors.textWarm,
-                      fontSize: 9,
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {},
-                    style: TextButton.styleFrom(
-                      foregroundColor: DalmColors.secondaryAction,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(64, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      '자세히 보기 →',
-                      style: DalmTypography.caption.copyWith(fontSize: 9),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),

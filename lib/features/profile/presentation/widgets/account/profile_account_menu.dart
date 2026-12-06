@@ -9,6 +9,7 @@ class ProfileAccountMenu extends StatelessWidget {
     required this.isDeletingAccount,
     required this.onLogout,
     required this.onTermsTap,
+    required this.onPrivacyPolicyTap,
     required this.onDeleteAccount,
     required this.appVersion,
   });
@@ -17,6 +18,7 @@ class ProfileAccountMenu extends StatelessWidget {
   final bool isDeletingAccount;
   final VoidCallback onLogout;
   final VoidCallback onTermsTap;
+  final VoidCallback onPrivacyPolicyTap;
   final VoidCallback onDeleteAccount;
   final String appVersion;
 
@@ -33,6 +35,8 @@ class ProfileAccountMenu extends StatelessWidget {
                 ProfileMenuTile(label: '앱 정보', caption: appVersion),
                 const ProfileMenuDivider(),
                 ProfileMenuTile(label: '이용약관', onTap: onTermsTap),
+                const ProfileMenuDivider(),
+                ProfileMenuTile(label: '개인정보 처리방침', onTap: onPrivacyPolicyTap),
                 const ProfileMenuDivider(),
                 ProfileMenuTile(
                   label: isLoggingOut ? '로그아웃 중...' : '로그아웃',

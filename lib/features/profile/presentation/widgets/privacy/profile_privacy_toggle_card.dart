@@ -1,24 +1,19 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
-import 'package:dalm/features/profile/presentation/widgets/shared/profile_toggle_switch.dart';
 import 'package:flutter/material.dart';
 
-class ProfilePrivacyToggleCard extends StatelessWidget {
-  const ProfilePrivacyToggleCard({
+class ProfilePrivacyInfoCard extends StatelessWidget {
+  const ProfilePrivacyInfoCard({
     super.key,
     required this.title,
     required this.description,
     required this.helperText,
-    required this.value,
-    required this.onChanged,
     this.helperColor = DalmColors.secondaryAction,
   });
 
   final String title;
   final String description;
   final String helperText;
-  final bool value;
-  final ValueChanged<bool> onChanged;
   final Color helperColor;
 
   @override
@@ -33,34 +28,21 @@ class ProfilePrivacyToggleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: DalmTypography.bodyBold.copyWith(
-                          color: DalmColors.textPrimary,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 11),
-                      Text(
-                        description,
-                        style: DalmTypography.caption.copyWith(
-                          color: DalmColors.textSecondary,
-                          fontSize: 9,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                ProfileToggleSwitch(value: value, onChanged: onChanged),
-              ],
+            Text(
+              title,
+              style: DalmTypography.bodyBold.copyWith(
+                color: DalmColors.textPrimary,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 11),
+            Text(
+              description,
+              style: DalmTypography.caption.copyWith(
+                color: DalmColors.textSecondary,
+                fontSize: 9,
+                height: 1.45,
+              ),
             ),
             const SizedBox(height: 17),
             const Divider(height: 1, color: DalmColors.warmBorder),

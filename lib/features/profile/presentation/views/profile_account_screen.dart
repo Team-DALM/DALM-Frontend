@@ -184,6 +184,18 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
     }
   }
 
+  Future<void> _openPrivacyPolicy() async {
+    final opened = await launchUrl(
+      AppConfig.privacyPolicyUri,
+      mode: LaunchMode.inAppBrowserView,
+    );
+
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('개인정보 처리방침을 열지 못했어요.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(profileViewModelProvider);
@@ -235,6 +247,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
               isDeletingAccount: _isDeletingAccount,
               onLogout: _confirmLogout,
               onTermsTap: _openTerms,
+              onPrivacyPolicyTap: _openPrivacyPolicy,
               onDeleteAccount: _confirmDeleteAccount,
               appVersion: appVersion.when(
                 data: (version) => version,
