@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/providers/notification_data_providers.dart';
 import '../../domain/entities/app_notification.dart';
 import 'notification_list_state.dart';
+import '../providers/unread_notification_count_provider.dart';
 
 final notificationListViewModelProvider =
     AsyncNotifierProvider<NotificationListViewModel, NotificationListState>(
@@ -78,6 +79,9 @@ final class NotificationListViewModel
           isLoadingMore: false,
         ),
       );
+      ref
+          .read(unreadNotificationCountProvider.notifier)
+          .setCount(page.unreadCount);
       return true;
     } on Object {
       state = AsyncData(current.copyWith(isLoadingMore: false));
@@ -112,6 +116,9 @@ final class NotificationListViewModel
         unreadCount: current.unreadCount > 0 ? current.unreadCount - 1 : 0,
       ),
     );
+    ref
+        .read(unreadNotificationCountProvider.notifier)
+        .setCount(current.unreadCount > 0 ? current.unreadCount - 1 : 0);
 
     try {
       final repository = ref.read(notificationRepositoryProvider);
@@ -130,6 +137,9 @@ final class NotificationListViewModel
       return true;
     } on Object {
       state = AsyncData(current);
+      ref
+          .read(unreadNotificationCountProvider.notifier)
+          .setCount(current.unreadCount);
       return false;
     } finally {
       _markingAsReadIds.remove(notificationId);
@@ -148,6 +158,7 @@ final class NotificationListViewModel
         : current.items.map((item) => item.copyWith(isRead: true)).toList();
 
     state = AsyncData(current.copyWith(items: optimisticItems, unreadCount: 0));
+    ref.read(unreadNotificationCountProvider.notifier).setCount(0);
 
     try {
       final repository = ref.read(notificationRepositoryProvider);
@@ -155,6 +166,9 @@ final class NotificationListViewModel
       return true;
     } on Object {
       state = AsyncData(current);
+      ref
+          .read(unreadNotificationCountProvider.notifier)
+          .setCount(current.unreadCount);
       return false;
     } finally {
       _isMarkingAllAsRead = false;
@@ -185,6 +199,9 @@ final class NotificationListViewModel
       unreadOnly: unreadOnly,
       size: pageSize,
     );
+    ref
+        .read(unreadNotificationCountProvider.notifier)
+        .setCount(page.unreadCount);
 
     return NotificationListState(
       items: page.items,

@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/storage/token_storage_provider.dart';
 import '../../data/providers/notification_data_providers.dart';
 import '../routes/notification_target_location.dart';
+import 'unread_notification_count_provider.dart';
 import '../view_models/fcm_registration_controller.dart';
 import '../view_models/notification_list_view_model.dart';
 
@@ -38,6 +39,7 @@ final fcmRegistrationControllerProvider = Provider<FcmRegistrationController>((
     tokenStorage: ref.watch(tokenStorageProvider),
     onForegroundMessage: () {
       ref.invalidate(notificationListViewModelProvider);
+      ref.invalidate(unreadNotificationCountProvider);
     },
     onNotificationOpened: (data, isInitial) {
       final location = notificationDataTargetLocation(
@@ -47,6 +49,7 @@ final fcmRegistrationControllerProvider = Provider<FcmRegistrationController>((
       if (location == null) return;
 
       ref.invalidate(notificationListViewModelProvider);
+      ref.invalidate(unreadNotificationCountProvider);
       if (isInitial) {
         ref.read(pendingNotificationLocationProvider.notifier).set(location);
       } else {
