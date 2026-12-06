@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_analysis_repository.dart';
@@ -8,6 +10,7 @@ import 'package:dalm/features/photo/presentation/views/photo_analysis_screen.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -75,6 +78,91 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (status, responseIsEarly) in [
+    (PhotoAnalysisStatus.searching, true),
+    (PhotoAnalysisStatus.searching, false),
+    (PhotoAnalysisStatus.rejected, true),
+  ]) {
+    testWidgets(
+      '분석 진행은 5초 동안 차오르고 $status 응답을 기다린다 (빠른 응답: $responseIsEarly)',
+      (tester) async {
+        final responses = StreamController<PhotoAnalysisProgress>();
+        addTearDown(responses.close);
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => PhotoAnalysisScreen(
+                imagePath: imageFile.path,
+                photoId: 'test-photo-id',
+                deleteImageOnDispose: false,
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.photoRecord,
+              builder: (_, _) => const Text('기록 화면'),
+            ),
+            GoRoute(
+              path: AppRoutes.photoRejected,
+              builder: (_, _) => const Text('재등록 안내 화면'),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              photoAnalysisRepositoryProvider.overrideWithValue(
+                _StreamAnalysisRepository(responses.stream),
+              ),
+            ],
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        );
+
+        final steps = find.byKey(const Key('photoAnalysisSteps'));
+        final fills = find.descendant(
+          of: steps,
+          matching: find.byType(FractionallySizedBox),
+        );
+        List<double?> fillWidths() => tester
+            .widgetList<FractionallySizedBox>(fills)
+            .map((child) => child.widthFactor)
+            .toList();
+
+        final response = PhotoAnalysisProgress(
+          status: status,
+          progress: 1,
+          activeStep: 3,
+        );
+        expect(fillWidths(), [0, 0, 0]);
+        if (responseIsEarly) responses.add(response);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(fillWidths(), [closeTo(0.6, 0.01), 0, 0]);
+        await tester.pump(const Duration(milliseconds: 3900));
+        expect(steps, findsOneWidget);
+        expect(fillWidths(), [1, 1, closeTo(0.94, 0.01)]);
+        await tester.pump(const Duration(milliseconds: 100));
+
+        if (!responseIsEarly) {
+          expect(steps, findsOneWidget);
+          expect(fillWidths(), [1, 1, 1]);
+          responses.add(response);
+          await tester.pump();
+        }
+
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            status == PhotoAnalysisStatus.rejected ? '재등록 안내 화면' : '기록 화면',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
   testWidgets('상태 조회 오류가 발생하면 다시 확인 안내를 표시한다', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
@@ -134,4 +222,16 @@ final class _FixedAnalysisRepository implements PhotoAnalysisRepository {
       ),
     );
   }
+}
+
+final class _StreamAnalysisRepository implements PhotoAnalysisRepository {
+  const _StreamAnalysisRepository(this.progress);
+
+  final Stream<PhotoAnalysisProgress> progress;
+
+  @override
+  Future<void> deletePhoto(String photoId) async {}
+
+  @override
+  Stream<PhotoAnalysisProgress> watchProgress(String photoId) => progress;
 }
