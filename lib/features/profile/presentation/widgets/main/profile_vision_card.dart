@@ -1,11 +1,17 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/features/profile/domain/entities/profile_overview.dart';
 import 'package:flutter/material.dart';
 
 class ProfileVisionCard extends StatelessWidget {
-  const ProfileVisionCard({super.key, required this.onTap});
+  const ProfileVisionCard({
+    super.key,
+    required this.vision,
+    required this.onTap,
+  });
 
+  final ProfileVision vision;
   final VoidCallback onTap;
 
   @override
@@ -36,7 +42,7 @@ class ProfileVisionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'AUGUST · YOUR VISION',
+                  '${vision.month.toUpperCase()} · YOUR VISION',
                   style: DalmTypography.caption.copyWith(
                     color: DalmProfileColors.cardMuted,
                     fontSize: 8,
@@ -44,7 +50,7 @@ class ProfileVisionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  '당신은 빛이 머무는\n조용한 공간을 자주 담았어요.',
+                  vision.summary,
                   style: DalmTypography.serifBody.copyWith(
                     color: DalmColors.textInverse,
                     fontSize: 19,
@@ -52,27 +58,27 @@ class ProfileVisionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Wrap(
+                Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: [
-                    _KeywordChip('#공간'),
-                    _KeywordChip('#저녁빛'),
-                    _KeywordChip('#비'),
-                    _KeywordChip('#거리'),
-                  ],
+                  children: vision.keywords
+                      .map(
+                        (keyword) => _KeywordChip(
+                          keyword.startsWith('#') ? keyword : '#$keyword',
+                        ),
+                      )
+                      .toList(growable: false),
                 ),
                 const SizedBox(height: 26),
-                const Divider(
-                  height: 1,
-                  color: DalmProfileColors.cardDivider,
-                ),
+                const Divider(height: 1, color: DalmProfileColors.cardDivider),
                 const SizedBox(height: 19),
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        '따뜻한 빛 68% · 대각선 구도 54%',
+                        vision.metrics
+                            .map((metric) => '${metric.label} ${metric.value}%')
+                            .join(' · '),
                         style: DalmTypography.caption.copyWith(
                           color: DalmProfileColors.cardMuted,
                           fontSize: 10,
@@ -123,4 +129,3 @@ class _KeywordChip extends StatelessWidget {
     );
   }
 }
-

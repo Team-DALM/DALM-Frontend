@@ -7,6 +7,7 @@ import 'package:dalm/features/profile/presentation/widgets/main/profile_recent_r
 import 'package:dalm/features/profile/presentation/widgets/main/profile_settings_tile.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_stats.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_traveler_card.dart';
+import 'package:dalm/features/profile/presentation/widgets/main/profile_vision_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_vision_pending_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,8 +68,19 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 19),
-              ProfileVisionPendingCard(
-                monthLabel: _englishMonth(DateTime.now().month),
+              profileState.maybeWhen(
+                data: (profile) => profile.vision == null
+                    ? ProfileVisionPendingCard(
+                        monthLabel: _englishMonth(DateTime.now().month),
+                      )
+                    : ProfileVisionCard(
+                        vision: profile.vision!,
+                        onTap: () =>
+                            context.push(ProfileRouteLocations.insight),
+                      ),
+                orElse: () => ProfileVisionPendingCard(
+                  monthLabel: _englishMonth(DateTime.now().month),
+                ),
               ),
               const SizedBox(height: 24),
               profileState.when(

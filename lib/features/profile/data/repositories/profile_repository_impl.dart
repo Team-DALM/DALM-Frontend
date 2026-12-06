@@ -18,6 +18,21 @@ final class ProfileRepositoryImpl implements ProfileRepository {
       photoCount: dto.photoCount,
       matchCount: dto.matchCount,
       receivedPostcardCount: dto.receivedPostcardCount,
+      vision: dto.vision == null
+          ? null
+          : ProfileVision(
+              month: dto.vision!.month,
+              summary: dto.vision!.summary,
+              keywords: dto.vision!.keywords,
+              metrics: dto.vision!.metrics
+                  .map(
+                    (metric) => ProfileVisionMetric(
+                      label: metric.label,
+                      value: metric.value,
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
     );
   }
 
