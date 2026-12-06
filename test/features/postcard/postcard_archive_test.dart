@@ -20,6 +20,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final appBar = find.byType(AppBar);
+    expect(
+      find.descendant(of: appBar, matching: find.text('DALM')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: appBar, matching: find.text('나의 엽서함')),
+      findsOneWidget,
+    );
+    expect(find.text('나의 엽서함'), findsOneWidget);
     expect(find.textContaining('새 엽서'), findsOneWidget);
     await tester.tap(find.text('받은 엽서 본문'));
     await tester.pumpAndSettle();

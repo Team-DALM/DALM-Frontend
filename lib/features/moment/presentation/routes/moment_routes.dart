@@ -2,14 +2,12 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pages/moment_page.dart';
-import '../pages/moment_record_page.dart';
 import '../pages/moment_detail_page.dart';
 import '../pages/moment_deleted_page.dart';
 import '../../domain/entities/moment_management.dart';
 import '../../../match/presentation/routes/match_routes.dart';
 
 abstract final class MomentRouteLocations {
-  static const record = '${AppRoutes.moments}/record';
   static const detailPattern = '${AppRoutes.moments}/:momentId';
 
   static const deletedPattern = '${AppRoutes.moments}/:momentId/deleted';
@@ -27,7 +25,6 @@ final momentShellRoutes = <RouteBase>[
     path: AppRoutes.moments,
     builder: (context, state) {
       return MomentPage(
-        onRecordPressed: () => context.push(MomentRouteLocations.record),
         onMatchedMomentTap: (matchId) {
           context.push(MatchRouteLocations.detail(matchId));
         },
@@ -44,23 +41,6 @@ final momentShellRoutes = <RouteBase>[
 
 /// 바텀 내비게이션 없이 표시되는 순간 상세 화면
 final momentRootRoutes = <RouteBase>[
-  GoRoute(
-    path: MomentRouteLocations.record,
-    builder: (context, state) => MomentRecordPage(
-      onBack: () {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go(AppRoutes.moments);
-        }
-      },
-      onOpen: (moment) => context.push(
-        moment.matchId == null
-            ? MomentRouteLocations.detail(moment.photoId)
-            : MatchRouteLocations.detail(moment.matchId!),
-      ),
-    ),
-  ),
   GoRoute(
     path: MomentRouteLocations.deletedPattern,
     builder: (context, state) {

@@ -15,14 +15,8 @@ Widget _previewFrame(PreferredSizeWidget appBar) {
 }
 
 @Preview(name: '기본 · 오른쪽 문구', group: 'DalmAppBar', size: Size(390, 100))
-Widget dalmAppBarTextActionPreview() {
-  return _previewFrame(
-    DalmAppBar(
-      title: 'DALM',
-      actionLabel: '나의 기록',
-      onActionPressed: _onPreviewPressed,
-    ),
-  );
+Widget dalmAppBarInfoLabelPreview() {
+  return _previewFrame(const DalmAppBar(title: 'DALM', infoLabel: '나의 순간들'));
 }
 
 @Preview(name: '뒤로 가기 · 더보기', group: 'DalmAppBar', size: Size(390, 100))

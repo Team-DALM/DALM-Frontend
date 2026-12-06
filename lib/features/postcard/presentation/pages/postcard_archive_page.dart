@@ -19,14 +19,10 @@ class PostcardArchivePage extends StatelessWidget {
     length: 2,
     child: Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(title: 'DALM'),
+      appBar: const DalmAppBar(title: 'DALM', infoLabel: '나의 엽서함'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 24, 24, 16),
-            child: Text('엽서 보관함', style: DalmTypography.serifHeadline),
-          ),
           const TabBar(
             labelColor: DalmColors.textPrimary,
             unselectedLabelColor: DalmColors.textSecondary,

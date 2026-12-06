@@ -123,16 +123,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('지나간 순간 1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('나의 기록으로 보관됨'));
+    await tester.tap(find.text('장면 다시 보기'));
     await tester.pumpAndSettle();
     expect(find.text('SEARCH ENDED · 07 DAYS'), findsOneWidget);
     expect(find.text('이번에는 평행한 순간을\n만나지 못했어요.'), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
-    expect(find.text('나의 기록으로 보관됨'), findsOneWidget);
+    expect(find.text('장면 다시 보기'), findsOneWidget);
   });
 
-  testWidgets('전체 개수는 다음 페이지까지 세고 나의 기록은 새 화면으로 열린다', (tester) async {
+  testWidgets('순간들 헤더와 다음 페이지까지 포함한 탭 개수를 표시한다', (tester) async {
     final router = GoRouter(
       initialLocation: '/moments',
       routes: [...momentShellRoutes, ...momentRootRoutes],
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          momentRepositoryProvider.overrideWithValue(_RecordsRepository()),
+          momentRepositoryProvider.overrideWithValue(_PaginatedRepository()),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -152,20 +152,17 @@ void main() {
     expect(find.text('발견 0'), findsOneWidget);
     expect(find.text('지나간 순간 0'), findsOneWidget);
 
-    await tester.tap(find.text('나의 기록'));
-    await tester.pumpAndSettle();
-    expect(find.text('내가 남긴 장면들'), findsOneWidget);
-    await tester.tap(find.text('기록 더 보기'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('두 번째 사진'));
-    await tester.pumpAndSettle();
-    expect(find.text('SEARCHING · DAY 04'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('뒤로 가기'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('뒤로 가기'));
-    await tester.pumpAndSettle();
+    final appBar = find.byType(AppBar);
+    expect(
+      find.descendant(of: appBar, matching: find.text('DALM')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: appBar, matching: find.text('나의 순간들')),
+      findsOneWidget,
+    );
     expect(find.text('나의 순간들'), findsOneWidget);
+    expect(find.text('나의 기록'), findsNothing);
   });
 
   testWidgets('사진이 없으면 찾을 수 없다는 안내를 표시한다', (tester) async {
@@ -347,7 +344,7 @@ final class _ManagementRepository implements MomentManagementRepository {
   Future<bool> canRegisterToday() async => false;
 }
 
-final class _RecordsRepository implements MomentRepository {
+final class _PaginatedRepository implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,

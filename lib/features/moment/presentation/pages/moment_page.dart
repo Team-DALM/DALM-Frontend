@@ -13,13 +13,11 @@ import '../widgets/moment_expired_list_view.dart';
 class MomentPage extends StatelessWidget {
   const MomentPage({
     super.key,
-    required this.onRecordPressed,
     required this.onSearchingMomentTap,
     required this.onMatchedMomentTap,
     required this.onExpiredMomentTap,
   });
 
-  final VoidCallback onRecordPressed;
   final ValueChanged<String> onSearchingMomentTap;
   final ValueChanged<String> onMatchedMomentTap;
   final ValueChanged<String> onExpiredMomentTap;
@@ -30,18 +28,10 @@ class MomentPage extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: DalmColors.background,
-        appBar: DalmAppBar(
-          title: 'DALM',
-          actionLabel: '나의 기록',
-          onActionPressed: onRecordPressed,
-        ),
+        appBar: const DalmAppBar(title: 'DALM', infoLabel: '나의 순간들'),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
-              child: Text('나의 순간들', style: DalmTypography.serifHeadline),
-            ),
             const _MomentTabBar(),
             Expanded(
               child: TabBarView(
