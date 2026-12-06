@@ -15,6 +15,8 @@ class DalmPhotoPair extends StatelessWidget {
     this.rightImage,
     this.hiddenLabel = '아직 가려진\n낯선 사람의 장면',
     this.imageAspectRatio = _defaultImageAspectRatio,
+    this.gap = _defaultGap,
+    this.connectorWidth = _defaultConnectorWidth,
   }) : assert(
          status == DalmPhotoPairStatus.searching || rightImage != null,
          'hidden 또는 revealed 상태에서는 오른쪽 이미지가 필요합니다.',
@@ -25,11 +27,13 @@ class DalmPhotoPair extends StatelessWidget {
   final DalmPhotoPairStatus status;
   final String hiddenLabel;
   final double imageAspectRatio;
+  final double gap;
+  final double connectorWidth;
 
   static const double _defaultImageAspectRatio = 3 / 4; // 사진 가로, 세로 비율
-  static const double _gap = 8;
+  static const double _defaultGap = 8;
   static const double _borderRadius = 6;
-  static const double _connectorWidth = 14;
+  static const double _defaultConnectorWidth = 14;
   static const double _connectorLineHeight = 1;
   static const double _connectorDotSize = 6;
 
@@ -43,7 +47,7 @@ class DalmPhotoPair extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: _buildFrame(_buildImage(leftImage))),
-            const SizedBox(width: _gap),
+            SizedBox(width: gap),
             Expanded(child: _buildFrame(_buildRightContent())),
           ],
         ),
@@ -54,13 +58,13 @@ class DalmPhotoPair extends StatelessWidget {
 
   Widget _buildConnector() {
     return SizedBox(
-      width: _connectorWidth,
+      width: connectorWidth,
       height: _connectorDotSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
-            width: _connectorWidth,
+            width: connectorWidth,
             height: _connectorLineHeight,
             color: DalmColors.emotionalAccent,
           ),
@@ -93,6 +97,16 @@ class DalmPhotoPair extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const ColoredBox(
+        color: DalmColors.surfaceMuted,
+        child: Center(
+          child: Icon(
+            Icons.broken_image_outlined,
+            color: DalmColors.textSecondary,
+            semanticLabel: '사진을 불러오지 못했습니다',
+          ),
+        ),
+      ),
     );
   }
 
