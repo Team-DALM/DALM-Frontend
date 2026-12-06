@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:dalm/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:dio/dio.dart';
@@ -49,6 +50,56 @@ void main() {
     await repository.complete();
     dio.close(force: true);
   });
+
+  test('576개 조합은 모두 다르고 API의 길이 제한을 충족한다', () {
+    final names = OnboardingRepositoryImpl.nicknames;
+    expect(names.toSet(), hasLength(576));
+    expect(
+      names.every((name) => name.length >= 2 && name.length <= 12),
+      isTrue,
+    );
+    expect(names, containsAll(['노을빛우체통', '비갠골목산책자', '밤하늘수집가']));
+  });
+
+  for (final (conflicts, code, expectedRequests) in [
+    (2, 'NICKNAME_CONFLICT', 3),
+    (100, 'NICKNAME_CONFLICT', 12),
+    (100, 'OTHER_CONFLICT', 1),
+  ]) {
+    test('온보딩 오류 $code ($conflicts회)에서 요청을 $expectedRequests회 보낸다', () async {
+      final names = <String>{};
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+      addTearDown(dio.close);
+      dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+        final fields = Map<String, String>.fromEntries(
+          (options.data as FormData).fields,
+        );
+        expect(names.add(fields['nickname']!), isTrue);
+        if (names.length <= conflicts) {
+          return _jsonResponse(409, {
+            'error': {'code': code, 'message': '충돌'},
+          });
+        }
+        return _jsonResponse(201, {'data': null, 'error': null});
+      });
+      final repository = OnboardingRepositoryImpl(
+        DioOnboardingRemoteDataSource(dio),
+        random: Random(0),
+      );
+
+      if (conflicts < expectedRequests) {
+        await repository.complete();
+      } else {
+        await expectLater(
+          repository.complete(),
+          throwsA(
+            isA<NetworkException>().having((error) => error.code, 'code', code),
+          ),
+        );
+      }
+      expect(names, hasLength(expectedRequests));
+    });
+  }
 }
 
 typedef _RequestHandler = FutureOr<ResponseBody> Function(
