@@ -6,6 +6,7 @@ import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
+import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_toolbar.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_viewport.dart';
@@ -87,20 +88,17 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
           imagePath: outputPath,
           uploadResult: result,
         );
-      } on NetworkException catch (error, stackTrace) {
-        _logUploadFailure(error, stackTrace);
-        if (!mounted) {
-          await _deleteTemporaryFile(outputPath);
-          return;
-        }
-        _openUploadFailure(outputPath);
       } on Object catch (error, stackTrace) {
         _logUploadFailure(error, stackTrace);
         if (!mounted) {
           await _deleteTemporaryFile(outputPath);
           return;
         }
-        _openUploadFailure(outputPath);
+        PhotoFlowCoordinator.openUploadFailure(
+          context,
+          imagePath: outputPath,
+          failure: PhotoUploadFailure.fromError(error),
+        );
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -155,10 +153,6 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
       debugPrint('[PhotoUpload] unexpected error: $error');
     }
     debugPrintStack(stackTrace: stackTrace);
-  }
-
-  void _openUploadFailure(String imagePath) {
-    PhotoFlowCoordinator.openUploadFailure(context, imagePath);
   }
 
   void _setImageReady(bool isReady) {

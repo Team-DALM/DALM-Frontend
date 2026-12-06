@@ -64,7 +64,10 @@ final photoRootRoutes = <RouteBase>[
     },
     builder: (context, state) {
       final args = state.extra! as PhotoUploadFailureRouteArgs;
-      return PhotoUploadFailureScreen(imagePath: args.imagePath);
+      return PhotoUploadFailureScreen(
+        imagePath: args.imagePath,
+        initialFailure: args.failure,
+      );
     },
   ),
   GoRoute(

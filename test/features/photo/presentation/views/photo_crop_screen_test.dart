@@ -8,6 +8,8 @@ import 'package:dalm/features/photo/domain/entities/photo_upload_result.dart';
 import 'package:dalm/features/photo/domain/entities/photo_upload_status.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_upload_repository.dart';
 import 'package:dalm/core/error/network_exception.dart';
+import 'package:dalm/features/photo/presentation/routes/photo_upload_failure_route_args.dart';
+import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
 import 'package:dalm/features/photo/presentation/views/photo_crop_screen.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_viewport.dart';
 import 'package:flutter/material.dart';
@@ -79,7 +81,13 @@ void main() {
           ),
           GoRoute(
             path: AppRoutes.photoUploadFailure,
-            builder: (_, _) => const Scaffold(body: Text('등록 실패 화면')),
+            builder: (_, state) {
+              final args = state.extra! as PhotoUploadFailureRouteArgs;
+              expect(args.imagePath, upload.imagePath);
+              expect(args.failure.recovery, PhotoUploadRecovery.choosePhoto);
+              expect(args.failure.message, contains('이미 등록한 사진'));
+              return const Scaffold(body: Text('등록 실패 화면'));
+            },
           ),
         ],
       );
@@ -133,8 +141,10 @@ void main() {
       } else {
         upload.result.completeError(
           const NetworkException(
-            type: NetworkExceptionType.connection,
-            message: '테스트 연결 오류',
+            type: NetworkExceptionType.badResponse,
+            statusCode: 409,
+            code: 'DUPLICATE_PHOTO',
+            message: '이미 등록된 사진입니다.',
           ),
         );
       }

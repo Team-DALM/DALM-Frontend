@@ -1,6 +1,7 @@
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
 import 'package:dalm/features/photo/domain/entities/photo_upload_result.dart';
+import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,10 +30,17 @@ abstract final class PhotoFlowCoordinator {
     );
   }
 
-  static void openUploadFailure(BuildContext context, String imagePath) {
+  static void openUploadFailure(
+    BuildContext context, {
+    required String imagePath,
+    required PhotoUploadFailure failure,
+  }) {
     context.pushReplacement(
       AppRoutes.photoUploadFailure,
-      extra: PhotoUploadFailureRouteArgs(imagePath: imagePath),
+      extra: PhotoUploadFailureRouteArgs(
+        imagePath: imagePath,
+        failure: failure,
+      ),
     );
   }
 
