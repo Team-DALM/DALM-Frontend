@@ -31,6 +31,7 @@ class PostcardArchivePage extends StatelessWidget {
             labelColor: DalmColors.textPrimary,
             unselectedLabelColor: DalmColors.textSecondary,
             indicatorColor: DalmColors.secondaryAction,
+            dividerColor: Colors.transparent,
             tabs: [
               Tab(text: '받은 엽서'),
               Tab(text: '보낸 엽서'),
