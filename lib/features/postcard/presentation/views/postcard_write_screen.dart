@@ -23,20 +23,10 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
   final _messageController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _messageController.addListener(_refreshCharacterCount);
-  }
-
-  @override
   void dispose() {
-    _messageController
-      ..removeListener(_refreshCharacterCount)
-      ..dispose();
+    _messageController.dispose();
     super.dispose();
   }
-
-  void _refreshCharacterCount() => setState(() {});
 
   Future<void> _send() async {
     final message = _messageController.text.trim();
@@ -127,7 +117,6 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
             myImage: myImage,
             theirImage: theirImage,
             controller: _messageController,
-            characterCount: _messageController.text.length,
             maxLength: _maxLength,
           ),
           const SizedBox(height: 24),

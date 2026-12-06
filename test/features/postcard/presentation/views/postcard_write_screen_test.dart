@@ -1,0 +1,81 @@
+import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/features/match/data/providers/match_data_providers.dart';
+import 'package:dalm/features/match/domain/entities/match_detail.dart';
+import 'package:dalm/features/match/domain/repositories/match_repository.dart';
+import 'package:dalm/features/postcard/data/providers/postcard_data_providers.dart';
+import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('본문 입력 중에는 글자 수만 갱신하고 사진 제공자를 유지한다', (tester) async {
+    await _openComposer(tester);
+
+    final photos = find.byType(DalmPhotoPair);
+    final initialPhotos = tester.widget<DalmPhotoPair>(photos);
+    final message = find.byType(TextField);
+
+    for (final (text, count) in [('안', 1), ('안녕', 2), ('안녕하', 3)]) {
+      await tester.enterText(message, text);
+      await tester.pump();
+
+      expect(find.text('$count / 200'), findsOneWidget);
+      final updatedPhotos = tester.widget<DalmPhotoPair>(photos);
+      expect(updatedPhotos.leftImage, same(initialPhotos.leftImage));
+      expect(updatedPhotos.rightImage, same(initialPhotos.rightImage));
+    }
+  });
+
+  testWidgets('키보드 완료는 입력 내용을 유지하고 키보드만 닫는다', (tester) async {
+    await _openComposer(tester);
+
+    final message = find.byType(TextField);
+    await tester.enterText(message, '엽서 본문');
+    await tester.pump();
+    final editor = tester.widget<EditableText>(find.byType(EditableText));
+    expect(editor.textInputAction, TextInputAction.done);
+    expect(editor.focusNode.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(editor.focusNode.hasFocus, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(editor.controller.text, '엽서 본문');
+    expect(find.text('익명 엽서 쓰기'), findsOneWidget);
+  });
+}
+
+Future<void> _openComposer(WidgetTester tester) async {
+  await tester.binding.setSurfaceSize(const Size(420, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        matchRepositoryProvider.overrideWithValue(_PreviewMatchRepository()),
+        postcardRepositoryProvider.overrideWith((ref) {
+          fail('키보드 동작에서 엽서 발송을 요청하면 안 됩니다.');
+        }),
+      ],
+      child: const MaterialApp(home: PostcardWriteScreen(matchId: 'match-1')),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+final class _PreviewMatchRepository implements MatchRepository {
+  @override
+  Future<MatchDetail> getMatchDetail(String matchId) async {
+    return MatchDetail.preview(
+      id: matchId,
+      myPhotoId: 'photo-1',
+      myImageUrl: 'https://example.com/mine.jpg',
+      partnerImageUrl: 'https://example.com/partner.jpg',
+      matchedAt: DateTime.utc(2026, 12, 7),
+      explanation: '',
+      postcardPermission: PostcardPermission.canSend,
+    );
+  }
+}
