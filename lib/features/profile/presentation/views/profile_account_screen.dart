@@ -71,6 +71,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
       title: '정말 탈퇴할까요?',
       message: '모든 사진·매칭·엽서가 영구적으로 삭제되며 복구할 수 없어요.',
       confirmLabel: '회원 탈퇴',
+      emphasizeTitle: true,
     );
 
     if (confirmed) await _deleteAccount();
@@ -100,6 +101,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
     required String title,
     required String message,
     required String confirmLabel,
+    bool emphasizeTitle = false,
   }) async {
     final result = await showDialog<bool>(
       context: context,
@@ -122,8 +124,10 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
                 Text(
                   title,
                   style: DalmTypography.bodyBold.copyWith(
-                    color: DalmColors.textPrimary,
-                    fontSize: 18,
+                    color: emphasizeTitle
+                        ? DalmColors.destructive
+                        : DalmColors.textPrimary,
+                    fontSize: emphasizeTitle ? 21 : 18,
                   ),
                 ),
                 const SizedBox(height: 24),
