@@ -1,7 +1,5 @@
 enum PostcardFolder { received, sent }
 
-typedef PostcardDetailKey = ({String id, PostcardFolder? folder});
-
 final class Postcard {
   const Postcard({
     required this.id,
