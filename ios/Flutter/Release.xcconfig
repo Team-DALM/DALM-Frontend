@@ -1,3 +1,5 @@
 DALM_HTTP_HOST=localhost
 #include "../../.env"
 #include "Generated.xcconfig"
+INFOPLIST_PREPROCESS=YES
+INFOPLIST_PREPROCESSOR_DEFINITIONS=$(inherited) DALM_HTTP_HOST_VALUE=$(DALM_HTTP_HOST)
