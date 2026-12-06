@@ -1,16 +1,21 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
+import 'package:dalm/features/moment/domain/entities/moment_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProfileRecentRecords extends StatelessWidget {
-  const ProfileRecentRecords({super.key});
+  const ProfileRecentRecords({
+    super.key,
+    required this.moments,
+    required this.totalCount,
+    required this.onRetry,
+  });
 
-  static const _photos = [
-    'assets/images/onboarding_bus_1.png',
-    'assets/images/onboarding_bus_2.png',
-    'assets/images/onboarding_bus_1.png',
-    'assets/images/onboarding_bus_2.png',
-  ];
+  final AsyncValue<MomentPage> moments;
+  final int? totalCount;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -37,61 +42,136 @@ class ProfileRecentRecords extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            for (var index = 0; index < _photos.length; index++) ...[
-              Expanded(
-                child: AspectRatio(
-                  aspectRatio: 0.78,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: Image.asset(
-                      _photos[index],
-                      cacheWidth: 160,
-                      fit: BoxFit.cover,
-                      alignment: index.isEven
-                          ? Alignment.centerLeft
-                          : Alignment.centerRight,
-                    ),
-                  ),
+        moments.when(
+          loading: () => const _LoadingRecords(),
+          error: (error, stackTrace) => Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: onRetry,
+              child: const Text('이번 달 기록을 불러오지 못했어요. 다시 시도'),
+            ),
+          ),
+          data: (page) {
+            if (page.items.isEmpty) {
+              return Text(
+                '이번 달에 남긴 기록이 아직 없어요.',
+                style: DalmTypography.caption.copyWith(
+                  color: DalmColors.textSecondary,
+                  fontSize: 9,
                 ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 0.78,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: DalmColors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '+19',
-                        style: DalmTypography.body.copyWith(
-                          color: DalmColors.secondaryAction,
-                          fontSize: 14,
+              );
+            }
+            final photos = page.items.take(4).toList(growable: false);
+            final remaining =
+                ((totalCount ?? page.items.length) - photos.length)
+                    .clamp(0, 9999)
+                    .toInt();
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = (constraints.maxWidth - 32) / 5;
+                return Row(
+                  children: [
+                    for (final photo in photos) ...[
+                      SizedBox(
+                        width: itemWidth,
+                        child: AspectRatio(
+                          aspectRatio: 0.78,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: Image(
+                              image: AuthenticatedNetworkImageProvider(
+                                photo.imageUrl,
+                              ),
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const ColoredBox(
+                                    color: DalmColors.surfaceMuted,
+                                    child: Icon(Icons.broken_image_outlined),
+                                  ),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '더보기',
-                        style: DalmTypography.caption.copyWith(
-                          color: DalmColors.textSecondary,
-                          fontSize: 8,
-                        ),
-                      ),
+                      const SizedBox(width: 8),
                     ],
-                  ),
-                ),
+                    if (remaining > 0)
+                      SizedBox(
+                        width: itemWidth,
+                        child: _MoreRecords(count: remaining),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _MoreRecords extends StatelessWidget {
+  const _MoreRecords({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 0.78,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: DalmColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '+$count',
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.secondaryAction,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '더보기',
+              style: DalmTypography.caption.copyWith(
+                color: DalmColors.textSecondary,
+                fontSize: 8,
               ),
             ),
           ],
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _LoadingRecords extends StatelessWidget {
+  const _LoadingRecords();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(
+        5,
+        (index) => Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(right: index == 4 ? 0 : 8),
+            child: const AspectRatio(
+              aspectRatio: 0.78,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: DalmColors.surfaceMuted,
+                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -3,38 +3,52 @@ import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_progress_bar.dart';
+import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
 import 'package:flutter/material.dart';
 
 class ProfileSceneCard extends StatelessWidget {
-  const ProfileSceneCard({super.key});
+  const ProfileSceneCard({super.key, required this.features});
+
+  final List<MonthlyFeatureCount> features;
 
   @override
   Widget build(BuildContext context) {
-    return const ProfileAnalysisCard(
+    final visibleFeatures = features.take(3).toList(growable: false);
+    final maxCount = visibleFeatures.isEmpty ? 1 : visibleFeatures.first.count;
+    const colors = [
+      DalmProfileColors.analysisBlue,
+      DalmProfileColors.analysisGold,
+      DalmProfileColors.analysisCoral,
+    ];
+    return ProfileAnalysisCard(
       title: '가장 많이 담은 장면',
       child: Column(
-        children: [
-          _SceneRow(
-            label: '하늘',
-            value: 8,
-            fraction: 0.8,
-            color: DalmProfileColors.analysisBlue,
-          ),
-          SizedBox(height: 19),
-          _SceneRow(
-            label: '창가',
-            value: 6,
-            fraction: 0.6,
-            color: DalmProfileColors.analysisGold,
-          ),
-          SizedBox(height: 19),
-          _SceneRow(
-            label: '거리',
-            value: 4,
-            fraction: 0.4,
-            color: DalmProfileColors.analysisCoral,
-          ),
-        ],
+        children: visibleFeatures.isEmpty
+            ? [
+                Text(
+                  '분석된 이미지 특징이 아직 없어요.',
+                  style: DalmTypography.caption.copyWith(
+                    color: DalmColors.textSecondary,
+                    fontSize: 9,
+                  ),
+                ),
+              ]
+            : [
+                for (
+                  var index = 0;
+                  index < visibleFeatures.length;
+                  index++
+                ) ...[
+                  _SceneRow(
+                    label: visibleFeatures[index].label,
+                    value: visibleFeatures[index].count,
+                    fraction: visibleFeatures[index].count / maxCount,
+                    color: colors[index],
+                  ),
+                  if (index != visibleFeatures.length - 1)
+                    const SizedBox(height: 19),
+                ],
+              ],
       ),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
+import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
+import 'package:dalm/features/profile/domain/entities/profile_overview.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_recent_records.dart';
@@ -19,6 +22,8 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileViewModelProvider);
+    final monthlyMomentsState = ref.watch(currentMonthMomentsProvider);
+    final monthlySummaryState = ref.watch(currentMonthMomentSummaryProvider);
 
     return Scaffold(
       backgroundColor: DalmColors.background,
@@ -34,7 +39,11 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(profileViewModelProvider.notifier).refresh(),
+        onRefresh: () async {
+          ref.invalidate(currentMonthMomentsProvider);
+          ref.invalidate(currentMonthMomentSummaryProvider);
+          await ref.read(profileViewModelProvider.notifier).refresh();
+        },
         child: SingleChildScrollView(
           key: const Key('profile-scroll-view'),
           physics: const AlwaysScrollableScrollPhysics(),
@@ -68,17 +77,20 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 19),
-              profileState.maybeWhen(
-                data: (profile) => profile.vision == null
+              monthlySummaryState.when(
+                data: (summary) => summary.analyzedPhotoCount == 0
                     ? ProfileVisionPendingCard(
-                        monthLabel: _englishMonth(DateTime.now().month),
+                        monthLabel: _monthLabel(summary.month),
                       )
                     : ProfileVisionCard(
-                        vision: profile.vision!,
+                        vision: _visionFromSummary(summary),
                         onTap: () =>
                             context.push(ProfileRouteLocations.insight),
                       ),
-                orElse: () => ProfileVisionPendingCard(
+                loading: () => ProfileVisionPendingCard(
+                  monthLabel: _englishMonth(DateTime.now().month),
+                ),
+                error: (error, stackTrace) => ProfileVisionPendingCard(
                   monthLabel: _englishMonth(DateTime.now().month),
                 ),
               ),
@@ -93,7 +105,15 @@ class ProfileScreen extends ConsumerWidget {
                 error: (error, stackTrace) => const ProfileStats(),
               ),
               const SizedBox(height: 22),
-              const ProfileRecentRecords(),
+              ProfileRecentRecords(
+                moments: monthlyMomentsState,
+                totalCount: monthlySummaryState.when(
+                  data: (summary) => summary.photoCount,
+                  loading: () => null,
+                  error: (error, stackTrace) => null,
+                ),
+                onRetry: () => ref.invalidate(currentMonthMomentsProvider),
+              ),
               const SizedBox(height: 28),
               ProfileSettingsTile(
                 key: const Key('notification-settings-tile'),
@@ -159,5 +179,36 @@ class ProfileScreen extends ConsumerWidget {
     ];
 
     return months[month - 1];
+  }
+
+  String _monthLabel(String month) {
+    final value = int.tryParse(month.split('-').last);
+    return value == null || value < 1 || value > 12
+        ? month.toUpperCase()
+        : _englishMonth(value);
+  }
+
+  ProfileVision _visionFromSummary(MonthlyMomentSummary summary) {
+    final features = summary.topFeatures;
+    return ProfileVision(
+      month: _monthLabel(summary.month),
+      summary: '이번 달 ${summary.analyzedPhotoCount}개의 순간에\n나만의 시선이 담겼어요.',
+      keywords: features
+          .take(4)
+          .map((feature) => feature.label)
+          .toList(growable: false),
+      metrics: features
+          .take(2)
+          .map(
+            (feature) => ProfileVisionMetric(
+              label: feature.label,
+              value: (feature.count / summary.analyzedPhotoCount * 100)
+                  .round()
+                  .clamp(0, 100)
+                  .toInt(),
+            ),
+          )
+          .toList(growable: false),
+    );
   }
 }

@@ -5,7 +5,9 @@ import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile
 import 'package:flutter/material.dart';
 
 class ProfileTimeCard extends StatelessWidget {
-  const ProfileTimeCard({super.key});
+  const ProfileTimeCard({super.key, required this.hour});
+
+  final int? hour;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,9 @@ class ProfileTimeCard extends StatelessWidget {
           Align(
             alignment: const Alignment(0.55, 0),
             child: Text(
-              '18:00–21:00',
+              hour == null
+                  ? '기록 없음'
+                  : '${hour!.toString().padLeft(2, '0')}:00–${((hour! + 1) % 24).toString().padLeft(2, '0')}:00',
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.secondaryAction,
                 fontSize: 9,
@@ -24,13 +28,13 @@ class ProfileTimeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 9),
-          const _TimeRangeBar(),
+          _TimeRangeBar(hour: hour),
           const SizedBox(height: 15),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '06:00',
+                '00:00',
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textWarm,
                   fontSize: 9,
@@ -52,7 +56,9 @@ class ProfileTimeCard extends StatelessWidget {
 }
 
 class _TimeRangeBar extends StatelessWidget {
-  const _TimeRangeBar();
+  const _TimeRangeBar({required this.hour});
+
+  final int? hour;
 
   @override
   Widget build(BuildContext context) {
@@ -68,36 +74,32 @@ class _TimeRangeBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(99),
             ),
           ),
-          Align(
-            alignment: const Alignment(0.48, 0),
-            child: FractionallySizedBox(
-              widthFactor: 0.38,
-              child: Container(
-                height: 6,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(3),
-                  gradient: LinearGradient(
-                    colors: [
-                      DalmProfileColors.analysisBlue,
-                      DalmProfileColors.analysisGold,
-                      DalmProfileColors.analysisCoral,
-                    ],
+          if (hour != null) ...[
+            Align(
+              alignment: Alignment((hour! / 23 * 2) - 1, 0),
+              child: FractionallySizedBox(
+                widthFactor: 0.12,
+                child: Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(3),
+                    color: DalmProfileColors.analysisGold,
                   ),
                 ),
               ),
             ),
-          ),
-          Align(
-            alignment: const Alignment(0.45, 0),
-            child: Container(
-              width: 14,
-              height: 14,
-              decoration: const BoxDecoration(
-                color: DalmProfileColors.analysisGold,
-                shape: BoxShape.circle,
+            Align(
+              alignment: Alignment((hour! / 23 * 2) - 1, 0),
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: const BoxDecoration(
+                  color: DalmProfileColors.analysisGold,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

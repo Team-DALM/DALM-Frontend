@@ -3,28 +3,50 @@ import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_progress_bar.dart';
+import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
 import 'package:flutter/material.dart';
 
 class ProfileCompositionCard extends StatelessWidget {
-  const ProfileCompositionCard({super.key});
+  const ProfileCompositionCard({
+    super.key,
+    required this.features,
+    required this.analyzedPhotoCount,
+  });
+
+  final List<MonthlyFeatureCount> features;
+  final int analyzedPhotoCount;
 
   @override
   Widget build(BuildContext context) {
+    final visibleFeatures = features.take(2).toList(growable: false);
+    const colors = [
+      DalmProfileColors.analysisGold,
+      DalmProfileColors.analysisBlue,
+    ];
     return ProfileAnalysisCard(
-      title: '빛과 구도',
+      title: '주요 이미지 특징',
       child: Column(
         children: [
-          const _CompositionRow(
-            label: '따뜻한 빛',
-            value: 0.68,
-            color: DalmProfileColors.analysisGold,
-          ),
-          const SizedBox(height: 23),
-          const _CompositionRow(
-            label: '대각선 구도',
-            value: 0.54,
-            color: DalmProfileColors.analysisBlue,
-          ),
+          for (var index = 0; index < visibleFeatures.length; index++) ...[
+            _CompositionRow(
+              label: visibleFeatures[index].label,
+              value: analyzedPhotoCount == 0
+                  ? 0
+                  : (visibleFeatures[index].count / analyzedPhotoCount)
+                        .clamp(0, 1)
+                        .toDouble(),
+              color: colors[index],
+            ),
+            if (index != visibleFeatures.length - 1) const SizedBox(height: 23),
+          ],
+          if (visibleFeatures.isEmpty)
+            Text(
+              '분석된 이미지 특징이 아직 없어요.',
+              style: DalmTypography.caption.copyWith(
+                color: DalmColors.textSecondary,
+                fontSize: 9,
+              ),
+            ),
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
