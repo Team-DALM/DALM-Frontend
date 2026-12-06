@@ -64,14 +64,6 @@ class _ProfileNotificationScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '필요한 순간에만 조용히 알려드릴게요.',
-                style: DalmTypography.caption.copyWith(
-                  color: DalmColors.textWarm,
-                  fontSize: 10,
-                ),
-              ),
-              const SizedBox(height: 28),
               ProfileNotificationToggleCard(
                 title: '오늘 한 장 기록 알림',
                 description: '오늘의 기록을 잊지 않도록 알려드려요.',
