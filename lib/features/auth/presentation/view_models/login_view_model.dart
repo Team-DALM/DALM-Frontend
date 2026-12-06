@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/auth/domain/repositories/apple_auth_repository.dart';
 import 'package:dalm/features/auth/domain/repositories/kakao_auth_repository.dart';
 import 'package:dalm/features/onboarding/data/providers/onboarding_data_providers.dart';
+import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final loginViewModelProvider =
@@ -57,6 +60,8 @@ final class LoginViewModel extends Notifier<bool> {
         await ref.read(onboardingRepositoryProvider).complete();
       }
 
+      unawaited(ref.read(startFcmRegistrationProvider)());
+
       return AppleLoginResult.authenticated;
     } on AppleLoginCancelledException {
       return AppleLoginResult.cancelled;
@@ -102,6 +107,8 @@ final class LoginViewModel extends Notifier<bool> {
       if (onboardingRequired) {
         await ref.read(onboardingRepositoryProvider).complete();
       }
+
+      unawaited(ref.read(startFcmRegistrationProvider)());
 
       return KakaoLoginResult.authenticated;
     } on KakaoLoginCancelledException {

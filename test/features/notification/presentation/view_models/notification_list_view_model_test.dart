@@ -1,0 +1,192 @@
+import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
+import 'package:dalm/features/notification/domain/entities/app_notification.dart';
+import 'package:dalm/features/notification/domain/entities/notification_page.dart';
+import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
+import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('최초 구독 시 알림 20개를 조회해 상태로 저장한다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    final result = await container.read(
+      notificationListViewModelProvider.future,
+    );
+
+    expect(repository.receivedSize, 20);
+    expect(repository.receivedUnreadOnly, isFalse);
+    expect(repository.receivedCursor, isNull);
+    expect(result.items.single.id, 'notification-id');
+    expect(result.unreadCount, 1);
+    expect(result.nextCursor, 'next-cursor');
+    expect(result.hasNext, isTrue);
+  });
+
+  test('필터 변경과 새로고침은 cursor 없이 첫 페이지를 조회한다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    await container
+        .read(notificationListViewModelProvider.notifier)
+        .toggleUnreadOnly();
+
+    expect(repository.receivedUnreadOnly, isTrue);
+    expect(repository.receivedCursor, isNull);
+    expect(
+      container.read(notificationListViewModelProvider).requireValue.unreadOnly,
+      isTrue,
+    );
+
+    await container.read(notificationListViewModelProvider.notifier).refresh();
+
+    expect(repository.receivedUnreadOnly, isTrue);
+    expect(repository.receivedCursor, isNull);
+    expect(repository.callCount, 3);
+  });
+
+  test('다음 cursor로 조회한 알림을 중복 없이 기존 목록에 추가한다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    final succeeded = await container
+        .read(notificationListViewModelProvider.notifier)
+        .loadMore();
+    final result = container
+        .read(notificationListViewModelProvider)
+        .requireValue;
+
+    expect(succeeded, isTrue);
+    expect(repository.receivedCursor, 'next-cursor');
+    expect(result.items.map((item) => item.id), [
+      'notification-id',
+      'notification-id-2',
+    ]);
+    expect(result.nextCursor, isNull);
+    expect(result.hasNext, isFalse);
+    expect(result.isLoadingMore, isFalse);
+  });
+
+  test('개별 알림을 읽음 처리하고 읽지 않은 개수를 감소시킨다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    final succeeded = await container
+        .read(notificationListViewModelProvider.notifier)
+        .markAsRead('notification-id');
+    final result = container
+        .read(notificationListViewModelProvider)
+        .requireValue;
+
+    expect(succeeded, isTrue);
+    expect(repository.markAsReadCallCount, 1);
+    expect(result.items.single.isRead, isTrue);
+    expect(result.unreadCount, 0);
+
+    await container
+        .read(notificationListViewModelProvider.notifier)
+        .markAsRead('notification-id');
+    expect(repository.markAsReadCallCount, 1);
+  });
+
+  test('모든 알림을 읽음 처리하고 읽지 않은 개수를 0으로 만든다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    final succeeded = await container
+        .read(notificationListViewModelProvider.notifier)
+        .markAllAsRead();
+    final result = container
+        .read(notificationListViewModelProvider)
+        .requireValue;
+
+    expect(succeeded, isTrue);
+    expect(repository.markAllAsReadCallCount, 1);
+    expect(result.items.every((item) => item.isRead), isTrue);
+    expect(result.unreadCount, 0);
+  });
+}
+
+final class _FakeNotificationRepository implements NotificationRepository {
+  bool? receivedUnreadOnly;
+  int? receivedSize;
+  String? receivedCursor;
+  int callCount = 0;
+  int markAsReadCallCount = 0;
+  int markAllAsReadCallCount = 0;
+
+  @override
+  Future<NotificationPage> getNotifications({
+    bool unreadOnly = false,
+    int size = 20,
+    String? cursor,
+  }) async {
+    callCount++;
+    receivedUnreadOnly = unreadOnly;
+    receivedSize = size;
+    receivedCursor = cursor;
+
+    if (cursor != null) {
+      return NotificationPage(
+        items: [
+          _notification('notification-id'),
+          _notification('notification-id-2'),
+        ],
+        unreadCount: 2,
+        nextCursor: null,
+        hasNext: false,
+      );
+    }
+
+    return NotificationPage(
+      items: [_notification('notification-id')],
+      unreadCount: 1,
+      nextCursor: 'next-cursor',
+      hasNext: true,
+    );
+  }
+
+  @override
+  Future<AppNotification> markAsRead(String notificationId) async {
+    markAsReadCallCount++;
+    return _notification(notificationId).copyWith(isRead: true);
+  }
+
+  @override
+  Future<void> markAllAsRead() async {
+    markAllAsReadCallCount++;
+  }
+}
+
+AppNotification _notification(String id) {
+  return AppNotification(
+    id: id,
+    type: 'POSTCARD_RECEIVED',
+    title: '새 엽서가 도착했어요',
+    message: '당신의 순간에 따뜻한 답장이 도착했어요.',
+    targetType: 'POSTCARD',
+    targetId: 'postcard-id',
+    isRead: false,
+    createdAt: DateTime.utc(2026, 12, 5, 12),
+  );
+}

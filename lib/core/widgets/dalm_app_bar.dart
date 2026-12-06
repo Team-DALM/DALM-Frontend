@@ -13,6 +13,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onActionPressed,
     this.infoLabel,
     this.onNotificationPressed,
+    this.hasUnreadNotification = false,
     this.onMorePressed,
     this.titleStyle,
     this.leadingWidth,
@@ -37,6 +38,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onActionPressed;
   final String? infoLabel;
   final VoidCallback? onNotificationPressed;
+  final bool hasUnreadNotification;
   final VoidCallback? onMorePressed;
   final TextStyle? titleStyle;
   final double? leadingWidth;
@@ -123,9 +125,26 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.only(right: 8),
             child: IconButton(
               onPressed: onNotificationPressed,
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: DalmColors.textPrimary,
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(
+                    Icons.notifications_none_rounded,
+                    color: DalmColors.textPrimary,
+                  ),
+                  if (hasUnreadNotification)
+                    const Positioned(
+                      top: 1,
+                      right: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: DalmColors.accentAction,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox(width: 8, height: 8),
+                      ),
+                    ),
+                ],
               ),
               tooltip: '알림',
             ),

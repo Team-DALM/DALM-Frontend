@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -7,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -49,6 +52,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       try {
         // Refresh Token으로 새 로그인 토큰 발급
         await ref.read(tokenRefresherProvider).refreshTokens();
+        await ref.read(startFcmRegistrationProvider)();
+        final notificationLocation = ref
+            .read(pendingNotificationLocationProvider.notifier)
+            .take();
+        if (notificationLocation != null) return notificationLocation;
         return AppRoutes.home;
       } on DioException catch (error) {
         final statusCode = error.response?.statusCode;
