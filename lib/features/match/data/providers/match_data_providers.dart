@@ -45,3 +45,9 @@ final updateMatchVisibilityProvider =
         }
       });
     });
+
+final setMatchRatingProvider =
+    Provider<Future<void> Function(String, String)>((ref) {
+      final remoteDataSource = ref.watch(matchRemoteDataSourceProvider);
+      return remoteDataSource.setMatchRating;
+    });

@@ -38,12 +38,26 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   MatchEvaluationOption? _selectedOption;
   bool _isHidingMatch = false;
+  bool _isSubmitting = false;
 
-  void _submit() {
+  Future<void> _submit() async {
     final option = _selectedOption;
-    if (option == null) return;
-    widget.onSubmit?.call(option);
-    context.go(AppRoutes.home);
+    if (option == null || _isSubmitting) return;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await ref.read(setMatchRatingProvider)(widget.matchId, option.apiValue);
+      if (!mounted) return;
+      widget.onSubmit?.call(option);
+      context.go(AppRoutes.home);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   void _showBlockDialog() {
@@ -205,8 +219,10 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
           ),
           const SizedBox(height: 32),
           DalmButton(
-            label: '평가 보내기',
-            onPressed: _selectedOption == null ? null : _submit,
+            label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
+            onPressed: _selectedOption == null || _isSubmitting
+                ? null
+                : _submit,
             fontSize: 12,
           ),
           const SizedBox(height: 23),

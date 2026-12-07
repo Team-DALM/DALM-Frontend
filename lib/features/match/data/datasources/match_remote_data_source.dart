@@ -6,6 +6,8 @@ import '../dtos/match_detail_dto.dart';
 
 abstract interface class MatchRemoteDataSource {
   Future<MatchDetailDto> getMatchDetail(String matchId);
+
+  Future<void> setMatchRating(String matchId, String rating);
 }
 
 final class DioMatchRemoteDataSource implements MatchRemoteDataSource {
@@ -44,6 +46,16 @@ final class DioMatchRemoteDataSource implements MatchRemoteDataSource {
         );
       }
       return data;
+    });
+  }
+
+  @override
+  Future<void> setMatchRating(String matchId, String rating) {
+    return executeApiCall(() async {
+      await _dio.put<void>(
+        'matches/${Uri.encodeComponent(matchId)}/rating',
+        data: {'rating': rating},
+      );
     });
   }
 }
