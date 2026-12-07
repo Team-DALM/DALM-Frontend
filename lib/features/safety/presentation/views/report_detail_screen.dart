@@ -22,9 +22,7 @@ class ReportDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = reportDetailProvider(reportId);
-    final state = reportId == 'preview'
-        ? AsyncData(_previewReport)
-        : ref.watch(provider);
+    final state = ref.watch(provider);
 
     return Scaffold(
       backgroundColor: DalmColors.background,
@@ -51,16 +49,6 @@ class ReportDetailScreen extends ConsumerWidget {
     );
   }
 }
-
-final _previewReport = ReportRecord(
-  id: 'preview-2026-001',
-  targetType: 'PHOTO',
-  targetId: 'preview-photo',
-  reasonCode: 'INAPPROPRIATE_PHOTO',
-  status: 'RESOLVED',
-  createdAt: DateTime(2026, 12, 7, 14, 30),
-  detail: '신고 후 내 목록에서 숨김 처리됐어요.',
-);
 
 class _ReportDetailContent extends StatelessWidget {
   const _ReportDetailContent({required this.report, this.onContact});
