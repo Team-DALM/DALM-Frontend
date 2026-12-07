@@ -40,6 +40,22 @@ void main() {
     }
   });
 
+  test('선택한 매칭 평가를 서버 enum으로 저장한다', () async {
+    final adapter = _Adapter({
+      'data': {'match_id': 'match-1', 'rating': 'LIKE'},
+      'error': null,
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'))
+      ..httpClientAdapter = adapter;
+    addTearDown(dio.close);
+
+    await DioMatchRemoteDataSource(dio).setMatchRating('match-1', 'LIKE');
+
+    expect(adapter.request?.method, 'PUT');
+    expect(adapter.request?.uri.path, '/v1/matches/match-1/rating');
+    expect(adapter.request?.data, {'rating': 'LIKE'});
+  });
+
   test('알 수 없는 권한은 전송 가능으로 추정하지 않는다', () {
     final dto = MatchDetailDto.fromJson(_detail(permission: 'UNKNOWN'));
     expect(() => MatchMapper.toDetailEntity(dto), throwsFormatException);

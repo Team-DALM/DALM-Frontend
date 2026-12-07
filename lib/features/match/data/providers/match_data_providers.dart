@@ -20,3 +20,9 @@ final markMatchViewedProvider = Provider<Future<void> Function(String)>((ref) {
     await dio.patch<void>('matches/${Uri.encodeComponent(id)}/viewed');
   });
 });
+
+final setMatchRatingProvider =
+    Provider<Future<void> Function(String, String)>((ref) {
+      final remoteDataSource = ref.watch(matchRemoteDataSourceProvider);
+      return remoteDataSource.setMatchRating;
+    });

@@ -5,6 +5,7 @@ import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/features/match/data/providers/match_data_providers.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
 import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
@@ -33,12 +34,26 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   MatchEvaluationOption? _selectedOption;
+  bool _isSubmitting = false;
 
-  void _submit() {
+  Future<void> _submit() async {
     final option = _selectedOption;
-    if (option == null) return;
-    widget.onSubmit?.call(option);
-    context.go(AppRoutes.home);
+    if (option == null || _isSubmitting) return;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await ref.read(setMatchRatingProvider)(widget.matchId, option.apiValue);
+      if (!mounted) return;
+      widget.onSubmit?.call(option);
+      context.go(AppRoutes.home);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   void _showBlockDialog() {
@@ -181,8 +196,10 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
           ),
           const SizedBox(height: 32),
           DalmButton(
-            label: '평가 보내기',
-            onPressed: _selectedOption == null ? null : _submit,
+            label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
+            onPressed: _selectedOption == null || _isSubmitting
+                ? null
+                : _submit,
             fontSize: 12,
           ),
           const SizedBox(height: 23),
