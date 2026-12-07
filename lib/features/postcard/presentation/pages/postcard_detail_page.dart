@@ -9,8 +9,8 @@ import '../../../../core/widgets/dalm_button.dart';
 import '../../../../core/widgets/dalm_photo_pair.dart';
 import '../../../match/domain/entities/match_detail.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
-import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
+import '../widgets/postcard_envelope.dart';
 
 class PostcardDetailPage extends ConsumerStatefulWidget {
   const PostcardDetailPage({
@@ -34,10 +34,12 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
   final _requestedReads = <String>{};
   Set<String> _failedReads = {};
   bool _openingComposer = false;
+  String? _openPostcardId;
 
   @override
   void initState() {
     super.initState();
+    _openPostcardId = widget.postcardId;
     if (widget.postcardId == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -104,13 +106,13 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
         matchState?.isLoading == false &&
         match?.postcardPermission == PostcardPermission.canSend;
 
-    if (thread != null) {
-      final unread = thread.unreadIds.toSet().difference(_requestedReads);
-      if (unread.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _markRead(unread);
-        });
-      }
+    final openId = _openPostcardId;
+    if (openId != null &&
+        !_requestedReads.contains(openId) &&
+        thread?.unreadIds.contains(openId) == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _openPostcardId == openId) _markRead({openId});
+      });
     }
 
     return Scaffold(
@@ -165,10 +167,21 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                               ),
                               sliver: SliverList.builder(
                                 itemCount: thread.messages.length,
-                                itemBuilder: (context, index) =>
-                                    _PostcardMessageCard(
-                                      message: thread.messages[index],
-                                    ),
+                                itemBuilder: (context, index) {
+                                  final message = thread.messages[index];
+                                  final id = message.postcard.id;
+                                  final expanded = _openPostcardId == id;
+                                  return PostcardEnvelope(
+                                    key: ValueKey(id),
+                                    message: message,
+                                    expanded: expanded,
+                                    hasPrevious: index > 0,
+                                    hasNext: index < thread.messages.length - 1,
+                                    onTap: () => setState(() {
+                                      _openPostcardId = expanded ? null : id;
+                                    }),
+                                  );
+                                },
                               ),
                             ),
                             SliverPadding(
@@ -277,66 +290,6 @@ class _ThreadHeader extends StatelessWidget {
         const SizedBox(height: 8),
         const Divider(height: 1, color: DalmColors.border),
       ],
-    );
-  }
-}
-
-class _PostcardMessageCard extends StatelessWidget {
-  const _PostcardMessageCard({required this.message});
-
-  final PostcardMessage message;
-
-  @override
-  Widget build(BuildContext context) {
-    final postcard = message.postcard;
-    final received = message.folder == PostcardFolder.received;
-    final when = postcard.sentAt.toLocal();
-    final dates = MaterialLocalizations.of(context);
-    final date = dates.formatMediumDate(when);
-    final time = dates.formatTimeOfDay(
-      TimeOfDay.fromDateTime(when),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: 12,
-        left: received ? 0 : 24,
-        right: received ? 24 : 0,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: received ? DalmColors.surface : DalmColors.surfaceMuted,
-          border: Border.all(color: DalmColors.border),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  received ? '받은 엽서' : '보낸 엽서',
-                  style: DalmTypography.caption.copyWith(
-                    color: DalmColors.secondaryAction,
-                  ),
-                ),
-                Text(
-                  '$date · $time',
-                  style: DalmTypography.caption.copyWith(
-                    color: DalmColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SelectableText(postcard.content, style: DalmTypography.serifBody),
-          ],
-        ),
-      ),
     );
   }
 }

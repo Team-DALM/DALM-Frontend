@@ -287,6 +287,7 @@ final class _FakeMomentManagementRepository
 
 final class _FakePostcardRepository implements PostcardRepository {
   final _readIds = <String>{'received-2'};
+  final _previewTime = DateTime.now();
 
   @override
   Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async {
@@ -320,8 +321,12 @@ final class _FakePostcardRepository implements PostcardRepository {
           ? '사진 속 고요한 오후가 오래 기억에 남았어요.'
           : '당신이 남긴 장면 덕분에 비가 갠 골목의 빛을 다시 떠올렸어요.',
       isRead: _readIds.contains(id),
-      sentAt: DateTime.now().subtract(Duration(days: older ? 2 : 0)),
-      thumbnailUrl: 'https://picsum.photos/id/${older ? 1060 : 1011}/400/500',
+      sentAt: _previewTime.subtract(switch (id) {
+        'sent-1' => const Duration(days: 1),
+        'received-2' => const Duration(days: 2),
+        _ => const Duration(hours: 1),
+      }),
+      thumbnailUrl: 'https://picsum.photos/id/${sent ? 1060 : 1040}/400/500',
     );
   }
 }

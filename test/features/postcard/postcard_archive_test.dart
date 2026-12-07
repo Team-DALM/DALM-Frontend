@@ -36,10 +36,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('주고받은 엽서'), findsOneWidget);
-    final messages = tester.widgetList<SelectableText>(
-      find.byType(SelectableText),
+    expect(repository.readIds, isEmpty);
+    final received = find.byKey(const ValueKey('received-old'));
+    final sent = find.byKey(const ValueKey('sent-latest'));
+    expect(
+      tester.getTopLeft(received).dy,
+      lessThan(tester.getTopLeft(sent).dy),
     );
-    expect(messages.map((text) => text.data), ['먼저 받은 엽서', '최근에 보낸 엽서']);
+    expect(find.byType(SelectableText), findsNothing);
+
+    final receivedLabel = find.descendant(
+      of: received,
+      matching: find.text('받은 엽서'),
+    );
+    final closedY = tester.getTopLeft(receivedLabel).dy;
+    await tester.tap(
+      find.descendant(of: received, matching: find.text('엽서 열기')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 70));
+    expect(find.byType(SelectableText), findsNothing);
+    await tester.pump(const Duration(milliseconds: 130));
+    final openingY = tester.getTopLeft(receivedLabel).dy;
+    expect(openingY, greaterThan(closedY));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(receivedLabel).dy, greaterThan(openingY));
+    expect(
+      tester.getTopLeft(find.byType(SelectableText)).dy,
+      lessThan(tester.getTopLeft(receivedLabel).dy),
+    );
+    final envelope = tester.getRect(
+      find.descendant(of: received, matching: find.byType(InkWell)),
+    );
+    final letter = tester.getRect(
+      find.descendant(of: received, matching: find.byType(DecoratedBox)).first,
+    );
+    expect(letter.left, closeTo(envelope.left + 4, 0.01));
+    expect(letter.right, closeTo(envelope.right - 4, 0.01));
+    expect(letter.height, lessThan(envelope.height));
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '먼저 받은 엽서',
+    );
+
+    final openSent = find.descendant(of: sent, matching: find.text('엽서 열기'));
+    await tester.ensureVisible(openSent);
+    await tester.pumpAndSettle();
+    await tester.tap(openSent);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '최근에 보낸 엽서',
+    );
+
+    await tester.tap(find.descendant(of: sent, matching: find.text('닫기')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SelectableText), findsNothing);
     expect(repository.readIds, ['received-old']);
     expect(find.text('답장 쓰기'), findsNothing);
     expect(find.text('상대의 엽서를 기다리고 있어요.'), findsOneWidget);
@@ -62,7 +114,11 @@ void main() {
         .read(appRouterProvider)
         .push(PostcardRouteLocations.detail('received-old'));
     await tester.pumpAndSettle();
-    expect(find.byType(SelectableText), findsNWidgets(2));
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '먼저 받은 엽서',
+    );
+    expect(repository.readIds, ['received-old']);
     expect(find.text('답장 쓰기'), findsOneWidget);
 
     await tester.tap(find.text('답장 쓰기'));
@@ -76,6 +132,14 @@ void main() {
     expect(writer.sentTo, ['match-one']);
     expect(find.text('주고받은 엽서'), findsOneWidget);
     expect(find.text('답장 쓰기'), findsNothing);
+    final replyEnvelope = find.descendant(
+      of: find.byKey(const ValueKey('reply')),
+      matching: find.text('엽서 열기'),
+    );
+    await tester.ensureVisible(replyEnvelope);
+    await tester.pumpAndSettle();
+    await tester.tap(replyEnvelope);
+    await tester.pumpAndSettle();
     expect(
       find.byWidgetPredicate(
         (widget) => widget is SelectableText && widget.data == '새로 쓴 답장',
@@ -92,6 +156,8 @@ Future<void> _openApp(
   _MatchRepository match, {
   _Writer? writer,
 }) async {
+  await tester.binding.setSurfaceSize(const Size(402, 874));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
