@@ -834,6 +834,10 @@ IP가 변경되거나 EIP를 부착하면 같은 명령으로 다시 설정하�
 인증서가 적용된 운영 API는 먼저 `dart run tool/check_release_api.dart https://<운영 API 호스트>/v1/`로 인증서와 상태 응답을 확인합니다.
 그다음 `dart run tool/configure_api.dart --release https://<운영 API 호스트>/v1/`를 실행합니다.
 배포 빌드에서는 개발용 define을 설정하지 않고 모의 사진 분석을 끕니다.
+Android 스토어 빌드는 기존 Play 업로드 키를 사용합니다. 커밋에서 제외되는
+`android/key.properties`에 `storeFile`(android 폴더 기준), `storePassword`,
+`keyAlias`, `keyPassword`를 설정한 뒤 `flutter build appbundle --release`를 실행합니다.
+iOS 스토어용 아카이브는 배포용 서명 설정을 사용해 `flutter build ipa --release`로 만듭니다.
 
 - iOS와 Android 배포 빌드에서 로그인·토큰 갱신·로그아웃·계정 전환을 확인합니다.
 - 테스트 계정에서 카메라·갤러리 등록과 연결이 끊긴 뒤 오늘의 사진 상태 복구를 확인합니다.
