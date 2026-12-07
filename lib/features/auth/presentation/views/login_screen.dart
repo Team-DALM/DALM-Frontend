@@ -167,7 +167,6 @@ class LoginScreen extends ConsumerWidget {
                         child: DalmProgressIndicator.daily(currentDay: 7),
                       ),
                       const Spacer(),
-                      // iOS에서만 Apple 로그인 버튼 표시
                       if (isIOS) ...[
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 28),
