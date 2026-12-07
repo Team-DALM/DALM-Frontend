@@ -106,6 +106,9 @@ final class _FakeNotificationRepository implements NotificationRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> deleteNotification(String notificationId) async {}
+
+  @override
   Future<void> markAllAsRead() => throw UnimplementedError();
 }
 

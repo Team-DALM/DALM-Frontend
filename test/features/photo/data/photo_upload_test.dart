@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/photo/data/datasources/photo_remote_data_source.dart';
 import 'package:dalm/features/photo/data/dtos/create_photo_data_dto.dart';
 import 'package:dalm/features/photo/data/repositories/photo_upload_repository_impl.dart';
@@ -31,6 +32,7 @@ void main() {
       final formData = options.data as FormData;
       expect(formData.files.single.key, 'image');
       expect(formData.files.single.value.filename, 'crop.png');
+      expect(formData.files.single.value.contentType?.mimeType, 'image/png');
 
       return _jsonResponse(202, {
         'data': {
@@ -49,6 +51,41 @@ void main() {
     expect(result.status, PhotoUploadStatus.validating);
     expect(result.registeredAt, DateTime.utc(2026, 10, 10, 3, 20));
   });
+
+  for (final (status, code) in [(413, null), (409, 'DUPLICATE_PHOTO')]) {
+    test('등록 실패 HTTP $status 및 세부 코드를 전달한다', () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'dalm_upload_error_',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final image = await File('${directory.path}/crop.png')
+          .writeAsBytes([1, 2, 3]);
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+      addTearDown(() => dio.close(force: true));
+      dio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => code == null
+            ? ResponseBody.fromString(
+                '<html><body>413 Request Entity Too Large</body></html>',
+                status,
+                headers: {
+                  Headers.contentTypeHeader: ['text/html'],
+                },
+              )
+            : _jsonResponse(status, {
+                'error': {'code': code, 'message': '이미 등록한 사진입니다.'},
+              }),
+      );
+
+      await expectLater(
+        DioPhotoRemoteDataSource(dio).uploadPhoto(image.path),
+        throwsA(
+          isA<NetworkException>()
+              .having((error) => error.statusCode, 'statusCode', status)
+              .having((error) => error.code, 'code', code),
+        ),
+      );
+    });
+  }
 
   test('API DTO를 사진 업로드 결과로 변환한다', () async {
     final repository = PhotoUploadRepositoryImpl(_FakePhotoRemoteDataSource());

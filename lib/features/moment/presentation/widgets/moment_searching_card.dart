@@ -18,7 +18,7 @@ class MomentSearchingCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static const int _totalDays = 7;
-  static const double _cardAspectRatio = 2.1;
+  static const double _imageWidth = 92;
   static const double _borderRadius = 12;
   static const double _imageAspectRatio = 0.8;
 
@@ -32,41 +32,38 @@ class MomentSearchingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MediaQuery.withNoTextScaling(
-      child: Semantics(
-        button: true,
-        label:
-            '${moment.aiTitle ?? '닮은 순간을 찾는 중'}, '
-            '$_currentDay일 차, '
-            '$_remainingDays일 남음',
-        child: AspectRatio(
-          aspectRatio: _cardAspectRatio,
-          child: Material(
-            color: DalmColors.surface,
-            borderRadius: BorderRadius.circular(_borderRadius),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: _imageAspectRatio,
-                      child: _MomentImage(imageUrl: moment.imageUrl),
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: _MomentInformation(
-                        moment: moment,
-                        currentDay: _currentDay,
-                        remainingDays: _remainingDays,
-                      ),
-                    ),
-                  ],
+    return Semantics(
+      button: true,
+      label:
+          '${moment.aiTitle ?? '닮은 순간을 찾는 중'}, '
+          '$_currentDay일 차, '
+          '$_remainingDays일 남음',
+      child: Material(
+        color: DalmColors.surface,
+        borderRadius: BorderRadius.circular(_borderRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _imageWidth,
+                  child: AspectRatio(
+                    aspectRatio: _imageAspectRatio,
+                    child: _MomentImage(imageUrl: moment.imageUrl),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: _MomentInformation(
+                    moment: moment,
+                    currentDay: _currentDay,
+                    remainingDays: _remainingDays,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -118,6 +115,7 @@ class _MomentInformation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -129,7 +127,7 @@ class _MomentInformation extends StatelessWidget {
             color: DalmColors.secondaryAction,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 6),
         Text(
           moment.aiTitle ?? '닮은 순간을 찾고 있어요.',
           maxLines: 2,
@@ -138,19 +136,20 @@ class _MomentInformation extends StatelessWidget {
             color: DalmColors.textPrimary,
           ),
         ),
-        const Spacer(),
-        DalmProgressIndicator.linear(currentDay: currentDay, totalDays: 7),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
+        DalmProgressIndicator.linear(currentDay: currentDay),
+        const SizedBox(height: 4),
         Row(
           children: [
-            Text(
-              '$remainingDays일 남음',
-              style: DalmTypography.bodyBold.copyWith(
-                fontSize: 12,
-                color: DalmColors.destructive,
+            Expanded(
+              child: Text(
+                '$remainingDays일 남음',
+                style: DalmTypography.bodyBold.copyWith(
+                  fontSize: 12,
+                  color: DalmColors.destructive,
+                ),
               ),
             ),
-            const Spacer(),
             const Icon(
               Icons.chevron_right_rounded,
               size: 22,

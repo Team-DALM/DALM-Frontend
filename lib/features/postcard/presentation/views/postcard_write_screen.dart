@@ -129,7 +129,7 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
           ),
           const SizedBox(height: 19),
           Text(
-            '엽서는 이 특별한 순간에 단 한 번만 보낼 수 있어요.',
+            '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.',
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(
               fontSize: 9,

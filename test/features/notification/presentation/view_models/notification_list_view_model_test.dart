@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/domain/entities/notification_page.dart';
@@ -37,7 +39,7 @@ void main() {
     await container.read(notificationListViewModelProvider.future);
     await container
         .read(notificationListViewModelProvider.notifier)
-        .toggleUnreadOnly();
+        .setUnreadOnly(true);
 
     expect(repository.receivedUnreadOnly, isTrue);
     expect(repository.receivedCursor, isNull);
@@ -125,6 +127,28 @@ void main() {
     expect(result.items.every((item) => item.isRead), isTrue);
     expect(result.unreadCount, 0);
   });
+
+  test('삭제 응답을 기다리는 동안 전체 읽음을 성공으로 처리하지 않는다', () async {
+    final deletion = Completer<void>();
+    final repository = _FakeNotificationRepository()
+      ..pendingDelete = deletion.future;
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    final notifier = container.read(notificationListViewModelProvider.notifier);
+    final deleteResult = notifier.deleteNotification('notification-id');
+
+    expect(await notifier.markAllAsRead(), isFalse);
+    expect(repository.markAllAsReadCallCount, 0);
+
+    deletion.completeError(StateError('삭제 실패'));
+    expect(await deleteResult, isFalse);
+    expect(await notifier.markAllAsRead(), isTrue);
+    expect(repository.markAllAsReadCallCount, 1);
+  });
 }
 
 final class _FakeNotificationRepository implements NotificationRepository {
@@ -134,6 +158,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
   int callCount = 0;
   int markAsReadCallCount = 0;
   int markAllAsReadCallCount = 0;
+  Future<void>? pendingDelete;
 
   @override
   Future<NotificationPage> getNotifications({
@@ -170,6 +195,11 @@ final class _FakeNotificationRepository implements NotificationRepository {
   Future<AppNotification> markAsRead(String notificationId) async {
     markAsReadCallCount++;
     return _notification(notificationId).copyWith(isRead: true);
+  }
+
+  @override
+  Future<void> deleteNotification(String notificationId) async {
+    await pendingDelete;
   }
 
   @override

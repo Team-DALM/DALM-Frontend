@@ -17,7 +17,7 @@ class MomentExpiredCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${moment.aiTitle ?? '지나간 순간'}, 7일 탐색 종료, 나의 기록으로 보관됨',
+      label: '${moment.aiTitle ?? '지나간 순간'}, 7일 탐색 종료, 장면 다시 보기',
       child: Material(
         color: DalmColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -86,7 +86,7 @@ class MomentExpiredCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '나의 기록으로 보관됨',
+                                  '장면 다시 보기',
                                   style: DalmTypography.caption.copyWith(
                                     color: DalmColors.secondaryAction,
                                   ),

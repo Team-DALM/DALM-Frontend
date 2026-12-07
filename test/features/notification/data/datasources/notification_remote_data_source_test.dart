@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('알림 목록 조회와 읽음 처리 API를 올바르게 호출한다', () async {
+  test('알림 목록 조회, 읽음 처리와 삭제 API를 올바르게 호출한다', () async {
     var requestCount = 0;
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
     addTearDown(() => dio.close(force: true));
@@ -33,6 +33,11 @@ void main() {
         });
       }
 
+      if (options.method == 'DELETE') {
+        expect(options.uri.path, '/v1/notifications/notification-id');
+        return ResponseBody.fromString('', 204);
+      }
+
       if (options.uri.path.endsWith('/read-all')) {
         expect(options.method, 'PATCH');
         return ResponseBody.fromString('', 204);
@@ -54,11 +59,12 @@ void main() {
     );
     final read = await dataSource.markAsRead('notification-id');
     await dataSource.markAllAsRead();
+    await dataSource.deleteNotification('notification-id');
 
     expect(list.items.single.id, 'notification-id');
     expect(list.unreadCount, 1);
     expect(read.isRead, isTrue);
-    expect(requestCount, 3);
+    expect(requestCount, 4);
   });
 }
 
