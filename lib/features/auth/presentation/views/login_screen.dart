@@ -112,7 +112,6 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoginLoading = ref.watch(loginViewModelProvider);
     // iOS 운영체제 확인
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
 
     return Scaffold(
       body: SafeArea(
@@ -167,17 +166,14 @@ class LoginScreen extends ConsumerWidget {
                         child: DalmProgressIndicator.daily(currentDay: 7),
                       ),
                       const Spacer(),
-                      // iOS에서만 Apple 로그인 버튼 표시
-                      if (isIOS) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: LoginAppleButton(
-                            isLoading: isLoginLoading,
-                            onPressed: () => _loginWithApple(context, ref),
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: LoginAppleButton(
+                          isLoading: isLoginLoading,
+                          onPressed: () => _loginWithApple(context, ref),
                         ),
-                        const SizedBox(height: 11),
-                      ],
+                      ),
+                      const SizedBox(height: 11),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 28),
                         child: LoginKakaoButton(

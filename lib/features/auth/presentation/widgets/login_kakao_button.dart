@@ -1,5 +1,4 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
 class LoginKakaoButton extends StatelessWidget {
@@ -26,8 +25,13 @@ class LoginKakaoButton extends StatelessWidget {
           foregroundColor: DalmColors.kakaoText,
           disabledForegroundColor: DalmColors.kakaoText,
           elevation: 0,
-          textStyle: DalmTypography.button,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          textStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         // 로그인 중 로딩 표시
         child: isLoading
@@ -47,8 +51,8 @@ class LoginKakaoButton extends StatelessWidget {
                     width: 24,
                     height: 22,
                   ),
-                  const SizedBox(width: 22.5),
-                  const Text('카카오로 계속하기'),
+                  const SizedBox(width: 10),
+                  const Text('카카오 로그인'),
                 ],
               ),
       ),

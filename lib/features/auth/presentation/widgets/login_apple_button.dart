@@ -1,5 +1,5 @@
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class LoginAppleButton extends StatelessWidget {
   const LoginAppleButton({
@@ -16,36 +16,40 @@ class LoginAppleButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 56,
-      child: FilledButton(
-        // 로그인 중 버튼 비활성화하여 중복 요청 방지
-        onPressed: isLoading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.black,
-          disabledBackgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white,
-          elevation: 0,
-          textStyle: DalmTypography.button,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        ),
-        // 로그인 중 로딩 표시
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(
+              textScaler: const TextScaler.linear(14 / (56 * 0.43)),
+            ),
+            child: SignInWithAppleButton(
+              onPressed: isLoading ? null : onPressed,
+              text: 'Apple로 로그인',
+              height: 56,
+              style: SignInWithAppleButtonStyle.black,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
+            ),
+          ),
+          if (isLoading)
+            const Positioned.fill(
+              child: ColoredBox(
+                color: Colors.black,
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              )
-            : const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.apple, size: 24),
-                  SizedBox(width: 18),
-                  Text('Apple로 계속하기'),
-                ],
               ),
+            ),
+        ],
       ),
     );
   }
