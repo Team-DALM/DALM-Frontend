@@ -1,3 +1,13 @@
+import 'dart:async';
+
+import 'package:dalm/app/router/app_router.dart';
+import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/features/match/data/providers/match_data_providers.dart';
+import 'package:dalm/features/match/domain/entities/match_detail.dart';
+import 'package:dalm/features/match/domain/repositories/match_repository.dart';
+import 'package:dalm/features/match/presentation/pages/match_detail_page.dart';
+import 'package:dalm/features/postcard/domain/postcard_repository.dart';
+import 'package:dalm/features/postcard/presentation/postcard_providers.dart';
 import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/domain/entities/notification_page.dart';
@@ -61,6 +71,64 @@ void main() {
     expect(repository.requestCount, greaterThan(1));
     expect(find.text('새 엽서가 도착했어요'), findsNothing);
   });
+
+  testWidgets('탐색 시작 알림은 읽음 처리하고 목록에 머문다', (tester) async {
+    final repository = _FakeNotificationRepository(searchRead: false);
+    await _openApp(tester, repository);
+
+    final notification = find.text('탐색을 시작했어요');
+    await tester.tap(notification);
+    await tester.pumpAndSettle();
+
+    expect(repository.markedIds, ['search']);
+    expect(find.text('알림'), findsOneWidget);
+    expect(notification, findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('읽음 응답을 기다리지 않고 받은 엽서의 봉투를 펼친다', (tester) async {
+    final pendingRead = Completer<void>();
+    final repository = _FakeNotificationRepository()
+      ..readResponse = pendingRead.future;
+    await _openApp(tester, repository);
+
+    await tester.tap(find.text('새 엽서가 도착했어요'));
+    await tester.pumpAndSettle();
+
+    expect(repository.markedIds, ['postcard']);
+    expect(pendingRead.isCompleted, isFalse);
+    expect(find.text('주고받은 엽서'), findsOneWidget);
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '받은 엽서 본문',
+    );
+
+    pendingRead.complete();
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+    expect(find.text('알림'), findsOneWidget);
+  });
+
+  testWidgets('읽음 처리가 실패해도 매칭 상세로 이동하고 알림으로 돌아온다', (tester) async {
+    final pendingRead = Completer<void>();
+    final matches = _FakeMatchRepository();
+    final repository = _FakeNotificationRepository()
+      ..readResponse = pendingRead.future;
+    await _openApp(tester, repository, matches: matches);
+
+    await tester.tap(find.text('닮은 순간을 발견했어요'));
+    await tester.pumpAndSettle();
+    pendingRead.completeError(StateError('읽음 요청을 처리하지 못함'));
+    await tester.pumpAndSettle();
+
+    expect(matches.opened, ['match-id']);
+    expect(find.byType(MatchDetailPage), findsOneWidget);
+
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+    expect(find.text('닮은 순간을 발견했어요'), findsOneWidget);
+    expect(find.text('알림을 읽음 처리하지 못했어요.'), findsOneWidget);
+  });
 }
 
 Future<void> _openScreen(
@@ -76,8 +144,95 @@ Future<void> _openScreen(
   await tester.pumpAndSettle();
 }
 
+Future<void> _openApp(
+  WidgetTester tester,
+  _FakeNotificationRepository repository, {
+  _FakeMatchRepository? matches,
+}) async {
+  if (matches != null) {
+    repository._items.insert(
+      1,
+      AppNotification(
+        id: 'matched',
+        type: 'MATCHED',
+        title: '닮은 순간을 발견했어요',
+        message: '매칭을 확인해보세요.',
+        targetType: 'MATCH',
+        targetId: 'match-id',
+        isRead: false,
+        createdAt: repository._items.first.createdAt,
+      ),
+    );
+  }
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appInitialLocationProvider.overrideWithValue(AppRoutes.notifications),
+        notificationRepositoryProvider.overrideWithValue(repository),
+        matchRepositoryProvider.overrideWithValue(
+          matches ?? _FakeMatchRepository(),
+        ),
+        postcardRepositoryProvider.overrideWithValue(_FakePostcardRepository()),
+      ],
+      child: const _TestApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _TestApp extends ConsumerWidget {
+  const _TestApp();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      MaterialApp.router(routerConfig: ref.watch(appRouterProvider));
+}
+
+final class _FakeMatchRepository implements MatchRepository {
+  final opened = <String>[];
+
+  @override
+  Future<MatchDetail> getMatchDetail(String matchId) async {
+    opened.add(matchId);
+    return MatchDetail.preview(
+      id: matchId,
+      myPhotoId: 'photo',
+      myImageUrl: 'https://example.com/my.jpg',
+      partnerImageUrl: 'https://example.com/their.jpg',
+      matchedAt: DateTime(2026, 12, 5),
+      explanation: '',
+      postcardPermission: PostcardPermission.waitingForReply,
+    );
+  }
+}
+
+final class _FakePostcardRepository implements PostcardRepository {
+  @override
+  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async =>
+      PostcardPage(
+        items: [
+          if (folder == PostcardFolder.received) await detail('postcard-id'),
+        ],
+      );
+
+  @override
+  Future<Postcard> detail(String id) async => Postcard(
+    id: id,
+    matchId: 'match-id',
+    sender: '산책',
+    receiver: '나',
+    content: '받은 엽서 본문',
+    isRead: true,
+    sentAt: DateTime(2026, 12, 5),
+    thumbnailUrl: 'https://example.com/my.jpg',
+  );
+
+  @override
+  Future<Postcard> markRead(String id) => detail(id);
+}
+
 final class _FakeNotificationRepository implements NotificationRepository {
-  _FakeNotificationRepository() {
+  _FakeNotificationRepository({bool searchRead = true}) {
     final now = DateTime.now();
     _items = [
       AppNotification(
@@ -95,9 +250,9 @@ final class _FakeNotificationRepository implements NotificationRepository {
         type: 'VALIDATION_PASSED',
         title: '탐색을 시작했어요',
         message: '닮은 장면을 찾고 있어요.',
-        targetType: null,
-        targetId: null,
-        isRead: true,
+        targetType: 'PHOTO',
+        targetId: 'photo-id',
+        isRead: searchRead,
         createdAt: DateTime(now.year, now.month, now.day - 1, 23, 59),
       ),
     ];
@@ -105,6 +260,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
 
   late List<AppNotification> _items;
   final deletedIds = <String>[];
+  final markedIds = <String>[];
+  Future<void>? readResponse;
   bool failDelete = false;
   int requestCount = 0;
 
@@ -125,8 +282,11 @@ final class _FakeNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<AppNotification> markAsRead(String notificationId) {
-    throw UnimplementedError();
+  Future<AppNotification> markAsRead(String notificationId) async {
+    markedIds.add(notificationId);
+    await readResponse;
+    final index = _items.indexWhere((item) => item.id == notificationId);
+    return _items[index] = _items[index].copyWith(isRead: true);
   }
 
   @override
