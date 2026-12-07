@@ -15,6 +15,8 @@ abstract interface class NotificationRemoteDataSource {
   Future<NotificationDto> markAsRead(String notificationId);
 
   Future<void> markAllAsRead();
+
+  Future<void> deleteNotification(String notificationId);
 }
 
 final class DioNotificationRemoteDataSource
@@ -35,7 +37,7 @@ final class DioNotificationRemoteDataSource
         queryParameters: {
           'size': size,
           if (unreadOnly) 'unread_only': true,
-          if (cursor != null) 'cursor': cursor,
+          'cursor': ?cursor,
         },
       ),
       fromJson: NotificationListDto.fromJson,
@@ -58,6 +60,15 @@ final class DioNotificationRemoteDataSource
   Future<void> markAllAsRead() {
     return executeApiCall(() async {
       await _dio.patch<void>('notifications/read-all');
+    });
+  }
+
+  @override
+  Future<void> deleteNotification(String notificationId) {
+    return executeApiCall(() async {
+      await _dio.delete<void>(
+        'notifications/${Uri.encodeComponent(notificationId)}',
+      );
     });
   }
 

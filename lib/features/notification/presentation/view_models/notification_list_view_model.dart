@@ -16,9 +16,14 @@ final class NotificationListViewModel
 
   final _markingAsReadIds = <String>{};
   var _isMarkingAllAsRead = false;
+  var _isDeleting = false;
+  var _isRefreshing = false;
 
-  bool get _isMutatingReadState =>
-      _markingAsReadIds.isNotEmpty || _isMarkingAllAsRead;
+  bool get _isBusy =>
+      _markingAsReadIds.isNotEmpty ||
+      _isMarkingAllAsRead ||
+      _isDeleting ||
+      _isRefreshing;
 
   @override
   Future<NotificationListState> build() {
@@ -27,33 +32,43 @@ final class NotificationListViewModel
     return _fetchFirstPage(unreadOnly: false);
   }
 
-  Future<void> toggleUnreadOnly() async {
-    if (state.isLoading || _isMutatingReadState) return;
+  Future<void> setUnreadOnly(bool unreadOnly) async {
+    if (state.isLoading || _isBusy) return;
 
     final current = state.value;
-    if (current == null || current.isLoadingMore) return;
+    if (current == null ||
+        current.isLoadingMore ||
+        current.unreadOnly == unreadOnly) {
+      return;
+    }
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => _fetchFirstPage(unreadOnly: !current.unreadOnly),
+      () => _fetchFirstPage(unreadOnly: unreadOnly),
     );
   }
 
   Future<void> refresh() async {
-    if (_isMutatingReadState) return;
-
+    if (_isBusy || state.isLoading || state.value?.isLoadingMore == true) {
+      return;
+    }
     final unreadOnly = state.value?.unreadOnly ?? false;
-
-    state = await AsyncValue.guard(
-      () => _fetchFirstPage(unreadOnly: unreadOnly),
-    );
+    _isRefreshing = true;
+    try {
+      state = await AsyncValue.guard(
+        () => _fetchFirstPage(unreadOnly: unreadOnly),
+      );
+    } finally {
+      _isRefreshing = false;
+    }
   }
 
   Future<bool> loadMore() async {
     final current = state.value;
 
     if (current == null ||
-        _isMutatingReadState ||
+        state.isLoading ||
+        _isBusy ||
         current.isLoadingMore ||
         !current.hasNext ||
         current.nextCursor == null) {
@@ -96,6 +111,9 @@ final class NotificationListViewModel
 
     final notification = current.items[index];
     if (notification.isRead) return true;
+    if (state.isLoading || current.isLoadingMore || _isBusy) {
+      return false;
+    }
     if (!_markingAsReadIds.add(notificationId)) return true;
 
     final optimisticItems = current.unreadOnly
@@ -142,9 +160,11 @@ final class NotificationListViewModel
 
   Future<bool> markAllAsRead() async {
     final current = state.value;
-    if (current == null) return false;
+    if (current == null || state.isLoading || current.isLoadingMore) {
+      return false;
+    }
     if (current.unreadCount == 0) return true;
-    if (_isMutatingReadState) return true;
+    if (_isBusy) return true;
 
     _isMarkingAllAsRead = true;
     final optimisticItems = current.unreadOnly
@@ -165,6 +185,49 @@ final class NotificationListViewModel
     } finally {
       _isMarkingAllAsRead = false;
     }
+  }
+
+  Future<bool> deleteNotification(String notificationId) async {
+    final current = state.asData?.value;
+    if (current == null || current.isLoadingMore || _isBusy) return false;
+    final notification = current.items
+        .where((item) => item.id == notificationId)
+        .firstOrNull;
+    if (notification == null) return false;
+
+    _isDeleting = true;
+    try {
+      await ref
+          .read(notificationRepositoryProvider)
+          .deleteNotification(notificationId);
+      if (!ref.mounted) return true;
+      final latest = state.value;
+      if (latest == null ||
+          !latest.items.any((item) => item.id == notificationId)) {
+        return true;
+      }
+      final count = notification.isRead || latest.unreadCount == 0
+          ? latest.unreadCount
+          : latest.unreadCount - 1;
+      state = AsyncData(
+        latest.copyWith(
+          items: latest.items
+              .where((item) => item.id != notificationId)
+              .toList(),
+          unreadCount: count,
+        ),
+      );
+      _updateBadge(count);
+    } on Object {
+      return false;
+    } finally {
+      _isDeleting = false;
+    }
+
+    if (state.value case NotificationListState(items: [], hasNext: true)) {
+      await refresh();
+    }
+    return true;
   }
 
   List<AppNotification> _mergeById(

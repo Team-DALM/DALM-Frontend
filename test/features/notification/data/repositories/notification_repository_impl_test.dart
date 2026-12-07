@@ -59,6 +59,9 @@ final class _FakeNotificationRemoteDataSource
   }
 
   @override
+  Future<void> deleteNotification(String notificationId) async {}
+
+  @override
   Future<void> markAllAsRead() async {
     markAllCalled = true;
   }

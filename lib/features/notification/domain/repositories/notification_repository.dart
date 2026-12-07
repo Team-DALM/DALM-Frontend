@@ -11,4 +11,6 @@ abstract interface class NotificationRepository {
   Future<AppNotification> markAsRead(String notificationId);
 
   Future<void> markAllAsRead();
+
+  Future<void> deleteNotification(String notificationId);
 }

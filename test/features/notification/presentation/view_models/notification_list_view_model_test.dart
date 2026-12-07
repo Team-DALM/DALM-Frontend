@@ -37,7 +37,7 @@ void main() {
     await container.read(notificationListViewModelProvider.future);
     await container
         .read(notificationListViewModelProvider.notifier)
-        .toggleUnreadOnly();
+        .setUnreadOnly(true);
 
     expect(repository.receivedUnreadOnly, isTrue);
     expect(repository.receivedCursor, isNull);
@@ -171,6 +171,9 @@ final class _FakeNotificationRepository implements NotificationRepository {
     markAsReadCallCount++;
     return _notification(notificationId).copyWith(isRead: true);
   }
+
+  @override
+  Future<void> deleteNotification(String notificationId) async {}
 
   @override
   Future<void> markAllAsRead() async {
