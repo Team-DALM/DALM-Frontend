@@ -22,7 +22,6 @@ void main() {
         overrides: [momentRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
           home: ui.MomentPage(
-            onRecordPressed: () {},
             onSearchingMomentTap: (_) {},
             onMatchedMomentTap: (_) {},
             onExpiredMomentTap: (id) => tappedPhotoId = id,
@@ -38,7 +37,7 @@ void main() {
     expect(find.text('AUG 01 · 7 DAYS'), findsOneWidget);
     expect(find.text('7일 탐색이 종료됐어요.'), findsOneWidget);
     expect(find.text('연결되지 않은 사진도 당신의 하루로 계속 남아 있어요.'), findsOneWidget);
-    await tester.tap(find.text('나의 기록으로 보관됨'));
+    await tester.tap(find.text('장면 다시 보기'));
     expect(tappedPhotoId, 'expired-photo-1');
     expect(tester.takeException(), isNull);
   });
