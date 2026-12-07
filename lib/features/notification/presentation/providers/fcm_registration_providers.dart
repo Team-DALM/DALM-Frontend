@@ -44,6 +44,7 @@ final fcmRegistrationControllerProvider = Provider<FcmRegistrationController>((
     onNotificationOpened: (data, isInitial) {
       final location = notificationDataTargetLocation(
         type: data.type,
+        targetType: data.targetType,
         targetId: data.targetId,
       );
       if (location == null) return;

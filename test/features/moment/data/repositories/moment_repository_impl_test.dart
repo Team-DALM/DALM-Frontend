@@ -1,6 +1,7 @@
 import 'package:dalm/features/moment/data/datasources/moment_remote_data_source.dart';
 import 'package:dalm/features/moment/data/dtos/moment_page_dto.dart';
 import 'package:dalm/features/moment/data/dtos/moment_summary_dto.dart';
+import 'package:dalm/features/moment/data/dtos/monthly_moment_summary_dto.dart';
 import 'package:dalm/features/moment/data/repositories/moment_repository_impl.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,12 +71,18 @@ final class _FakeMomentRemoteDataSource implements MomentRemoteDataSource {
     required String status,
     String? cursor,
     int size = 20,
+    String? month,
   }) async {
     receivedStatus = status;
     receivedCursor = cursor;
     receivedSize = size;
 
     return result;
+  }
+
+  @override
+  Future<MonthlyMomentSummaryDto> getMonthlySummary({String? month}) async {
+    throw UnimplementedError();
   }
 }
 

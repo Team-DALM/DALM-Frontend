@@ -55,20 +55,21 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }
   }
 
-  Future<void> _markAsRead(AppNotification notification) async {
-    final succeeded = await ref
-        .read(notificationListViewModelProvider.notifier)
-        .markAsRead(notification.id);
+  Future<void> _openNotification(AppNotification notification) async {
+    final location = notificationTargetLocation(notification);
+    final read = notification.isRead
+        ? Future.value(true)
+        : ref
+              .read(notificationListViewModelProvider.notifier)
+              .markAsRead(notification.id);
 
-    if (!mounted) return;
-
-    if (!succeeded) {
-      _showErrorSnackBar('알림을 읽음 처리하지 못했어요.');
-      return;
+    if (location != null) {
+      await context.push<void>(location);
     }
 
-    final location = notificationTargetLocation(notification);
-    if (location != null) context.push(location);
+    if (!await read && mounted) {
+      _showErrorSnackBar('알림을 읽음 처리하지 못했어요.');
+    }
   }
 
   Future<void> _markAllAsRead() async {
@@ -149,7 +150,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         notifications: state.items,
                         controller: _scrollController,
                         isLoadingMore: state.isLoadingMore,
-                        onNotificationPressed: _markAsRead,
+                        onNotificationPressed: _openNotification,
                         onNotificationDeleted: _deleteNotification,
                         onRefresh: () => ref
                             .read(notificationListViewModelProvider.notifier)

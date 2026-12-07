@@ -3,13 +3,34 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
 enum MatchEvaluationOption {
-  verySimilar(title: '정말 닮았어요', description: '빛·구도·분위기가 모두 닮았어요.'),
-  somewhatSimilar(title: '조금 닮았어요', description: '일부 특징은 비슷하게 느껴져요.'),
-  unsure(title: '잘 모르겠어요', description: '닮은 점을 판단하기 어려워요.'),
-  notSimilar(title: '전혀 닮지 않았어요', description: '다음에는 이런 결과를 피하고 싶어요.');
+  verySimilar(
+    apiValue: 'LIKE',
+    title: '정말 닮았어요',
+    description: '빛·구도·분위기가 모두 닮았어요.',
+  ),
+  somewhatSimilar(
+    apiValue: 'SOMEWHAT_SIMILAR',
+    title: '조금 닮았어요',
+    description: '일부 특징은 비슷하게 느껴져요.',
+  ),
+  unsure(
+    apiValue: 'UNSURE',
+    title: '잘 모르겠어요',
+    description: '닮은 점을 판단하기 어려워요.',
+  ),
+  notSimilar(
+    apiValue: 'DISLIKE',
+    title: '전혀 닮지 않았어요',
+    description: '다음에는 이런 결과를 피하고 싶어요.',
+  );
 
-  const MatchEvaluationOption({required this.title, required this.description});
+  const MatchEvaluationOption({
+    required this.apiValue,
+    required this.title,
+    required this.description,
+  });
 
+  final String apiValue;
   final String title;
   final String description;
 }

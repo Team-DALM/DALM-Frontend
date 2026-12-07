@@ -32,6 +32,13 @@ final class SearchNotificationSettingsViewModel
         .setSearchNotifications(enabled);
     if (ref.mounted) state = AsyncData(updated);
   }
+
+  Future<void> setSetting(NotificationSetting setting, bool enabled) async {
+    final updated = await ref
+        .read(momentManagementRepositoryProvider)
+        .setNotificationSetting(setting, enabled);
+    if (ref.mounted) state = AsyncData(updated);
+  }
 }
 
 final momentManagementViewModelProvider = Provider(

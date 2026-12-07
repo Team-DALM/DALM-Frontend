@@ -39,10 +39,15 @@ class BlockUserDialog extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 18),
             child: Column(
               children: [
-                Image.asset(
-                  'assets/icons/block_user.png',
+                Container(
                   width: 60,
                   height: 60,
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: DalmColors.background,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset('assets/icons/block_user.png'),
                 ),
                 const SizedBox(height: 17),
                 Text(

@@ -9,6 +9,8 @@ abstract interface class AuthRemoteDataSource {
   Future<AuthLoginResultDto> loginWithApple(String identityToken);
 
   Future<AuthLoginResultDto> loginWithKakao(String kakaoAccessToken);
+
+  Future<void> logout(String refreshToken);
 }
 
 final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
@@ -26,6 +28,16 @@ final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<AuthLoginResultDto> loginWithKakao(String kakaoAccessToken) {
     // 카카오 액세스 토큰을 DALM 로그인 API로 전달
     return _login(path: 'auth/kakao', data: {'access_token': kakaoAccessToken});
+  }
+
+  @override
+  Future<void> logout(String refreshToken) {
+    return executeApiCall(() async {
+      await _dio.post<void>(
+        'auth/logout',
+        data: <String, String>{'refresh_token': refreshToken},
+      );
+    });
   }
 
   Future<AuthLoginResultDto> _login({

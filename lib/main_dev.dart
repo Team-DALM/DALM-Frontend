@@ -276,6 +276,26 @@ final class _FakeMomentManagementRepository
   }
 
   @override
+  Future<SearchNotificationSettings> setNotificationSetting(
+    NotificationSetting setting,
+    bool enabled,
+  ) async {
+    settings = switch (setting) {
+      NotificationSetting.dailyRecord => settings.copyWith(
+        validationEnabled: enabled,
+      ),
+      NotificationSetting.match => settings.copyWith(matchEnabled: enabled),
+      NotificationSetting.postcard => settings.copyWith(
+        postcardEnabled: enabled,
+      ),
+      NotificationSetting.searchExpired => settings.copyWith(
+        searchExpiredEnabled: enabled,
+      ),
+    };
+    return settings;
+  }
+
+  @override
   Future<void> deletePhoto(String photoId) async {
     moments.deletedPhotoIds.add(photoId);
   }
