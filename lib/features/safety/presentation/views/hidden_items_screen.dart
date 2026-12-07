@@ -65,7 +65,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
     try {
       await ref.read(updatePostcardVisibilityProvider)(postcardId, false);
       if (!mounted) return;
-      ref.invalidate(postcardFolderProvider(entry.folder));
+      ref.invalidate(postcardArchiveProvider);
       ref.read(hiddenItemsProvider.notifier).removePostcard(postcardId);
     } on Object catch (error) {
       if (!mounted) return;

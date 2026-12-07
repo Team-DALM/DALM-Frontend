@@ -47,7 +47,7 @@ class ProfilePrivacyScreen extends StatelessWidget {
                 context.push(SafetyRouteLocations.blockedUsers);
               },
               onReportsTap: () {
-                context.push(SafetyRouteLocations.reports);
+                context.push(SafetyRouteLocations.reportDetail('preview'));
               },
             ),
           ],
