@@ -164,7 +164,7 @@ final class NotificationListViewModel
       return false;
     }
     if (current.unreadCount == 0) return true;
-    if (_isBusy) return true;
+    if (_isBusy) return false;
 
     _isMarkingAllAsRead = true;
     final optimisticItems = current.unreadOnly
