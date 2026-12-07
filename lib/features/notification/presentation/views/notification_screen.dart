@@ -1,10 +1,12 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_palette.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -79,6 +81,22 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }
   }
 
+  Future<bool> _deleteNotification(AppNotification notification) async {
+    final succeeded = await ref
+        .read(notificationListViewModelProvider.notifier)
+        .deleteNotification(notification.id);
+    if (!succeeded && mounted) {
+      _showErrorSnackBar('알림을 삭제하지 못했어요. 다시 시도해주세요.');
+    }
+    return succeeded;
+  }
+
+  void _setUnreadOnly(bool unreadOnly) {
+    ref
+        .read(notificationListViewModelProvider.notifier)
+        .setUnreadOnly(unreadOnly);
+  }
+
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -97,7 +115,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         title: '알림',
         showBackButton: true,
         leadingWidth: 44,
-        actionLabel: '모두 읽음',
+        actionLabel: (data?.unreadCount ?? 0) > 0 ? '모두 읽음' : null,
+        infoLabel: (data?.unreadCount ?? 0) == 0 ? '모두 읽음' : null,
         onActionPressed: _markAllAsRead,
       ),
       body: SafeArea(
@@ -108,11 +127,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
               isLoading: isLoading,
               unreadCount: data?.unreadCount ?? 0,
               showUnreadOnly: data?.unreadOnly ?? false,
-              onFilterPressed: () {
-                ref
-                    .read(notificationListViewModelProvider.notifier)
-                    .toggleUnreadOnly();
-              },
+              onFilterChanged: _setUnreadOnly,
             ),
             Expanded(
               child: notificationState.when(
@@ -125,6 +140,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 data: (state) => state.items.isEmpty
                     ? _RefreshableEmptyNotificationView(
                         unreadOnly: state.unreadOnly,
+                        onShowAll: () => _setUnreadOnly(false),
                         onRefresh: () => ref
                             .read(notificationListViewModelProvider.notifier)
                             .refresh(),
@@ -134,6 +150,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         controller: _scrollController,
                         isLoadingMore: state.isLoadingMore,
                         onNotificationPressed: _markAsRead,
+                        onNotificationDeleted: _deleteNotification,
                         onRefresh: () => ref
                             .read(notificationListViewModelProvider.notifier)
                             .refresh(),
@@ -153,6 +170,7 @@ class _NotificationList extends StatelessWidget {
     required this.controller,
     required this.isLoadingMore,
     required this.onNotificationPressed,
+    required this.onNotificationDeleted,
     required this.onRefresh,
   });
 
@@ -160,37 +178,84 @@ class _NotificationList extends StatelessWidget {
   final ScrollController controller;
   final bool isLoadingMore;
   final ValueChanged<AppNotification> onNotificationPressed;
+  final Future<bool> Function(AppNotification) onNotificationDeleted;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final rowIndices = {
+      for (final (index, notification) in notifications.indexed)
+        ValueKey(notification.id): index,
+    };
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView.separated(
+      child: ListView.builder(
         controller: controller,
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: notifications.length + (isLoadingMore ? 1 : 0),
-        separatorBuilder: (context, index) => const Divider(
-          height: 1,
-          thickness: 1,
-          indent: 38,
-          endIndent: 20,
-          color: DalmColors.border,
-        ),
+        findChildIndexCallback: (key) => rowIndices[key],
         itemBuilder: (context, index) {
-          if (index == notifications.length) {
-            return const _LoadMoreIndicator();
-          }
+          if (index == notifications.length) return const _LoadMoreIndicator();
 
           final notification = notifications[index];
-          return _NotificationItem(
-            notification: notification,
-            onPressed: () => onNotificationPressed(notification),
+          final createdAt = notification.createdAt.toLocal();
+          final startsDay =
+              index == 0 ||
+              !DateUtils.isSameDay(
+                notifications[index - 1].createdAt.toLocal(),
+                createdAt,
+              );
+          return Column(
+            key: ValueKey(notification.id),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (startsDay)
+                Semantics(
+                  header: true,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 13, 6, 8),
+                    child: Text(
+                      _dateHeading(createdAt, now),
+                      style: DalmTypography.caption.copyWith(
+                        color: DalmColors.textWarm,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              _NotificationItem(
+                notification: notification,
+                timestamp: _formatTime(createdAt, now),
+                onPressed: () => onNotificationPressed(notification),
+                onDelete: () => onNotificationDeleted(notification),
+              ),
+            ],
           );
         },
       ),
     );
+  }
+
+  String _dateHeading(DateTime date, DateTime now) {
+    if (DateUtils.isSameDay(date, now)) return '오늘';
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(date, yesterday)) return '어제';
+    final monthDay = '${date.month}월 ${date.day}일';
+    return date.year == now.year ? monthDay : '${date.year}년 $monthDay';
+  }
+
+  String _formatTime(DateTime date, DateTime now) {
+    if (!DateUtils.isSameDay(date, now)) {
+      final hour = date.hour.toString().padLeft(2, '0');
+      final minute = date.minute.toString().padLeft(2, '0');
+      return '$hour:$minute';
+    }
+    final elapsed = now.difference(date);
+    if (elapsed.inMinutes < 1) return '방금 전';
+    if (elapsed.inHours < 1) return '${elapsed.inMinutes}분 전';
+    return '${elapsed.inHours}시간 전';
   }
 }
 
@@ -219,10 +284,12 @@ class _RefreshableEmptyNotificationView extends StatelessWidget {
   const _RefreshableEmptyNotificationView({
     required this.unreadOnly,
     required this.onRefresh,
+    required this.onShowAll,
   });
 
   final bool unreadOnly;
   final Future<void> Function() onRefresh;
+  final VoidCallback onShowAll;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +300,10 @@ class _RefreshableEmptyNotificationView extends StatelessWidget {
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _EmptyNotificationView(unreadOnly: unreadOnly),
+            child: _EmptyNotificationView(
+              unreadOnly: unreadOnly,
+              onShowAll: onShowAll,
+            ),
           ),
         ],
       ),
@@ -322,15 +392,10 @@ class _NotificationSkeletonItemState extends State<_NotificationSkeletonItem>
 }
 
 class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({
-    required this.width,
-    required this.height,
-    this.radius = 4,
-  });
+  const _SkeletonBlock({required this.width, required this.height});
 
   final double width;
   final double height;
-  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -338,9 +403,9 @@ class _SkeletonBlock extends StatelessWidget {
       width: width,
       height: height,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: DalmColors.border,
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
+          borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
       ),
     );
@@ -352,198 +417,260 @@ class _NotificationToolbar extends StatelessWidget {
     required this.isLoading,
     required this.unreadCount,
     required this.showUnreadOnly,
-    required this.onFilterPressed,
+    required this.onFilterChanged,
   });
 
   final bool isLoading;
   final int unreadCount;
   final bool showUnreadOnly;
-  final VoidCallback onFilterPressed;
+  final ValueChanged<bool> onFilterChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
-      child: Row(
-        children: isLoading
-            ? const [
-                _SkeletonBlock(width: 108, height: 14),
-                Spacer(),
-                _SkeletonBlock(width: 115, height: 36, radius: 18),
-              ]
-            : [
-                Text(
-                  '읽지 않은 알림',
-                  style: DalmTypography.bodyBold.copyWith(
-                    color: DalmColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '$unreadCount개',
-                  style: DalmTypography.bodyBold.copyWith(
-                    color: DalmColors.accentAction,
-                  ),
-                ),
-                const Spacer(),
-                _UnreadFilterButton(
-                  isSelected: showUnreadOnly,
-                  onPressed: onFilterPressed,
-                ),
-              ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+    child: Row(
+      children: [
+        _NotificationFilter(
+          label: '전체',
+          selected: !showUnreadOnly,
+          onPressed: isLoading ? null : () => onFilterChanged(false),
+        ),
+        const SizedBox(width: 6),
+        _NotificationFilter(
+          label: '안 읽음',
+          count: unreadCount,
+          selected: showUnreadOnly,
+          onPressed: isLoading ? null : () => onFilterChanged(true),
+        ),
+      ],
+    ),
+  );
 }
 
-class _UnreadFilterButton extends StatelessWidget {
-  const _UnreadFilterButton({
-    required this.isSelected,
+class _NotificationFilter extends StatelessWidget {
+  const _NotificationFilter({
+    required this.label,
+    required this.selected,
     required this.onPressed,
+    this.count = 0,
   });
 
-  final bool isSelected;
-  final VoidCallback onPressed;
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+  final int count;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: isSelected
-              ? DalmColors.primaryAction
-              : Colors.transparent,
-          foregroundColor: isSelected
-              ? DalmColors.textInverse
-              : DalmColors.textInk,
-          side: BorderSide(
-            color: isSelected ? DalmColors.primaryAction : DalmColors.textWarm,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          shape: const StadiumBorder(),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        child: Text(
-          '안 읽은 알림만',
-          style: DalmTypography.caption.copyWith(
-            color: isSelected ? DalmColors.textInverse : DalmColors.textInk,
-          ),
-        ),
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    child: TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        backgroundColor: selected ? DalmColors.border : null,
+        foregroundColor: selected
+            ? DalmColors.textPrimary
+            : DalmColors.textWarm,
+        textStyle: DalmTypography.bodyBold,
+        shape: const StadiumBorder(),
       ),
-    );
-  }
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          if (count > 0) ...[
+            const SizedBox(width: 5),
+            Text(
+              '$count',
+              style: const TextStyle(color: DalmColors.secondaryAction),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class _NotificationItem extends StatelessWidget {
   const _NotificationItem({
     required this.notification,
+    required this.timestamp,
     required this.onPressed,
+    required this.onDelete,
   });
 
   final AppNotification notification;
+  final String timestamp;
   final VoidCallback onPressed;
+  final Future<bool> Function() onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = notification.isRead
-        ? DalmColors.textWarm
-        : DalmColors.textPrimary;
-    final detailColor = notification.isRead
-        ? DalmColors.textDisabled
-        : DalmColors.textWarm;
+    final unread = !notification.isRead;
+    final (icon, iconBackground, iconColor) = switch (notification.type
+        .toUpperCase()) {
+      'POSTCARD_RECEIVED' => (
+        Icons.mail_outline_rounded,
+        DalmPalette.coralSoft,
+        const Color(0xFF8D4A37),
+      ),
+      'MATCHED' => (
+        Icons.photo_outlined,
+        DalmPalette.brandBlueSoft,
+        DalmColors.secondaryAction,
+      ),
+      'VALIDATION_PASSED' || 'PHOTO_REJECTED' || 'SEARCH_EXPIRED' => (
+        Icons.search_rounded,
+        DalmColors.border,
+        DalmColors.textWarm,
+      ),
+      _ => (
+        Icons.notifications_none_rounded,
+        DalmColors.border,
+        DalmColors.textWarm,
+      ),
+    };
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+      side: unread
+          ? const BorderSide(color: DalmColors.border)
+          : BorderSide.none,
+    );
 
-    return InkWell(
-      onTap: onPressed,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: unread
+            ? null
+            : const Border(bottom: BorderSide(color: DalmColors.border)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 8,
+        padding: EdgeInsets.only(bottom: unread ? 5 : 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Dismissible(
+            key: ValueKey('dismiss-${notification.id}'),
+            direction: DismissDirection.endToStart,
+            resizeDuration: null,
+            dismissThresholds: const {DismissDirection.endToStart: 0.42},
+            confirmDismiss: (_) => onDelete(),
+            background: const ColoredBox(
+              color: Color(0xFFA44636),
               child: Padding(
-                padding: const EdgeInsets.only(top: 7),
-                child: notification.isRead
-                    ? const SizedBox.shrink()
-                    : const DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: DalmColors.accentAction,
-                          shape: BoxShape.circle,
-                        ),
-                        child: SizedBox(width: 7, height: 7),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                padding: EdgeInsetsDirectional.only(end: 18),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Text(
-                          notification.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (notification.isRead
-                                      ? DalmTypography.body
-                                      : DalmTypography.bodyBold)
-                                  .copyWith(color: titleColor),
-                        ),
+                      Icon(
+                        Icons.delete_outline_rounded,
+                        color: DalmColors.textInverse,
+                        size: 20,
                       ),
-                      const SizedBox(width: 12),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          _formatCreatedAt(notification.createdAt),
-                          style: DalmTypography.caption.copyWith(
-                            fontSize: 11,
-                            color: notification.isRead
-                                ? DalmColors.textDisabled
-                                : DalmColors.textSecondary,
-                          ),
-                        ),
+                      SizedBox(width: 6),
+                      Text(
+                        '삭제',
+                        style: TextStyle(color: DalmColors.textInverse),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    notification.message,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 13,
-                      color: detailColor,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ],
+            child: Semantics(
+              customSemanticsActions: {
+                const CustomSemanticsAction(label: '알림 삭제'): () {
+                  onDelete();
+                },
+              },
+              child: Material(
+                color: unread ? DalmColors.surfaceMuted : DalmColors.background,
+                shape: shape,
+                child: InkWell(
+                  onTap: onPressed,
+                  customBorder: shape,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 72),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ExcludeSemantics(
+                            child: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: iconBackground,
+                              foregroundColor: iconColor,
+                              child: Icon(icon, size: 18),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  notification.title,
+                                  style: DalmTypography.body.copyWith(
+                                    color: DalmColors.textPrimary,
+                                    fontWeight: unread
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  notification.message,
+                                  style: DalmTypography.caption.copyWith(
+                                    color: DalmColors.textWarm,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                timestamp,
+                                style: DalmTypography.caption.copyWith(
+                                  color: DalmColors.textWarm,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              if (unread)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 7),
+                                  child: Semantics(
+                                    label: '읽지 않음',
+                                    child: const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: DalmColors.secondaryAction,
+                                      ),
+                                      child: SizedBox.square(dimension: 6),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
-  }
-
-  String _formatCreatedAt(DateTime createdAt) {
-    final difference = DateTime.now().difference(createdAt.toLocal());
-
-    if (difference.isNegative || difference.inMinutes < 1) return '방금 전';
-    if (difference.inHours < 1) return '${difference.inMinutes}분 전';
-    if (difference.inDays < 1) return '${difference.inHours}시간 전';
-    if (difference.inDays == 1) return '어제';
-
-    final local = createdAt.toLocal();
-    return '${local.month}월 ${local.day}일';
   }
 }
 
@@ -576,9 +703,13 @@ class _NotificationErrorView extends StatelessWidget {
 }
 
 class _EmptyNotificationView extends StatelessWidget {
-  const _EmptyNotificationView({required this.unreadOnly});
+  const _EmptyNotificationView({
+    required this.unreadOnly,
+    required this.onShowAll,
+  });
 
   final bool unreadOnly;
+  final VoidCallback onShowAll;
 
   @override
   Widget build(BuildContext context) {
@@ -595,11 +726,13 @@ class _EmptyNotificationView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              unreadOnly ? '읽지 않은 알림이 없어요.' : '아직 도착한 알림이 없어요.',
+              unreadOnly ? '새 알림을 모두 확인했어요.' : '아직 도착한 알림이 없어요.',
               style: DalmTypography.body.copyWith(
                 color: DalmColors.textSecondary,
               ),
             ),
+            if (unreadOnly)
+              TextButton(onPressed: onShowAll, child: const Text('전체 알림 보기')),
           ],
         ),
       ),
