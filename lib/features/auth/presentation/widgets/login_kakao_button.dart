@@ -26,7 +26,7 @@ class LoginKakaoButton extends StatelessWidget {
           disabledForegroundColor: DalmColors.kakaoText,
           elevation: 0,
           textStyle: const TextStyle(
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w400,
           ),
           shape: RoundedRectangleBorder(
