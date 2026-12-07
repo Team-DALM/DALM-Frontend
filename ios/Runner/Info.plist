@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
-	<key>NSCameraUsageDescription</key>
-	<string>오늘 남길 장면을 카메라로 찍기 위해 사용해요.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>오늘 남길 사진을 앨범에서 고르기 위해 사용해요.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>오늘 남길 장면을 카메라로 찍기 위해 사용해요.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>오늘 남길 사진을 앨범에서 고르기 위해 사용해요.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
