@@ -28,7 +28,7 @@ class HiddenPostcardCard extends StatelessWidget {
   });
 
   final HiddenPostcardItem item;
-  final VoidCallback onRestore;
+  final VoidCallback? onRestore;
 
   @override
   Widget build(BuildContext context) {

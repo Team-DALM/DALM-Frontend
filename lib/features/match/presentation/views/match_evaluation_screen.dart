@@ -37,6 +37,7 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   MatchEvaluationOption? _selectedOption;
+  bool _isHidingMatch = false;
 
   void _submit() {
     final option = _selectedOption;
@@ -85,6 +86,9 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   }
 
   Future<void> _hideMatch() async {
+    if (_isHidingMatch) return;
+    _isHidingMatch = true;
+
     try {
       await ref.read(updateMatchVisibilityProvider)(widget.matchId, true);
       if (!mounted) return;
@@ -97,6 +101,8 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      _isHidingMatch = false;
     }
   }
 

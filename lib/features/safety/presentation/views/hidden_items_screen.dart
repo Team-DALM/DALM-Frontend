@@ -18,9 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HiddenItemsScreen extends ConsumerStatefulWidget {
-  const HiddenItemsScreen({super.key, this.onManage});
-
-  final VoidCallback? onManage;
+  const HiddenItemsScreen({super.key});
 
   @override
   ConsumerState<HiddenItemsScreen> createState() =>
@@ -32,11 +30,11 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   final Set<String> _restoringIds = {};
 
   Future<void> _refresh() async {
-    ref.invalidate(hiddenItemsProvider);
     try {
-      await ref.read(hiddenItemsProvider.future);
-    } on Object {
-      // 오류 상태는 provider를 구독하는 화면에서 표시한다.
+      await ref.read(hiddenItemsProvider.notifier).refresh();
+    } on Object catch (error) {
+      if (!mounted) return;
+      _showError(error);
     }
   }
 
@@ -50,7 +48,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       if (!mounted) return;
       ref.invalidate(momentListViewModelProvider(MomentStatus.matched));
       ref.invalidate(momentTabCountProvider(MomentStatus.matched));
-      await _refresh();
+      ref.read(hiddenItemsProvider.notifier).removeMoment(matchId);
     } on Object catch (error) {
       if (!mounted) return;
       _showError(error);
@@ -68,7 +66,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       await ref.read(updatePostcardVisibilityProvider)(postcardId, false);
       if (!mounted) return;
       ref.invalidate(postcardFolderProvider(entry.folder));
-      await _refresh();
+      ref.read(hiddenItemsProvider.notifier).removePostcard(postcardId);
     } on Object catch (error) {
       if (!mounted) return;
       _showError(error);
@@ -96,8 +94,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
-        actionLabel: '관리',
-        onActionPressed: widget.onManage ?? () {},
+        infoLabel: '관리',
       ),
       body: SafeArea(
         top: false,
@@ -144,11 +141,15 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                 ],
                 data: _buildCards,
               ),
-              const SizedBox(height: 28),
-              if (_selectedTab == 0)
-                const HiddenItemsInfoCard()
-              else
-                const _PostcardRestoreNotice(),
+              if ((_selectedTab == 0 && (data?.moments.isNotEmpty ?? false)) ||
+                  (_selectedTab == 1 &&
+                      (data?.postcards.isNotEmpty ?? false))) ...[
+                const SizedBox(height: 28),
+                if (_selectedTab == 0)
+                  const HiddenItemsInfoCard()
+                else
+                  const _PostcardRestoreNotice(),
+              ],
             ],
           ),
         ),
@@ -173,7 +174,9 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
           padding: const EdgeInsets.only(bottom: 14),
           child: HiddenPostcardCard(
             item: item,
-            onRestore: () => _restoreMoment(moment),
+            onRestore: _restoringIds.contains(item.id)
+                ? null
+                : () => _restoreMoment(moment),
           ),
         );
       }).toList();
@@ -197,7 +200,9 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         padding: const EdgeInsets.only(bottom: 14),
         child: HiddenLetterCard(
           item: item,
-          onRestore: () => _restorePostcard(entry),
+          onRestore: _restoringIds.contains(item.id)
+              ? null
+              : () => _restorePostcard(entry),
         ),
       );
     }).toList();
@@ -224,12 +229,13 @@ class _HiddenItemsEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 142,
-      child: Center(
+      height: 700,
+      child: Align(
+        alignment: const Alignment(0, -0.25),
         child: Text(
           message,
           style: DalmTypography.body.copyWith(
-            fontSize: 11,
+            fontSize: 16,
             color: DalmColors.textSecondary,
           ),
         ),

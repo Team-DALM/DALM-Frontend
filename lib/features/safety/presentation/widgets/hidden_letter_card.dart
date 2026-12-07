@@ -28,7 +28,7 @@ class HiddenLetterCard extends StatelessWidget {
   });
 
   final HiddenLetterItem item;
-  final VoidCallback onRestore;
+  final VoidCallback? onRestore;
 
   @override
   Widget build(BuildContext context) {

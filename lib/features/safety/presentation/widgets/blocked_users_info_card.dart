@@ -18,7 +18,7 @@ class BlockedUsersInfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '차단을 해제하면',
+            '차단을 해제하면 어떻게 되나요?',
             style: DalmTypography.bodyBold.copyWith(
               fontSize: 11,
               color: DalmColors.textInk,

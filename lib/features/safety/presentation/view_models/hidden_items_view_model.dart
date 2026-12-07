@@ -24,47 +24,78 @@ final class HiddenItemsData {
   final List<HiddenPostcardEntry> postcards;
 }
 
-final hiddenItemsProvider = FutureProvider.autoDispose<HiddenItemsData>((
-  ref,
-) async {
-  final momentsFuture = _loadAllHiddenMoments(
-    ref.watch(momentRepositoryProvider),
-  );
-  final postcardRepository = DioPostcardRepository(ref.watch(dioProvider));
-  final receivedFuture = _loadAllHiddenPostcards(
-    postcardRepository,
-    PostcardFolder.received,
-  );
-  final sentFuture = _loadAllHiddenPostcards(
-    postcardRepository,
-    PostcardFolder.sent,
-  );
+final hiddenItemsProvider =
+    AsyncNotifierProvider.autoDispose<HiddenItemsViewModel, HiddenItemsData>(
+      HiddenItemsViewModel.new,
+      retry: (_, _) => null,
+    );
 
-  final results = await Future.wait<Object>([
-    momentsFuture,
-    receivedFuture,
-    sentFuture,
-  ]);
-  final moments = results[0] as List<MomentSummary>;
-  final received = results[1] as List<Postcard>;
-  final sent = results[2] as List<Postcard>;
-  final postcards = [
-    ...received.map(
-      (postcard) => HiddenPostcardEntry(
-        postcard: postcard,
-        folder: PostcardFolder.received,
-      ),
-    ),
-    ...sent.map(
-      (postcard) => HiddenPostcardEntry(
-        postcard: postcard,
-        folder: PostcardFolder.sent,
-      ),
-    ),
-  ]..sort((a, b) => b.postcard.sentAt.compareTo(a.postcard.sentAt));
+final class HiddenItemsViewModel extends AsyncNotifier<HiddenItemsData> {
+  @override
+  Future<HiddenItemsData> build() => _load();
 
-  return HiddenItemsData(moments: moments, postcards: postcards);
-}, retry: (_, _) => null);
+  Future<void> refresh() async {
+    final data = await _load();
+    if (ref.mounted) state = AsyncData(data);
+  }
+
+  void removeMoment(String matchId) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      HiddenItemsData(
+        moments: current.moments
+            .where((moment) => moment.matchId != matchId)
+            .toList(growable: false),
+        postcards: current.postcards,
+      ),
+    );
+  }
+
+  void removePostcard(String postcardId) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      HiddenItemsData(
+        moments: current.moments,
+        postcards: current.postcards
+            .where((entry) => entry.postcard.id != postcardId)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Future<HiddenItemsData> _load() async {
+    final momentsFuture = _loadAllHiddenMoments(
+      ref.read(momentRepositoryProvider),
+    );
+    final postcardRepository = DioPostcardRepository(ref.read(dioProvider));
+    final results = await Future.wait<Object>([
+      momentsFuture,
+      _loadAllHiddenPostcards(postcardRepository, PostcardFolder.received),
+      _loadAllHiddenPostcards(postcardRepository, PostcardFolder.sent),
+    ]);
+    final moments = results[0] as List<MomentSummary>;
+    final received = results[1] as List<Postcard>;
+    final sent = results[2] as List<Postcard>;
+    final postcards = [
+      ...received.map(
+        (postcard) => HiddenPostcardEntry(
+          postcard: postcard,
+          folder: PostcardFolder.received,
+        ),
+      ),
+      ...sent.map(
+        (postcard) => HiddenPostcardEntry(
+          postcard: postcard,
+          folder: PostcardFolder.sent,
+        ),
+      ),
+    ]..sort((a, b) => b.postcard.sentAt.compareTo(a.postcard.sentAt));
+
+    return HiddenItemsData(moments: moments, postcards: postcards);
+  }
+}
 
 final updatePostcardVisibilityProvider =
     Provider<Future<void> Function(String, bool)>((ref) {
