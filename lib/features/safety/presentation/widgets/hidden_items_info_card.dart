@@ -24,7 +24,7 @@ class HiddenItemsInfoCard extends StatelessWidget {
               color: DalmColors.textInk,
             ),
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 13),
           Text(
             '상대 사진과 서로의 결과가 발견 목록에 다시 나타나요.',
             style: DalmTypography.caption.copyWith(
@@ -32,11 +32,11 @@ class HiddenItemsInfoCard extends StatelessWidget {
               color: DalmColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 9),
           Text(
             '상대방에게는 아무 알림도 전달되지 않아요.',
             style: DalmTypography.caption.copyWith(
-              fontSize: 9,
+              fontSize: 8,
               color: DalmColors.secondaryAction,
             ),
           ),

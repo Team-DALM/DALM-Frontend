@@ -8,17 +8,19 @@ class SafetyOutlineButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.width = 80,
+    this.height = 34,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      height: 34,
+      height: height,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(

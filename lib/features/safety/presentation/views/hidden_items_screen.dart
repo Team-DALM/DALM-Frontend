@@ -47,7 +47,6 @@ class HiddenItemsScreen extends StatefulWidget {
       hiddenAt: '8월 6일',
       direction: '받은 엽서',
       message: '스브러워',
-      showAnonymousBadge: true,
     ),
     HiddenLetterItem(
       id: 'letter-2',
