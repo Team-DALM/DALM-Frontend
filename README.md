@@ -831,7 +831,8 @@ IP가 변경되거나 EIP를 부착하면 같은 명령으로 다시 설정하�
 
 ### 운영 배포 전 확인
 
-인증서가 적용된 운영 API 주소를 준비한 뒤 `dart run tool/configure_api.dart --release https://<운영 API 호스트>/v1/`를 실행합니다.
+인증서가 적용된 운영 API는 먼저 `dart run tool/check_release_api.dart https://<운영 API 호스트>/v1/`로 인증서와 상태 응답을 확인합니다.
+그다음 `dart run tool/configure_api.dart --release https://<운영 API 호스트>/v1/`를 실행합니다.
 배포 빌드에서는 개발용 define을 설정하지 않고 모의 사진 분석을 끕니다.
 
 - iOS와 Android 배포 빌드에서 로그인·토큰 갱신·로그아웃·계정 전환을 확인합니다.
