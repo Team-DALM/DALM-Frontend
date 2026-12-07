@@ -79,7 +79,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 19),
               monthlySummaryState.when(
-                data: (summary) => summary.analyzedPhotoCount == 0
+                data: (summary) => summary.analyzedPhotoCount < 3
                     ? ProfileVisionPendingCard(
                         monthLabel: _monthLabel(summary.month),
                       )
