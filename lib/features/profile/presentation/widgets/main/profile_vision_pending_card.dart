@@ -62,6 +62,16 @@ class ProfileVisionPendingCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '3개의 순간부터 나만의 시선을 분석해드려요.',
+                  style: DalmTypography.caption.copyWith(
+                    color: DalmProfileColors.cardMuted,
+                    fontSize: 8,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
