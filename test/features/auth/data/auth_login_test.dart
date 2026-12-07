@@ -54,6 +54,24 @@ void main() {
     dio.close(force: true);
   });
 
+  test('로그아웃 시 Refresh Token을 서버에 전달한다', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+      expect(options.method, 'POST');
+      expect(options.uri.path, '/v1/auth/logout');
+      expect(options.data, {'refresh_token': 'dalm-refresh-token'});
+
+      return ResponseBody.fromString('', 204);
+    });
+
+    final dataSource = DioAuthRemoteDataSource(dio);
+
+    await dataSource.logout('dalm-refresh-token');
+
+    dio.close(force: true);
+  });
+
   test('서버 로그인 성공 시 백엔드에서 발급한 토큰을 저장한다', () async {
     final tokenStorage = _MemoryTokenStorage();
     final repository = AuthRepositoryImpl(
@@ -78,6 +96,20 @@ void main() {
 
     expect(tokenStorage.accessToken, 'dalm-access-token');
     expect(tokenStorage.refreshToken, 'dalm-refresh-token');
+  });
+
+  test('로그아웃 시 서버에서 Refresh Token을 폐기하고 로컬 토큰을 삭제한다', () async {
+    final tokenStorage = _MemoryTokenStorage()
+      ..accessToken = 'dalm-access-token'
+      ..refreshToken = 'dalm-refresh-token';
+    final dataSource = _FakeAuthRemoteDataSource();
+    final repository = AuthRepositoryImpl(dataSource, tokenStorage);
+
+    await repository.logout();
+
+    expect(dataSource.loggedOutRefreshToken, 'dalm-refresh-token');
+    expect(tokenStorage.accessToken, isNull);
+    expect(tokenStorage.refreshToken, isNull);
   });
 }
 
@@ -104,6 +136,8 @@ final class _FakeHttpClientAdapter implements HttpClientAdapter {
 }
 
 final class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
+  String? loggedOutRefreshToken;
+
   @override
   Future<AuthLoginResultDto> loginWithApple(String identityToken) async {
     expect(identityToken, 'apple-identity-token');
@@ -128,6 +162,11 @@ final class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
         refreshToken: 'dalm-refresh-token',
       ),
     );
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    loggedOutRefreshToken = refreshToken;
   }
 }
 

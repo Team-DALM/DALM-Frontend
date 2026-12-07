@@ -338,6 +338,11 @@ final class _ManagementRepository implements MomentManagementRepository {
     searchExpiredEnabled: enabled,
   );
   @override
+  Future<SearchNotificationSettings> setNotificationSetting(
+    NotificationSetting setting,
+    bool enabled,
+  ) async => throw UnimplementedError();
+  @override
   Future<void> deletePhoto(String photoId) async =>
       throw StateError('이 테스트에서는 삭제하지 않습니다.');
   @override
