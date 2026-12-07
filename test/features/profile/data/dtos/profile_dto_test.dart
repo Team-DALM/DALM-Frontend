@@ -41,6 +41,6 @@ Map<String, dynamic> _profileJson({Map<String, dynamic>? vision}) {
       'match_count': 6,
       'received_postcard_count': 4,
     },
-    if (vision != null) 'vision': vision,
+    'vision': ?vision,
   };
 }

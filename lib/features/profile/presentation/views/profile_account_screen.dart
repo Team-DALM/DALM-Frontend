@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -6,6 +8,7 @@ import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/profile/data/providers/profile_data_providers.dart';
+import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
 import 'package:dalm/features/profile/presentation/widgets/account/profile_account_menu.dart';
 import 'package:dalm/features/profile/presentation/widgets/account/profile_login_card.dart';
@@ -38,17 +41,20 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
   bool _isDeletingAccount = false;
 
   Future<void> _logout() async {
-    if (_isLoggingOut) return;
+    if (_isLoggingOut || _isDeletingAccount) return;
 
     setState(() => _isLoggingOut = true);
 
     try {
+      await _stopPush();
+      if (!mounted) return;
       await ref.read(authRepositoryProvider).logout();
 
-      if (mounted) context.go(AppRoutes.login);
+      _leaveAccount();
     } catch (_) {
       if (!mounted) return;
 
+      unawaited(ref.read(startFcmRegistrationProvider)());
       setState(() => _isLoggingOut = false);
       ScaffoldMessenger.of(
         context,
@@ -78,23 +84,42 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
   }
 
   Future<void> _deleteAccount() async {
-    if (_isDeletingAccount) return;
+    if (_isDeletingAccount || _isLoggingOut) return;
 
     setState(() => _isDeletingAccount = true);
 
     try {
+      await _stopPush();
+      if (!mounted) return;
       await ref.read(profileRepositoryProvider).withdrawMyAccount();
       await ref.read(tokenStorageProvider).clearTokens();
 
-      if (mounted) context.go(AppRoutes.login);
+      _leaveAccount();
     } catch (_) {
       if (!mounted) return;
 
+      unawaited(ref.read(startFcmRegistrationProvider)());
       setState(() => _isDeletingAccount = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('회원 탈퇴에 실패했어요. 다시 시도해 주세요.')),
       );
     }
+  }
+
+  Future<void> _stopPush() async {
+    try {
+      await ref.read(endFcmSessionProvider)();
+    } catch (_) {
+      // Logout still works when the old server or Firebase is unavailable.
+    }
+  }
+
+  void _leaveAccount() {
+    if (!mounted) return;
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+    ref.read(accountSessionProvider.notifier).reset();
+    context.go(AppRoutes.login);
   }
 
   Future<bool> _showConfirmationDialog({

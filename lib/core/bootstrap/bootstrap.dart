@@ -15,7 +15,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> bootstrap({required Widget app}) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: '.env');
+  try {
+    await dotenv.load(fileName: '.env');
+    AppConfig.validateForStartup();
+  } on Object {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: Text('앱 환경을 준비하지 못했어요.'))),
+      ),
+    );
+    return;
+  }
   await KakaoSdk.init(nativeAppKey: AppConfig.kakaoNativeAppKey);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 

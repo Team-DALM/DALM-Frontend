@@ -23,8 +23,7 @@ class ProfileVisionDetailScreen extends ConsumerWidget {
           orElse: () => '이번 달의 시선',
         ),
         showBackButton: true,
-        actionLabel: 'AI 분석',
-        onActionPressed: () {},
+        infoLabel: 'AI 분석',
         dividerIndent: 20,
         titleStyle: DalmTypography.bodyBold.copyWith(
           color: DalmColors.textPrimary,

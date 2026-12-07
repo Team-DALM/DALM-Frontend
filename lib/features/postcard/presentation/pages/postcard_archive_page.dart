@@ -42,14 +42,32 @@ class PostcardArchivePage extends ConsumerWidget {
               ),
             ],
           ),
-          data: (threads) => ListView.separated(
+          data: (data) => ListView.separated(
             key: const PageStorageKey('postcard-threads'),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            itemCount: threads.isEmpty ? 1 : threads.length,
+            itemCount:
+                data.threads.length +
+                (data.hasMore || data.threads.isEmpty ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
-              if (threads.isEmpty) {
+              if (index == data.threads.length && data.hasMore) {
+                return TextButton(
+                  onPressed: data.loadingMore
+                      ? null
+                      : () => ref
+                            .read(postcardArchiveProvider.notifier)
+                            .loadMore(),
+                  child: Text(
+                    data.loadingMore
+                        ? '엽서를 불러오는 중…'
+                        : data.hasError
+                        ? '불러오지 못한 엽서 다시 시도'
+                        : '이전 엽서 더 보기',
+                  ),
+                );
+              }
+              if (data.threads.isEmpty) {
                 return const Padding(
                   padding: EdgeInsets.only(top: 72),
                   child: Column(
@@ -65,7 +83,7 @@ class PostcardArchivePage extends ConsumerWidget {
                   ),
                 );
               }
-              final thread = threads[index];
+              final thread = data.threads[index];
               return _PostcardCard(thread: thread, onTap: () => onOpen(thread));
             },
           ),

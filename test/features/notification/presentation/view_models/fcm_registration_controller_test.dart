@@ -29,6 +29,9 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(repository.tokens, ['current-token', 'refreshed-token']);
+    await controller.endSession();
+    expect(repository.removedTokens, ['current-token', 'refreshed-token']);
+    expect(messaging.removed, isTrue);
     expect(repository.platforms, [
       DevicePlatform.android,
       DevicePlatform.android,
@@ -68,6 +71,11 @@ final class _FakeNotificationPermissionService
 }
 
 final class _FakeFcmMessagingService implements FcmMessagingService {
+  @override
+  Future<void> removeRegistration() async => removed = true;
+
+  bool removed = false;
+
   final tokenRefreshController = StreamController<String>.broadcast();
   final foregroundMessageController = StreamController<void>.broadcast();
   final notificationOpenedController =
@@ -102,8 +110,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<Never> markAsRead(String notificationId) =>
-      throw UnimplementedError();
+  Future<Never> markAsRead(String notificationId) => throw UnimplementedError();
 
   @override
   Future<void> deleteNotification(String notificationId) async {}
@@ -114,6 +121,11 @@ final class _FakeNotificationRepository implements NotificationRepository {
 
 final class _FakeDeviceTokenRepository implements DeviceTokenRepository {
   final tokens = <String>[];
+  final removedTokens = <String>[];
+
+  @override
+  Future<void> unregisterDeviceToken(String token) async =>
+      removedTokens.add(token);
   final platforms = <DevicePlatform>[];
 
   @override

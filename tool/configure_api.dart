@@ -1,12 +1,15 @@
 import 'dart:io';
 
 void main(List<String> args) {
-  if (args.length != 1) {
-    stderr.writeln('Usage: dart run tool/configure_api.dart <API_BASE_URL>');
+  final release = args.length == 2 && args.first == '--release';
+  if (args.length != 1 && !release) {
+    stderr.writeln(
+      'Usage: dart run tool/configure_api.dart [--release] <API_BASE_URL>',
+    );
     exitCode = 64;
     return;
   }
-  final uri = Uri.tryParse(args.single);
+  final uri = Uri.tryParse(args.last);
   if (uri == null ||
       !['http', 'https'].contains(uri.scheme) ||
       uri.host.isEmpty ||
@@ -18,10 +21,25 @@ void main(List<String> args) {
     exitCode = 64;
     return;
   }
+  if (release && uri.scheme != 'https') {
+    stderr.writeln('Release builds require an HTTPS API URL.');
+    exitCode = 64;
+    return;
+  }
   final envFile = File('.env');
   final source = envFile.existsSync()
       ? envFile.readAsStringSync()
       : File('.env.example').readAsStringSync();
+  if (release &&
+      RegExp(
+        r'^USE_FAKE_PHOTO_ANALYSIS\s*=\s*true\s*$',
+        multiLine: true,
+        caseSensitive: false,
+      ).hasMatch(source)) {
+    stderr.writeln('Disable mock photo analysis before configuring a release.');
+    exitCode = 64;
+    return;
+  }
   final lines = source
       .split('\n')
       .where(

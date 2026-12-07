@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../domain/entities/photo_analysis_progress.dart';
 import '../../domain/entities/photo_upload_status.dart';
 import '../../domain/repositories/photo_analysis_repository.dart';
@@ -8,12 +10,14 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   const PhotoAnalysisRepositoryImpl(
     this._remoteDataSource, {
     this.pollInterval = const Duration(seconds: 2),
+    this.waitLimit = const Duration(minutes: 2),
     this.stageDuration = const Duration(milliseconds: 900),
   });
 
   final PhotoAnalysisRemoteDataSource _remoteDataSource;
   final Duration pollInterval;
   final Duration stageDuration;
+  final Duration waitLimit;
 
   static const _visualProgress = [0.16, 0.38, 0.64, 0.86];
 
@@ -27,8 +31,10 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
     final elapsed = Stopwatch()..start();
 
     // SEARCHING 또는 REJECTED가 나오면 반복을 끝낸다.
-    while (true) {
-      final photo = await _remoteDataSource.getPhoto(photoId);
+    while (elapsed.elapsed < waitLimit) {
+      final photo = await _remoteDataSource
+          .getPhoto(photoId)
+          .timeout(waitLimit - elapsed.elapsed);
 
       switch (photo.status) {
         case PhotoUploadStatus.validating:
@@ -61,6 +67,7 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
           throw const FormatException('지원하지 않는 사진 분석 상태입니다.');
       }
     }
+    throw TimeoutException('사진 분석 결과가 아직 준비되지 않았습니다.');
   }
 
   int _stageFor(Duration elapsed) {

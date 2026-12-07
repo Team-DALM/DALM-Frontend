@@ -310,7 +310,11 @@ final class _FakePostcardRepository implements PostcardRepository {
   final _previewTime = DateTime.now();
 
   @override
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async {
+  Future<PostcardPage> list(
+    PostcardFolder folder, {
+    String? cursor,
+    String? matchId,
+  }) async {
     final ids = switch (folder) {
       PostcardFolder.received => ['received-1', 'received-2'],
       PostcardFolder.sent => ['sent-1'],

@@ -10,21 +10,48 @@ final class HomeRepositoryImpl implements HomeRepository {
 
   @override
   Future<HomeOverview> getHomeOverview() async {
-    // 세 요청을 먼저 시작한다.
-    final todayFuture = _remoteDataSource.getToday();
-    final searchingFuture = _remoteDataSource.getSearchingMoments();
-    final recentMatchFuture = _remoteDataSource.getRecentMatch();
+    final failed = <HomeSection>{};
+    Future<T?> load<T>(
+      HomeSection section,
+      Future<T> Function() request,
+    ) async {
+      try {
+        return await request();
+      } on Object {
+        failed.add(section);
+        return null;
+      }
+    }
 
-    // 각 API 응답을 기다린다.
-    final todayData = await todayFuture;
-    final searchingData = await searchingFuture;
-    final recentMatchData = await recentMatchFuture;
+    final todayRequest = load(HomeSection.today, () async {
+      final data = await _remoteDataSource.getToday();
+      return (
+        canRegister: data.canRegister,
+        photo: HomeMapper.toTodayPhotoEntity(data.photo),
+      );
+    });
+    final searchingRequest = load(HomeSection.searching, () async {
+      final data = await _remoteDataSource.getSearchingMoments();
+      return data.items
+          .map(HomeMapper.toSearchingMomentEntity)
+          .toList(growable: false);
+    });
+    final recentMatchRequest = load(HomeSection.recentMatch, () async {
+      return HomeMapper.toRecentMatchOverview(
+        await _remoteDataSource.getRecentMatch(),
+      );
+    });
 
-    // DTO 3개를 화면에서 사용할 HomeOverview로 변환한다.
-    return HomeMapper.toHomeOverview(
-      todayData: todayData,
-      searchingData: searchingData,
-      recentMatchData: recentMatchData,
+    final today = await todayRequest;
+    final searching = await searchingRequest;
+    final recent = await recentMatchRequest;
+    return HomeOverview(
+      canRegister: today?.canRegister ?? false,
+      todayPhoto: today?.photo,
+      searchingMoments: searching ?? const [],
+      recentMatch: recent?.recentMatch,
+      unviewedMatchCount: recent?.unviewedMatchCount ?? 0,
+      failedSections: Set.unmodifiable(failed),
     );
   }
 }

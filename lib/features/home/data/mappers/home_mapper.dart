@@ -106,11 +106,8 @@ final class HomeMapper {
     required HomeSearchingMomentListDto searchingData,
     required HomeRecentMatchDataDto recentMatchData,
   }) {
-    final recentMatch = toRecentMatchEntity(recentMatchData.match);
-
-    _validateRecentMatchData(
-      recentMatch: recentMatch,
-      unviewedMatchCount: recentMatchData.unviewedMatchCount,
+    final (:recentMatch, :unviewedMatchCount) = toRecentMatchOverview(
+      recentMatchData,
     );
 
     return HomeOverview(
@@ -120,7 +117,20 @@ final class HomeMapper {
         searchingData.items.map(toSearchingMomentEntity),
       ),
       recentMatch: recentMatch,
-      unviewedMatchCount: recentMatchData.unviewedMatchCount,
+      unviewedMatchCount: unviewedMatchCount,
+    );
+  }
+
+  static ({HomeRecentMatch? recentMatch, int unviewedMatchCount})
+  toRecentMatchOverview(HomeRecentMatchDataDto data) {
+    final recentMatch = toRecentMatchEntity(data.match);
+    _validateRecentMatchData(
+      recentMatch: recentMatch,
+      unviewedMatchCount: data.unviewedMatchCount,
+    );
+    return (
+      recentMatch: recentMatch,
+      unviewedMatchCount: data.unviewedMatchCount,
     );
   }
 

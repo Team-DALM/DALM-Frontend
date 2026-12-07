@@ -208,12 +208,13 @@ final class _FakeMatchRepository implements MatchRepository {
 
 final class _FakePostcardRepository implements PostcardRepository {
   @override
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async =>
-      PostcardPage(
-        items: [
-          if (folder == PostcardFolder.received) await detail('postcard-id'),
-        ],
-      );
+  Future<PostcardPage> list(
+    PostcardFolder folder, {
+    String? cursor,
+    String? matchId,
+  }) async => PostcardPage(
+    items: [if (folder == PostcardFolder.received) await detail('postcard-id')],
+  );
 
   @override
   Future<Postcard> detail(String id) async => Postcard(

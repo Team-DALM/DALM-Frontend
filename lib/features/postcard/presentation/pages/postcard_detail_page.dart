@@ -9,6 +9,7 @@ import '../../../../core/widgets/dalm_button.dart';
 import '../../../../core/widgets/dalm_photo_pair.dart';
 import '../../../match/domain/entities/match_detail.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
+import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
 import '../widgets/postcard_envelope.dart';
 
@@ -35,19 +36,22 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
   Set<String> _failedReads = {};
   bool _openingComposer = false;
   String? _openPostcardId;
+  final _notificationAnchor = GlobalKey();
+  bool _positionedNotification = false;
 
   @override
   void initState() {
     super.initState();
     _openPostcardId = widget.postcardId;
-    if (widget.postcardId == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final cached = ref.read(postcardArchiveProvider).asData?.value;
-      if (cached != null && _findThread(cached) == null) {
-        ref.invalidate(postcardArchiveProvider);
-      }
-    });
+  }
+
+  void _showNotificationTarget() {
+    if (_positionedNotification) return;
+    final targetContext = _notificationAnchor.currentContext;
+    if (targetContext == null) return;
+    _positionedNotification = true;
+    Scrollable.ensureVisible(targetContext, alignment: 0.15);
+    if (mounted) setState(() {});
   }
 
   PostcardThread? _findThread(List<PostcardThread> threads) =>
@@ -59,13 +63,14 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
         );
       }).firstOrNull;
 
-  Future<void> _markRead(Set<String> ids) async {
-    final pending = ids.difference(_requestedReads);
+  Future<void> _markRead(
+    Iterable<String> ids,
+    PostcardArchiveController controller,
+  ) async {
+    final pending = ids.toSet().difference(_requestedReads);
     if (pending.isEmpty) return;
     _requestedReads.addAll(pending);
-    final failed = await ref
-        .read(postcardArchiveProvider.notifier)
-        .markRead(pending);
+    final failed = await controller.markRead(pending);
     if (mounted && (failed.isNotEmpty || _failedReads.isNotEmpty)) {
       setState(
         () => _failedReads = _failedReads.difference(pending)..addAll(failed),
@@ -73,11 +78,14 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
     }
   }
 
-  Future<void> _refresh(String? matchId) async {
+  Future<void> _refresh(
+    String? matchId,
+    AsyncNotifierProvider<PostcardArchiveController, PostcardArchive> provider,
+  ) async {
     if (matchId != null) ref.invalidate(matchDetailViewModelProvider(matchId));
     try {
-      ref.invalidate(postcardArchiveProvider);
-      await ref.read(postcardArchiveProvider.future);
+      ref.invalidate(provider);
+      await ref.read(provider.future);
     } catch (_) {
       // The archive state displays the error and retry action.
     }
@@ -95,8 +103,48 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final archive = ref.watch(postcardArchiveProvider);
-    final thread = _findThread(archive.value ?? const []);
+    final postcardId = widget.postcardId;
+    final target = postcardId == null
+        ? null
+        : ref.watch(postcardTargetProvider(postcardId));
+    final postcard = target?.value;
+    final scope = widget.matchId ?? postcard?.matchId;
+    final provider = scope == null
+        ? postcardArchiveProvider
+        : postcardConversationProvider(scope);
+    final archive = ref.watch(provider);
+    final threads = archive.value?.threads ?? const <PostcardThread>[];
+    final loadedThread = _findThread(threads);
+    final matchThread = postcard?.matchId == null
+        ? null
+        : threads
+              .where((item) => item.matchId == postcard!.matchId)
+              .firstOrNull;
+    final thread =
+        loadedThread ??
+        (postcard == null
+            ? null
+            : PostcardThread(
+                matchId: postcard.matchId,
+                messages: [
+                  ...?matchThread?.messages,
+                  (postcard: postcard, folder: PostcardFolder.received),
+                ]..sort(compareMessages),
+              ));
+    final messages = thread?.messages.reversed.toList() ?? <PostcardMessage>[];
+    if (postcardId != null) {
+      final targetIndex = messages.indexWhere(
+        (item) => item.postcard.id == postcardId,
+      );
+      if (targetIndex >= 0) {
+        messages.insert(0, messages.removeAt(targetIndex));
+        if (!_positionedNotification) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _showNotificationTarget();
+          });
+        }
+      }
+    }
     final matchId = thread?.matchId ?? widget.matchId;
     final matchState = matchId == null
         ? null
@@ -108,10 +156,13 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
 
     final openId = _openPostcardId;
     if (openId != null &&
+        (postcardId != openId || _positionedNotification) &&
         !_requestedReads.contains(openId) &&
         thread?.unreadIds.contains(openId) == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _openPostcardId == openId) _markRead({openId});
+        if (mounted && _openPostcardId == openId) {
+          _markRead({openId}, ref.read(provider.notifier));
+        }
       });
     }
 
@@ -131,16 +182,36 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                     children: [
                       const Text('엽서를 불러오지 못했어요.'),
                       TextButton(
-                        onPressed: () => _refresh(matchId),
+                        onPressed: () => _refresh(matchId, provider),
                         child: const Text('다시 시도'),
                       ),
                     ],
                   ),
                 ),
-                data: (_) => thread == null
-                    ? const Center(child: Text('엽서를 찾지 못했어요.'))
+                data: (data) => thread == null
+                    ? Center(
+                        child: target?.isLoading == true
+                            ? const CircularProgressIndicator()
+                            : postcardId == null
+                            ? data.hasMore
+                                  ? TextButton(
+                                      onPressed: data.loadingMore
+                                          ? null
+                                          : () => ref
+                                                .read(provider.notifier)
+                                                .loadMore(),
+                                      child: const Text('이전 엽서 더 보기'),
+                                    )
+                                  : const Text('엽서를 찾지 못했어요.')
+                            : TextButton(
+                                onPressed: () => ref.invalidate(
+                                  postcardTargetProvider(postcardId),
+                                ),
+                                child: const Text('엽서를 불러오지 못했어요. 다시 시도'),
+                              ),
+                      )
                     : RefreshIndicator(
-                        onRefresh: () => _refresh(matchId),
+                        onRefresh: () => _refresh(matchId, provider),
                         child: CustomScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
@@ -161,26 +232,60 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                 ),
                               ),
                             ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  32,
+                                  10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.arrow_downward_rounded,
+                                      size: 14,
+                                      color: DalmColors.secondaryAction,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      postcardId == null
+                                          ? '최근 엽서부터'
+                                          : '선택한 엽서 · 아래는 최신순',
+                                      style: DalmTypography.caption.copyWith(
+                                        color: DalmColors.secondaryAction,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                               ),
                               sliver: SliverList.builder(
-                                itemCount: thread.messages.length,
+                                itemCount: messages.length,
                                 itemBuilder: (context, index) {
-                                  final message = thread.messages[index];
+                                  final message = messages[index];
                                   final id = message.postcard.id;
                                   final expanded = _openPostcardId == id;
-                                  return PostcardEnvelope(
+                                  final envelope = PostcardEnvelope(
                                     key: ValueKey(id),
                                     message: message,
                                     expanded: expanded,
                                     hasPrevious: index > 0,
-                                    hasNext: index < thread.messages.length - 1,
+                                    hasNext: index < messages.length - 1,
                                     onTap: () => setState(() {
                                       _openPostcardId = expanded ? null : id;
                                     }),
                                   );
+                                  return id == postcardId
+                                      ? KeyedSubtree(
+                                          key: _notificationAnchor,
+                                          child: envelope,
+                                        )
+                                      : envelope;
                                 },
                               ),
                             ),
@@ -189,12 +294,30 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                               sliver: SliverToBoxAdapter(
                                 child: Column(
                                   children: [
+                                    if (data.hasMore)
+                                      TextButton(
+                                        onPressed: data.loadingMore
+                                            ? null
+                                            : () => ref
+                                                  .read(provider.notifier)
+                                                  .loadMore(),
+                                        child: Text(
+                                          data.loadingMore
+                                              ? '엽서를 불러오는 중…'
+                                              : data.hasError
+                                              ? '불러오지 못한 엽서 다시 시도'
+                                              : '이전 엽서 더 보기',
+                                        ),
+                                      ),
                                     if (_failedReads.isNotEmpty)
                                       TextButton(
                                         onPressed: () {
                                           final failed = _failedReads;
                                           _requestedReads.removeAll(failed);
-                                          _markRead(failed);
+                                          _markRead(
+                                            failed,
+                                            ref.read(provider.notifier),
+                                          );
                                         },
                                         child: const Text('읽음 처리 다시 시도'),
                                       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dalm/core/error/network_exception.dart';
+import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/auth/domain/repositories/apple_auth_repository.dart';
 import 'package:dalm/features/auth/domain/repositories/kakao_auth_repository.dart';
@@ -60,6 +61,7 @@ final class LoginViewModel extends Notifier<bool> {
         await ref.read(onboardingRepositoryProvider).complete();
       }
 
+      ref.read(accountSessionProvider.notifier).reset();
       unawaited(ref.read(startFcmRegistrationProvider)());
 
       return AppleLoginResult.authenticated;
@@ -108,6 +110,7 @@ final class LoginViewModel extends Notifier<bool> {
         await ref.read(onboardingRepositoryProvider).complete();
       }
 
+      ref.read(accountSessionProvider.notifier).reset();
       unawaited(ref.read(startFcmRegistrationProvider)());
 
       return KakaoLoginResult.authenticated;

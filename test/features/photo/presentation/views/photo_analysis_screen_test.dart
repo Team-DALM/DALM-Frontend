@@ -55,7 +55,7 @@ void main() {
     expect(find.text('빛과 색'), findsOneWidget);
     expect(find.text('구도'), findsOneWidget);
     expect(find.text('안전 확인'), findsOneWidget);
-    expect(find.text('앱을 닫아도 업로드는 계속 진행돼요.'), findsOneWidget);
+    expect(find.text('앱을 닫아도 등록한 사진의 분석은 계속돼요.'), findsOneWidget);
 
     final imageSize = tester.getSize(
       find.byKey(const Key('photoAnalysisImage')),

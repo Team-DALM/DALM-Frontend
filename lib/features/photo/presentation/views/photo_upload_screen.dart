@@ -201,7 +201,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         dividerIndent: 20,
         dividerColor: DalmColors.warmBorder,
         titleStyle: TextStyle(
-          fontFamily: DalmTypography.inter,
+          fontFamily: DalmTypography.pretendard,
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: DalmColors.textInk,

@@ -7,6 +7,8 @@ final homeViewModelProvider =
     AsyncNotifierProvider<HomeViewModel, HomeOverview>(HomeViewModel.new);
 
 final class HomeViewModel extends AsyncNotifier<HomeOverview> {
+  var _refreshing = false;
+
   @override
   Future<HomeOverview> build() {
     final repository = ref.watch(homeRepositoryProvider);
@@ -15,12 +17,17 @@ final class HomeViewModel extends AsyncNotifier<HomeOverview> {
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-
-    state = await AsyncValue.guard(() {
+    if (state.isLoading || _refreshing) return;
+    _refreshing = true;
+    try {
       final repository = ref.read(homeRepositoryProvider);
-
-      return repository.getHomeOverview();
-    });
+      final result = await AsyncValue.guard(repository.getHomeOverview);
+      if (ref.mounted &&
+          identical(repository, ref.read(homeRepositoryProvider))) {
+        state = result;
+      }
+    } finally {
+      _refreshing = false;
+    }
   }
 }

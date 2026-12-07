@@ -17,13 +17,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('매칭당 최신 엽서 하나를 미리 보고 상세에서 전체 엽서를 읽는다', (tester) async {
-    final repository = _ArchiveRepository();
+    final repository = _ArchiveRepository()..failNextPage = true;
     final match = _MatchRepository();
     await _openApp(tester, repository, match);
 
     expect(find.text('나의 엽서함'), findsOneWidget);
     expect(find.byType(TabBar), findsNothing);
-    expect(repository.receivedCursors, [null, 'next']);
+    expect(repository.receivedCursors, [null]);
+    await tester.tap(find.text('이전 엽서 더 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('보냄 · 최근에 보낸 엽서'), findsOneWidget);
+    await tester.tap(find.text('불러오지 못한 엽서 다시 시도'));
+    await tester.pumpAndSettle();
+    expect(repository.receivedCursors, [null, 'next', 'next']);
     expect(find.textContaining('새 엽서'), findsNWidgets(2));
     expect(find.text('보냄 · 최근에 보낸 엽서'), findsOneWidget);
     expect(find.textContaining('먼저 받은 엽서'), findsNothing);
@@ -40,8 +46,12 @@ void main() {
     final received = find.byKey(const ValueKey('received-old'));
     final sent = find.byKey(const ValueKey('sent-latest'));
     expect(
-      tester.getTopLeft(received).dy,
+      tester.getTopLeft(find.text('최근 엽서부터')).dy,
       lessThan(tester.getTopLeft(sent).dy),
+    );
+    expect(
+      tester.getTopLeft(sent).dy,
+      lessThan(tester.getTopLeft(received).dy),
     );
     expect(find.byType(SelectableText), findsNothing);
 
@@ -101,6 +111,27 @@ void main() {
     expect(find.textContaining('새 엽서'), findsOneWidget);
   });
 
+  testWidgets('긴 대화의 오래된 알림 대상은 먼저 보이고 읽음 처리한다', (tester) async {
+    final repository = _ArchiveRepository()..extraSentCount = 35;
+    await _openApp(tester, repository, _MatchRepository());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(_App)),
+    );
+    container
+        .read(appRouterProvider)
+        .push(PostcardRouteLocations.detail('received-old'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('received-old')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('먼저 받은 엽서'), findsOneWidget);
+    expect(repository.readIds, ['received-old']);
+    expect(repository.receivedCursors, [null]);
+    expect(repository.conversations, ['match-one']);
+  });
+
   testWidgets('알림의 엽서 ID에서 같은 매칭 상세를 열고 내 차례에만 답장한다', (tester) async {
     final repository = _ArchiveRepository();
     final match = _MatchRepository()..permission = PostcardPermission.canSend;
@@ -119,6 +150,10 @@ void main() {
       '먼저 받은 엽서',
     );
     expect(repository.readIds, ['received-old']);
+    expect(
+      find.byKey(const ValueKey('received-old')).hitTestable(),
+      findsOneWidget,
+    );
     expect(find.text('답장 쓰기'), findsOneWidget);
 
     await tester.tap(find.text('답장 쓰기'));
@@ -132,8 +167,13 @@ void main() {
     expect(writer.sentTo, ['match-one']);
     expect(find.text('주고받은 엽서'), findsOneWidget);
     expect(find.text('답장 쓰기'), findsNothing);
+    final reply = find.byKey(const ValueKey('reply'));
+    expect(
+      tester.getTopLeft(reply).dy,
+      lessThan(tester.getTopLeft(find.byKey(const ValueKey('sent-latest'))).dy),
+    );
     final replyEnvelope = find.descendant(
-      of: find.byKey(const ValueKey('reply')),
+      of: reply,
       matching: find.text('엽서 열기'),
     );
     await tester.ensureVisible(replyEnvelope);
@@ -146,7 +186,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(repository.receivedCursors, [null, 'next', null, 'next']);
+    expect(repository.receivedCursors, [null]);
+    expect(repository.conversations, ['match-one', 'match-one']);
   });
 }
 
@@ -184,13 +225,28 @@ class _App extends ConsumerWidget {
 class _ArchiveRepository implements PostcardRepository {
   final readIds = <String>[];
   final receivedCursors = <String?>[];
+  final conversations = <String>[];
+  bool failNextPage = false;
   Postcard? reply;
+  int extraSentCount = 0;
   static const thumbnail = 'https://example.com/photo.jpg';
 
   @override
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async {
+  Future<PostcardPage> list(
+    PostcardFolder folder, {
+    String? cursor,
+    String? matchId,
+  }) async {
     if (folder == PostcardFolder.received) {
+      if (matchId != null) {
+        conversations.add(matchId);
+        return PostcardPage(items: [await detail('received-old')]);
+      }
       receivedCursors.add(cursor);
+      if (cursor != null && failNextPage) {
+        failNextPage = false;
+        throw StateError('다음 페이지 실패');
+      }
       return cursor == null
           ? PostcardPage(
               items: [await detail('received-other')],
@@ -198,7 +254,23 @@ class _ArchiveRepository implements PostcardRepository {
             )
           : PostcardPage(items: [await detail('received-old')]);
     }
-    return PostcardPage(items: [?reply, await detail('sent-latest')]);
+    return PostcardPage(
+      items: [
+        ?reply,
+        await detail('sent-latest'),
+        for (var index = 0; index < extraSentCount; index++)
+          Postcard(
+            id: 'sent-extra-$index',
+            matchId: 'match-one',
+            sender: '나',
+            receiver: '산책',
+            content: '추가 엽서',
+            isRead: true,
+            sentAt: DateTime(2026, 12, 1, 0, index),
+            thumbnailUrl: thumbnail,
+          ),
+      ],
+    );
   }
 
   @override

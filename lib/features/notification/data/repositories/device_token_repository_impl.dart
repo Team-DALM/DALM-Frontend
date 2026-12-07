@@ -9,6 +9,10 @@ final class DeviceTokenRepositoryImpl implements DeviceTokenRepository {
   final DeviceTokenRemoteDataSource _remoteDataSource;
 
   @override
+  Future<void> unregisterDeviceToken(String token) =>
+      _remoteDataSource.unregisterDeviceToken(token);
+
+  @override
   Future<void> registerDeviceToken({
     required String token,
     required DevicePlatform platform,

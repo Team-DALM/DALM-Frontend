@@ -15,7 +15,7 @@ abstract final class DalmTheme {
     return ThemeData(
       useMaterial3: true,
       splashFactory: NoSplash.splashFactory,
-      fontFamily: DalmTypography.inter,
+      fontFamily: DalmTypography.pretendard,
       scaffoldBackgroundColor: DalmColors.background,
       colorScheme: colorScheme,
       dividerColor: DalmColors.border,

@@ -34,4 +34,4 @@ final photoAnalysisRepositoryProvider = Provider<PhotoAnalysisRepository>((
 final photoAnalysisProgressProvider = StreamProvider.autoDispose
     .family<PhotoAnalysisProgress, String>((ref, photoId) {
       return ref.watch(photoAnalysisRepositoryProvider).watchProgress(photoId);
-    });
+    }, retry: (_, _) => null);

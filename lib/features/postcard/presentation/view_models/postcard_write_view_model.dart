@@ -8,7 +8,8 @@ import '../../../match/domain/entities/match_detail.dart';
 import '../../data/providers/postcard_data_providers.dart';
 import '../../domain/entities/postcard.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
-import '../postcard_providers.dart' show postcardArchiveProvider;
+import '../postcard_providers.dart'
+    show postcardArchiveProvider, postcardConversationProvider;
 
 typedef IdempotencyKeyGenerator = String Function();
 
@@ -101,6 +102,7 @@ final class PostcardWriteViewModel extends AsyncNotifier<PostcardWriteState> {
 
       if (ref.mounted) {
         ref.invalidate(postcardArchiveProvider);
+        ref.invalidate(postcardConversationProvider(matchId));
         ref.invalidate(matchDetailViewModelProvider(matchId));
         state = AsyncData(current.copyWith(isSending: false));
       }

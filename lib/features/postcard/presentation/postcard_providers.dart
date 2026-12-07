@@ -30,23 +30,40 @@ final class PostcardThread {
       .map((message) => message.postcard.id);
 }
 
+final postcardTargetProvider = FutureProvider.autoDispose
+    .family<Postcard, String>(
+      (ref, id) => ref.watch(postcardRepositoryProvider).detail(id),
+      retry: (_, _) => null,
+    );
+
 final postcardArchiveProvider =
     AsyncNotifierProvider.autoDispose<
       PostcardArchiveController,
-      List<PostcardThread>
+      PostcardArchive
     >(PostcardArchiveController.new, retry: (_, _) => null);
 
-final class PostcardArchiveController
-    extends AsyncNotifier<List<PostcardThread>> {
-  @override
-  Future<List<PostcardThread>> build() async {
-    final repository = ref.watch(postcardRepositoryProvider);
-    final folders = await Future.wait([
-      for (final folder in PostcardFolder.values)
-        _loadFolder(repository, folder),
-    ]);
+final postcardConversationProvider = AsyncNotifierProvider.autoDispose
+    .family<PostcardArchiveController, PostcardArchive, String>(
+      PostcardArchiveController.new,
+      retry: (_, _) => null,
+    );
+
+final class PostcardArchive {
+  PostcardArchive(this._folders, {this.loadingMore = false})
+    : threads = _group(
+        _folders.values.expand((folder) => folder.messages.values),
+      );
+
+  final Map<PostcardFolder, _FolderPage> _folders;
+  final List<PostcardThread> threads;
+  final bool loadingMore;
+
+  bool get hasMore => _folders.values.any((folder) => folder.hasMore);
+  bool get hasError => _folders.values.any((folder) => folder.hasError);
+
+  static List<PostcardThread> _group(Iterable<PostcardMessage> messages) {
     final groups = <({String id, bool hasMatch}), List<PostcardMessage>>{};
-    for (final message in folders.expand((messages) => messages)) {
+    for (final message in messages) {
       final postcard = message.postcard;
       final key = (
         id: postcard.matchId ?? postcard.id,
@@ -54,74 +71,175 @@ final class PostcardArchiveController
       );
       (groups[key] ??= []).add(message);
     }
-    final threads = [
-      for (final group in groups.entries)
+    return [
+      for (final entry in groups.entries)
         PostcardThread(
-          matchId: group.key.hasMatch ? group.key.id : null,
-          messages: group.value..sort(_compareMessages),
+          matchId: entry.key.hasMatch ? entry.key.id : null,
+          messages: entry.value..sort(compareMessages),
         ),
-    ];
-    return threads
-      ..sort((first, second) => _compareMessages(second.latest, first.latest));
+    ]..sort((first, second) => compareMessages(second.latest, first.latest));
+  }
+}
+
+int compareMessages(PostcardMessage first, PostcardMessage second) {
+  final date = first.postcard.sentAt.compareTo(second.postcard.sentAt);
+  return date == 0 ? first.postcard.id.compareTo(second.postcard.id) : date;
+}
+
+final class _FolderPage {
+  const _FolderPage({
+    this.messages = const {},
+    this.nextCursor,
+    this.seenCursors = const {},
+    this.hasMore = true,
+    this.hasError = false,
+  });
+
+  final Map<String, PostcardMessage> messages;
+  final String? nextCursor;
+  final Set<String> seenCursors;
+  final bool hasMore;
+  final bool hasError;
+}
+
+final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
+  PostcardArchiveController([this.matchId]);
+
+  final String? matchId;
+  int _generation = 0;
+  final _readUpdates = <String, Postcard>{};
+
+  @override
+  Future<PostcardArchive> build() async {
+    _generation++;
+    _readUpdates.clear();
+    final repository = ref.watch(postcardRepositoryProvider);
+    return PostcardArchive(
+      await _fetchPages(repository, {
+        for (final folder in PostcardFolder.values) folder: const _FolderPage(),
+      }),
+    );
   }
 
-  Future<List<PostcardMessage>> _loadFolder(
+  Future<void> loadMore() async {
+    final current = state.asData?.value;
+    if (current == null || current.loadingMore || !current.hasMore) return;
+    final generation = _generation;
+    state = AsyncData(PostcardArchive(current._folders, loadingMore: true));
+    final pages = await _fetchPages(
+      ref.read(postcardRepositoryProvider),
+      current._folders,
+    );
+    if (!ref.mounted || generation != _generation) return;
+    state = AsyncData(PostcardArchive(_applyReadUpdates(pages)));
+  }
+
+  Future<Map<PostcardFolder, _FolderPage>> _fetchPages(
+    PostcardRepository repository,
+    Map<PostcardFolder, _FolderPage> current,
+  ) async {
+    return Map.fromEntries(
+      await Future.wait(
+        current.entries.map(
+          (entry) async => MapEntry(
+            entry.key,
+            entry.value.hasMore
+                ? await _fetchPage(repository, entry.key, entry.value)
+                : entry.value,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<_FolderPage> _fetchPage(
     PostcardRepository repository,
     PostcardFolder folder,
+    _FolderPage current,
   ) async {
-    final messages = <String, PostcardMessage>{};
-    final visitedCursors = <String>{};
-    String? cursor;
-    do {
-      final page = await repository.list(folder, cursor: cursor);
-      for (final postcard in page.items) {
-        messages.putIfAbsent(
-          postcard.id,
-          () => (postcard: postcard, folder: folder),
-        );
-      }
-      cursor = page.nextCursor;
-      if (cursor != null && !visitedCursors.add(cursor)) {
+    try {
+      final page = await repository.list(
+        folder,
+        cursor: current.nextCursor,
+        matchId: matchId,
+      );
+      final cursor = page.nextCursor;
+      if (cursor != null && current.seenCursors.contains(cursor)) {
         throw const FormatException('엽서 목록의 페이지가 반복됩니다.');
       }
-    } while (cursor != null);
-    return messages.values.toList();
+      return _FolderPage(
+        messages: {
+          ...current.messages,
+          for (final postcard in page.items)
+            if (matchId == null || postcard.matchId == matchId)
+              postcard.id: (postcard: postcard, folder: folder),
+        },
+        nextCursor: cursor,
+        seenCursors: {...current.seenCursors, ?cursor},
+        hasMore: cursor != null,
+      );
+    } on Object {
+      return _FolderPage(
+        messages: current.messages,
+        nextCursor: current.nextCursor,
+        seenCursors: current.seenCursors,
+        hasError: true,
+      );
+    }
   }
 
   Future<Set<String>> markRead(Set<String> ids) async {
     final repository = ref.read(postcardRepositoryProvider);
+    final generation = _generation;
     final updated = <String, Postcard>{};
     final failed = <String>{};
     await Future.wait(
       ids.map((id) async {
         try {
           updated[id] = await repository.markRead(id);
-        } catch (_) {
+        } on Object {
           failed.add(id);
         }
       }),
     );
-    final threads = ref.mounted ? state.asData?.value : null;
-    if (threads != null && updated.isNotEmpty) {
-      state = AsyncData([
-        for (final thread in threads)
-          PostcardThread(
-            matchId: thread.matchId,
-            messages: [
-              for (final message in thread.messages)
-                (
-                  postcard: updated[message.postcard.id] ?? message.postcard,
-                  folder: message.folder,
-                ),
-            ],
-          ),
-      ]);
+    if (!ref.mounted || generation != _generation) return failed;
+    _recordReads(updated);
+    if (matchId != null && ref.exists(postcardArchiveProvider)) {
+      ref.read(postcardArchiveProvider.notifier)._recordReads(updated);
     }
     return failed;
   }
 
-  static int _compareMessages(PostcardMessage first, PostcardMessage second) {
-    final date = first.postcard.sentAt.compareTo(second.postcard.sentAt);
-    return date == 0 ? first.postcard.id.compareTo(second.postcard.id) : date;
+  void _recordReads(Map<String, Postcard> updated) {
+    _readUpdates.addAll(updated);
+    final current = state.asData?.value;
+    if (current != null && updated.isNotEmpty) {
+      state = AsyncData(
+        PostcardArchive(
+          _applyReadUpdates(current._folders),
+          loadingMore: current.loadingMore,
+        ),
+      );
+    }
   }
+
+  Map<PostcardFolder, _FolderPage> _applyReadUpdates(
+    Map<PostcardFolder, _FolderPage> folders,
+  ) => folders.map(
+    (folder, page) => MapEntry(
+      folder,
+      _FolderPage(
+        messages: page.messages.map(
+          (id, message) => MapEntry(id, (
+            postcard: _readUpdates[id] ?? message.postcard,
+            folder: folder,
+          )),
+        ),
+        nextCursor: page.nextCursor,
+        seenCursors: page.seenCursors,
+        hasMore: page.hasMore,
+        hasError: page.hasError,
+      ),
+    ),
+  );
 }

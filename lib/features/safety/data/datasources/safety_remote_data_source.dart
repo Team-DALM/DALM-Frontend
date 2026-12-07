@@ -48,7 +48,7 @@ final class DioSafetyRemoteDataSource implements SafetyRemoteDataSource {
           'target_type': 'PHOTO',
           'target_id': photoId,
           'reason_code': reasonCode,
-          if (detail != null) 'detail': detail,
+          'detail': ?detail,
         },
       );
       final responseBody = response.data;

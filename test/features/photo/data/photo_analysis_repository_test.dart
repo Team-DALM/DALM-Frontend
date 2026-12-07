@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/features/photo/data/datasources/photo_analysis_remote_data_source.dart';
 import 'package:dalm/features/photo/data/dtos/photo_detail_dto.dart';
 import 'package:dalm/features/photo/data/repositories/photo_analysis_repository_impl.dart';
@@ -23,6 +25,22 @@ void main() {
     expect(dataSource.requestCount, 3);
     expect(states.last.status, PhotoAnalysisStatus.searching);
     expect(states.last.progress, 1);
+  });
+
+  test('분석이 오래 걸리면 대기를 종료하고 이후 재조회할 수 있다', () async {
+    final dataSource = _FakePhotoAnalysisRemoteDataSource([
+      PhotoUploadStatus.validating,
+    ]);
+    final repository = PhotoAnalysisRepositoryImpl(
+      dataSource,
+      pollInterval: const Duration(milliseconds: 35),
+      waitLimit: const Duration(milliseconds: 25),
+    );
+    await expectLater(
+      repository.watchProgress('photo-id').toList(),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(dataSource.requestCount, 1);
   });
 
   test('REJECTED 상태를 받으면 추가 조회 없이 종료한다', () async {
