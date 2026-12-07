@@ -17,6 +17,7 @@ class ReportDetailSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      height: 116,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
         color: DalmColors.surface,
@@ -32,11 +33,11 @@ class ReportDetailSummaryCard extends StatelessWidget {
               color: DalmColors.secondaryAction,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 13),
           Text(
             '신고한 사진에 조치가 완료됐어요.',
             style: DalmTypography.bodyBold.copyWith(
-              fontSize: 13,
+              fontSize: 14,
               color: DalmColors.textInk,
             ),
           ),
@@ -84,8 +85,8 @@ class ReportTargetCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 68,
-            height: 82,
+            width: 72,
+            height: 90,
             decoration: BoxDecoration(
               color: DalmColors.surfaceMuted,
               borderRadius: BorderRadius.circular(6),
@@ -94,10 +95,10 @@ class ReportTargetCard extends StatelessWidget {
             child: Image.asset(
               'assets/icons/report_photo_hidden.png',
               width: 38,
-              height: 38,
+              height: 42,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 22),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,15 +110,15 @@ class ReportTargetCard extends StatelessWidget {
                     color: DalmColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
                   '$travelerName 사진',
                   style: DalmTypography.bodyBold.copyWith(
-                    fontSize: 12,
+                    fontSize: 11,
                     color: DalmColors.textInk,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 13),
                 Text(
                   reason,
                   style: DalmTypography.caption.copyWith(
@@ -125,11 +126,11 @@ class ReportTargetCard extends StatelessWidget {
                     color: DalmColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 11),
                 Text(
                   '사진은 계속 숨김 상태로 유지돼요.',
                   style: DalmTypography.caption.copyWith(
-                    fontSize: 9,
+                    fontSize: 8,
                     color: DalmColors.destructive,
                   ),
                 ),
@@ -166,11 +167,11 @@ class ReportHelpCard extends StatelessWidget {
                     Text(
                       '추가로 불편한 점이 있나요?',
                       style: DalmTypography.bodyBold.copyWith(
-                        fontSize: 11,
+                        fontSize: 10,
                         color: DalmColors.textInk,
                       ),
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 13),
                     Text(
                       '문의하기',
                       style: DalmTypography.caption.copyWith(

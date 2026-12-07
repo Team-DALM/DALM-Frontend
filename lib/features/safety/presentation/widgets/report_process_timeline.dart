@@ -80,7 +80,7 @@ class _TimelineStep extends StatelessWidget {
                       color: DalmColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 9),
                   Text(
                     step.title,
                     style: DalmTypography.bodyBold.copyWith(
@@ -88,11 +88,11 @@ class _TimelineStep extends StatelessWidget {
                       color: DalmColors.textInk,
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 11),
                   Text(
                     step.description,
                     style: DalmTypography.caption.copyWith(
-                      fontSize: 9,
+                      fontSize: 8,
                       color: DalmColors.textSecondary,
                     ),
                   ),

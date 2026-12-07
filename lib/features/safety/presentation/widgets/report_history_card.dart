@@ -32,58 +32,71 @@ class ReportHistoryCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${item.reason}, ${item.status.label}',
-      child: Material(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(9),
-        child: InkWell(
-          onTap: onTap,
+      child: SizedBox(
+        width: double.infinity,
+        height: 104,
+        child: Material(
+          color: DalmColors.surface,
           borderRadius: BorderRadius.circular(9),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                const _HiddenPhotoThumbnail(),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${item.id} · ${item.receivedAt} 접수',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DalmTypography.caption.copyWith(
-                          fontSize: 8,
-                          color: DalmColors.secondaryAction,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(9),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const _HiddenPhotoThumbnail(),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          top: 5,
+                          left: 0,
+                          right: 24,
+                          child: Text(
+                            '${item.id} · ${item.receivedAt} 접수',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DalmTypography.caption.copyWith(
+                              fontSize: 8,
+                              color: DalmColors.secondaryAction,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        item.reason,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: DalmTypography.bodyBold.copyWith(
-                          fontSize: 11,
-                          color: DalmColors.textInk,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          const Icon(
+                        const Positioned(
+                          top: 3,
+                          right: 8,
+                          child: Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
                             color: DalmColors.textWarm,
                           ),
-                          const SizedBox(width: 10),
-                          ReportStatusBadge(status: item.status),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Positioned(
+                          top: 36,
+                          left: 0,
+                          right: 0,
+                          child: Text(
+                            item.reason,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DalmTypography.bodyBold.copyWith(
+                              fontSize: 10,
+                              color: DalmColors.textInk,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: ReportStatusBadge(status: item.status),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -98,8 +111,8 @@ class _HiddenPhotoThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 68,
-      height: 68,
+      width: 72,
+      height: 76,
       decoration: BoxDecoration(
         color: DalmColors.surfaceMuted,
         borderRadius: BorderRadius.circular(6),
@@ -109,10 +122,10 @@ class _HiddenPhotoThumbnail extends StatelessWidget {
         children: [
           Image.asset(
             'assets/icons/report_photo_hidden.png',
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 7),
           Text(
             '숨김 처리',
             style: DalmTypography.caption.copyWith(
