@@ -1,4 +1,7 @@
 import 'package:dalm/app/app.dart';
+import 'package:dalm/app/theme/dalm_theme.dart';
+import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +13,67 @@ void main() {
 
     expect(find.text('서로 다른 하루가 잠시 서로를 닮았어요.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('공통 버튼과 탭은 리플 없이 탭 동작을 처리한다', (tester) async {
+    var taps = 0;
+    void onTap() => taps++;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: DalmTheme.light,
+        home: DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: DalmAppBar(
+              title: '알림',
+              showBackButton: true,
+              onBackPressed: onTap,
+              actionLabel: '모두 읽음',
+              onActionPressed: onTap,
+            ),
+            body: Column(
+              children: [
+                const TabBar(
+                  tabs: [
+                    Tab(text: '탐색 중'),
+                    Tab(text: '발견'),
+                  ],
+                ),
+                DalmButton(label: '완료', onPressed: onTap),
+              ],
+            ),
+            bottomNavigationBar: DalmBottomNavigationBar(
+              currentIndex: 0,
+              onTap: (_) => onTap(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final tab = find.text('발견');
+    for (final target in [
+      find.byIcon(Icons.chevron_left_rounded),
+      find.text('모두 읽음'),
+      find.text('완료'),
+      find.text('엽서함'),
+      tab,
+    ]) {
+      final inkFinder = find
+          .ancestor(of: target, matching: find.byType(InkWell))
+          .first;
+      final ink = tester.widget<InkWell>(inkFinder);
+      expect(
+        ink.splashFactory ?? Theme.of(tester.element(inkFinder)).splashFactory,
+        same(NoSplash.splashFactory),
+      );
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    expect(taps, 4);
+    expect(DefaultTabController.of(tester.element(tab)).index, 1);
   });
 
   testWidgets('바텀 네비게이션 메뉴를 표시한다', (tester) async {
