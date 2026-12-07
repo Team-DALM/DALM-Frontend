@@ -72,6 +72,20 @@ void main() {
     expect(find.text('새 엽서가 도착했어요'), findsNothing);
   });
 
+  testWidgets('탐색 시작 알림은 읽음 처리하고 목록에 머문다', (tester) async {
+    final repository = _FakeNotificationRepository(searchRead: false);
+    await _openApp(tester, repository);
+
+    final notification = find.text('탐색을 시작했어요');
+    await tester.tap(notification);
+    await tester.pumpAndSettle();
+
+    expect(repository.markedIds, ['search']);
+    expect(find.text('알림'), findsOneWidget);
+    expect(notification, findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
   testWidgets('읽음 응답을 기다리지 않고 받은 엽서의 봉투를 펼친다', (tester) async {
     final pendingRead = Completer<void>();
     final repository = _FakeNotificationRepository()
@@ -218,7 +232,7 @@ final class _FakePostcardRepository implements PostcardRepository {
 }
 
 final class _FakeNotificationRepository implements NotificationRepository {
-  _FakeNotificationRepository() {
+  _FakeNotificationRepository({bool searchRead = true}) {
     final now = DateTime.now();
     _items = [
       AppNotification(
@@ -236,9 +250,9 @@ final class _FakeNotificationRepository implements NotificationRepository {
         type: 'VALIDATION_PASSED',
         title: '탐색을 시작했어요',
         message: '닮은 장면을 찾고 있어요.',
-        targetType: null,
-        targetId: null,
-        isRead: true,
+        targetType: 'PHOTO',
+        targetId: 'photo-id',
+        isRead: searchRead,
         createdAt: DateTime(now.year, now.month, now.day - 1, 23, 59),
       ),
     ];

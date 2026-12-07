@@ -28,9 +28,8 @@ String? notificationDataTargetLocation({
   };
 
   return switch (event) {
-    'VALIDATION_PASSED' ||
-    'PHOTO_REJECTED' ||
-    'SEARCH_EXPIRED' => AppRoutes.home,
+    'VALIDATION_PASSED' => null,
+    'PHOTO_REJECTED' || 'SEARCH_EXPIRED' => AppRoutes.home,
     'SYSTEM' => systemToNotificationList ? AppRoutes.notifications : null,
     _ => switch (target) {
       'MATCH' => hasId ? MatchRouteLocations.detail(id) : AppRoutes.moments,
