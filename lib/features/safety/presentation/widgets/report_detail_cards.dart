@@ -8,10 +8,14 @@ class ReportDetailSummaryCard extends StatelessWidget {
     super.key,
     required this.reportId,
     required this.status,
+    required this.title,
+    required this.description,
   });
 
   final String reportId;
   final ReportHistoryStatus status;
+  final String title;
+  final String description;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class ReportDetailSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 13),
           Text(
-            '신고한 사진에 조치가 완료됐어요.',
+            title,
             style: DalmTypography.bodyBold.copyWith(
               fontSize: 14,
               color: DalmColors.textInk,
@@ -46,7 +50,7 @@ class ReportDetailSummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '운영 정책을 위반한 콘텐츠로 확인했어요.',
+                  description,
                   style: DalmTypography.caption.copyWith(
                     fontSize: 9,
                     color: DalmColors.textSecondary,
@@ -66,12 +70,14 @@ class ReportDetailSummaryCard extends StatelessWidget {
 class ReportTargetCard extends StatelessWidget {
   const ReportTargetCard({
     super.key,
-    this.travelerName = '평범한 여행자 41',
-    this.reason = '불쾌하거나 선정적인 사진',
+    required this.targetLabel,
+    required this.reason,
+    required this.footerText,
   });
 
-  final String travelerName;
+  final String targetLabel;
   final String reason;
+  final String footerText;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +118,7 @@ class ReportTargetCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '$travelerName 사진',
+                  targetLabel,
                   style: DalmTypography.bodyBold.copyWith(
                     fontSize: 11,
                     color: DalmColors.textInk,
@@ -128,7 +134,7 @@ class ReportTargetCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 11),
                 Text(
-                  '사진은 계속 숨김 상태로 유지돼요.',
+                  footerText,
                   style: DalmTypography.caption.copyWith(
                     fontSize: 8,
                     color: DalmColors.destructive,

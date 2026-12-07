@@ -2,42 +2,33 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_history_card.dart';
-import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class ReportHistoryScreen extends StatelessWidget {
-  const ReportHistoryScreen({
-    super.key,
-    this.items = _previewItems,
-  });
+class ReportHistoryScreen extends ConsumerWidget {
+  const ReportHistoryScreen({super.key});
 
-  final List<ReportHistoryItem> items;
-
-  static const _previewItems = [
-    ReportHistoryItem(
-      id: 'PAR-260809-041',
-      receivedAt: '8월 9일',
-      reason: '불쾌하거나 선정적인 사진',
-      status: ReportHistoryStatus.resolved,
-    ),
-    ReportHistoryItem(
-      id: 'PAR-260806-018',
-      receivedAt: '8월 6일',
-      reason: '광고 또는 외부 연락처 유도',
-      status: ReportHistoryStatus.reviewing,
-    ),
-    ReportHistoryItem(
-      id: 'PAR-260721-006',
-      receivedAt: '7월 21일',
-      reason: '타인의 사진 도용',
-      status: ReportHistoryStatus.noViolation,
-    ),
-  ];
+  Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(reportHistoryProvider.notifier).refresh();
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(ReportHistoryViewModel.messageFor(error))),
+        );
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(reportHistoryProvider);
+    final reports = state.value ?? const <ReportRecord>[];
+
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
@@ -45,14 +36,17 @@ class ReportHistoryScreen extends StatelessWidget {
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
-        infoLabel: '${items.length}건',
+        infoLabel: '${reports.length}건',
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: RefreshIndicator(
+          color: DalmColors.secondaryAction,
+          backgroundColor: DalmColors.surface,
+          onRefresh: () => _refresh(context, ref),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
               Text(
                 '접수한 신고를 확인해요.',
@@ -69,20 +63,42 @@ class ReportHistoryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              if (items.isEmpty)
-                const _EmptyReportHistory()
-              else
-                ...items.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ReportHistoryCard(
-                      item: item,
-                      onTap: () => context.push(
-                        SafetyRouteLocations.reportDetail(item.id),
-                      ),
-                    ),
+              ...state.when(
+                loading: () => List<Widget>.generate(
+                  3,
+                  (index) => const Padding(
+                    padding: EdgeInsets.only(bottom: 16),
+                    child: _ReportHistorySkeleton(),
                   ),
                 ),
+                error: (error, stackTrace) => [
+                  _ReportHistoryError(
+                    message: ReportHistoryViewModel.messageFor(error),
+                    onRetry: () => _refresh(context, ref),
+                  ),
+                ],
+                data: (reports) {
+                  if (reports.isEmpty) return [const _EmptyReportHistory()];
+                  return reports.map((report) {
+                    final item = ReportHistoryItem(
+                      id: report.id,
+                      displayId: report.displayId,
+                      receivedAt: _formatDate(report.createdAt),
+                      reason: report.reasonLabel,
+                      status: report.historyStatus,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: ReportHistoryCard(
+                        item: item,
+                        onTap: () => context.push(
+                          SafetyRouteLocations.reportDetail(report.id),
+                        ),
+                      ),
+                    );
+                  }).toList();
+                },
+              ),
             ],
           ),
         ),
@@ -91,20 +107,106 @@ class ReportHistoryScreen extends StatelessWidget {
   }
 }
 
+String _formatDate(DateTime value) {
+  final local = value.toLocal();
+  return '${local.month}월 ${local.day}일';
+}
+
 class _EmptyReportHistory extends StatelessWidget {
   const _EmptyReportHistory();
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 220,
-      child: Center(
+      height: 700,
+      child: Align(
+        alignment: const Alignment(0, -0.25),
         child: Text(
           '접수한 신고가 없어요.',
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
+            fontSize: 16,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ReportHistoryError extends StatelessWidget {
+  const _ReportHistoryError({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 220,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportHistorySkeleton extends StatelessWidget {
+  const _ReportHistorySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 104,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: DalmColors.surface,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: const Row(
+        children: [
+          _SkeletonBlock(width: 72, height: 76, radius: 6),
+          SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SkeletonBlock(width: 140, height: 8),
+                SizedBox(height: 16),
+                _SkeletonBlock(width: 160, height: 10),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({
+    required this.width,
+    required this.height,
+    this.radius = 4,
+  });
+
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: DalmColors.border,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }

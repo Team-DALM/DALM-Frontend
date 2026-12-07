@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 class ReportHistoryItem {
   const ReportHistoryItem({
     required this.id,
+    required this.displayId,
     required this.receivedAt,
     required this.reason,
     required this.status,
   });
 
   final String id;
+  final String displayId;
   final String receivedAt;
   final String reason;
   final ReportHistoryStatus status;
@@ -55,7 +57,7 @@ class ReportHistoryCard extends StatelessWidget {
                           left: 0,
                           right: 24,
                           child: Text(
-                            '${item.id} · ${item.receivedAt} 접수',
+                            '${item.displayId} · ${item.receivedAt} 접수',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: DalmTypography.caption.copyWith(
