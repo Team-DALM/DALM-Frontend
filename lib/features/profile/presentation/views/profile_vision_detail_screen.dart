@@ -78,7 +78,7 @@ class _SummaryContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            summary.analyzedPhotoCount == 0
+            summary.analyzedPhotoCount < 3
                 ? '이번 달의 기록을 아직 분석하고 있어요.'
                 : '이번 달 ${summary.analyzedPhotoCount}개의 순간에\n나만의 시선이 담겼어요.',
             style: DalmTypography.serifHeadline.copyWith(

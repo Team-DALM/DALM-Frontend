@@ -3,7 +3,9 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/profile/presentation/widgets/privacy/profile_privacy_menu.dart';
 import 'package:dalm/features/profile/presentation/widgets/privacy/profile_privacy_toggle_card.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfilePrivacyScreen extends StatelessWidget {
   const ProfilePrivacyScreen({super.key});
@@ -38,9 +40,15 @@ class ProfilePrivacyScreen extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             ProfilePrivacyMenu(
-              onHiddenPostcardsTap: () {},
-              onBlockedUsersTap: () {},
-              onReportsTap: () {},
+              onHiddenPostcardsTap: () {
+                context.push(SafetyRouteLocations.hiddenPostcards);
+              },
+              onBlockedUsersTap: () {
+                context.push(SafetyRouteLocations.blockedUsers);
+              },
+              onReportsTap: () {
+                context.push(SafetyRouteLocations.reports);
+              },
             ),
           ],
         ),

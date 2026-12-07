@@ -5,9 +5,13 @@ import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/features/match/data/providers/match_data_providers.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
 import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
+import 'package:dalm/features/moment/domain/entities/moment_status.dart';
+import 'package:dalm/features/moment/presentation/view_models/moment_list_view_model.dart';
+import 'package:dalm/features/moment/presentation/view_models/moment_tab_count_provider.dart';
 import 'package:dalm/features/safety/presentation/view_models/block_user_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/block_user_dialog.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +37,7 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   MatchEvaluationOption? _selectedOption;
+  bool _isHidingMatch = false;
 
   void _submit() {
     final option = _selectedOption;
@@ -80,6 +85,27 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _hideMatch() async {
+    if (_isHidingMatch) return;
+    _isHidingMatch = true;
+
+    try {
+      await ref.read(updateMatchVisibilityProvider)(widget.matchId, true);
+      if (!mounted) return;
+      ref.invalidate(momentListViewModelProvider(MomentStatus.matched));
+      ref.invalidate(momentTabCountProvider(MomentStatus.matched));
+      context.go(AppRoutes.moments);
+    } on Object catch (error) {
+      if (!mounted) return;
+      final message = error.toString().replaceFirst('NetworkException: ', '');
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      _isHidingMatch = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(blockUserViewModelProvider);
@@ -89,9 +115,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
 
     return _buildScaffold(
       body: detailState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: DalmColors.primaryAction),
-        ),
+        loading: () => const _MatchEvaluationSkeleton(),
         error: (error, stackTrace) => _MatchEvaluationLoadFailure(
           message: error.toString().replaceFirst('NetworkException: ', ''),
           onRetry: () => ref.invalidate(provider),
@@ -117,7 +141,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
           showMatchManagementBottomSheet(
             context,
             onSaveToPostcards: () {},
-            onHide: () {},
+            onHide: _hideMatch,
             onReport: widget.onReport ?? () {},
             onBlock: _showBlockDialog,
           );
@@ -257,6 +281,163 @@ class _PhotoCaption extends StatelessWidget {
       style: DalmTypography.caption.copyWith(
         fontSize: 9,
         color: DalmColors.textSecondary,
+      ),
+    );
+  }
+}
+
+class _MatchEvaluationSkeleton extends StatefulWidget {
+  const _MatchEvaluationSkeleton();
+
+  @override
+  State<_MatchEvaluationSkeleton> createState() =>
+      _MatchEvaluationSkeletonState();
+}
+
+class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _opacity = Tween<double>(begin: 0.4, end: 0.8).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+      child: FadeTransition(
+        opacity: _opacity,
+        child: Column(
+          children: [
+            const Row(
+              children: [
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 4 / 5,
+                    child: _SkeletonBlock(radius: 8),
+                  ),
+                ),
+                SizedBox(width: 42),
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 4 / 5,
+                    child: _SkeletonBlock(radius: 8),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            const Row(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: _SkeletonBlock(width: 52, height: 9),
+                  ),
+                ),
+                SizedBox(width: 42),
+                Expanded(
+                  child: Center(
+                    child: _SkeletonBlock(width: 68, height: 9),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 17),
+            const _SkeletonBlock(width: 230, height: 27),
+            const SizedBox(height: 10),
+            const _SkeletonBlock(width: 210, height: 10),
+            const SizedBox(height: 34),
+            ...List.generate(
+              MatchEvaluationOption.values.length,
+              (index) => const Padding(
+                padding: EdgeInsets.only(bottom: 10),
+                child: _EvaluationOptionSkeleton(),
+              ),
+            ),
+            const SizedBox(height: 32),
+            const _SkeletonBlock(
+              width: double.infinity,
+              height: 48,
+              radius: 8,
+            ),
+            const SizedBox(height: 23),
+            const _SkeletonBlock(width: 190, height: 9),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EvaluationOptionSkeleton extends StatelessWidget {
+  const _EvaluationOptionSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 65,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: DalmColors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: DalmColors.border),
+      ),
+      child: const Row(
+        children: [
+          _SkeletonBlock(width: 20, height: 20, radius: 10),
+          SizedBox(width: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _SkeletonBlock(width: 92, height: 11),
+              SizedBox(height: 8),
+              _SkeletonBlock(width: 174, height: 8),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({
+    this.width,
+    this.height,
+    this.radius = 4,
+  });
+
+  final double? width;
+  final double? height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: DalmColors.border,
+          borderRadius: BorderRadius.circular(radius),
+        ),
       ),
     );
   }
