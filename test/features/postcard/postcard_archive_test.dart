@@ -11,6 +11,9 @@ import 'package:dalm/features/postcard/domain/repositories/postcard_repository.d
     as compose_repository;
 import 'package:dalm/features/postcard/presentation/postcard_providers.dart';
 import 'package:dalm/features/postcard/presentation/routes/postcard_routes.dart';
+import 'package:dalm/features/safety/data/providers/safety_data_providers.dart';
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/domain/repositories/safety_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,6 +146,45 @@ void main() {
     expect(repository.conversations, ['match-one']);
   });
 
+  testWidgets('엽서 신고 접수 후 상세에서 엽서함으로 돌아갈 수 있다', (tester) async {
+    final safety = _SafetyRepository();
+    await _openApp(
+      tester,
+      _ArchiveRepository(),
+      _MatchRepository(),
+      safety: safety,
+    );
+
+    await tester.tap(find.textContaining('최근에 보낸 엽서'));
+    await tester.pumpAndSettle();
+    final received = find.byKey(const ValueKey('received-old'));
+    await tester.tap(
+      find.descendant(of: received, matching: find.text('엽서 열기')),
+    );
+    await tester.pumpAndSettle();
+    final reportButton = find.text('이 엽서 신고');
+    await tester.ensureVisible(reportButton);
+    await tester.tap(reportButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('불쾌하거나 부적절한 엽서'));
+    await tester.pumpAndSettle();
+
+    final submit = find.text('신고 접수하기');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(safety.targetId, 'received-old');
+    expect(find.text('신고 내역 상세'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+    expect(find.text('주고받은 엽서'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('나의 엽서함'), findsOneWidget);
+  });
+
   testWidgets('알림의 엽서 ID에서 같은 매칭 상세를 열고 내 차례에만 답장한다', (tester) async {
     final repository = _ArchiveRepository();
     final match = _MatchRepository()..permission = PostcardPermission.canSend;
@@ -207,6 +249,7 @@ Future<void> _openApp(
   _ArchiveRepository repository,
   _MatchRepository match, {
   _Writer? writer,
+  _SafetyRepository? safety,
 }) async {
   await tester.binding.setSurfaceSize(const Size(402, 874));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -216,6 +259,7 @@ Future<void> _openApp(
         appInitialLocationProvider.overrideWithValue(AppRoutes.postcards),
         postcardRepositoryProvider.overrideWithValue(repository),
         matchRepositoryProvider.overrideWithValue(match),
+        if (safety != null) safetyRepositoryProvider.overrideWithValue(safety),
         if (writer != null)
           compose.postcardRepositoryProvider.overrideWithValue(writer),
       ],
@@ -371,6 +415,31 @@ class _Writer implements compose_repository.PostcardRepository {
       readAt: null,
       sentAt: sentAt,
       momentThumbnailUrl: _ArchiveRepository.thumbnail,
+    );
+  }
+}
+
+class _SafetyRepository implements SafetyRepository {
+  String? targetId;
+
+  @override
+  Future<void> blockUser(String userId) async {}
+
+  @override
+  Future<Report> report({
+    required ReportTargetType targetType,
+    required String targetId,
+    required String reasonCode,
+    String? detail,
+  }) async {
+    this.targetId = targetId;
+    return Report(
+      id: 'report-1',
+      targetType: targetType.apiValue,
+      targetId: targetId,
+      reasonCode: reasonCode,
+      status: 'PENDING',
+      createdAt: DateTime.utc(2026, 12, 8),
     );
   }
 }
