@@ -130,6 +130,7 @@ String _targetFooter(ReportRecord report) {
   return switch (report.targetType) {
     'PHOTO' || 'POSTCARD' => '신고 후 내 목록에서 숨김 처리됐어요.',
     'USER' => '신고와 함께 상대를 차단했어요.',
+    'USER' => '신고와 함께 상대를 차단했어요.',
     _ => '접수된 신고 대상을 확인하고 있어요.',
   };
 }
