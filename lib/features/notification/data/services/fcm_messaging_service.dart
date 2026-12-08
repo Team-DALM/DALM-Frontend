@@ -52,6 +52,19 @@ final class FirebaseFcmMessagingService implements FcmMessagingService {
   @override
   Future<String?> getToken() async {
     await _messaging.setAutoInitEnabled(true);
+    if (Platform.isIOS) {
+      for (var attempt = 0; attempt < 20; attempt++) {
+        if (await _messaging.getAPNSToken() != null) {
+          return _registrationToken();
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      return null;
+    }
+    return _registrationToken();
+  }
+
+  Future<String?> _registrationToken() {
     // The API registers legacy FCM tokens, not Firebase installation IDs.
     // ignore: deprecated_member_use
     return _messaging.getToken();
