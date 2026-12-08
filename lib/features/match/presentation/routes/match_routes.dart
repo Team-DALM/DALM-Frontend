@@ -104,7 +104,7 @@ final matchRootRoutes = <RouteBase>[
           return PhotoReportScreen(
             matchId: matchId,
             onSubmit: (report, partnerUserId) {
-              context.go(
+              context.pushReplacement(
                 MatchRouteLocations.reportComplete(matchId),
                 extra: PhotoReportCompleteRouteArgs(
                   reportId: report.id,
