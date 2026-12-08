@@ -21,7 +21,7 @@ void main() {
   final unreadMarker = find.byWidgetPredicate(
     (widget) => widget is Semantics && widget.properties.label == '읽지 않음',
   );
-  testWidgets('기기 날짜별로 묶고 안 읽은 알림만 카드와 점을 표시한다', (tester) async {
+  testWidgets('기기 날짜별로 묶고 안 읽은 알림에만 상태 점을 표시한다', (tester) async {
     await _openScreen(tester, _FakeNotificationRepository());
 
     expect(find.text('오늘'), findsOneWidget);
