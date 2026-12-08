@@ -10,10 +10,7 @@ final photoReportViewModelProvider =
     );
 
 final class PhotoReportSubmitState {
-  const PhotoReportSubmitState({
-    this.isSubmitting = false,
-    this.errorMessage,
-  });
+  const PhotoReportSubmitState({this.isSubmitting = false, this.errorMessage});
 
   final bool isSubmitting;
   final String? errorMessage;
@@ -24,7 +21,8 @@ final class PhotoReportViewModel extends Notifier<PhotoReportSubmitState> {
   PhotoReportSubmitState build() => const PhotoReportSubmitState();
 
   Future<Report?> submit({
-    required String photoId,
+    required String targetId,
+    required ReportTargetType targetType,
     required String reasonCode,
     required String detail,
   }) async {
@@ -43,8 +41,9 @@ final class PhotoReportViewModel extends Notifier<PhotoReportSubmitState> {
     try {
       final report = await ref
           .read(safetyRepositoryProvider)
-          .reportPhoto(
-            photoId: photoId,
+          .report(
+            targetId: targetId,
+            targetType: targetType,
             reasonCode: reasonCode,
             detail: trimmedDetail.isEmpty ? null : trimmedDetail,
           );
@@ -66,8 +65,8 @@ final class PhotoReportViewModel extends Notifier<PhotoReportSubmitState> {
 
     return switch (error.statusCode) {
       400 || 422 => '신고 내용을 확인해주세요.',
-      403 => '해당 사진을 신고할 수 없습니다.',
-      404 => '신고할 사진을 찾을 수 없습니다.',
+      403 => '이 대상을 신고할 수 없어요.',
+      404 => '신고 대상을 찾을 수 없어요.',
       409 => '이미 접수된 신고입니다.',
       _ => error.message,
     };

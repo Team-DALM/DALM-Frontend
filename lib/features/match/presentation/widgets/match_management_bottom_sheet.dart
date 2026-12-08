@@ -7,6 +7,7 @@ Future<void> showMatchManagementBottomSheet(
   required VoidCallback onSaveToPostcards,
   required VoidCallback onHide,
   required VoidCallback onReport,
+  VoidCallback? onReportUser,
   required VoidCallback onBlock,
 }) {
   return showModalBottomSheet<void>(
@@ -19,6 +20,7 @@ Future<void> showMatchManagementBottomSheet(
       onSaveToPostcards: onSaveToPostcards,
       onHide: onHide,
       onReport: onReport,
+      onReportUser: onReportUser,
       onBlock: onBlock,
     ),
   );
@@ -30,12 +32,14 @@ class MatchManagementBottomSheet extends StatelessWidget {
     required this.onSaveToPostcards,
     required this.onHide,
     required this.onReport,
+    this.onReportUser,
     required this.onBlock,
   });
 
   final VoidCallback onSaveToPostcards;
   final VoidCallback onHide;
   final VoidCallback onReport;
+  final VoidCallback? onReportUser;
   final VoidCallback onBlock;
 
   void _closeThen(BuildContext context, VoidCallback action) {
@@ -93,6 +97,15 @@ class MatchManagementBottomSheet extends StatelessWidget {
               onTap: () => _closeThen(context, onReport),
             ),
             const SizedBox(height: 8),
+            if (onReportUser case final reportUser?) ...[
+              _ManagementActionTile(
+                title: '사용자 신고',
+                description: '신고가 접수되면 상대도 함께 차단돼요.',
+                titleColor: DalmColors.destructive,
+                onTap: () => _closeThen(context, reportUser),
+              ),
+              const SizedBox(height: 8),
+            ],
             _ManagementActionTile(
               key: const Key('blockMatchUser'),
               title: '익명 사용자 차단',

@@ -1,3 +1,5 @@
+import 'package:dalm/features/safety/domain/entities/report.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -20,41 +22,49 @@ void main() {
     dio.close(force: true);
   });
 
-  test('사진 신고 요청과 201 응답을 처리한다', () async {
-    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
-    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
-      expect(options.method, 'POST');
-      expect(options.uri.path, '/v1/reports');
-      expect(options.data, {
-        'target_type': 'PHOTO',
-        'target_id': 'photo-1',
-        'reason_code': 'INAPPROPRIATE_PHOTO',
-        'detail': '신고 상세',
+  for (final (type, value, reason) in [
+    (ReportTargetType.photo, 'PHOTO', 'INAPPROPRIATE_PHOTO'),
+    (ReportTargetType.postcard, 'POSTCARD', 'OFFENSIVE_POSTCARD'),
+    (ReportTargetType.user, 'USER', 'HATE_OR_DISCRIMINATION'),
+  ]) {
+    test('$value 신고 요청과 201 응답을 처리한다', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+      dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.uri.path, '/v1/reports');
+        expect(options.data, {
+          'target_type': value,
+          'target_id': 'target-1',
+          'reason_code': reason,
+          'detail': '신고 상세',
+        });
+
+        return _jsonResponse(201, {
+          'data': {
+            'id': 'report-1',
+            'target_type': value,
+            'target_id': 'target-1',
+            'reason_code': reason,
+            'status': 'PENDING',
+            'created_at': '2026-11-30T06:00:00Z',
+          },
+          'error': null,
+        });
       });
 
-      return _jsonResponse(201, {
-        'data': {
-          'id': 'report-1',
-          'target_type': 'PHOTO',
-          'target_id': 'photo-1',
-          'reason_code': 'INAPPROPRIATE_PHOTO',
-          'status': 'PENDING',
-          'created_at': '2026-11-30T06:00:00Z',
-        },
-        'error': null,
-      });
+      final report = await DioSafetyRemoteDataSource(dio).report(
+        targetType: type,
+        targetId: 'target-1',
+        reasonCode: reason,
+        detail: '신고 상세',
+      );
+
+      expect(report.id, 'report-1');
+      expect(report.targetId, 'target-1');
+      expect(report.targetType, value);
+      dio.close(force: true);
     });
-
-    final report = await DioSafetyRemoteDataSource(dio).reportPhoto(
-      photoId: 'photo-1',
-      reasonCode: 'INAPPROPRIATE_PHOTO',
-      detail: '신고 상세',
-    );
-
-    expect(report.id, 'report-1');
-    expect(report.targetId, 'photo-1');
-    dio.close(force: true);
-  });
+  }
 }
 
 typedef _RequestHandler = FutureOr<ResponseBody> Function(

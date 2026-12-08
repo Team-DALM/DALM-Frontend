@@ -7,16 +7,18 @@ import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/view_models/photo_report_view_model.dart';
+import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_description_field.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_reason_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum PhotoReportReason {
+  offensivePostcard('불쾌하거나 부적절한 엽서', 'OFFENSIVE_POSTCARD'),
   inappropriate('불쾌하거나 부적절한 사진', 'INAPPROPRIATE_PHOTO'),
   sexualOrViolent('선정적이거나 폭력적인 내용', 'SEXUAL_OR_VIOLENT'),
   hateOrDiscrimination('혐오 또는 차별적 내용', 'HATE_OR_DISCRIMINATION'),
-  personalInformation('개인정보가 노출된 사진', 'PERSONAL_INFORMATION'),
+  personalInformation('개인정보 노출', 'PERSONAL_INFORMATION'),
   advertisement('광고 또는 외부 연락처 유도', 'ADVERTISEMENT'),
   other('기타', 'OTHER');
 
@@ -25,17 +27,29 @@ enum PhotoReportReason {
   final String code;
 }
 
-typedef PhotoReportSubmitted =
-    void Function(Report report, String? partnerUserId);
+typedef PhotoReportSubmitted = void Function(
+  Report report,
+  String? partnerUserId,
+);
 
 class PhotoReportScreen extends ConsumerStatefulWidget {
-  const PhotoReportScreen({
-    super.key,
-    required this.matchId,
-    this.onSubmit,
-  });
+  const PhotoReportScreen({super.key, required this.matchId, this.onSubmit})
+    : targetType = ReportTargetType.photo,
+      targetId = null,
+      targetPreview = null;
 
-  final String matchId;
+  const PhotoReportScreen.forTarget({
+    super.key,
+    required this.targetType,
+    required String this.targetId,
+    required String this.targetPreview,
+  }) : matchId = null,
+       onSubmit = null;
+
+  final String? matchId;
+  final ReportTargetType targetType;
+  final String? targetId;
+  final String? targetPreview;
   final PhotoReportSubmitted? onSubmit;
 
   @override
@@ -44,7 +58,20 @@ class PhotoReportScreen extends ConsumerStatefulWidget {
 
 class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
   final _descriptionController = TextEditingController();
-  PhotoReportReason? _selectedReason = PhotoReportReason.inappropriate;
+  late PhotoReportReason? _selectedReason = switch (widget.targetType) {
+    ReportTargetType.photo => PhotoReportReason.inappropriate,
+    ReportTargetType.postcard || ReportTargetType.user => null,
+  };
+
+  Iterable<PhotoReportReason> get _reasons => PhotoReportReason.values.where(
+    (reason) => switch (reason) {
+      PhotoReportReason.inappropriate =>
+        widget.targetType == ReportTargetType.photo,
+      PhotoReportReason.offensivePostcard =>
+        widget.targetType == ReportTargetType.postcard,
+      _ => true,
+    },
+  );
 
   @override
   void dispose() {
@@ -52,14 +79,15 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     super.dispose();
   }
 
-  Future<void> _submit(String photoId, String? partnerUserId) async {
+  Future<void> _submit(String targetId, String? partnerUserId) async {
     final reason = _selectedReason;
     if (reason == null) return;
 
     final report = await ref
         .read(photoReportViewModelProvider.notifier)
         .submit(
-          photoId: photoId,
+          targetId: targetId,
+          targetType: widget.targetType,
           reasonCode: reason.code,
           detail: _descriptionController.text,
         );
@@ -67,7 +95,12 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     if (!mounted) return;
 
     if (report != null) {
-      widget.onSubmit?.call(report, partnerUserId);
+      ref.invalidate(reportHistoryProvider);
+      if (widget.targetId != null) {
+        Navigator.of(context).pop(report);
+      } else {
+        widget.onSubmit?.call(report, partnerUserId);
+      }
       return;
     }
 
@@ -82,48 +115,62 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
   @override
   Widget build(BuildContext context) {
     final submitState = ref.watch(photoReportViewModelProvider);
-    final provider = matchEvaluationViewModelProvider(widget.matchId);
-    final content = ref.watch(provider).when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(
-              color: DalmColors.primaryAction,
+    final matchId = widget.matchId;
+    final Widget content;
+    if (matchId == null) {
+      content = _buildReportContent(
+        targetId: widget.targetId!,
+        partnerUserId: null,
+        summary: Text(
+          widget.targetPreview!,
+          maxLines: 5,
+          overflow: TextOverflow.ellipsis,
+        ),
+        isSubmitting: submitState.isSubmitting,
+      );
+    } else {
+      final provider = matchEvaluationViewModelProvider(matchId);
+      content = ref
+          .watch(provider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stackTrace) => _PhotoReportLoadFailure(
+              message: error.toString().replaceFirst('NetworkException: ', ''),
+              onRetry: () => ref.invalidate(provider),
             ),
-          ),
-          error: (error, stackTrace) => _PhotoReportLoadFailure(
-            message: error.toString().replaceFirst('NetworkException: ', ''),
-            onRetry: () => ref.invalidate(provider),
-          ),
-          data: (detail) => _buildReportContent(
-            photoId: detail.partnerPhoto.id,
-            partnerUserId: detail.partner?.id,
-            image: AuthenticatedNetworkImageProvider(
-              detail.partnerPhoto.imageUrl,
+            data: (detail) => _buildReportContent(
+              targetId: detail.partnerPhoto.id,
+              partnerUserId: detail.partner?.id,
+              summary: _ReportedPhotoSummary(
+                image: AuthenticatedNetworkImageProvider(
+                  detail.partnerPhoto.imageUrl,
+                ),
+                travelerName: detail.partner?.nickname ?? '익명 사용자',
+              ),
+              isSubmitting: submitState.isSubmitting,
             ),
-            travelerName: detail.partner?.nickname ?? '익명 사용자',
-            isSubmitting: submitState.isSubmitting,
-          ),
-        );
+          );
+    }
 
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '사진 신고',
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-      ),
-      body: SafeArea(
-        top: false,
-        child: content,
+    return PopScope(
+      canPop: !submitState.isSubmitting,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        appBar: DalmAppBar(
+          title: '${widget.targetType.label} 신고',
+          showBackButton: true,
+          leadingWidth: 44,
+          dividerIndent: 20,
+        ),
+        body: SafeArea(top: false, child: content),
       ),
     );
   }
 
   Widget _buildReportContent({
-    required String photoId,
+    required String targetId,
     required String? partnerUserId,
-    required ImageProvider image,
-    required String travelerName,
+    required Widget summary,
     required bool isSubmitting,
   }) {
     return SingleChildScrollView(
@@ -131,10 +178,11 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ReportedPhotoSummary(
-            image: image,
-            travelerName: travelerName,
-          ),
+          summary,
+          if (widget.targetType == ReportTargetType.user) ...[
+            const SizedBox(height: 12),
+            const Text('신고가 접수되면 상대도 함께 차단돼요.', style: DalmTypography.body),
+          ],
           const SizedBox(height: 22),
           const Divider(height: 1, color: DalmColors.border),
           const SizedBox(height: 15),
@@ -154,7 +202,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             ),
           ),
           const SizedBox(height: 23),
-          ...PhotoReportReason.values.map(
+          ..._reasons.map(
             (reason) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ReportReasonTile(
@@ -172,7 +220,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             variant: DalmButtonVariant.destructive,
             onPressed: _selectedReason == null
                 ? null
-                : () => _submit(photoId, partnerUserId),
+                : () => _submit(targetId, partnerUserId),
             isLoading: isSubmitting,
             fontSize: 13,
           ),
@@ -192,10 +240,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
 }
 
 class _PhotoReportLoadFailure extends StatelessWidget {
-  const _PhotoReportLoadFailure({
-    required this.message,
-    required this.onRetry,
-  });
+  const _PhotoReportLoadFailure({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -234,7 +279,10 @@ class _PhotoReportLoadFailure extends StatelessWidget {
 }
 
 class _ReportedPhotoSummary extends StatelessWidget {
-  const _ReportedPhotoSummary({required this.image, required this.travelerName});
+  const _ReportedPhotoSummary({
+    required this.image,
+    required this.travelerName,
+  });
 
   final ImageProvider image;
   final String travelerName;
