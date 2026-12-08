@@ -1,3 +1,5 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
+
 import 'dart:async';
 
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
@@ -196,7 +198,7 @@ void main() {
     await tester.tap(find.text('상세 열기'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(DalmLoadingSkeleton), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

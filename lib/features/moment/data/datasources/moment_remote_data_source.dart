@@ -37,8 +37,8 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
         queryParameters: {
           'status': status,
           'size': size,
-          if (cursor != null) 'cursor': cursor,
-          if (month != null) 'month': month,
+          'cursor': ?cursor,
+          'month': ?month,
         },
       );
 
@@ -83,7 +83,7 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
     return executeApiCall(() async {
       final response = await _dio.get<Map<String, dynamic>>(
         'moments/monthly-summary',
-        queryParameters: {if (month != null) 'month': month},
+        queryParameters: {'month': ?month},
       );
       final responseBody = response.data;
       if (responseBody == null) {

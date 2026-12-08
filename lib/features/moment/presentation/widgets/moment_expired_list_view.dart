@@ -1,3 +1,5 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -76,7 +78,7 @@ class _MomentExpiredListViewState extends ConsumerState<MomentExpiredListView> {
 
     return momentState.when(
       loading: () {
-        return const Center(child: CircularProgressIndicator());
+        return const DalmLoadingSkeleton(DalmLoadingLayout.momentList);
       },
       error: (error, stackTrace) {
         return _ExpiredMomentErrorView(

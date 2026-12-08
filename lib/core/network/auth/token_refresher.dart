@@ -72,6 +72,10 @@ final class TokenRefresher {
       );
     }
 
+    if (await _tokenStorage.readRefreshToken() != refreshToken) {
+      throw const SessionChangedDuringRefresh();
+    }
+
     await _tokenStorage.saveTokens(
       accessToken: tokenPair.accessToken,
       refreshToken: tokenPair.refreshToken,
@@ -79,4 +83,8 @@ final class TokenRefresher {
 
     return tokenPair;
   }
+}
+
+final class SessionChangedDuringRefresh implements Exception {
+  const SessionChangedDuringRefresh();
 }

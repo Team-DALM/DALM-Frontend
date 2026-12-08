@@ -2,6 +2,8 @@ import 'home_recent_match.dart';
 import 'home_searching_moment.dart';
 import 'home_today_photo.dart';
 
+enum HomeSection { today, searching, recentMatch }
+
 final class HomeOverview {
   const HomeOverview({
     required this.canRegister,
@@ -9,7 +11,10 @@ final class HomeOverview {
     required this.searchingMoments,
     required this.recentMatch,
     required this.unviewedMatchCount,
+    this.failedSections = const {},
   });
+
+  final Set<HomeSection> failedSections;
 
   // 오늘 새로운 사진을 등록할 수 있는지 여부
   final bool canRegister;

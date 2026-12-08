@@ -807,7 +807,9 @@ flutter test
 - UI 변경이면 스크린샷을 첨부했는가?
 - 테스트와 정적 분석이 통과하는가?
 
-## 학교 AWS HTTP API 연결
+## 개발 및 배포 환경
+
+### 학교 AWS 개발 API
 
 AWS의 현재 주소를 전달받은 뒤 아래 명령으로 로컬 `.env`를 갱신합니다.
 실제 서버 IP와 로그인 키는 커밋하지 않습니다.
@@ -824,7 +826,24 @@ iOS는 `DALM_HTTP_HOST`에만 ATS 예외를 적용하고 전역 ATS 해제는 �
 HTTP API 데이터와 토큰은 전송 중 암호화되지 않습니다. S3 사진 URL은 HTTPS를 유지합니다.
 IP가 변경되거나 EIP를 부착하면 같은 명령으로 다시 설정하고 앱을 재빌드합니다.
 
-실기기에서는 Kakao/Apple 로그인, 토큰 재발급, 사진 업로드·조회까지 확인해야 합니다.
+디버그 빌드에서 HTTP 개발 API를 사용합니다. 서명된 개발용 릴리스가 필요하면
+`flutter build ios --release --dart-define=DALM_DEVELOPMENT_BUILD=true`로 빌드합니다.
+
+### 운영 배포 전 확인
+
+인증서가 적용된 운영 API는 먼저 `dart run tool/check_release_api.dart https://<운영 API 호스트>/v1/`로 인증서와 상태 응답을 확인합니다.
+그다음 `dart run tool/configure_api.dart --release https://<운영 API 호스트>/v1/`를 실행합니다.
+배포 빌드에서는 개발용 define을 설정하지 않고 모의 사진 분석을 끕니다.
+Android 스토어 빌드는 기존 Play 업로드 키를 사용합니다. 커밋에서 제외되는
+`android/key.properties`에 `storeFile`(android 폴더 기준), `storePassword`,
+`keyAlias`, `keyPassword`를 설정한 뒤 `flutter build appbundle --release`를 실행합니다.
+iOS 스토어용 아카이브는 배포용 서명 설정을 사용해 `flutter build ipa --release`로 만듭니다.
+
+- iOS와 Android 배포 빌드에서 로그인·토큰 갱신·로그아웃·계정 전환을 확인합니다.
+- 테스트 계정에서 카메라·갤러리 등록과 연결이 끊긴 뒤 오늘의 사진 상태 복구를 확인합니다.
+- 두 테스트 계정으로 매칭, 답장, 오래된 엽서 알림 이동을 확인합니다.
+- 앱 종료·백그라운드·포그라운드 상태의 푸시와 로그아웃 후 이전 계정 푸시 해제를 확인합니다.
+- 배포 서버에서 알림 밀어서 삭제, 숨김·차단·신고, 탈퇴와 비로그인 상태에서 약관·개인정보처리방침 링크를 확인합니다.
 
 플랫폼 정책 참고: [Android Network Security Configuration](https://developer.android.com/privacy-and-security/security-config),
 [Apple ATS 예외 도메인](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains).

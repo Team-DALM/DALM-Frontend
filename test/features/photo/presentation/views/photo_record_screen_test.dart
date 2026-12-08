@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dalm/features/photo/presentation/views/photo_record_screen.dart';
+import 'package:dalm/features/photo/presentation/widgets/analysis/photo_search_progress_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +41,23 @@ void main() {
         ),
       ),
     );
+    final timelineClip = find.descendant(
+      of: find.byType(PhotoSearchProgressCard),
+      matching: find.byType(ClipRect),
+    );
+    final trackSize = tester.getSize(timelineClip);
+    double revealedWidth() =>
+        tester.widget<ClipRect>(timelineClip).clipper!.getClip(trackSize).width;
+
+    final start = revealedWidth();
+    expect(start, 11);
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(
+      revealedWidth(),
+      allOf(greaterThan(start), lessThan(trackSize.width)),
+    );
     await tester.pumpAndSettle();
+    expect(revealedWidth(), trackSize.width);
 
     expect(find.text('오늘의 기록'), findsOneWidget);
     expect(find.text('오늘의 장면을 남겼어요.'), findsOneWidget);
@@ -52,5 +69,25 @@ void main() {
     final imageSize = tester.getSize(find.byKey(const Key('photoRecordImage')));
     expect(imageSize, const Size(200, 250));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('동작 줄이기가 켜져 있으면 탐색 타임라인을 바로 보여준다', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: Scaffold(body: PhotoSearchProgressCard()),
+        ),
+      ),
+    );
+
+    expect(find.text('DAY 1 / 7'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PhotoSearchProgressCard),
+        matching: find.byType(TweenAnimationBuilder<double>),
+      ),
+      findsNothing,
+    );
   });
 }

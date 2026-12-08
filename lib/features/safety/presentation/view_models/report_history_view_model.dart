@@ -51,19 +51,19 @@ final class ReportRecord {
   };
 
   ReportHistoryStatus get historyStatus => switch (status) {
-    'RESOLVED' || 'ACTION_TAKEN' || 'COMPLETED' =>
-      ReportHistoryStatus.resolved,
-    'NO_VIOLATION' || 'REJECTED' || 'DISMISSED' =>
-      ReportHistoryStatus.noViolation,
+    'RESOLVED' || 'ACTION_TAKEN' || 'COMPLETED' => ReportHistoryStatus.resolved,
+    'NO_VIOLATION' ||
+    'REJECTED' ||
+    'DISMISSED' => ReportHistoryStatus.noViolation,
     _ => ReportHistoryStatus.reviewing,
   };
 }
 
 final reportHistoryProvider =
-    AsyncNotifierProvider.autoDispose<ReportHistoryViewModel, List<ReportRecord>>(
-      ReportHistoryViewModel.new,
-      retry: (_, _) => null,
-    );
+    AsyncNotifierProvider.autoDispose<
+      ReportHistoryViewModel,
+      List<ReportRecord>
+    >(ReportHistoryViewModel.new, retry: (_, _) => null);
 
 final reportDetailProvider = FutureProvider.autoDispose
     .family<ReportRecord, String>((ref, reportId) async {
@@ -89,7 +89,7 @@ final class ReportHistoryViewModel extends AsyncNotifier<List<ReportRecord>> {
       final data = await _request(
         dio,
         'reports',
-        query: {'size': 50, if (cursor != null) 'cursor': cursor},
+        query: {'size': 50, 'cursor': ?cursor},
       );
       final items = data['items'];
       if (items is! List) {
@@ -126,10 +126,7 @@ final class ReportHistoryViewModel extends AsyncNotifier<List<ReportRecord>> {
 }
 
 Future<ReportRecord> _getReportDetail(Dio dio, String reportId) async {
-  final data = await _request(
-    dio,
-    'reports/${Uri.encodeComponent(reportId)}',
-  );
+  final data = await _request(dio, 'reports/${Uri.encodeComponent(reportId)}');
   return _parseReport(data);
 }
 

@@ -65,8 +65,8 @@ class _ProfileNotificationScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ProfileNotificationToggleCard(
-                title: '오늘 한 장 기록 알림',
-                description: '오늘의 기록을 잊지 않도록 알려드려요.',
+                title: '사진 분석 결과',
+                description: '사진 검증이 끝나면 결과를 알려드려요.',
                 value: settings.validationEnabled,
                 onChanged: _saving.contains(NotificationSetting.dailyRecord)
                     ? null

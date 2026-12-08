@@ -31,6 +31,8 @@ final class FcmNotificationData {
 abstract interface class FcmMessagingService {
   Future<String?> getToken();
 
+  Future<void> removeRegistration();
+
   Stream<String> get onTokenRefresh;
 
   Stream<void> get onForegroundMessage;
@@ -48,9 +50,35 @@ final class FirebaseFcmMessagingService implements FcmMessagingService {
   final FirebaseMessaging _messaging;
 
   @override
-  Future<String?> getToken() => _messaging.getToken();
+  Future<String?> getToken() async {
+    await _messaging.setAutoInitEnabled(true);
+    if (Platform.isIOS) {
+      for (var attempt = 0; attempt < 20; attempt++) {
+        if (await _messaging.getAPNSToken() != null) {
+          return _registrationToken();
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      return null;
+    }
+    return _registrationToken();
+  }
+
+  Future<String?> _registrationToken() {
+    // The API registers legacy FCM tokens, not Firebase installation IDs.
+    // ignore: deprecated_member_use
+    return _messaging.getToken();
+  }
 
   @override
+  Future<void> removeRegistration() async {
+    await _messaging.setAutoInitEnabled(false);
+    // ignore: deprecated_member_use
+    await _messaging.deleteToken();
+  }
+
+  @override
+  // ignore: deprecated_member_use
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   @override

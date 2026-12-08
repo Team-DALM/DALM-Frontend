@@ -73,7 +73,7 @@ final class _FakeHomeRepository implements HomeRepository {
         HomeSearchingMoment(
           id: 'preview-searching-photo-0',
           imageUrl: 'https://picsum.photos/id/1011/800/1000',
-          aiTitle: '3일 전의 빛을\n아직 찾고 있어요.',
+          aiTitle: '저녁빛이 드는 창가',
           registeredAt: DateTime.utc(2026, 8, 3),
           searchExpiresAt: DateTime.utc(2026, 8, 10),
           remainingDays: 4,
@@ -81,7 +81,7 @@ final class _FakeHomeRepository implements HomeRepository {
         HomeSearchingMoment(
           id: 'preview-searching-photo-1',
           imageUrl: 'https://picsum.photos/id/1039/800/1000',
-          aiTitle: '비가 머문 골목의\n닮은 장면을 찾고 있어요.',
+          aiTitle: '비 오는 골목의 우산',
           registeredAt: DateTime.utc(2026, 8, 5),
           searchExpiresAt: DateTime.utc(2026, 8, 12),
           remainingDays: 6,
@@ -246,7 +246,7 @@ final class _FakeMatchRepository implements MatchRepository {
       myImageUrl:
           'https://picsum.photos/id/${[1060, 1011, 1039, 1018][index]}/800/1200',
       partnerImageUrl: 'https://picsum.photos/id/1040/800/1200',
-      explanation: '창 너머의 풍경을 바라보는 시선과 손에 쥔 작은 물건이 닮았어요. 서로 다른 시간의 빛이 두 장면에 조용히 머물러 있어요.',
+      explanation: '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
       matchedAt: DateTime.now().subtract(Duration(days: index)),
       postcardPermission: PostcardPermission.values[index],
     );
@@ -310,7 +310,11 @@ final class _FakePostcardRepository implements PostcardRepository {
   final _previewTime = DateTime.now();
 
   @override
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async {
+  Future<PostcardPage> list(
+    PostcardFolder folder, {
+    String? cursor,
+    String? matchId,
+  }) async {
     final ids = switch (folder) {
       PostcardFolder.received => ['received-1', 'received-2'],
       PostcardFolder.sent => ['sent-1'],

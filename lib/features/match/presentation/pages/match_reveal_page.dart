@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,9 +54,8 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
       body: SafeArea(
         top: false,
         child: detail.when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(color: DalmColors.textInverse),
-          ),
+          loading: () =>
+              const DalmLoadingSkeleton(DalmLoadingLayout.matchReveal),
           error: (_, _) => Center(
             child: TextButton(
               onPressed: () => ref.invalidate(provider),

@@ -13,3 +13,15 @@ final tokenStorageProvider = Provider<TokenStorage>((ref) {
 
   return SecureTokenStorage(secureStorage);
 });
+
+/// A new account session disposes network clients and their dependent caches.
+final accountSessionProvider = NotifierProvider<AccountSession, int>(
+  AccountSession.new,
+);
+
+final class AccountSession extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void reset() => state++;
+}

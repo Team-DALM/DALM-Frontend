@@ -282,7 +282,7 @@ class _TermsConsentText extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('계속하면 PARALLEL의 ', style: _textStyle),
+            Text('계속하면 DALM의 ', style: _textStyle),
             _ConsentLink(
               label: '서비스 이용약관',
               onPressed: onTermsPressed,

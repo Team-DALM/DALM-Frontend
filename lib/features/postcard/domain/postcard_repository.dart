@@ -30,7 +30,11 @@ final class PostcardPage {
 }
 
 abstract interface class PostcardRepository {
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor});
+  Future<PostcardPage> list(
+    PostcardFolder folder, {
+    String? cursor,
+    String? matchId,
+  });
   Future<Postcard> detail(String id);
   Future<Postcard> markRead(String id);
 }

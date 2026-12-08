@@ -26,6 +26,7 @@ class HomeContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasRecentMatch = home.recentMatch != null;
     final shouldShowEmptySearching =
+        home.failedSections.isEmpty &&
         home.todayPhoto == null &&
         home.searchingMoments.isEmpty &&
         !hasRecentMatch;
@@ -36,7 +37,10 @@ class HomeContent extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          if (home.recentMatch case final recentMatch?) ...[
+          if (home.failedSections.contains(HomeSection.recentMatch)) ...[
+            _SectionRetry(label: '최근 매칭', onRetry: onRefresh),
+            const SizedBox(height: 20),
+          ] else if (home.recentMatch case final recentMatch?) ...[
             HomeRecentMatchSection(
               match: recentMatch,
               unviewedMatchCount: home.unviewedMatchCount,
@@ -45,22 +49,28 @@ class HomeContent extends StatelessWidget {
             const SizedBox(height: 28),
           ],
 
-          HomeTodaySection(
-            canRegister: home.canRegister,
-            photo: home.todayPhoto,
-            layout: hasRecentMatch
-                ? HomeTodaySectionLayout.compact
-                : HomeTodaySectionLayout.primary,
-            onPhotoUpload: onPhotoUpload,
-            onMatchTap: onMatchTap,
-          ),
+          if (home.failedSections.contains(HomeSection.today))
+            _SectionRetry(label: '오늘의 사진', onRetry: onRefresh)
+          else
+            HomeTodaySection(
+              canRegister: home.canRegister,
+              photo: home.todayPhoto,
+              layout: hasRecentMatch
+                  ? HomeTodaySectionLayout.compact
+                  : HomeTodaySectionLayout.primary,
+              onPhotoUpload: onPhotoUpload,
+              onMatchTap: onMatchTap,
+            ),
 
           if (shouldShowEmptySearching) ...[
             const SizedBox(height: 28),
             const HomeEmptySearchingSection(),
           ],
 
-          if (home.searchingMoments.isNotEmpty) ...[
+          if (home.failedSections.contains(HomeSection.searching)) ...[
+            const SizedBox(height: 20),
+            _SectionRetry(label: '탐색 중인 순간', onRetry: onRefresh),
+          ] else if (home.searchingMoments.isNotEmpty) ...[
             const SizedBox(height: 28),
             HomeSearchingMomentSection(
               moments: home.searchingMoments,
@@ -71,4 +81,19 @@ class HomeContent extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SectionRetry extends StatelessWidget {
+  const _SectionRetry({required this.label, required this.onRetry});
+
+  final String label;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(label),
+    subtitle: const Text('불러오지 못했어요.'),
+    trailing: TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+    contentPadding: EdgeInsets.zero,
+  );
 }

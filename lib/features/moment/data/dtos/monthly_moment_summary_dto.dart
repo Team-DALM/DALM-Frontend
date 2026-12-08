@@ -27,8 +27,7 @@ final class MonthlyMomentSummaryDto {
       analyzedPhotoCount: json['analyzed_photo_count'] as int,
       registrationHours: {
         for (final entry in hours.entries)
-          if (int.tryParse(entry.key) case final hour?)
-            hour: entry.value as int,
+          ?int.tryParse(entry.key): entry.value as int,
       },
       featureCounts: {
         for (final category in features.entries)

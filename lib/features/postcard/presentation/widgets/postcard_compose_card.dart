@@ -188,7 +188,7 @@ class _LinedMessageField extends StatelessWidget {
             maxLength: maxLength,
             maxLines: 6,
             textInputAction: TextInputAction.done,
-            style: DalmTypography.serifBody.copyWith(
+            style: DalmTypography.postcardBody.copyWith(
               color: DalmColors.textInk,
               height: 1.85,
             ),

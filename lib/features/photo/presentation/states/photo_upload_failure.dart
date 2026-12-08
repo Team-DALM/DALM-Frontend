@@ -12,7 +12,11 @@ enum PhotoUploadRecovery {
 }
 
 final class PhotoUploadFailure {
-  const PhotoUploadFailure._(this.message, this.recovery);
+  const PhotoUploadFailure._(
+    this.message,
+    this.recovery, {
+    this.checkTodayBeforeRetry = false,
+  });
 
   static const unknown = PhotoUploadFailure._(
     '사진을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -31,6 +35,7 @@ final class PhotoUploadFailure {
 
   final String message;
   final PhotoUploadRecovery recovery;
+  final bool checkTodayBeforeRetry;
 
   factory PhotoUploadFailure.fromError(Object error) {
     if (error is! NetworkException) return unknown;
@@ -103,8 +108,9 @@ final class PhotoUploadFailure {
         NetworkExceptionType.connectionTimeout ||
         NetworkExceptionType.sendTimeout ||
         NetworkExceptionType.receiveTimeout => const PhotoUploadFailure._(
-          '연결이 불안정해 업로드를 완료하지 못했어요. 연결을 확인해 주세요.',
+          '등록 결과를 확인하지 못했어요. 연결을 확인해 주세요.',
           PhotoUploadRecovery.retry,
+          checkTodayBeforeRetry: true,
         ),
         _ => unknown,
       },

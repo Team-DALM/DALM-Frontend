@@ -70,6 +70,11 @@ abstract final class PhotoFlowCoordinator {
           ),
         );
         return true;
+      case PhotoAnalysisStatus.matched:
+      case PhotoAnalysisStatus.expired:
+      case PhotoAnalysisStatus.deleted:
+        context.go(AppRoutes.home);
+        return true;
       case PhotoAnalysisStatus.validating:
         return false;
     }

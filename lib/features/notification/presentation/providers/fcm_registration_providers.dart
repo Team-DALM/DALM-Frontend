@@ -74,3 +74,14 @@ final startFcmRegistrationProvider = Provider<Future<void> Function()>((ref) {
     }
   };
 });
+
+final endFcmSessionProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    ref.read(pendingNotificationLocationProvider.notifier).take();
+    try {
+      await ref.read(fcmRegistrationControllerProvider).endSession();
+    } finally {
+      ref.invalidate(fcmRegistrationControllerProvider);
+    }
+  };
+});

@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
+import 'package:go_router/go_router.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
@@ -34,6 +39,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     duration: const Duration(seconds: 5),
   )..addStatusListener(_onAnimationStatus);
   bool _transferredImage = false;
+  bool _openedResult = false;
 
   @override
   void initState() {
@@ -66,16 +72,24 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     if (!_analysisAnimation.isCompleted ||
         progress == null ||
         !progress.isComplete ||
-        _transferredImage) {
+        _openedResult) {
       return;
     }
 
-    _transferredImage = PhotoFlowCoordinator.openAnalysisResult(
+    final goesHome = switch (progress.status) {
+      PhotoAnalysisStatus.matched ||
+      PhotoAnalysisStatus.expired ||
+      PhotoAnalysisStatus.deleted => true,
+      _ => false,
+    };
+    if (goesHome) ref.invalidate(homeViewModelProvider);
+    _openedResult = PhotoFlowCoordinator.openAnalysisResult(
       context,
       progress: progress,
       imagePath: widget.imagePath,
       photoId: widget.photoId,
     );
+    _transferredImage = _openedResult && !goesHome;
   }
 
   @override
@@ -83,8 +97,14 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     final provider = photoAnalysisProgressProvider(widget.photoId);
     ref.listen(provider, (_, next) => _openResultIfReady(next.asData?.value));
 
-    if (ref.watch(provider).hasError) {
+    final error = ref.watch(provider).error;
+    if (error != null) {
       return _PhotoAnalysisErrorView(
+        waiting: error is TimeoutException,
+        onHome: () {
+          ref.invalidate(homeViewModelProvider);
+          context.go(AppRoutes.home);
+        },
         onRetry: () {
           _analysisAnimation.forward(from: 0);
           ref.invalidate(provider);
@@ -146,7 +166,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                       Padding(
                         padding: const EdgeInsets.only(top: 60, bottom: 18),
                         child: Text(
-                          '앱을 닫아도 업로드는 계속 진행돼요.',
+                          '앱을 닫아도 등록한 사진의 분석은 계속돼요.',
                           style: DalmTypography.caption.copyWith(
                             fontSize: 10,
                             color: DalmColors.textSecondary,
@@ -166,7 +186,14 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
 }
 
 class _PhotoAnalysisErrorView extends StatelessWidget {
-  const _PhotoAnalysisErrorView({required this.onRetry});
+  const _PhotoAnalysisErrorView({
+    required this.waiting,
+    required this.onHome,
+    required this.onRetry,
+  });
+
+  final bool waiting;
+  final VoidCallback onHome;
 
   final VoidCallback onRetry;
 
@@ -195,13 +222,15 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  '사진 상태를 확인하지 못했어요.',
+                  waiting ? '사진을 계속 분석하고 있어요.' : '사진 상태를 확인하지 못했어요.',
                   textAlign: TextAlign.center,
                   style: DalmTypography.serifHeadline.copyWith(fontSize: 20),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '사진은 이미 접수되었을 수 있어요.\n새로 업로드하지 말고 상태를 다시 확인해 주세요.',
+                  waiting
+                      ? '오늘 화면에서 나중에 분석 결과를 확인할 수 있어요.'
+                      : '사진은 이미 접수됐어요. 다시 업로드할 필요 없이 상태만 확인해 주세요.',
                   textAlign: TextAlign.center,
                   style: DalmTypography.caption.copyWith(
                     fontSize: 13,
@@ -216,6 +245,10 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
                     backgroundColor: DalmColors.primaryAction,
                   ),
                   child: const Text('다시 확인하기'),
+                ),
+                TextButton(
+                  onPressed: onHome,
+                  child: const Text('오늘 화면으로 돌아가기'),
                 ),
               ],
             ),

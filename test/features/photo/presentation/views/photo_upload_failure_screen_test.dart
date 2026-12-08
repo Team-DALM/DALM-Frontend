@@ -3,6 +3,11 @@ import 'dart:io';
 
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/core/error/network_exception.dart';
+import 'package:dalm/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:dalm/features/home/data/dtos/home_recent_match_data_dto.dart';
+import 'package:dalm/features/home/data/dtos/home_searching_moment_list_dto.dart';
+import 'package:dalm/features/home/data/dtos/home_today_data_dto.dart';
+import 'package:dalm/features/home/data/providers/home_data_providers.dart';
 import 'package:dalm/features/photo/data/providers/photo_upload_providers.dart';
 import 'package:dalm/features/photo/domain/entities/photo_upload_result.dart';
 import 'package:dalm/features/photo/domain/entities/photo_upload_status.dart';
@@ -62,7 +67,7 @@ void main() {
 
     expect(find.text('업로드하지 못했어요'), findsOneWidget);
     expect(find.text('사진을 남기지 못했어요.'), findsOneWidget);
-    expect(find.textContaining('연결이 불안정해'), findsOneWidget);
+    expect(find.textContaining('등록 결과를 확인하지 못했어요'), findsOneWidget);
     expect(find.text('다시 시도하기'), findsOneWidget);
     expect(find.text('나중에'), findsOneWidget);
 
@@ -167,6 +172,50 @@ void main() {
     expect(find.text('PHOTO_PICKER'), findsOneWidget);
   });
 
+  testWidgets('업로드 응답을 잃어도 오늘 슬롯이 사용됐으면 중복 업로드하지 않는다', (tester) async {
+    final repository = _RecordingPhotoUploadRepository();
+    final router = GoRouter(
+      initialLocation: '/upload-failure',
+      routes: [
+        GoRoute(
+          path: '/upload-failure',
+          builder: (_, _) => PhotoUploadFailureScreen(
+            imagePath: imageFile.path,
+            initialFailure: PhotoUploadFailure.fromError(
+              const NetworkException(
+                type: NetworkExceptionType.receiveTimeout,
+                message: 'response lost',
+              ),
+            ),
+            deleteImageOnDispose: false,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.home,
+          builder: (_, _) => const Scaffold(body: Text('HOME')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(_UsedTodaySlot()),
+          photoUploadRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final retry = find.text('다시 시도하기');
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+
+    expect(repository.uploadedImagePath, isNull);
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
   testWidgets('다시 시도하면 같은 파일을 등록하고 분석 화면으로 이동한다', (tester) async {
     final repository = _RecordingPhotoUploadRepository();
     final router = GoRouter(
@@ -223,4 +272,18 @@ final class _RecordingPhotoUploadRepository implements PhotoUploadRepository {
       registeredAt: DateTime.utc(2026, 8, 15),
     );
   }
+}
+
+class _UsedTodaySlot implements HomeRemoteDataSource {
+  @override
+  Future<HomeTodayDataDto> getToday() async =>
+      const HomeTodayDataDto(canRegister: false, photo: null);
+
+  @override
+  Future<HomeRecentMatchDataDto> getRecentMatch() async =>
+      const HomeRecentMatchDataDto(match: null, unviewedMatchCount: 0);
+
+  @override
+  Future<HomeSearchingMomentListDto> getSearchingMoments() async =>
+      const HomeSearchingMomentListDto(items: []);
 }

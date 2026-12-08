@@ -5,6 +5,9 @@
 enum PhotoUploadStatus {
   validating,
   searching,
+  matched,
+  expired,
+  deleted,
   rejected,
   unknown;
 
@@ -12,6 +15,9 @@ enum PhotoUploadStatus {
     return switch (value.toUpperCase()) {
       'VALIDATING' => PhotoUploadStatus.validating,
       'SEARCHING' => PhotoUploadStatus.searching,
+      'MATCHED' => PhotoUploadStatus.matched,
+      'EXPIRED' => PhotoUploadStatus.expired,
+      'DELETED' => PhotoUploadStatus.deleted,
       'REJECTED' => PhotoUploadStatus.rejected,
       _ => PhotoUploadStatus.unknown,
     };

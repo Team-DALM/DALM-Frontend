@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,9 +32,8 @@ class HomePage extends ConsumerWidget {
         },
       ),
       body: homeState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DalmLoadingSkeleton(DalmLoadingLayout.home),
         error: (error, stackTrace) => _HomeErrorView(
-          message: error.toString(),
           onRetry: () {
             ref.read(homeViewModelProvider.notifier).refresh();
           },
@@ -83,9 +83,7 @@ class HomePage extends ConsumerWidget {
 }
 
 class _HomeErrorView extends StatelessWidget {
-  const _HomeErrorView({required this.message, required this.onRetry});
-
-  final String message;
+  const _HomeErrorView({required this.onRetry});
   final VoidCallback onRetry;
 
   @override
@@ -97,14 +95,6 @@ class _HomeErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('홈 데이터를 불러오지 못했어요.', textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
             const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],

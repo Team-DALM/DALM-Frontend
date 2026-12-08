@@ -1,3 +1,4 @@
+import 'package:dalm/features/home/data/providers/home_data_providers.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -58,7 +59,15 @@ class _PhotoUploadFailureScreenState
     setState(() => _isRetrying = true);
 
     try {
-      // 실패한 크롭 파일로 사진 등록을 다시 요청한다.
+      if (_failure.checkTodayBeforeRetry) {
+        final today = await ref.read(homeRemoteDataSourceProvider).getToday();
+        if (!mounted) return;
+        if (!today.canRegister) {
+          _goHome();
+          return;
+        }
+      }
+      // 서버에 오늘 슬롯이 남아 있을 때 기존 크롭 파일로 재시도한다.
       final result = await ref
           .read(photoUploadViewModelProvider)
           .uploadPhoto(widget.imagePath);

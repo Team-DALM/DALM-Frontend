@@ -28,17 +28,7 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: 'PARALLEL',
-        infoLabel: '설정',
-        dividerIndent: 20,
-        titleStyle: DalmTypography.caption.copyWith(
-          color: DalmColors.textPrimary,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.2,
-        ),
-      ),
+      appBar: const DalmAppBar(title: 'DALM', infoLabel: '설정'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(currentMonthMomentsProvider);

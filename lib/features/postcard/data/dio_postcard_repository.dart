@@ -10,14 +10,15 @@ final class DioPostcardRepository implements PostcardRepository {
   final Dio _dio;
 
   @override
-  Future<PostcardPage> list(PostcardFolder folder, {String? cursor}) async {
-    return _list(folder, cursor: cursor, hidden: false);
-  }
-
-  Future<PostcardPage> listHidden(
+  Future<PostcardPage> list(
     PostcardFolder folder, {
     String? cursor,
-  }) {
+    String? matchId,
+  }) async {
+    return _list(folder, cursor: cursor, hidden: false, matchId: matchId);
+  }
+
+  Future<PostcardPage> listHidden(PostcardFolder folder, {String? cursor}) {
     return _list(folder, cursor: cursor, hidden: true, size: 50);
   }
 
@@ -25,11 +26,17 @@ final class DioPostcardRepository implements PostcardRepository {
     PostcardFolder folder, {
     String? cursor,
     required bool hidden,
+    String? matchId,
     int size = 20,
   }) async {
     final data = await _request(
       'postcards/${folder.name}',
-      query: {'size': size, 'hidden': hidden, 'cursor': ?cursor},
+      query: {
+        'size': size,
+        'hidden': hidden,
+        'cursor': ?cursor,
+        'match_id': ?matchId,
+      },
     );
     final nextCursor = data['has_next'] as bool
         ? data['next_cursor'] as String?

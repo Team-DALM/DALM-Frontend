@@ -42,6 +42,30 @@ void main() {
       refreshDio.close(force: true);
     });
 
+    test('권한 부족 403은 정상적으로 갱신된 세션을 유지한다', () async {
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter((_) {
+        return _jsonResponse(200, {
+          'data': {
+            'access_token': 'new-access-token',
+            'refresh_token': 'new-refresh-token',
+          },
+          'error': null,
+        });
+      });
+      dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+        return options.headers['Authorization'] == 'Bearer expired-access-token'
+            ? _accessTokenExpiredResponse()
+            : _jsonResponse(403, {
+                'error': {'code': 'FORBIDDEN', 'message': '권한 없음'},
+              });
+      });
+      await expectLater(
+        dio.get<void>('/matches/example'),
+        throwsA(isA<DioException>()),
+      );
+      expect(tokenStorage.accessToken, 'new-access-token');
+    });
+
     test('Access Token 만료 시 토큰을 재발급하고 원래 요청을 재시도한다', () async {
       var apiCallCount = 0;
       var refreshCallCount = 0;

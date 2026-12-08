@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
@@ -23,8 +24,7 @@ class ProfileVisionDetailScreen extends ConsumerWidget {
           orElse: () => '이번 달의 시선',
         ),
         showBackButton: true,
-        actionLabel: 'AI 분석',
-        onActionPressed: () {},
+        infoLabel: 'AI 분석',
         dividerIndent: 20,
         titleStyle: DalmTypography.bodyBold.copyWith(
           color: DalmColors.textPrimary,
@@ -32,7 +32,8 @@ class ProfileVisionDetailScreen extends ConsumerWidget {
         ),
       ),
       body: summaryState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () =>
+            const DalmLoadingSkeleton(DalmLoadingLayout.profileInsight),
         error: (error, stackTrace) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(currentMonthMomentSummaryProvider),

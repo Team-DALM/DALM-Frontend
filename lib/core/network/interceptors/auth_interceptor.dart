@@ -61,8 +61,10 @@ final class AuthInterceptor extends Interceptor {
       return;
     }
 
+    var refreshed = false;
     try {
       final tokenPair = await _tokenRefresher.refreshTokens();
+      refreshed = true;
 
       requestOptions.extra[retryAttemptedKey] = true;
 
@@ -79,7 +81,10 @@ final class AuthInterceptor extends Interceptor {
 
       handler.resolve(response);
     } catch (refreshError, stackTrace) {
-      if (_shouldClearTokens(refreshError)) {
+      if (_shouldClearTokens(refreshError) &&
+          (!refreshed ||
+              refreshError is DioException &&
+                  refreshError.response?.statusCode == 401)) {
         await _tokenStorage.clearTokens();
       }
 

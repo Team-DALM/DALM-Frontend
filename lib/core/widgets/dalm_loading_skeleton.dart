@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/dalm_colors.dart';
+
+enum DalmLoadingLayout {
+  home,
+  momentList,
+  momentDetail,
+  matchDetail,
+  matchReveal,
+  postcardArchive,
+  postcardThread,
+  postcardWrite,
+  profileInsight,
+  photoReport,
+}
+
+class DalmLoadingSkeleton extends StatelessWidget {
+  const DalmLoadingSkeleton(this.layout, {super.key});
+
+  final DalmLoadingLayout layout;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = switch (layout) {
+      DalmLoadingLayout.home => const [
+        DalmSkeletonBlock(220, 26),
+        DalmSkeletonBlock(174, 12),
+        _Photo(1.08),
+        DalmSkeletonBlock(110, 18),
+        _ListCard(imageWidth: 92, imageHeight: 114),
+      ],
+      DalmLoadingLayout.momentList => const [
+        _ListCard(imageWidth: 92, imageHeight: 115),
+        _ListCard(imageWidth: 92, imageHeight: 115),
+        _ListCard(imageWidth: 92, imageHeight: 115),
+      ],
+      DalmLoadingLayout.momentDetail => const [
+        _Photo(.8, inset: 32),
+        DalmSkeletonBlock(76, 11),
+        DalmSkeletonBlock(234, 24),
+        DalmSkeletonBlock(181, 22),
+        DalmSkeletonBlock(double.infinity, 4),
+        _Card(height: 98),
+      ],
+      DalmLoadingLayout.matchDetail => const [
+        DalmSkeletonBlock(158, 12),
+        DalmSkeletonBlock(206, 24),
+        DalmSkeletonBlock(249, 24),
+        _PhotoPair(),
+        DalmSkeletonBlock(151, 18),
+        DalmSkeletonBlock(double.infinity, 8),
+        DalmSkeletonBlock(double.infinity, 8),
+        DalmSkeletonBlock(double.infinity, 8),
+      ],
+      DalmLoadingLayout.matchReveal => const [
+        _PhotoPair(dark: true),
+        Center(child: DalmSkeletonBlock(236, 24, dark: true)),
+        Center(child: DalmSkeletonBlock(156, 12, dark: true)),
+        DalmSkeletonBlock(double.infinity, 52, dark: true),
+      ],
+      DalmLoadingLayout.postcardArchive => const [
+        _ListCard(imageWidth: 62, imageHeight: 77),
+        _ListCard(imageWidth: 62, imageHeight: 77),
+        _ListCard(imageWidth: 62, imageHeight: 77),
+      ],
+      DalmLoadingLayout.postcardThread => const [
+        _PhotoPair(maxWidth: 300),
+        DalmSkeletonBlock(113, 15),
+        DalmSkeletonBlock(91, 12),
+        _Envelope(),
+        _Envelope(),
+        _Envelope(),
+      ],
+      DalmLoadingLayout.postcardWrite => const [
+        DalmSkeletonBlock(173, 24),
+        DalmSkeletonBlock(142, 12),
+        _Card(height: 340, child: _WritingPaper()),
+        DalmSkeletonBlock(double.infinity, 52),
+      ],
+      DalmLoadingLayout.profileInsight => const [
+        DalmSkeletonBlock(125, 10),
+        DalmSkeletonBlock(243, 23),
+        DalmSkeletonBlock(184, 21),
+        _Card(height: 140),
+        _Card(height: 110),
+        _Card(height: 128),
+      ],
+      DalmLoadingLayout.photoReport => const [
+        _ListCard(imageWidth: 80, imageHeight: 90),
+        DalmSkeletonBlock(126, 18),
+        _Card(height: 48),
+        _Card(height: 48),
+        _Card(height: 48),
+        _Card(height: 96),
+        DalmSkeletonBlock(double.infinity, 52),
+      ],
+    };
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: '불러오는 중',
+      child: ExcludeSemantics(
+        child: ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          itemCount: children.length,
+          itemBuilder: (_, index) =>
+              Align(alignment: Alignment.centerLeft, child: children[index]),
+          separatorBuilder: (_, _) => const SizedBox(height: 14),
+        ),
+      ),
+    );
+  }
+}
+
+class DalmSkeletonBlock extends StatelessWidget {
+  const DalmSkeletonBlock(
+    this.width,
+    this.height, {
+    super.key,
+    this.dark = false,
+  });
+
+  final double width;
+  final double height;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: dark
+          ? DalmColors.textInverse.withValues(alpha: .14)
+          : DalmColors.border,
+      borderRadius: BorderRadius.circular(6),
+    ),
+  );
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.height, this.child});
+
+  final double height;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    height: height,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: DalmColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: child,
+  );
+}
+
+class _Photo extends StatelessWidget {
+  const _Photo(this.ratio, {this.inset = 0, this.dark = false});
+
+  final double ratio;
+  final double inset;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: inset),
+    child: AspectRatio(
+      aspectRatio: ratio,
+      child: DalmSkeletonBlock(double.infinity, 0, dark: dark),
+    ),
+  );
+}
+
+class _PhotoPair extends StatelessWidget {
+  const _PhotoPair({this.maxWidth = 380, this.dark = false});
+
+  final double maxWidth;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Row(
+        children: [
+          Expanded(child: _Photo(.72, dark: dark)),
+          const SizedBox(width: 12),
+          Expanded(child: _Photo(.72, dark: dark)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ListCard extends StatelessWidget {
+  const _ListCard({required this.imageWidth, required this.imageHeight});
+
+  final double imageWidth;
+  final double imageHeight;
+
+  @override
+  Widget build(BuildContext context) => _Card(
+    height: imageHeight + 24,
+    child: Row(
+      children: [
+        DalmSkeletonBlock(imageWidth, imageHeight),
+        const SizedBox(width: 14),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DalmSkeletonBlock(78, 10),
+              SizedBox(height: 10),
+              DalmSkeletonBlock(132, 14),
+              SizedBox(height: 9),
+              DalmSkeletonBlock(108, 10),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Envelope extends StatelessWidget {
+  const _Envelope();
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    children: [
+      DalmSkeletonBlock(8, 8),
+      SizedBox(width: 30),
+      Expanded(
+        child: _Card(
+          height: 98,
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: DalmSkeletonBlock(96, 12),
+          ),
+        ),
+      ),
+      SizedBox(width: 12),
+    ],
+  );
+}
+
+class _WritingPaper extends StatelessWidget {
+  const _WritingPaper();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    children: [
+      _PhotoPair(maxWidth: 146),
+      SizedBox(height: 20),
+      DalmSkeletonBlock(double.infinity, 3),
+      SizedBox(height: 24),
+      DalmSkeletonBlock(double.infinity, 3),
+      SizedBox(height: 24),
+      DalmSkeletonBlock(double.infinity, 3),
+      SizedBox(height: 24),
+      DalmSkeletonBlock(double.infinity, 3),
+    ],
+  );
+}

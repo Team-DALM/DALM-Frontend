@@ -18,6 +18,7 @@ void main() {
     expect(find.text('당신의 하루가\n나란해질 준비를 해요.'), findsOneWidget);
     expect(find.text('카카오 로그인'), findsOneWidget);
     expect(find.byType(LoginAppleButton), findsNothing);
+    expect(find.text('계속하면 DALM의 '), findsOneWidget);
     expect(find.text('서비스 이용약관'), findsOneWidget);
     expect(find.text('개인정보 처리방침'), findsOneWidget);
     expect(find.text('DAY 1'), findsOneWidget);

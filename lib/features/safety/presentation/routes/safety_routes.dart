@@ -1,4 +1,5 @@
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
+import 'package:dalm/features/match/presentation/view_models/match_detail_view_model.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_list_view_model.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_tab_count_provider.dart';
@@ -70,13 +71,18 @@ Future<void> openSafetyReport(
   if (!context.mounted || report == null) return;
 
   ref.invalidate(postcardArchiveProvider);
+  ref.invalidate(postcardConversationProvider);
   if (targetType == ReportTargetType.user) {
     ref.invalidate(blockedUsersProvider);
+    ref.invalidate(matchDetailViewModelProvider);
     ref.invalidate(homeViewModelProvider);
     ref.invalidate(momentListViewModelProvider(MomentStatus.matched));
     ref.invalidate(momentTabCountProvider(MomentStatus.matched));
   } else {
     ref.invalidate(hiddenItemsProvider);
+    if (targetType == ReportTargetType.postcard) {
+      ref.invalidate(postcardTargetProvider(targetId));
+    }
   }
 
   await context.push<void>(SafetyRouteLocations.reportDetail(report.id));

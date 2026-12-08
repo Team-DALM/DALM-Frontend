@@ -44,8 +44,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<String> _resolveNextRoute() async {
     var signedOutRoute = AppRoutes.onboarding;
     try {
-      if (await OnboardingIntroPreferences.isComplete())
+      if (await OnboardingIntroPreferences.isComplete()) {
         signedOutRoute = AppRoutes.login;
+      }
       final tokenStorage = ref.read(tokenStorageProvider);
 
       // 저장된 Refresh Token 확인

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 class PhotoSearchProgressCard extends StatelessWidget {
   const PhotoSearchProgressCard({super.key});
 
-  static const _stepCount = 7;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -32,27 +30,7 @@ class PhotoSearchProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          Row(
-            children: List.generate(_stepCount * 2 - 1, (index) {
-              if (index.isOdd) {
-                return Expanded(
-                  child: Container(height: 1, color: DalmColors.border),
-                );
-              }
-
-              final isToday = index == 0;
-              return Container(
-                width: isToday ? 11 : 6,
-                height: isToday ? 11 : 6,
-                decoration: BoxDecoration(
-                  color: isToday
-                      ? DalmColors.emotionalAccent
-                      : DalmColors.border,
-                  shape: BoxShape.circle,
-                ),
-              );
-            }),
-          ),
+          const _SearchTimeline(),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -85,4 +63,62 @@ class PhotoSearchProgressCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SearchTimeline extends StatelessWidget {
+  const _SearchTimeline();
+
+  static const _stepCount = 7;
+  static const _todayDotSize = 11.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final track = Row(
+      children: List.generate(_stepCount * 2 - 1, (index) {
+        if (index.isOdd) {
+          return Expanded(
+            child: Container(height: 1, color: DalmColors.border),
+          );
+        }
+
+        final isToday = index == 0;
+        return Container(
+          width: isToday ? _todayDotSize : 6,
+          height: isToday ? _todayDotSize : 6,
+          decoration: BoxDecoration(
+            color: isToday ? DalmColors.emotionalAccent : DalmColors.border,
+            shape: BoxShape.circle,
+          ),
+        );
+      }),
+    );
+
+    if (MediaQuery.disableAnimationsOf(context)) return track;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 550),
+      curve: Curves.easeOutCubic,
+      child: track,
+      builder: (context, reveal, child) {
+        return ClipRect(clipper: _TimelineReveal(reveal), child: child);
+      },
+    );
+  }
+}
+
+class _TimelineReveal extends CustomClipper<Rect> {
+  const _TimelineReveal(this.reveal);
+
+  final double reveal;
+
+  @override
+  Rect getClip(Size size) {
+    final firstDotWidth = _SearchTimeline._todayDotSize.clamp(0, size.width);
+    final width = firstDotWidth + (size.width - firstDotWidth) * reveal;
+    return Rect.fromLTWH(0, 0, width, size.height);
+  }
+
+  @override
+  bool shouldReclip(_TimelineReveal oldClipper) => reveal != oldClipper.reveal;
 }

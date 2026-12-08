@@ -30,7 +30,7 @@ class PhotoEmptyPlaceholder extends StatelessWidget {
                     '사진 한 장',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: DalmTypography.inter,
+                      fontFamily: DalmTypography.pretendard,
                       fontSize: 13,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
@@ -42,7 +42,7 @@ class PhotoEmptyPlaceholder extends StatelessWidget {
                     '4:5 세로 비율로 기록돼요.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: DalmTypography.inter,
+                      fontFamily: DalmTypography.pretendard,
                       fontSize: 10,
                       height: 1.2,
                       color: DalmColors.textWarm,

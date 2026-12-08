@@ -82,14 +82,29 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/logos/
+    - assets/fonts/LICENSE-Pretendard.txt
+    - assets/fonts/LICENSE-MaruBuri.txt
+    - assets/fonts/LICENSE-GowunBatang.txt
 
   fonts:
-    - family: Inter
+    - family: Pretendard
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
-    - family: NotoSerifKR
+        - asset: assets/fonts/Pretendard-Regular.otf
+          weight: 400
+        - asset: assets/fonts/Pretendard-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/Pretendard-Bold.otf
+          weight: 700
+        - asset: assets/fonts/Pretendard-ExtraBold.otf
+          weight: 800
+    - family: MaruBuri
       fonts:
-        - asset: assets/fonts/NotoSerifKR-Variable.ttf
+        - asset: assets/fonts/MaruBuri-Regular.otf
+    - family: GowunBatang
+      fonts:
+        - asset: assets/fonts/GowunBatang-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

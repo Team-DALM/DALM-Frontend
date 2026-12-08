@@ -77,7 +77,7 @@ final class BlockedUsersViewModel extends AsyncNotifier<List<BlockedUser>> {
       final page = await executeApiCall(() async {
         final response = await dio.get<Map<String, dynamic>>(
           'blocks',
-          queryParameters: {'size': 50, if (cursor != null) 'cursor': cursor},
+          queryParameters: {'size': 50, 'cursor': ?cursor},
         );
         final body = response.data;
         if (body == null) {
@@ -88,15 +88,14 @@ final class BlockedUsersViewModel extends AsyncNotifier<List<BlockedUser>> {
             message: '차단 목록 응답이 비어 있습니다.',
           );
         }
-        final envelope = ApiResponseDto<Map<String, dynamic>>.fromJson(
-          body,
-          (json) {
-            if (json is! Map) {
-              throw const FormatException('차단 목록 응답 형식이 올바르지 않습니다.');
-            }
-            return Map<String, dynamic>.from(json);
-          },
-        );
+        final envelope = ApiResponseDto<Map<String, dynamic>>.fromJson(body, (
+          json,
+        ) {
+          if (json is! Map) {
+            throw const FormatException('차단 목록 응답 형식이 올바르지 않습니다.');
+          }
+          return Map<String, dynamic>.from(json);
+        });
         final data = envelope.data;
         if (!envelope.isSuccess || data == null) {
           throw DioException(

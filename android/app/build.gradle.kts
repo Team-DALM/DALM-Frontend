@@ -30,6 +30,18 @@ val apiBaseUrl = dalmEnvironment.getProperty("API_BASE_URL")?.trim()
 val apiUri = URI(apiBaseUrl)
 val httpApiHost = if (apiUri.scheme == "http") apiUri.host
     ?: throw GradleException("HTTP API host is missing") else ""
+val uploadSigningFile = rootProject.file("key.properties")
+val uploadSigning = Properties().apply {
+    if (uploadSigningFile.isFile) {
+        uploadSigningFile.inputStream().use { load(it) }
+    }
+}
+val uploadSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val hasUploadSigning = uploadSigningKeys.all { !uploadSigning.getProperty(it).isNullOrBlank() }
+if (gradle.startParameter.taskNames.any { it.endsWith("Release", ignoreCase = true) }) {
+    require(apiUri.scheme == "https") { "Android release builds require a HTTPS API URL." }
+    require(hasUploadSigning) { "Configure the Play upload key in android/key.properties first." }
+}
 val networkSecurityResources = layout.buildDirectory.dir("generated/dalmNetworkSecurity/res")
 val generateDalmNetworkSecurity = tasks.register("generateDalmNetworkSecurity") {
     inputs.property("httpApiHost", httpApiHost)
@@ -70,11 +82,20 @@ android {
         manifestPlaceholders["KAKAO_NATIVE_APP_KEY"] = kakaoNativeAppKey
     }
 
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("upload") {
+                storeFile = rootProject.file(uploadSigning.getProperty("storeFile"))
+                storePassword = uploadSigning.getProperty("storePassword")
+                keyAlias = uploadSigning.getProperty("keyAlias")
+                keyPassword = uploadSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload")
         }
     }
 }

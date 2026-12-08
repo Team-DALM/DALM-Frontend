@@ -80,7 +80,7 @@ class HiddenLetterCard extends StatelessWidget {
                               item.message,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: DalmTypography.serifBody.copyWith(
+                              style: DalmTypography.postcardBody.copyWith(
                                 fontSize: 13,
                                 color: DalmColors.textInk,
                               ),

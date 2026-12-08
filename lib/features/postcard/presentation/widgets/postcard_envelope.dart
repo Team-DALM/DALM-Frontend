@@ -255,7 +255,7 @@ class _LetterPaper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DalmTypography.serifBody.copyWith(
+    final style = DalmTypography.postcardBody.copyWith(
       color: DalmColors.textInk,
       height: 1.48,
     );
@@ -430,7 +430,18 @@ class _TimelinePainter extends CustomPainter {
     for (var y = start; y < end; y += 4) {
       canvas.drawLine(Offset(5, y), Offset(5, math.min(y + 2, end)), rule);
     }
-    canvas.drawCircle(Offset(5, markerY), 3.6, Paint()..color = ink);
+    final marker = Offset(5, markerY);
+    final markerPaint = Paint()..color = ink;
+    if (!hasPrevious) {
+      canvas.drawCircle(
+        marker,
+        6,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke,
+      );
+    }
+    canvas.drawCircle(marker, 3.6, markerPaint);
   }
 
   @override

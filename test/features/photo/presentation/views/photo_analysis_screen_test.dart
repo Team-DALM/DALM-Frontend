@@ -55,7 +55,7 @@ void main() {
     expect(find.text('빛과 색'), findsOneWidget);
     expect(find.text('구도'), findsOneWidget);
     expect(find.text('안전 확인'), findsOneWidget);
-    expect(find.text('앱을 닫아도 업로드는 계속 진행돼요.'), findsOneWidget);
+    expect(find.text('앱을 닫아도 등록한 사진의 분석은 계속돼요.'), findsOneWidget);
 
     final imageSize = tester.getSize(
       find.byKey(const Key('photoAnalysisImage')),
@@ -82,6 +82,9 @@ void main() {
     (PhotoAnalysisStatus.searching, true),
     (PhotoAnalysisStatus.searching, false),
     (PhotoAnalysisStatus.rejected, true),
+    (PhotoAnalysisStatus.matched, false),
+    (PhotoAnalysisStatus.expired, true),
+    (PhotoAnalysisStatus.deleted, true),
   ]) {
     testWidgets(
       '분석 진행은 5초 동안 차오르고 $status 응답을 기다린다 (빠른 응답: $responseIsEarly)',
@@ -97,6 +100,10 @@ void main() {
                 photoId: 'test-photo-id',
                 deleteImageOnDispose: false,
               ),
+            ),
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, _) => const Text('오늘 화면'),
             ),
             GoRoute(
               path: AppRoutes.photoRecord,
@@ -154,9 +161,11 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            status == PhotoAnalysisStatus.rejected ? '재등록 안내 화면' : '기록 화면',
-          ),
+          find.text(switch (status) {
+            PhotoAnalysisStatus.rejected => '재등록 안내 화면',
+            PhotoAnalysisStatus.searching => '기록 화면',
+            _ => '오늘 화면',
+          }),
           findsOneWidget,
         );
       },

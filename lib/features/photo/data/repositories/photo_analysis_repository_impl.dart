@@ -1,3 +1,9 @@
+import 'dart:async';
+
+import 'package:dalm/core/error/network_exception.dart';
+
+import '../dtos/photo_detail_dto.dart';
+
 import '../../domain/entities/photo_analysis_progress.dart';
 import '../../domain/entities/photo_upload_status.dart';
 import '../../domain/repositories/photo_analysis_repository.dart';
@@ -8,12 +14,14 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   const PhotoAnalysisRepositoryImpl(
     this._remoteDataSource, {
     this.pollInterval = const Duration(seconds: 2),
+    this.waitLimit = const Duration(minutes: 3),
     this.stageDuration = const Duration(milliseconds: 900),
   });
 
   final PhotoAnalysisRemoteDataSource _remoteDataSource;
   final Duration pollInterval;
   final Duration stageDuration;
+  final Duration waitLimit;
 
   static const _visualProgress = [0.16, 0.38, 0.64, 0.86];
 
@@ -26,9 +34,22 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) async* {
     final elapsed = Stopwatch()..start();
 
-    // SEARCHING 또는 REJECTED가 나오면 반복을 끝낸다.
-    while (true) {
-      final photo = await _remoteDataSource.getPhoto(photoId);
+    // 검증을 마쳤거나 사진이 종료 상태이면 폴링을 끝낸다.
+    while (elapsed.elapsed < waitLimit) {
+      final PhotoDetailDto photo;
+      try {
+        photo = await _remoteDataSource
+            .getPhoto(photoId)
+            .timeout(waitLimit - elapsed.elapsed);
+      } on NetworkException catch (error) {
+        if (error.statusCode != 404 || error.code != 'PHOTO_NOT_FOUND') rethrow;
+        yield const PhotoAnalysisProgress(
+          status: PhotoAnalysisStatus.deleted,
+          progress: 1,
+          activeStep: 3,
+        );
+        return;
+      }
 
       switch (photo.status) {
         case PhotoUploadStatus.validating:
@@ -42,8 +63,16 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
           await Future<void>.delayed(pollInterval);
           continue;
         case PhotoUploadStatus.searching:
-          yield const PhotoAnalysisProgress(
-            status: PhotoAnalysisStatus.searching,
+        case PhotoUploadStatus.matched:
+        case PhotoUploadStatus.expired:
+        case PhotoUploadStatus.deleted:
+          yield PhotoAnalysisProgress(
+            status: switch (photo.status) {
+              PhotoUploadStatus.matched => PhotoAnalysisStatus.matched,
+              PhotoUploadStatus.expired => PhotoAnalysisStatus.expired,
+              PhotoUploadStatus.deleted => PhotoAnalysisStatus.deleted,
+              _ => PhotoAnalysisStatus.searching,
+            },
             progress: 1,
             activeStep: 3,
           );
@@ -61,6 +90,7 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
           throw const FormatException('지원하지 않는 사진 분석 상태입니다.');
       }
     }
+    throw TimeoutException('사진 분석 결과가 아직 준비되지 않았습니다.');
   }
 
   int _stageFor(Duration elapsed) {

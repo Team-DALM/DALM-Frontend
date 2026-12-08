@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,7 +54,8 @@ class MomentDetailPage extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: detail.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () =>
+              const DalmLoadingSkeleton(DalmLoadingLayout.momentDetail),
           error: (error, stackTrace) => _DetailMessage(
             message: '순간을 불러오지 못했어요.',
             onRetry: () => ref.invalidate(provider),

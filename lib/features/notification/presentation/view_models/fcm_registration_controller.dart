@@ -8,21 +8,14 @@ import '../../domain/repositories/notification_repository.dart';
 
 final class FcmRegistrationController {
   FcmRegistrationController({
-    required NotificationPermissionService permissionService,
-    required FcmMessagingService messagingService,
-    required DeviceTokenRepository deviceTokenRepository,
-    required NotificationRepository notificationRepository,
-    required TokenStorage tokenStorage,
-    required void Function() onForegroundMessage,
-    required void Function(FcmNotificationData data, bool isInitial)
-    onNotificationOpened,
-  }) : _permissionService = permissionService,
-       _messagingService = messagingService,
-       _deviceTokenRepository = deviceTokenRepository,
-       _notificationRepository = notificationRepository,
-       _tokenStorage = tokenStorage,
-       _onForegroundMessage = onForegroundMessage,
-       _onNotificationOpened = onNotificationOpened;
+    required this._permissionService,
+    required this._messagingService,
+    required this._deviceTokenRepository,
+    required this._notificationRepository,
+    required this._tokenStorage,
+    required this._onForegroundMessage,
+    required this._onNotificationOpened,
+  });
 
   final NotificationPermissionService _permissionService;
   final FcmMessagingService _messagingService;
@@ -38,20 +31,23 @@ final class FcmRegistrationController {
   StreamSubscription<FcmNotificationData>? _notificationOpenedSubscription;
   var _didCheckInitialNotification = false;
   var _isStarting = false;
+  var _stopped = false;
+  Future<void> _registration = Future<void>.value();
+  final _deviceTokens = <String>{};
 
   Future<void> startAfterAuthentication() async {
-    if (_isStarting) return;
+    if (_isStarting || _stopped) return;
     _isStarting = true;
 
     try {
-      if (!await _isAuthenticated()) return;
+      if (_stopped || !await _isAuthenticated() || _stopped) return;
 
       final permission = await _permissionService.requestPermission();
       final canReceiveNotifications =
           permission == AppNotificationPermissionStatus.authorized ||
           permission == AppNotificationPermissionStatus.provisional;
 
-      if (!canReceiveNotifications) return;
+      if (!canReceiveNotifications || _stopped) return;
 
       _listenForTokenRefresh();
       _listenForForegroundMessages();
@@ -66,18 +62,26 @@ final class FcmRegistrationController {
   }
 
   Future<void> _registerCurrentToken() async {
+    if (_stopped) return;
     final token = await _messagingService.getToken();
     if (token == null || token.isEmpty) return;
 
     await _registerToken(token);
   }
 
-  Future<void> _registerToken(String token) async {
-    if (!await _isAuthenticated()) return;
+  Future<void> _registerToken(String token) {
+    final request = _registration.then((_) => _sendToken(token));
+    _registration = request.then<void>((_) {}, onError: (Object _) {});
+    return request;
+  }
+
+  Future<void> _sendToken(String token) async {
+    if (_stopped || !await _isAuthenticated() || _stopped) return;
 
     final platform = _messagingService.currentPlatform;
     if (platform == null) return;
 
+    _deviceTokens.add(token);
     await _deviceTokenRepository.registerDeviceToken(
       token: token,
       platform: platform,
@@ -118,6 +122,7 @@ final class FcmRegistrationController {
     FcmNotificationData data, {
     bool isInitial = false,
   }) async {
+    if (_stopped || !await _isAuthenticated() || _stopped) return;
     _onNotificationOpened(data, isInitial);
 
     final notificationId = data.notificationId;
@@ -128,7 +133,6 @@ final class FcmRegistrationController {
         // 읽음 처리 실패가 알림 대상 화면 이동을 막지 않도록 한다.
       }
     }
-
   }
 
   Future<bool> _isAuthenticated() async {
@@ -136,7 +140,24 @@ final class FcmRegistrationController {
     return accessToken != null && accessToken.isNotEmpty;
   }
 
+  Future<void> endSession() async {
+    await dispose();
+    try {
+      await _registration.timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      // Remove the local Firebase registration even if the API is offline.
+    }
+    await Future.wait([
+      _messagingService.removeRegistration(),
+      for (final token in _deviceTokens)
+        _deviceTokenRepository
+            .unregisterDeviceToken(token)
+            .timeout(const Duration(seconds: 5)),
+    ]);
+  }
+
   Future<void> dispose() async {
+    _stopped = true;
     await _tokenRefreshSubscription?.cancel();
     await _foregroundMessageSubscription?.cancel();
     await _notificationOpenedSubscription?.cancel();

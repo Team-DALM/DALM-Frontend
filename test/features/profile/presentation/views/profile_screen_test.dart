@@ -1,4 +1,5 @@
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_page.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
@@ -30,6 +31,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final appTitle = tester.widget<Text>(find.text('DALM'));
+    expect(appTitle.style?.fontSize, DalmTypography.title.fontSize);
+    expect(appTitle.style?.fontWeight, DalmTypography.title.fontWeight);
     expect(find.text('나의 시선'), findsOneWidget);
     expect(find.text('평행한 여행자 02'), findsOneWidget);
     expect(find.text('23'), findsOneWidget);

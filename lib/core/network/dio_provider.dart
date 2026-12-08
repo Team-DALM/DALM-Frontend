@@ -20,9 +20,10 @@ BaseOptions _createBaseOptions() {
 }
 
 final refreshDioProvider = Provider<Dio>((ref) {
+  ref.watch(accountSessionProvider);
   final dio = Dio(_createBaseOptions());
 
-  ref.onDispose(dio.close);
+  ref.onDispose(() => dio.close(force: true));
 
   return dio;
 });
@@ -48,7 +49,7 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  ref.onDispose(dio.close);
+  ref.onDispose(() => dio.close(force: true));
 
   return dio;
 });
