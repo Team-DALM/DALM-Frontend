@@ -19,8 +19,10 @@ class OnboardingSecondPage extends StatelessWidget {
         child: Align(
           alignment: Alignment.topLeft,
           child: DalmOverlappingPhotos(
-            firstImage: AssetImage('assets/images/onboarding_bus_1.png'),
-            secondImage: AssetImage('assets/images/onboarding_bus_2.png'),
+            firstImage: AssetImage('assets/images/onboarding_bridge.jpg'),
+            secondImage: AssetImage(
+              'assets/images/onboarding_river_bridge.jpg',
+            ),
             photoWidth: OnboardingSecondPage._photoWidth,
             photoHeight: OnboardingSecondPage._photoHeight,
             horizontalOffset: 85,

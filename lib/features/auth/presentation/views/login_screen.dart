@@ -147,10 +147,10 @@ class LoginScreen extends ConsumerWidget {
                           height: 336,
                           child: DalmOverlappingPhotos(
                             firstImage: AssetImage(
-                              'assets/images/onboarding_bus_1.png',
+                              'assets/images/onboarding_bridge.jpg',
                             ),
                             secondImage: AssetImage(
-                              'assets/images/onboarding_bus_2.png',
+                              'assets/images/onboarding_river_bridge.jpg',
                             ),
                             photoWidth: 218,
                             photoHeight: 290,

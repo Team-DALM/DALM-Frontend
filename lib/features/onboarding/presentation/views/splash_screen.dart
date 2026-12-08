@@ -5,6 +5,9 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/network/dio_provider.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
+
+import '../../data/onboarding_intro_preferences.dart';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,16 +42,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<String> _resolveNextRoute() async {
+    var signedOutRoute = AppRoutes.onboarding;
     try {
+      if (await OnboardingIntroPreferences.isComplete())
+        signedOutRoute = AppRoutes.login;
       final tokenStorage = ref.read(tokenStorageProvider);
 
       // 저장된 Refresh Token 확인
       final refreshToken = await tokenStorage.readRefreshToken();
 
       if (refreshToken == null || refreshToken.isEmpty) {
-        return AppRoutes.onboarding;
+        return signedOutRoute;
       }
 
+      signedOutRoute = AppRoutes.login;
+      await OnboardingIntroPreferences.markComplete();
       try {
         // Refresh Token으로 새 로그인 토큰 발급
         await ref.read(tokenRefresherProvider).refreshTokens();
@@ -67,16 +75,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             statusCode == 422) {
           // 유효하지 않은 로그인 토큰 삭제
           await tokenStorage.clearTokens();
-          return AppRoutes.onboarding;
+          return signedOutRoute;
         }
 
-        // 일시적인 네트워크 오류에도 소개 온보딩으로 이동
-        return AppRoutes.onboarding;
+        return signedOutRoute;
       } on StateError {
-        return AppRoutes.onboarding;
+        return signedOutRoute;
       }
     } on Object {
-      return AppRoutes.onboarding;
+      return signedOutRoute;
     }
   }
 
