@@ -48,8 +48,10 @@ class _Postcard extends StatelessWidget {
             child: SizedBox(
               width: OnboardingThirdPage._photoPairWidth,
               child: DalmPhotoPair(
-                leftImage: AssetImage('assets/images/onboarding_bus_1.png'),
-                rightImage: AssetImage('assets/images/onboarding_bus_2.png'),
+                leftImage: AssetImage('assets/images/onboarding_bridge.jpg'),
+                rightImage: AssetImage(
+                  'assets/images/onboarding_river_bridge.jpg',
+                ),
                 status: DalmPhotoPairStatus.revealed,
                 imageAspectRatio:
                     OnboardingThirdPage._photoPairImageAspectRatio,
