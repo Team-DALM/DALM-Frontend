@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/core/storage/token_storage.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('로그인 상태이면 소개 온보딩 완료 후 홈으로 이동한다', (tester) async {
     await _pumpOnboarding(
       tester,

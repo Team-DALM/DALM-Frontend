@@ -1,3 +1,6 @@
+import 'package:dalm/features/onboarding/data/onboarding_intro_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -15,12 +18,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('Refresh Token이 없으면 온보딩 화면으로 이동한다', (tester) async {
     final tokenStorage = _MemoryTokenStorage();
 
     await _pumpSplash(tester, tokenStorage: tokenStorage);
 
     expect(find.text('ONBOARDING'), findsOneWidget);
+  });
+
+  testWidgets('온보딩을 완료하고 로그아웃한 상태에서는 로그인으로 이동한다', (tester) async {
+    await OnboardingIntroPreferences.markComplete();
+    await _pumpSplash(tester, tokenStorage: _MemoryTokenStorage());
+    expect(find.text('LOGIN'), findsOneWidget);
   });
 
   testWidgets('토큰 재발급에 성공하면 홈으로 이동한다', (tester) async {
@@ -47,7 +57,7 @@ void main() {
     dio.close(force: true);
   });
 
-  testWidgets('Refresh Token이 거부되면 토큰을 삭제하고 온보딩으로 이동한다', (tester) async {
+  testWidgets('Refresh Token이 거부되면 토큰을 삭제하고 로그인으로 이동한다', (tester) async {
     final tokenStorage = _MemoryTokenStorage(
       accessToken: 'old-access-token',
       refreshToken: 'expired-refresh-token',
@@ -64,7 +74,7 @@ void main() {
 
     await _pumpSplash(tester, tokenStorage: tokenStorage, refreshDio: dio);
 
-    expect(find.text('ONBOARDING'), findsOneWidget);
+    expect(find.text('LOGIN'), findsOneWidget);
     expect(tokenStorage.accessToken, isNull);
     expect(tokenStorage.refreshToken, isNull);
     expect(tokenStorage.clearCount, 1);
@@ -72,7 +82,7 @@ void main() {
     dio.close(force: true);
   });
 
-  testWidgets('Refresh Token 요청이 잘못되면 토큰을 삭제하고 온보딩으로 이동한다', (tester) async {
+  testWidgets('Refresh Token 요청이 잘못되면 토큰을 삭제하고 로그인으로 이동한다', (tester) async {
     final tokenStorage = _MemoryTokenStorage(
       accessToken: 'old-access-token',
       refreshToken: 'invalid-refresh-token',
@@ -89,7 +99,7 @@ void main() {
 
     await _pumpSplash(tester, tokenStorage: tokenStorage, refreshDio: dio);
 
-    expect(find.text('ONBOARDING'), findsOneWidget);
+    expect(find.text('LOGIN'), findsOneWidget);
     expect(tokenStorage.accessToken, isNull);
     expect(tokenStorage.refreshToken, isNull);
     expect(tokenStorage.clearCount, 1);
@@ -113,6 +123,10 @@ Future<void> _pumpSplash(
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (context, state) => const Scaffold(body: Text('ONBOARDING')),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const Scaffold(body: Text('LOGIN')),
       ),
       GoRoute(
         path: AppRoutes.home,
