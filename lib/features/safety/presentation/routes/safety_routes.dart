@@ -79,5 +79,5 @@ Future<void> openSafetyReport(
     ref.invalidate(hiddenItemsProvider);
   }
 
-  context.go(SafetyRouteLocations.reportDetail(report.id));
+  await context.push<void>(SafetyRouteLocations.reportDetail(report.id));
 }
