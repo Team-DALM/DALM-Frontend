@@ -1,3 +1,8 @@
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+
+import '../../domain/postcard_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -171,7 +176,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                   final message = thread.messages[index];
                                   final id = message.postcard.id;
                                   final expanded = _openPostcardId == id;
-                                  return PostcardEnvelope(
+                                  final envelope = PostcardEnvelope(
                                     key: ValueKey(id),
                                     message: message,
                                     expanded: expanded,
@@ -180,6 +185,26 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                     onTap: () => setState(() {
                                       _openPostcardId = expanded ? null : id;
                                     }),
+                                  );
+                                  if (message.folder != PostcardFolder.received)
+                                    return envelope;
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      envelope,
+                                      if (expanded)
+                                        TextButton(
+                                          onPressed: () => openSafetyReport(
+                                            context,
+                                            ref,
+                                            targetType:
+                                                ReportTargetType.postcard,
+                                            targetId: id,
+                                            preview: message.postcard.content,
+                                          ),
+                                          child: const Text('이 엽서 신고'),
+                                        ),
+                                    ],
                                   );
                                 },
                               ),

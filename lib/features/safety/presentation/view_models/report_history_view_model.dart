@@ -32,10 +32,11 @@ final class ReportRecord {
   }
 
   String get reasonLabel => switch (reasonCode) {
+    'OFFENSIVE_POSTCARD' => '불쾌하거나 부적절한 엽서',
     'INAPPROPRIATE_PHOTO' => '불쾌하거나 부적절한 사진',
     'SEXUAL_OR_VIOLENT' => '선정적이거나 폭력적인 내용',
     'HATE_OR_DISCRIMINATION' => '혐오 또는 차별적 내용',
-    'PERSONAL_INFORMATION' => '개인정보가 노출된 사진',
+    'PERSONAL_INFORMATION' => '개인정보 노출',
     'ADVERTISEMENT' => '광고 또는 외부 연락처 유도',
     'IMPERSONATION' => '타인의 사진 도용',
     'OTHER' => '기타',
