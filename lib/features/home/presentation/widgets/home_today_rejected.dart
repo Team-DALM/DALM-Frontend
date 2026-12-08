@@ -44,9 +44,13 @@ class _PrimaryRejectedTodayView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const HomeHeadline(
-          title: '이 장면은 남기기 어려워요.',
-          description: '조금 다른 사진으로 오늘을 다시 남겨주세요.',
+        HomeHeadline(
+          title: photo.rejectionCode == 'VALIDATION_FAILED'
+              ? '사진을 확인하지 못했어요.'
+              : '이 장면은 남기기 어려워요.',
+          description: photo.rejectionCode == 'VALIDATION_FAILED'
+              ? '잠시 후 다시 등록해 주세요.'
+              : '조금 다른 사진으로 오늘을 다시 남겨주세요.',
         ),
         const SizedBox(height: 24),
         Material(
@@ -98,7 +102,12 @@ class _PrimaryRejectedTodayView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                DalmButton(label: '다른 사진 선택하기', onPressed: onPhotoUpload),
+                DalmButton(
+                  label: photo.rejectionCode == 'VALIDATION_FAILED'
+                      ? '사진 다시 등록하기'
+                      : '다른 사진 선택하기',
+                  onPressed: onPhotoUpload,
+                ),
               ],
             ),
           ),
@@ -136,7 +145,9 @@ class _CompactRejectedTodayView extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              '다시 선택해주세요',
+              photo.rejectionCode == 'VALIDATION_FAILED'
+                  ? '잠시 후 다시 시도해 주세요'
+                  : '다시 선택해주세요',
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.destructive,
               ),
@@ -202,7 +213,9 @@ class _CompactRejectedTodayView extends StatelessWidget {
                               Row(
                                 children: [
                                   Text(
-                                    '다른 사진 고르기',
+                                    photo.rejectionCode == 'VALIDATION_FAILED'
+                                        ? '사진 다시 등록하기'
+                                        : '다른 사진 고르기',
                                     style: DalmTypography.caption.copyWith(
                                       fontWeight: FontWeight.w700,
                                       color: DalmColors.textPrimary,

@@ -39,6 +39,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     duration: const Duration(seconds: 5),
   )..addStatusListener(_onAnimationStatus);
   bool _transferredImage = false;
+  bool _openedResult = false;
 
   @override
   void initState() {
@@ -71,16 +72,24 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     if (!_analysisAnimation.isCompleted ||
         progress == null ||
         !progress.isComplete ||
-        _transferredImage) {
+        _openedResult) {
       return;
     }
 
-    _transferredImage = PhotoFlowCoordinator.openAnalysisResult(
+    final goesHome = switch (progress.status) {
+      PhotoAnalysisStatus.matched ||
+      PhotoAnalysisStatus.expired ||
+      PhotoAnalysisStatus.deleted => true,
+      _ => false,
+    };
+    if (goesHome) ref.invalidate(homeViewModelProvider);
+    _openedResult = PhotoFlowCoordinator.openAnalysisResult(
       context,
       progress: progress,
       imagePath: widget.imagePath,
       photoId: widget.photoId,
     );
+    _transferredImage = _openedResult && !goesHome;
   }
 
   @override

@@ -82,6 +82,9 @@ void main() {
     (PhotoAnalysisStatus.searching, true),
     (PhotoAnalysisStatus.searching, false),
     (PhotoAnalysisStatus.rejected, true),
+    (PhotoAnalysisStatus.matched, false),
+    (PhotoAnalysisStatus.expired, true),
+    (PhotoAnalysisStatus.deleted, true),
   ]) {
     testWidgets(
       '분석 진행은 5초 동안 차오르고 $status 응답을 기다린다 (빠른 응답: $responseIsEarly)',
@@ -97,6 +100,10 @@ void main() {
                 photoId: 'test-photo-id',
                 deleteImageOnDispose: false,
               ),
+            ),
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, _) => const Text('오늘 화면'),
             ),
             GoRoute(
               path: AppRoutes.photoRecord,
@@ -154,9 +161,11 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            status == PhotoAnalysisStatus.rejected ? '재등록 안내 화면' : '기록 화면',
-          ),
+          find.text(switch (status) {
+            PhotoAnalysisStatus.rejected => '재등록 안내 화면',
+            PhotoAnalysisStatus.searching => '기록 화면',
+            _ => '오늘 화면',
+          }),
           findsOneWidget,
         );
       },

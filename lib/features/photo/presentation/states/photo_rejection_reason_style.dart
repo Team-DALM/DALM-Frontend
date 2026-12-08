@@ -54,6 +54,11 @@ final class PhotoRejectionReasonStyle {
         foreground: DalmColors.textWarm,
         background: DalmColors.rejectionAdBackground,
       ),
+      'VALIDATION_FAILED' => const PhotoRejectionReasonStyle(
+        label: '일시적인 검증 오류',
+        foreground: DalmColors.secondaryAction,
+        background: DalmColors.rejectionScreenshotBackground,
+      ),
       'DUPLICATE_PHOTO' => const PhotoRejectionReasonStyle(
         label: '중복 사진',
         foreground: DalmColors.navigationInactive,

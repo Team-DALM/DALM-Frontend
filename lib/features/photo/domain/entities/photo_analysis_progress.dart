@@ -1,4 +1,11 @@
-enum PhotoAnalysisStatus { validating, searching, rejected }
+enum PhotoAnalysisStatus {
+  validating,
+  searching,
+  matched,
+  expired,
+  deleted,
+  rejected,
+}
 
 final class PhotoAnalysisProgress {
   const PhotoAnalysisProgress({
