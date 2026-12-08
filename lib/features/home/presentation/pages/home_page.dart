@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +32,7 @@ class HomePage extends ConsumerWidget {
         },
       ),
       body: homeState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DalmLoadingSkeleton(DalmLoadingLayout.home),
         error: (error, stackTrace) => _HomeErrorView(
           onRetry: () {
             ref.read(homeViewModelProvider.notifier).refresh();

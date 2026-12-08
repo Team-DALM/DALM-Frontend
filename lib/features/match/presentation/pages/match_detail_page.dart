@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +44,8 @@ class MatchDetailPage extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: state.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () =>
+              const DalmLoadingSkeleton(DalmLoadingLayout.matchDetail),
           error: (error, stackTrace) => _ErrorContent(
             message: '닮은 순간을 불러오지 못했어요.',
             onRetry: () => ref.invalidate(provider),

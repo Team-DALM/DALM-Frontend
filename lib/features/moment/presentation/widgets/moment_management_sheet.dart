@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,10 +62,23 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
             const SizedBox(height: 20),
             _ManagementCard(
               child: settings.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                loading: () => Semantics(
+                  label: '알림 설정을 불러오는 중',
+                  child: const Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DalmSkeletonBlock(95, 14),
+                            SizedBox(height: 8),
+                            DalmSkeletonBlock(155, 10),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      DalmSkeletonBlock(48, 28),
+                    ],
                   ),
                 ),
                 error: (_, _) => Column(

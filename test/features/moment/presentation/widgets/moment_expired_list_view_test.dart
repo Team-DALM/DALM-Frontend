@@ -56,7 +56,11 @@ void main() {
   testWidgets('조회 실패 후 다시 시도하면 목록이 표시된다', (tester) async {
     final repository = _Repository()..fail = true;
     await _pumpList(tester, repository);
-    expect(find.text('지나간 순간을 불러오지 못했어요.'), findsOneWidget);
+    final error = find.text('지나간 순간을 불러오지 못했어요.');
+    for (var retry = 0; retry < 10 && error.evaluate().isEmpty; retry++) {
+      await tester.pump(const Duration(seconds: 8));
+    }
+    expect(error, findsOneWidget);
     repository.fail = false;
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();

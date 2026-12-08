@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 
@@ -180,7 +181,8 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
           children: [
             Expanded(
               child: archive.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const DalmLoadingSkeleton(DalmLoadingLayout.postcardThread),
                 error: (_, _) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -196,7 +198,9 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                 data: (data) => thread == null
                     ? Center(
                         child: target?.isLoading == true
-                            ? const CircularProgressIndicator()
+                            ? const DalmLoadingSkeleton(
+                                DalmLoadingLayout.postcardThread,
+                              )
                             : postcardId == null
                             ? data.hasMore
                                   ? TextButton(

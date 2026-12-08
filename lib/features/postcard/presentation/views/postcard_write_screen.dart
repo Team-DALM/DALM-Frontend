@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
@@ -67,9 +68,8 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
 
     return _buildScaffold(
       content: screenState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: DalmColors.accentAction),
-        ),
+        loading: () =>
+            const DalmLoadingSkeleton(DalmLoadingLayout.postcardWrite),
         error: (error, stackTrace) => _LoadFailure(
           message: _loadErrorMessage(error),
           onRetry: () => ref.read(provider.notifier).retryLoad(),

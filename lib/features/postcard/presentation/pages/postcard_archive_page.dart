@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +31,8 @@ class PostcardArchivePage extends ConsumerWidget {
           }
         },
         child: archive.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () =>
+              const DalmLoadingSkeleton(DalmLoadingLayout.postcardArchive),
           error: (_, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
