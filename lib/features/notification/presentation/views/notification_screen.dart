@@ -532,137 +532,119 @@ class _NotificationItem extends StatelessWidget {
         DalmColors.textWarm,
       ),
     };
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
-      side: unread
-          ? const BorderSide(color: DalmColors.border)
-          : BorderSide.none,
-    );
-
     return DecoratedBox(
-      decoration: BoxDecoration(
-        border: unread
-            ? null
-            : const Border(bottom: BorderSide(color: DalmColors.border)),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: unread ? 5 : 0),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Dismissible(
-            key: ValueKey('dismiss-${notification.id}'),
-            direction: DismissDirection.endToStart,
-            resizeDuration: null,
-            dismissThresholds: const {DismissDirection.endToStart: 0.42},
-            confirmDismiss: (_) => onDelete(),
-            background: const ColoredBox(
-              color: Color(0xFFA44636),
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(end: 18),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.delete_outline_rounded,
-                        color: DalmColors.textInverse,
-                        size: 20,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        '삭제',
-                        style: TextStyle(color: DalmColors.textInverse),
-                      ),
-                    ],
-                  ),
+      child: ClipRect(
+        child: Dismissible(
+          key: ValueKey('dismiss-${notification.id}'),
+          direction: DismissDirection.endToStart,
+          resizeDuration: null,
+          dismissThresholds: const {DismissDirection.endToStart: 0.42},
+          confirmDismiss: (_) => onDelete(),
+          background: const ColoredBox(
+            color: Color(0xFFA44636),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(end: 18),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.delete_outline_rounded,
+                      color: DalmColors.textInverse,
+                      size: 20,
+                    ),
+                    SizedBox(width: 6),
+                    Text('삭제', style: TextStyle(color: DalmColors.textInverse)),
+                  ],
                 ),
               ),
             ),
-            child: Semantics(
-              customSemanticsActions: {
-                const CustomSemanticsAction(label: '알림 삭제'): () {
-                  onDelete();
-                },
+          ),
+          child: Semantics(
+            customSemanticsActions: {
+              const CustomSemanticsAction(label: '알림 삭제'): () {
+                onDelete();
               },
-              child: Material(
-                color: unread ? DalmColors.surfaceMuted : DalmColors.background,
-                shape: shape,
-                child: InkWell(
-                  onTap: onPressed,
-                  customBorder: shape,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 72),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ExcludeSemantics(
-                            child: CircleAvatar(
-                              radius: 18,
-                              backgroundColor: iconBackground,
-                              foregroundColor: iconColor,
-                              child: Icon(icon, size: 18),
-                            ),
+            },
+            child: Material(
+              color: DalmColors.background,
+              child: InkWell(
+                onTap: onPressed,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 72),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ExcludeSemantics(
+                          child: CircleAvatar(
+                            radius: 18,
+                            backgroundColor: iconBackground,
+                            foregroundColor: iconColor,
+                            child: Icon(icon, size: 18),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  notification.title,
-                                  style: DalmTypography.body.copyWith(
-                                    color: DalmColors.textPrimary,
-                                    fontWeight: unread
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  notification.message,
-                                  style: DalmTypography.caption.copyWith(
-                                    color: DalmColors.textWarm,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                timestamp,
-                                style: DalmTypography.caption.copyWith(
-                                  color: DalmColors.textWarm,
-                                  fontSize: 11,
+                                notification.title,
+                                style: DalmTypography.body.copyWith(
+                                  color: DalmColors.textPrimary,
+                                  fontWeight: unread
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                                 ),
                               ),
-                              if (unread)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 7),
-                                  child: Semantics(
-                                    label: '읽지 않음',
-                                    child: const DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: DalmColors.secondaryAction,
-                                      ),
-                                      child: SizedBox.square(dimension: 6),
-                                    ),
-                                  ),
+                              const SizedBox(height: 3),
+                              Text(
+                                notification.message,
+                                style: DalmTypography.caption.copyWith(
+                                  color: DalmColors.textWarm,
+                                  fontSize: 13,
                                 ),
+                              ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              timestamp,
+                              style: DalmTypography.caption.copyWith(
+                                color: DalmColors.textWarm,
+                                fontSize: 11,
+                              ),
+                            ),
+                            if (unread)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 7),
+                                child: Semantics(
+                                  label: '읽지 않음',
+                                  child: const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: DalmColors.secondaryAction,
+                                    ),
+                                    child: SizedBox.square(dimension: 6),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
