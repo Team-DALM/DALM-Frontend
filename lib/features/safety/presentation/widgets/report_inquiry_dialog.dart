@@ -11,10 +11,8 @@ Future<void> showReportInquiryDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) => ReportInquiryDialog(
-      reportId: reportId,
-      rootContext: context,
-    ),
+    builder: (dialogContext) =>
+        ReportInquiryDialog(reportId: reportId, rootContext: context),
   );
 }
 
@@ -29,15 +27,12 @@ class ReportInquiryDialog extends StatelessWidget {
   final BuildContext rootContext;
 
   Future<void> _copyEmail(BuildContext context, {String? message}) async {
-    await Clipboard.setData(
-      const ClipboardData(text: AppConfig.supportEmail),
-    );
+    await Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
     if (!context.mounted) return;
 
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(rootContext).showSnackBar(
-      SnackBar(content: Text(message ?? '문의 이메일 주소를 복사했어요.')),
-    );
+    ScaffoldMessenger.of(rootContext)
+        .showSnackBar(SnackBar(content: Text(message ?? '문의 이메일 주소를 복사했어요.')));
   }
 
   Future<void> _openEmailApp(BuildContext context) async {
@@ -60,10 +55,7 @@ class ReportInquiryDialog extends StatelessWidget {
     }
 
     if (!context.mounted) return;
-    await _copyEmail(
-      context,
-      message: '이메일 앱을 열 수 없어 문의 주소를 복사했어요.',
-    );
+    await _copyEmail(context, message: '이메일 앱을 열 수 없어 문의 주소를 복사했어요.');
   }
 
   @override

@@ -10,11 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ReportDetailScreen extends ConsumerWidget {
-  const ReportDetailScreen({
-    super.key,
-    required this.reportId,
-    this.onContact,
-  });
+  const ReportDetailScreen({super.key, required this.reportId, this.onContact});
 
   final String reportId;
   final VoidCallback? onContact;
@@ -40,10 +36,8 @@ class ReportDetailScreen extends ConsumerWidget {
             message: ReportHistoryViewModel.messageFor(error),
             onRetry: () => ref.invalidate(provider),
           ),
-          data: (report) => _ReportDetailContent(
-            report: report,
-            onContact: onContact,
-          ),
+          data: (report) =>
+              _ReportDetailContent(report: report, onContact: onContact),
         ),
       ),
     );

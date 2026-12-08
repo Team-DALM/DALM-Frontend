@@ -42,8 +42,8 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
       return;
     }
 
-    final message = ref.read(blockUserViewModelProvider).errorMessage ??
-        '사용자를 차단하지 못했어요.';
+    final message =
+        ref.read(blockUserViewModelProvider).errorMessage ?? '사용자를 차단하지 못했어요.';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

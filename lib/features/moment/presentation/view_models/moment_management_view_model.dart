@@ -26,18 +26,37 @@ final class SearchNotificationSettingsViewModel
         .getSearchNotifications();
   }
 
-  Future<void> setEnabled(bool enabled) async {
-    final updated = await ref
-        .read(momentManagementRepositoryProvider)
-        .setSearchNotifications(enabled);
-    if (ref.mounted) state = AsyncData(updated);
+  Future<void> _pendingUpdate = Future<void>.value();
+
+  Future<void> setEnabled(bool enabled) {
+    return _save(() {
+      return ref
+          .read(momentManagementRepositoryProvider)
+          .setSearchNotifications(enabled);
+    });
   }
 
-  Future<void> setSetting(NotificationSetting setting, bool enabled) async {
-    final updated = await ref
-        .read(momentManagementRepositoryProvider)
-        .setNotificationSetting(setting, enabled);
-    if (ref.mounted) state = AsyncData(updated);
+  Future<void> setSetting(NotificationSetting setting, bool enabled) {
+    return _save(() {
+      return ref
+          .read(momentManagementRepositoryProvider)
+          .setNotificationSetting(setting, enabled);
+    });
+  }
+
+  Future<void> _save(Future<SearchNotificationSettings> Function() update) {
+    final keepAlive = ref.keepAlive();
+    final result = _pendingUpdate.then((_) async {
+      if (!ref.mounted) return;
+      final settings = await update();
+      if (ref.mounted) state = AsyncData(settings);
+    });
+    // A failed request is reported to its caller without blocking later saves.
+    _pendingUpdate = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return result.whenComplete(keepAlive.close);
   }
 }
 

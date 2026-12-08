@@ -21,8 +21,7 @@ class HiddenItemsScreen extends ConsumerStatefulWidget {
   const HiddenItemsScreen({super.key});
 
   @override
-  ConsumerState<HiddenItemsScreen> createState() =>
-      _HiddenItemsScreenState();
+  ConsumerState<HiddenItemsScreen> createState() => _HiddenItemsScreenState();
 }
 
 class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
@@ -133,9 +132,10 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                 ),
                 error: (error, stackTrace) => [
                   _HiddenItemsError(
-                    message: error
-                        .toString()
-                        .replaceFirst('NetworkException: ', ''),
+                    message: error.toString().replaceFirst(
+                      'NetworkException: ',
+                      '',
+                    ),
                     onRetry: _refresh,
                   ),
                 ],
@@ -191,9 +191,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         id: postcard.id,
         image: AuthenticatedNetworkImageProvider(postcard.thumbnailUrl),
         hiddenAt: _formatDate(postcard.sentAt),
-        direction: entry.folder == PostcardFolder.received
-            ? '받은 엽서'
-            : '보낸 엽서',
+        direction: entry.folder == PostcardFolder.received ? '받은 엽서' : '보낸 엽서',
         message: postcard.content,
       );
       return Padding(

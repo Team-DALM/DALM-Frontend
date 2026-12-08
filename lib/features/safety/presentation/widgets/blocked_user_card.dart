@@ -36,10 +36,7 @@ class BlockedUserCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 24,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               child: Row(
                 children: [
                   Container(

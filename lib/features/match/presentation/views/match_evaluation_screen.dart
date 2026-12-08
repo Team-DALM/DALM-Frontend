@@ -3,6 +3,7 @@ import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
@@ -25,12 +26,12 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
     super.key,
     required this.matchId,
     this.onSubmit,
-    this.onReport,
+    required this.onReport,
   });
 
   final String matchId;
   final ValueChanged<MatchEvaluationOption>? onSubmit;
-  final VoidCallback? onReport;
+  final VoidCallback onReport;
 
   @override
   ConsumerState<MatchEvaluationScreen> createState() =>
@@ -56,7 +57,11 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error.toString())));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(_errorMessage(error, '평가를 저장하지 못했어요. 다시 시도해주세요.')),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -110,13 +115,17 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       context.go(AppRoutes.moments);
     } on Object catch (error) {
       if (!mounted) return;
-      final message = error.toString().replaceFirst('NetworkException: ', '');
+      final message = _errorMessage(error, '이 순간을 숨기지 못했어요. 다시 시도해주세요.');
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
     } finally {
       _isHidingMatch = false;
     }
+  }
+
+  String _errorMessage(Object error, String fallback) {
+    return error is NetworkException ? error.message : fallback;
   }
 
   @override
@@ -130,7 +139,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       body: detailState.when(
         loading: () => const _MatchEvaluationSkeleton(),
         error: (error, stackTrace) => _MatchEvaluationLoadFailure(
-          message: error.toString().replaceFirst('NetworkException: ', ''),
+          message: _errorMessage(error, '매칭 정보를 불러오지 못했어요.'),
           onRetry: () => ref.invalidate(provider),
         ),
         data: (detail) => _buildEvaluationContent(
@@ -157,9 +166,8 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
               ?.partner;
           showMatchManagementBottomSheet(
             context,
-            onSaveToPostcards: () {},
             onHide: _hideMatch,
-            onReport: widget.onReport ?? () {},
+            onReport: widget.onReport,
             onBlock: _showBlockDialog,
             onReportUser: partner == null
                 ? null

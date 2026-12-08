@@ -22,9 +22,7 @@ class LoginAppleButton extends StatelessWidget {
           MediaQuery(
             data: MediaQuery.of(
               context,
-            ).copyWith(
-              textScaler: const TextScaler.linear(14 / (56 * 0.43)),
-            ),
+            ).copyWith(textScaler: const TextScaler.linear(14 / (56 * 0.43))),
             child: SignInWithAppleButton(
               onPressed: isLoading ? null : onPressed,
               text: 'Apple로 로그인',

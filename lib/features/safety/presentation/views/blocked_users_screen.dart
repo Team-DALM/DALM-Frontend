@@ -11,8 +11,7 @@ class BlockedUsersScreen extends ConsumerStatefulWidget {
   const BlockedUsersScreen({super.key});
 
   @override
-  ConsumerState<BlockedUsersScreen> createState() =>
-      _BlockedUsersScreenState();
+  ConsumerState<BlockedUsersScreen> createState() => _BlockedUsersScreenState();
 }
 
 class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
@@ -156,7 +155,7 @@ class _EmptyBlockedUsers extends StatelessWidget {
           '차단한 사용자가 없어요.',
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
-            fontSize: 16
+            fontSize: 16,
           ),
         ),
       ),

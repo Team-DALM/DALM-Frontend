@@ -13,11 +13,7 @@ enum MatchEvaluationOption {
     title: '조금 닮았어요',
     description: '일부 특징은 비슷하게 느껴져요.',
   ),
-  unsure(
-    apiValue: 'UNSURE',
-    title: '잘 모르겠어요',
-    description: '닮은 점을 판단하기 어려워요.',
-  ),
+  unsure(apiValue: 'UNSURE', title: '잘 모르겠어요', description: '닮은 점을 판단하기 어려워요.'),
   notSimilar(
     apiValue: 'DISLIKE',
     title: '전혀 닮지 않았어요',

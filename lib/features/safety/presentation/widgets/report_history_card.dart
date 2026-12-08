@@ -20,11 +20,7 @@ class ReportHistoryItem {
 }
 
 class ReportHistoryCard extends StatelessWidget {
-  const ReportHistoryCard({
-    super.key,
-    required this.item,
-    required this.onTap,
-  });
+  const ReportHistoryCard({super.key, required this.item, required this.onTap});
 
   final ReportHistoryItem item;
   final VoidCallback onTap;

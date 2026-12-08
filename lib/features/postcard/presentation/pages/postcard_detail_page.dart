@@ -82,6 +82,15 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
     }
   }
 
+  void _retryFailedReads(PostcardArchiveController controller) {
+    final failed = _failedReads;
+    if (failed.isEmpty) return;
+
+    setState(() => _failedReads = {});
+    _requestedReads.removeAll(failed);
+    _markRead(failed, controller);
+  }
+
   Future<void> _refresh(
     String? matchId,
     AsyncNotifierProvider<PostcardArchiveController, PostcardArchive> provider,
@@ -344,14 +353,9 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                       ),
                                     if (_failedReads.isNotEmpty)
                                       TextButton(
-                                        onPressed: () {
-                                          final failed = _failedReads;
-                                          _requestedReads.removeAll(failed);
-                                          _markRead(
-                                            failed,
-                                            ref.read(provider.notifier),
-                                          );
-                                        },
+                                        onPressed: () => _retryFailedReads(
+                                          ref.read(provider.notifier),
+                                        ),
                                         child: const Text('읽음 처리 다시 시도'),
                                       ),
                                     if (matchState?.hasError == true)
