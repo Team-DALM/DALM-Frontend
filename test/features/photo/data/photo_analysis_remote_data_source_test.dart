@@ -16,10 +16,7 @@ void main() {
         'data': {
           'id': 'photo-id',
           'status': 'REJECTED',
-          'rejection': {
-            'code': 'TOO_BLURRY',
-            'message': '사진이 너무 흐려요.',
-          },
+          'rejection': {'code': 'TOO_BLURRY', 'message': '사진이 너무 흐려요.'},
         },
         'error': null,
       });

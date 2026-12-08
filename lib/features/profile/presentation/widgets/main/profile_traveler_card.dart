@@ -126,11 +126,7 @@ class _ProfileTravelerSkeletonState extends State<_ProfileTravelerSkeleton>
             ),
           ),
         ),
-        const Icon(
-          Icons.chevron_right,
-          color: DalmColors.textWarm,
-          size: 20,
-        ),
+        const Icon(Icons.chevron_right, color: DalmColors.textWarm, size: 20),
       ],
     );
   }
