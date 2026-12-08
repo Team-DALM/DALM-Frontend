@@ -3,12 +3,14 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/dto/api_response_dto.dart';
 import '../../../../core/network/execute_api_call.dart';
 import '../dtos/report_dto.dart';
+import '../../domain/entities/report.dart';
 
 abstract interface class SafetyRemoteDataSource {
   Future<void> blockUser(String userId);
 
-  Future<ReportDto> reportPhoto({
-    required String photoId,
+  Future<ReportDto> report({
+    required ReportTargetType targetType,
+    required String targetId,
     required String reasonCode,
     String? detail,
   });
@@ -36,8 +38,9 @@ final class DioSafetyRemoteDataSource implements SafetyRemoteDataSource {
   }
 
   @override
-  Future<ReportDto> reportPhoto({
-    required String photoId,
+  Future<ReportDto> report({
+    required ReportTargetType targetType,
+    required String targetId,
     required String reasonCode,
     String? detail,
   }) {
@@ -45,8 +48,8 @@ final class DioSafetyRemoteDataSource implements SafetyRemoteDataSource {
       final response = await _dio.post<Map<String, dynamic>>(
         'reports',
         data: {
-          'target_type': 'PHOTO',
-          'target_id': photoId,
+          'target_type': targetType.apiValue,
+          'target_id': targetId,
           'reason_code': reasonCode,
           'detail': ?detail,
         },

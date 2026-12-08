@@ -1,3 +1,5 @@
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,6 +56,15 @@ class MatchDetailPage extends ConsumerWidget {
               : _MatchDetailContent(
                   detail: detail,
                   onPostcardWrite: onPostcardWrite,
+                  onReportUser: detail.partner == null
+                      ? null
+                      : () => openSafetyReport(
+                          context,
+                          ref,
+                          targetType: ReportTargetType.user,
+                          targetId: detail.partner!.id,
+                          preview: detail.partner!.nickname,
+                        ),
                 ),
         ),
       ),
@@ -64,9 +75,11 @@ class MatchDetailPage extends ConsumerWidget {
 class _MatchDetailContent extends StatelessWidget {
   const _MatchDetailContent({
     required this.detail,
+    this.onReportUser,
     required this.onPostcardWrite,
   });
   final MatchDetail detail;
+  final VoidCallback? onReportUser;
   final VoidCallback onPostcardWrite;
 
   @override
@@ -151,6 +164,8 @@ class _MatchDetailContent extends StatelessWidget {
             permission: detail.postcardPermission,
             onWrite: onPostcardWrite,
           ),
+          if (onReportUser != null)
+            TextButton(onPressed: onReportUser, child: const Text('사용자 신고')),
         ],
       ),
     );

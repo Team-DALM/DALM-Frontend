@@ -3,8 +3,9 @@ import '../entities/report.dart';
 abstract interface class SafetyRepository {
   Future<void> blockUser(String userId);
 
-  Future<Report> reportPhoto({
-    required String photoId,
+  Future<Report> report({
+    required ReportTargetType targetType,
+    required String targetId,
     required String reasonCode,
     String? detail,
   });

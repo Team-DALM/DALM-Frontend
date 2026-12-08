@@ -1,3 +1,8 @@
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+
+import '../../domain/postcard_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -280,12 +285,38 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                       _openPostcardId = expanded ? null : id;
                                     }),
                                   );
+                                  final entry =
+                                      message.folder != PostcardFolder.received
+                                      ? envelope
+                                      : Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            envelope,
+                                            if (expanded)
+                                              TextButton(
+                                                onPressed: () =>
+                                                    openSafetyReport(
+                                                      context,
+                                                      ref,
+                                                      targetType:
+                                                          ReportTargetType
+                                                              .postcard,
+                                                      targetId: id,
+                                                      preview: message
+                                                          .postcard
+                                                          .content,
+                                                    ),
+                                                child: const Text('이 엽서 신고'),
+                                              ),
+                                          ],
+                                        );
                                   return id == postcardId
                                       ? KeyedSubtree(
                                           key: _notificationAnchor,
-                                          child: envelope,
+                                          child: entry,
                                         )
-                                      : envelope;
+                                      : entry;
                                 },
                               ),
                             ),

@@ -75,6 +75,7 @@ void main() {
       tester.getTopLeft(find.byType(SelectableText)).dy,
       lessThan(tester.getTopLeft(receivedLabel).dy),
     );
+    expect(find.text('이 엽서 신고'), findsOneWidget);
     final envelope = tester.getRect(
       find.descendant(of: received, matching: find.byType(InkWell)),
     );
@@ -89,6 +90,15 @@ void main() {
       '먼저 받은 엽서',
     );
 
+    final reportButton = find.text('이 엽서 신고');
+    await tester.ensureVisible(reportButton);
+    await tester.tap(reportButton);
+    await tester.pumpAndSettle();
+    expect(find.text('엽서 신고'), findsOneWidget);
+    expect(find.text('불쾌하거나 부적절한 엽서'), findsOneWidget);
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+
     final openSent = find.descendant(of: sent, matching: find.text('엽서 열기'));
     await tester.ensureVisible(openSent);
     await tester.pumpAndSettle();
@@ -99,6 +109,7 @@ void main() {
       '최근에 보낸 엽서',
     );
 
+    expect(find.text('이 엽서 신고'), findsNothing);
     await tester.tap(find.descendant(of: sent, matching: find.text('닫기')));
     await tester.pumpAndSettle();
     expect(find.byType(SelectableText), findsNothing);

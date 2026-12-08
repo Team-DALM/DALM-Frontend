@@ -13,13 +13,15 @@ final class SafetyRepositoryImpl implements SafetyRepository {
   }
 
   @override
-  Future<Report> reportPhoto({
-    required String photoId,
+  Future<Report> report({
+    required ReportTargetType targetType,
+    required String targetId,
     required String reasonCode,
     String? detail,
   }) async {
-    final dto = await _remoteDataSource.reportPhoto(
-      photoId: photoId,
+    final dto = await _remoteDataSource.report(
+      targetType: targetType,
+      targetId: targetId,
       reasonCode: reasonCode,
       detail: detail,
     );

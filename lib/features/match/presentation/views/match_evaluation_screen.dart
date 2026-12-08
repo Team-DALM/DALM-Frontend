@@ -1,3 +1,5 @@
+import 'package:dalm/features/safety/domain/entities/report.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -73,10 +75,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       return;
     }
 
-    BlockUserDialog.show(
-      context,
-      onBlock: () => _blockUser(partnerUserId),
-    );
+    BlockUserDialog.show(context, onBlock: () => _blockUser(partnerUserId));
   }
 
   Future<void> _blockUser(String userId) async {
@@ -91,8 +90,8 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       return;
     }
 
-    final message = ref.read(blockUserViewModelProvider).errorMessage ??
-        '사용자를 차단하지 못했어요.';
+    final message =
+        ref.read(blockUserViewModelProvider).errorMessage ?? '사용자를 차단하지 못했어요.';
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -152,12 +151,25 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         leadingWidth: 44,
         dividerIndent: 20,
         onMorePressed: () {
+          final partner = ref
+              .read(matchEvaluationViewModelProvider(widget.matchId))
+              .value
+              ?.partner;
           showMatchManagementBottomSheet(
             context,
             onSaveToPostcards: () {},
             onHide: _hideMatch,
             onReport: widget.onReport ?? () {},
             onBlock: _showBlockDialog,
+            onReportUser: partner == null
+                ? null
+                : () => openSafetyReport(
+                    context,
+                    ref,
+                    targetType: ReportTargetType.user,
+                    targetId: partner.id,
+                    preview: partner.nickname,
+                  ),
           );
         },
       ),
@@ -322,9 +334,10 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
-    _opacity = Tween<double>(begin: 0.4, end: 0.8).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _opacity = Tween<double>(
+      begin: 0.4,
+      end: 0.8,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -362,15 +375,11 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
             const Row(
               children: [
                 Expanded(
-                  child: Center(
-                    child: _SkeletonBlock(width: 52, height: 9),
-                  ),
+                  child: Center(child: _SkeletonBlock(width: 52, height: 9)),
                 ),
                 SizedBox(width: 42),
                 Expanded(
-                  child: Center(
-                    child: _SkeletonBlock(width: 68, height: 9),
-                  ),
+                  child: Center(child: _SkeletonBlock(width: 68, height: 9)),
                 ),
               ],
             ),
@@ -387,11 +396,7 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
               ),
             ),
             const SizedBox(height: 32),
-            const _SkeletonBlock(
-              width: double.infinity,
-              height: 48,
-              radius: 8,
-            ),
+            const _SkeletonBlock(width: double.infinity, height: 48, radius: 8),
             const SizedBox(height: 23),
             const _SkeletonBlock(width: 190, height: 9),
           ],
@@ -434,11 +439,7 @@ class _EvaluationOptionSkeleton extends StatelessWidget {
 }
 
 class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({
-    this.width,
-    this.height,
-    this.radius = 4,
-  });
+  const _SkeletonBlock({this.width, this.height, this.radius = 4});
 
   final double? width;
   final double? height;
