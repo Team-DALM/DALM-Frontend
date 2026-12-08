@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 Future<void> showMatchManagementBottomSheet(
   BuildContext context, {
-  required VoidCallback onSaveToPostcards,
   required VoidCallback onHide,
   required VoidCallback onReport,
   VoidCallback? onReportUser,
@@ -17,7 +16,6 @@ Future<void> showMatchManagementBottomSheet(
     backgroundColor: Colors.transparent,
     barrierColor: DalmColors.overlay,
     builder: (context) => MatchManagementBottomSheet(
-      onSaveToPostcards: onSaveToPostcards,
       onHide: onHide,
       onReport: onReport,
       onReportUser: onReportUser,
@@ -29,14 +27,12 @@ Future<void> showMatchManagementBottomSheet(
 class MatchManagementBottomSheet extends StatelessWidget {
   const MatchManagementBottomSheet({
     super.key,
-    required this.onSaveToPostcards,
     required this.onHide,
     required this.onReport,
     this.onReportUser,
     required this.onBlock,
   });
 
-  final VoidCallback onSaveToPostcards;
   final VoidCallback onHide;
   final VoidCallback onReport;
   final VoidCallback? onReportUser;
@@ -74,14 +70,6 @@ class MatchManagementBottomSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 19),
-            _ManagementActionTile(
-              key: const Key('saveMatchToPostcards'),
-              title: '내 기록만 보관하기',
-              description: '상대 사진을 숨기고 내 사진만 남겨요.',
-              titleColor: DalmColors.secondaryAction,
-              onTap: () => _closeThen(context, onSaveToPostcards),
-            ),
-            const SizedBox(height: 8),
             _ManagementActionTile(
               key: const Key('hideMatch'),
               title: '이 순간 숨기기',

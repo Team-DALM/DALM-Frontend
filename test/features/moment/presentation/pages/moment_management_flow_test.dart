@@ -9,6 +9,7 @@ import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
 import 'package:dalm/features/moment/domain/repositories/moment_management_repository.dart';
 import 'package:dalm/features/moment/domain/repositories/moment_repository.dart';
 import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
+import 'package:dalm/features/moment/presentation/view_models/moment_management_view_model.dart';
 import 'package:dalm/features/moment/presentation/widgets/moment_delete_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  test('알림 설정은 순서대로 저장하고 실패해도 다음 설정을 저장한다', () async {
+    final repository = _ManagementRepository();
+    final firstRequest = Completer<void>();
+    repository.pendingNotification = firstRequest.future;
+    final container = ProviderContainer.test(
+      overrides: [
+        momentManagementRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    container.listen(searchNotificationSettingsProvider, (_, _) {});
+    await container.read(searchNotificationSettingsProvider.future);
+    final controller = container.read(
+      searchNotificationSettingsProvider.notifier,
+    );
+
+    final firstSave = controller.setSetting(NotificationSetting.match, false);
+    final firstFailure = expectLater(firstSave, throwsStateError);
+    final secondSave = controller.setSetting(
+      NotificationSetting.postcard,
+      false,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(repository.settingWrites, [NotificationSetting.match]);
+    firstRequest.completeError(StateError('첫 번째 저장 실패'));
+
+    await firstFailure;
+    await secondSave;
+    expect(repository.settingWrites, [
+      NotificationSetting.match,
+      NotificationSetting.postcard,
+    ]);
+    final settings = container
+        .read(searchNotificationSettingsProvider)
+        .requireValue;
+    expect(settings.matchEnabled, isTrue);
+    expect(settings.postcardEnabled, isFalse);
+  });
+
   testWidgets('결과 알림 변경은 저장되고 시트를 다시 열어도 유지된다', (tester) async {
     final repository = _ManagementRepository();
     await _pump(tester, repository);
@@ -175,6 +214,8 @@ final class _ManagementRepository implements MomentManagementRepository {
     searchExpiredEnabled: true,
   );
   final notificationWrites = <bool>[];
+  final settingWrites = <NotificationSetting>[];
+  Future<void>? pendingNotification;
   final deletedIds = <String>[];
   int deleteCalls = 0;
   bool deleteError = false;
@@ -200,7 +241,14 @@ final class _ManagementRepository implements MomentManagementRepository {
   Future<SearchNotificationSettings> setNotificationSetting(
     NotificationSetting setting,
     bool enabled,
-  ) async => throw UnimplementedError();
+  ) async {
+    settingWrites.add(setting);
+    if (setting == NotificationSetting.match) {
+      await pendingNotification;
+      return settings = settings.copyWith(matchEnabled: enabled);
+    }
+    return settings = settings.copyWith(postcardEnabled: enabled);
+  }
 
   @override
   Future<void> deletePhoto(String photoId) async {
