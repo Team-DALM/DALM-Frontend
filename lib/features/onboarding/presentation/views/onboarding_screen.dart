@@ -2,6 +2,9 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
+
+import '../../data/onboarding_intro_preferences.dart';
+
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_first_page.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
@@ -48,6 +51,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _isCheckingLogin = true);
 
     try {
+      await OnboardingIntroPreferences.markComplete();
+      if (!mounted) return;
       // 저장된 Refresh Token으로 로그인 여부 확인
       final refreshToken = await ref
           .read(tokenStorageProvider)

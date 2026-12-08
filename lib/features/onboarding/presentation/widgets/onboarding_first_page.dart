@@ -20,7 +20,7 @@ class OnboardingFirstPage extends StatelessWidget {
           width: _photoWidth,
           height: _photoHeight,
           child: DalmPhotoFrame(
-            image: const AssetImage('assets/images/onboarding_bus_1.png'),
+            image: const AssetImage('assets/images/onboarding_bridge.jpg'),
             aspectRatio: _photoWidth / _photoHeight,
             borderRadius: const BorderRadius.all(Radius.circular(4)),
             overlay: Positioned(
