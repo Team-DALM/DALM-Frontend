@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
@@ -87,89 +88,101 @@ class _MatchDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metadata = _metadata();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (metadata.isNotEmpty) ...[
-            Text(
-              metadata,
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.destructive,
+    return DalmFixedActions(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (metadata.isNotEmpty) ...[
+              Text(
+                metadata,
+                style: DalmTypography.caption.copyWith(
+                  color: DalmColors.destructive,
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            const Text(
+              '서로 다른 곳에서,\n비슷한 순간을 보았어요',
+              style: DalmTypography.serifHeadline,
+            ),
+            const SizedBox(height: 28),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+              decoration: BoxDecoration(
+                color: DalmColors.surface,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                children: [
+                  DalmPhotoPair(
+                    leftImage: AuthenticatedNetworkImageProvider(
+                      detail.myImageUrl,
+                    ),
+                    rightImage: AuthenticatedNetworkImageProvider(
+                      detail.partnerImageUrl,
+                    ),
+                    status: DalmPhotoPairStatus.revealed,
+                    imageAspectRatio: 2 / 3,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '나의 장면',
+                          textAlign: TextAlign.center,
+                          style: DalmTypography.caption.copyWith(
+                            color: DalmColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          '낯선 이의 장면',
+                          textAlign: TextAlign.center,
+                          style: DalmTypography.caption.copyWith(
+                            color: DalmColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 28),
+            const Text('두 장면이 닮은 이유', style: DalmTypography.bodyBold),
+            const SizedBox(height: 20),
+            Text(
+              detail.explanation.trim().isEmpty
+                  ? '매칭 이유를 아직 확인할 수 없어요.'
+                  : detail.explanation,
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 32),
+            if (detail.postcardPermission != PostcardPermission.canSend)
+              MatchPostcardAction(
+                permission: detail.postcardPermission,
+                onWrite: onPostcardWrite,
+              ),
+            if (onReportUser != null)
+              TextButton(onPressed: onReportUser, child: const Text('사용자 신고')),
           ],
-          const Text(
-            '서로 다른 곳에서,\n비슷한 순간을 보았어요',
-            style: DalmTypography.serifHeadline,
-          ),
-          const SizedBox(height: 28),
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-            decoration: BoxDecoration(
-              color: DalmColors.surface,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                DalmPhotoPair(
-                  leftImage: AuthenticatedNetworkImageProvider(
-                    detail.myImageUrl,
-                  ),
-                  rightImage: AuthenticatedNetworkImageProvider(
-                    detail.partnerImageUrl,
-                  ),
-                  status: DalmPhotoPairStatus.revealed,
-                  imageAspectRatio: 2 / 3,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '나의 장면',
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.caption.copyWith(
-                          color: DalmColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        '낯선 이의 장면',
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.caption.copyWith(
-                          color: DalmColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-          const Text('두 장면이 닮은 이유', style: DalmTypography.bodyBold),
-          const SizedBox(height: 20),
-          Text(
-            detail.explanation.trim().isEmpty
-                ? '매칭 이유를 아직 확인할 수 없어요.'
-                : detail.explanation,
-            style: DalmTypography.body.copyWith(
-              color: DalmColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 32),
-          MatchPostcardAction(
-            permission: detail.postcardPermission,
-            onWrite: onPostcardWrite,
-          ),
-          if (onReportUser != null)
-            TextButton(onPressed: onReportUser, child: const Text('사용자 신고')),
-        ],
+        ),
       ),
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
+      actions: detail.postcardPermission != PostcardPermission.canSend
+          ? const []
+          : [
+              MatchPostcardAction(
+                permission: detail.postcardPermission,
+                onWrite: onPostcardWrite,
+              ),
+            ],
     );
   }
 

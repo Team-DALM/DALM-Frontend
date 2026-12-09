@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/features/home/data/providers/home_data_providers.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
@@ -119,64 +120,56 @@ class _PhotoUploadFailureScreenState
         ),
         body: SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 70,
+          child: DalmFixedActions(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/icons/photo_upload_failure.png',
+                    width: 76,
+                    height: 76,
                   ),
-                  child: Column(
-                    children: [
-                      Image.asset(
-                        'assets/icons/photo_upload_failure.png',
-                        width: 76,
-                        height: 76,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        '사진을 남기지 못했어요.',
-                        style: DalmTypography.serifHeadline.copyWith(
-                          fontSize: 23,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _failure.message,
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.caption.copyWith(
-                          fontSize: 10,
-                          color: DalmColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 45),
-                      PhotoUploadFailureImage(imagePath: widget.imagePath),
-                      const SizedBox(height: 28),
-                      DalmButton(
-                        label: recovery.label,
-                        onPressed: onRecover,
-                        isLoading: _isRetrying,
-                        fontSize: 12,
-                      ),
-                      if (recovery != PhotoUploadRecovery.home) ...[
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: _isRetrying ? null : _goHome,
-                          child: Text(
-                            '나중에',
-                            style: DalmTypography.caption.copyWith(
-                              fontSize: 11,
-                              color: DalmColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  const SizedBox(height: 14),
+                  Text(
+                    '사진을 남기지 못했어요.',
+                    style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _failure.message,
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.caption.copyWith(
+                      fontSize: 10,
+                      color: DalmColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 45),
+                  PhotoUploadFailureImage(imagePath: widget.imagePath),
+                ],
+              ),
+            ),
+            actions: [
+              DalmButton(
+                label: recovery.label,
+                onPressed: onRecover,
+                isLoading: _isRetrying,
+                fontSize: 12,
+              ),
+              if (recovery != PhotoUploadRecovery.home) ...[
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: _isRetrying ? null : _goHome,
+                  child: Text(
+                    '나중에',
+                    style: DalmTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: DalmColors.textSecondary,
+                    ),
                   ),
                 ),
-              );
-            },
+              ],
+            ],
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,41 +75,44 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                 ),
               );
             }
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(24, 30, 24, 32),
-              children: [
-                Center(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth
-                          .clamp(1.0, 360.0)
-                          .toDouble();
-                      final photoWidth = width * 0.65;
-                      return DalmOverlappingPhotos(
-                        firstImage: AuthenticatedNetworkImageProvider(
-                          match.myImageUrl,
-                        ),
-                        secondImage: AuthenticatedNetworkImageProvider(
-                          match.partnerImageUrl,
-                        ),
-                        firstLabel: '나의 장면',
-                        secondLabel: '낯선 이의 장면',
-                        photoWidth: photoWidth,
-                        photoHeight: photoWidth * 1.25,
-                        horizontalOffset: width - photoWidth,
-                        verticalOffset: photoWidth * 0.42,
-                      );
-                    },
+            return DalmFixedActions(
+              body: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 30, 24, 32),
+                children: [
+                  Center(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth
+                            .clamp(1.0, 360.0)
+                            .toDouble();
+                        final photoWidth = width * 0.65;
+                        return DalmOverlappingPhotos(
+                          firstImage: AuthenticatedNetworkImageProvider(
+                            match.myImageUrl,
+                          ),
+                          secondImage: AuthenticatedNetworkImageProvider(
+                            match.partnerImageUrl,
+                          ),
+                          firstLabel: '나의 장면',
+                          secondLabel: '낯선 이의 장면',
+                          photoWidth: photoWidth,
+                          photoHeight: photoWidth * 1.25,
+                          horizontalOffset: width - photoWidth,
+                          verticalOffset: photoWidth * 0.42,
+                        );
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  '하루에 닮은 순간을 찾았어요.',
-                  style: DalmTypography.serifHeadline.copyWith(
-                    color: DalmColors.textInverse,
+                  const SizedBox(height: 28),
+                  Text(
+                    '하루에 닮은 순간을 찾았어요.',
+                    style: DalmTypography.serifHeadline.copyWith(
+                      color: DalmColors.textInverse,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
+                ],
+              ),
+              actions: [
                 DalmButton(
                   label: '두 장면이 닮은 이유 보기',
                   onPressed: _open,

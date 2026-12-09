@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/app/router/app_routes.dart';
@@ -116,96 +117,91 @@ class LoginScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(20, 24, 28, 0),
-                        child: _LoginHeader(),
-                      ),
-                      const SizedBox(height: 51),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28),
-                        child: Text(
-                          '당신의 하루가\n나란해질 준비를 해요.',
-                          style: DalmTypography.serifHeadline.copyWith(
-                            fontSize: 27,
-                            color: DalmColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 46),
-                      const Center(
-                        child: SizedBox(
-                          width: 350,
-                          height: 336,
-                          child: DalmOverlappingPhotos(
-                            firstImage: AssetImage(
-                              'assets/images/onboarding_bridge.jpg',
-                            ),
-                            secondImage: AssetImage(
-                              'assets/images/onboarding_river_bridge.jpg',
-                            ),
-                            photoWidth: 218,
-                            photoHeight: 290,
-                            horizontalOffset: 132,
-                            verticalOffset: 46,
-                            firstLabel: 'DAY 01',
-                            secondLabel: 'WITHIN 07 DAYS',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 43),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24),
-                        child: DalmProgressIndicator.daily(currentDay: 7),
-                      ),
-                      const Spacer(),
-                      if (isIOS) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: LoginAppleButton(
-                            isLoading: isLoginLoading,
-                            onPressed: () => _loginWithApple(context, ref),
-                          ),
-                        ),
-                        const SizedBox(height: 11),
-                      ],
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28),
-                        child: LoginKakaoButton(
-                          isLoading: isLoginLoading,
-                          onPressed: () => _loginWithKakao(context, ref),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Center(
-                        child: _TermsConsentText(
-                          onTermsPressed: () => _openExternalLink(
-                            context,
-                            uri: AppConfig.termsOfServiceUri,
-                            callback: onTermsPressed,
-                          ),
-                          onPrivacyPressed: () => _openExternalLink(
-                            context,
-                            uri: AppConfig.privacyPolicyUri,
-                            callback: onPrivacyPressed,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+        child: DalmFixedActions(
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 24, 28, 0),
+                  child: _LoginHeader(),
+                ),
+                const SizedBox(height: 51),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Text(
+                    '당신의 하루가\n나란해질 준비를 해요.',
+                    style: DalmTypography.serifHeadline.copyWith(
+                      fontSize: 27,
+                      color: DalmColors.textPrimary,
+                    ),
                   ),
                 ),
+                const SizedBox(height: 46),
+                const Center(
+                  child: SizedBox(
+                    width: 350,
+                    height: 336,
+                    child: DalmOverlappingPhotos(
+                      firstImage: AssetImage(
+                        'assets/images/onboarding_bridge.jpg',
+                      ),
+                      secondImage: AssetImage(
+                        'assets/images/onboarding_river_bridge.jpg',
+                      ),
+                      photoWidth: 218,
+                      photoHeight: 290,
+                      horizontalOffset: 132,
+                      verticalOffset: 46,
+                      firstLabel: 'DAY 01',
+                      secondLabel: 'WITHIN 07 DAYS',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 43),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: DalmProgressIndicator.daily(currentDay: 7),
+                ),
+              ],
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
+          actions: [
+            if (isIOS) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: LoginAppleButton(
+                  isLoading: isLoginLoading,
+                  onPressed: () => _loginWithApple(context, ref),
+                ),
               ),
-            );
-          },
+              const SizedBox(height: 11),
+            ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: LoginKakaoButton(
+                isLoading: isLoginLoading,
+                onPressed: () => _loginWithKakao(context, ref),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Center(
+              child: _TermsConsentText(
+                onTermsPressed: () => _openExternalLink(
+                  context,
+                  uri: AppConfig.termsOfServiceUri,
+                  callback: onTermsPressed,
+                ),
+                onPrivacyPressed: () => _openExternalLink(
+                  context,
+                  uri: AppConfig.privacyPolicyUri,
+                  callback: onPrivacyPressed,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
         ),
       ),
     );

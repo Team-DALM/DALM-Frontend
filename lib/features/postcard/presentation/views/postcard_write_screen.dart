@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -109,35 +110,38 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
     required ImageProvider theirImage,
     required bool isSending,
   }) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
-      child: Column(
-        children: [
-          PostcardComposeCard(
-            myImage: myImage,
-            theirImage: theirImage,
-            controller: _messageController,
-            maxLength: _maxLength,
-          ),
-          const SizedBox(height: 24),
-          DalmButton(
-            label: '이 엽서 보내기',
-            onPressed: _send,
-            isLoading: isSending,
-            fontSize: 12,
-            variant: DalmButtonVariant.accent,
-          ),
-          const SizedBox(height: 19),
-          Text(
-            '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.',
-            textAlign: TextAlign.center,
-            style: DalmTypography.caption.copyWith(
-              fontSize: 9,
-              color: DalmColors.textDisabled,
+    return DalmFixedActions(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+        child: Column(
+          children: [
+            PostcardComposeCard(
+              myImage: myImage,
+              theirImage: theirImage,
+              controller: _messageController,
+              maxLength: _maxLength,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+      actions: [
+        DalmButton(
+          label: '이 엽서 보내기',
+          onPressed: _send,
+          isLoading: isSending,
+          fontSize: 12,
+          variant: DalmButtonVariant.accent,
+        ),
+        const SizedBox(height: 19),
+        Text(
+          '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.',
+          textAlign: TextAlign.center,
+          style: DalmTypography.caption.copyWith(
+            fontSize: 9,
+            color: DalmColors.textDisabled,
+          ),
+        ),
+      ],
     );
   }
 

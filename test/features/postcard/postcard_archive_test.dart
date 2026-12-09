@@ -213,8 +213,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '새로 쓴 답장');
     final sendButton = find.text('이 엽서 보내기');
-    await tester.ensureVisible(sendButton);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(sendButton.hitTestable(), findsOneWidget);
+    final actionPosition = tester.getTopLeft(sendButton);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(sendButton), actionPosition);
     await tester.tap(sendButton);
+    tester.view.resetViewInsets();
     await tester.pumpAndSettle();
 
     expect(writer.sentTo, ['match-one']);

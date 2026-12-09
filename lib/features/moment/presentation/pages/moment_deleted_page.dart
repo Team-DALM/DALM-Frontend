@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -38,87 +39,90 @@ class MomentDeletedPage extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(
-                child: _CircleIcon(
-                  icon: Icons.visibility_off_outlined,
-                  color: DalmColors.secondaryAction,
-                  size: 72,
-                ),
-              ),
-              const SizedBox(height: 28),
-              const Text(
-                '이 장면을 놓아주었어요.',
-                textAlign: TextAlign.center,
-                style: DalmTypography.serifHeadline,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '사진을 삭제하고 탐색을 중단했어요.',
-                textAlign: TextAlign.center,
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
-                  color: DalmColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 40),
-              CustomPaint(
-                foregroundPainter: const _DashedBorder(),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: DalmColors.surface,
-                    borderRadius: BorderRadius.circular(10),
+        child: DalmFixedActions(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(
+                  child: _CircleIcon(
+                    icon: Icons.visibility_off_outlined,
+                    color: DalmColors.secondaryAction,
+                    size: 72,
                   ),
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      const _CircleIcon(
-                        icon: Icons.delete_outline_rounded,
-                        color: DalmColors.destructive,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        '탐색이 중단됐어요.',
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.bodyBold,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '이 사진으로 더 이상 닮은 장면을 찾지 않아요.',
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.caption.copyWith(
-                          fontSize: 10,
-                          color: DalmColors.textSecondary,
+                ),
+                const SizedBox(height: 28),
+                const Text(
+                  '이 장면을 놓아주었어요.',
+                  textAlign: TextAlign.center,
+                  style: DalmTypography.serifHeadline,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '사진을 삭제하고 탐색을 중단했어요.',
+                  textAlign: TextAlign.center,
+                  style: DalmTypography.caption.copyWith(
+                    fontSize: 10,
+                    color: DalmColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 40),
+                CustomPaint(
+                  foregroundPainter: const _DashedBorder(),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: DalmColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        const _CircleIcon(
+                          icon: Icons.delete_outline_rounded,
+                          color: DalmColors.destructive,
+                          size: 48,
                         ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: Divider(height: 1, color: DalmColors.border),
-                      ),
-                      _SummaryRow(
-                        label: result.wasTodayPhoto ? '오늘의 사진' : '선택한 사진',
-                        value: '삭제됨',
-                        color: DalmColors.destructive,
-                      ),
-                      const SizedBox(height: 12),
-                      _SummaryRow(
-                        label: '다음 기록',
-                        value: nextRecord,
-                        color: DalmColors.textPrimary,
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        const Text(
+                          '탐색이 중단됐어요.',
+                          textAlign: TextAlign.center,
+                          style: DalmTypography.bodyBold,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '이 사진으로 더 이상 닮은 장면을 찾지 않아요.',
+                          textAlign: TextAlign.center,
+                          style: DalmTypography.caption.copyWith(
+                            fontSize: 10,
+                            color: DalmColors.textSecondary,
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: Divider(height: 1, color: DalmColors.border),
+                        ),
+                        _SummaryRow(
+                          label: result.wasTodayPhoto ? '오늘의 사진' : '선택한 사진',
+                          value: '삭제됨',
+                          color: DalmColors.destructive,
+                        ),
+                        const SizedBox(height: 12),
+                        _SummaryRow(
+                          label: '다음 기록',
+                          value: nextRecord,
+                          color: DalmColors.textPrimary,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 40),
-              DalmButton(label: '순간들로 돌아가기', onPressed: onReturnToMoments),
-            ],
+              ],
+            ),
           ),
+          actions: [
+            DalmButton(label: '순간들로 돌아가기', onPressed: onReturnToMoments),
+          ],
         ),
       ),
     );
