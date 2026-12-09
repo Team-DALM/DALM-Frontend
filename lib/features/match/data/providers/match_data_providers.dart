@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_provider.dart';
 import '../../../../core/network/execute_api_call.dart';
+import '../../../../core/storage/token_storage_provider.dart';
 import '../../domain/repositories/match_repository.dart';
 import '../datasources/match_remote_data_source.dart';
 import '../repositories/match_repository_impl.dart';
@@ -15,11 +16,33 @@ final matchRepositoryProvider = Provider<MatchRepository>((ref) {
   return MatchRepositoryImpl(ref.watch(matchRemoteDataSourceProvider));
 });
 
+final viewedMatchesProvider = NotifierProvider<ViewedMatches, Set<String>>(
+  ViewedMatches.new,
+);
+
+final class ViewedMatches extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.watch(accountSessionProvider);
+    return const {};
+  }
+
+  void markViewed(String matchId) {
+    if (!state.contains(matchId)) state = {...state, matchId};
+  }
+}
+
 final markMatchViewedProvider = Provider<Future<void> Function(String)>((ref) {
   final dio = ref.watch(dioProvider);
-  return (id) => executeApiCall(() async {
-    await dio.patch<void>('matches/${Uri.encodeComponent(id)}/viewed');
-  });
+  return (id) async {
+    final session = ref.read(accountSessionProvider);
+    await executeApiCall(
+      () => dio.patch<void>('matches/${Uri.encodeComponent(id)}/viewed'),
+    );
+    if (ref.mounted && ref.read(accountSessionProvider) == session) {
+      ref.read(viewedMatchesProvider.notifier).markViewed(id);
+    }
+  };
 });
 
 final updateMatchVisibilityProvider =

@@ -21,6 +21,7 @@ class HomeTodaySection extends StatelessWidget {
   const HomeTodaySection({
     super.key,
     required this.canRegister,
+    this.matchViewed = false,
     required this.photo,
     required this.layout,
     required this.onPhotoUpload,
@@ -31,6 +32,7 @@ class HomeTodaySection extends StatelessWidget {
   final HomeTodayPhoto? photo;
   final HomeTodaySectionLayout layout;
 
+  final bool matchViewed;
   final VoidCallback onPhotoUpload;
   final ValueChanged<String> onMatchTap;
 
@@ -62,6 +64,7 @@ class HomeTodaySection extends StatelessWidget {
       ),
       HomeTodayPhotoStatus.matched => _MatchedTodayView(
         photo: currentPhoto,
+        isViewed: matchViewed,
         layout: layout,
         onTap: () {
           onMatchTap(currentPhoto.match!.matchId);

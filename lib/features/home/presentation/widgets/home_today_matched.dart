@@ -3,11 +3,13 @@ part of 'home_today_section.dart';
 class _MatchedTodayView extends StatelessWidget {
   const _MatchedTodayView({
     required this.photo,
+    required this.isViewed,
     required this.layout,
     required this.onTap,
   });
 
   final HomeTodayPhoto photo;
+  final bool isViewed;
   final HomeTodaySectionLayout layout;
   final VoidCallback onTap;
 
@@ -19,11 +21,13 @@ class _MatchedTodayView extends StatelessWidget {
       child: switch (layout) {
         HomeTodaySectionLayout.primary => _PrimaryMatchedTodayView(
           photo: photo,
+          isViewed: isViewed,
           partnerImageUrl: match.partnerImageUrl,
           onTap: onTap,
         ),
         HomeTodaySectionLayout.compact => _CompactMatchedTodayView(
           photo: photo,
+          isViewed: isViewed,
           partnerImageUrl: match.partnerImageUrl,
           onTap: onTap,
         ),
@@ -35,11 +39,13 @@ class _MatchedTodayView extends StatelessWidget {
 class _PrimaryMatchedTodayView extends StatelessWidget {
   const _PrimaryMatchedTodayView({
     required this.photo,
+    required this.isViewed,
     required this.partnerImageUrl,
     required this.onTap,
   });
 
   final HomeTodayPhoto photo;
+  final bool isViewed;
   final String partnerImageUrl;
   final VoidCallback onTap;
 
@@ -85,7 +91,9 @@ class _PrimaryMatchedTodayView extends StatelessWidget {
                     rightImage: AuthenticatedNetworkImageProvider(
                       partnerImageUrl,
                     ),
-                    status: DalmPhotoPairStatus.hidden,
+                    status: isViewed
+                        ? DalmPhotoPairStatus.revealed
+                        : DalmPhotoPairStatus.hidden,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -93,7 +101,7 @@ class _PrimaryMatchedTodayView extends StatelessWidget {
                       _TodayTimeText(registeredAt: photo.registeredAt),
                       const Spacer(),
                       Text(
-                        '닮은 순간 열기',
+                        isViewed ? '닮은 순간 다시 보기' : '닮은 순간 열기',
                         style: DalmTypography.bodyBold.copyWith(
                           fontSize: 12,
                           color: DalmColors.textPrimary,
@@ -120,11 +128,13 @@ class _PrimaryMatchedTodayView extends StatelessWidget {
 class _CompactMatchedTodayView extends StatelessWidget {
   const _CompactMatchedTodayView({
     required this.photo,
+    required this.isViewed,
     required this.partnerImageUrl,
     required this.onTap,
   });
 
   final HomeTodayPhoto photo;
+  final bool isViewed;
   final String partnerImageUrl;
   final VoidCallback onTap;
 
@@ -189,7 +199,9 @@ class _CompactMatchedTodayView extends StatelessWidget {
                               rightImage: AuthenticatedNetworkImageProvider(
                                 partnerImageUrl,
                               ),
-                              status: DalmPhotoPairStatus.hidden,
+                              status: isViewed
+                                  ? DalmPhotoPairStatus.revealed
+                                  : DalmPhotoPairStatus.hidden,
                               hiddenLabel: '아직 가려진\n낯선 장면',
                             ),
                           ),
@@ -227,7 +239,7 @@ class _CompactMatchedTodayView extends StatelessWidget {
                                 Row(
                                   children: [
                                     Text(
-                                      '열어보기',
+                                      isViewed ? '다시 보기' : '열어보기',
                                       style: DalmTypography.caption.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: DalmColors.textPrimary,
