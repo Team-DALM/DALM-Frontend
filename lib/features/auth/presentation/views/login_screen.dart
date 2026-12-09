@@ -109,6 +109,63 @@ class LoginScreen extends ConsumerWidget {
         .showSnackBar(const SnackBar(content: Text('페이지를 열지 못했습니다.')));
   }
 
+  Future<void> _confirmTermsAndLogin(
+    BuildContext context,
+    Future<void> Function() login,
+  ) async {
+    final accepted = await showModalBottomSheet<bool>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('서비스 이용 동의', style: DalmTypography.serifHeadline),
+              const SizedBox(height: 8),
+              const Text('로그인 전에 이용약관과 개인정보 처리방침을 확인해 주세요.'),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('서비스 이용약관'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _openExternalLink(
+                  sheetContext,
+                  uri: AppConfig.termsOfServiceUri,
+                  callback: onTermsPressed,
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('개인정보 처리방침'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _openExternalLink(
+                  sheetContext,
+                  uri: AppConfig.privacyPolicyUri,
+                  callback: onPrivacyPressed,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+                child: const Text('동의하고 로그인'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(false),
+                child: const Text('취소'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (accepted == true && context.mounted) await login();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoginLoading = ref.watch(loginViewModelProvider);
@@ -173,7 +230,10 @@ class LoginScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 28),
                 child: LoginAppleButton(
                   isLoading: isLoginLoading,
-                  onPressed: () => _loginWithApple(context, ref),
+                  onPressed: () => _confirmTermsAndLogin(
+                    context,
+                    () => _loginWithApple(context, ref),
+                  ),
                 ),
               ),
               const SizedBox(height: 11),
@@ -182,7 +242,10 @@ class LoginScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 28),
               child: LoginKakaoButton(
                 isLoading: isLoginLoading,
-                onPressed: () => _loginWithKakao(context, ref),
+                onPressed: () => _confirmTermsAndLogin(
+                  context,
+                  () => _loginWithKakao(context, ref),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -278,7 +341,7 @@ class _TermsConsentText extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('계속하면 DALM의 ', style: _textStyle),
+            Text('로그인 전에 DALM의 ', style: _textStyle),
             _ConsentLink(
               label: '서비스 이용약관',
               onPressed: onTermsPressed,
@@ -295,7 +358,7 @@ class _TermsConsentText extends StatelessWidget {
               onPressed: onPrivacyPressed,
               style: _textStyle,
             ),
-            Text('에 동의하게 됩니다.', style: _textStyle),
+            Text('를 확인해 주세요.', style: _textStyle),
           ],
         ),
       ],
