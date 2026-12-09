@@ -63,7 +63,21 @@ void main() {
 
     await tester.tap(appleButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('동의하고 로그인'));
+    final continueButton = find.widgetWithText(FilledButton, '동의하고 로그인');
+    final consent = find.byType(CheckboxListTile);
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+
+    await tester.tap(consent);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
+
+    await tester.tap(consent);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+
+    await tester.tap(consent);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
     await tester.pumpAndSettle();
     expect(wasPressed, isTrue);
   });
