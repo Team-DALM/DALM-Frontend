@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('작은 화면에서 설명을 표시하고 가짜 점수와 촬영 정보를 표시하지 않는다', (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(375, 812);
+    tester.view.physicalSize = const Size(375, 600);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
@@ -69,7 +69,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('MATCHED · AUG 06'), findsOneWidget);
     expect(find.byType(DalmPhotoPair), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('익명 엽서 보내기'), 150);
+    final send = find.text('익명 엽서 보내기');
+    expect(send.hitTestable(), findsOneWidget);
+    final buttonPosition = tester.getTopLeft(send);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(send), buttonPosition);
     expect(find.text(_explanation), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.textContaining('APART'), findsNothing);

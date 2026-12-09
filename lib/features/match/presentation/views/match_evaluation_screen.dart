@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/app/router/app_routes.dart';
@@ -190,72 +191,73 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     required ImageProvider theirImage,
     required String partnerNickname,
   }) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-      child: Column(
-        children: [
-          DalmPhotoPair(
-            leftImage: myImage,
-            rightImage: theirImage,
-            status: DalmPhotoPairStatus.revealed,
-            imageAspectRatio: 4 / 5,
-            gap: 42,
-            connectorWidth: 42,
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              const Expanded(child: _PhotoCaption('나의 장면')),
-              const SizedBox(width: 42),
-              Expanded(child: _PhotoCaption(partnerNickname)),
-            ],
-          ),
-          const SizedBox(height: 13),
-          Text(
-            '두 장면이 얼마나 닮았나요?',
-            style: DalmTypography.serifHeadline.copyWith(
-              color: DalmColors.textInk,
-              fontSize: 22,
+    return DalmFixedActions(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        child: Column(
+          children: [
+            DalmPhotoPair(
+              leftImage: myImage,
+              rightImage: theirImage,
+              status: DalmPhotoPairStatus.revealed,
+              imageAspectRatio: 4 / 5,
+              gap: 42,
+              connectorWidth: 42,
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 10,
-              color: DalmColors.textSecondary,
+            const SizedBox(height: 9),
+            Row(
+              children: [
+                const Expanded(child: _PhotoCaption('나의 장면')),
+                const SizedBox(width: 42),
+                Expanded(child: _PhotoCaption(partnerNickname)),
+              ],
             ),
-          ),
-          const SizedBox(height: 34),
-          ...MatchEvaluationOption.values.map(
-            (option) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MatchEvaluationOptionCard(
-                option: option,
-                isSelected: _selectedOption == option,
-                onTap: () => setState(() => _selectedOption = option),
+            const SizedBox(height: 13),
+            Text(
+              '두 장면이 얼마나 닮았나요?',
+              style: DalmTypography.serifHeadline.copyWith(
+                color: DalmColors.textInk,
+                fontSize: 22,
               ),
             ),
-          ),
-          const SizedBox(height: 32),
-          DalmButton(
-            label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
-            onPressed: _selectedOption == null || _isSubmitting
-                ? null
-                : _submit,
-            fontSize: 12,
-          ),
-          const SizedBox(height: 23),
-          Text(
-            '상대방에게는 평가 내용이 공개되지 않아요.',
-            textAlign: TextAlign.center,
-            style: DalmTypography.caption.copyWith(
-              fontSize: 9,
-              color: DalmColors.textDisabled,
+            const SizedBox(height: 8),
+            Text(
+              '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
+              style: DalmTypography.caption.copyWith(
+                fontSize: 10,
+                color: DalmColors.textSecondary,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 34),
+            ...MatchEvaluationOption.values.map(
+              (option) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: MatchEvaluationOptionCard(
+                  option: option,
+                  isSelected: _selectedOption == option,
+                  onTap: () => setState(() => _selectedOption = option),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
+      actions: [
+        DalmButton(
+          label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
+          onPressed: _selectedOption == null || _isSubmitting ? null : _submit,
+          fontSize: 12,
+        ),
+        const SizedBox(height: 23),
+        Text(
+          '상대방에게는 평가 내용이 공개되지 않아요.',
+          textAlign: TextAlign.center,
+          style: DalmTypography.caption.copyWith(
+            fontSize: 9,
+            color: DalmColors.textDisabled,
+          ),
+        ),
+      ],
     );
   }
 }

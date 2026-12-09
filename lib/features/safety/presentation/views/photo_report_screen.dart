@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
@@ -173,68 +174,72 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     required Widget summary,
     required bool isSubmitting,
   }) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          summary,
-          if (widget.targetType == ReportTargetType.user) ...[
-            const SizedBox(height: 12),
-            const Text('신고가 접수되면 상대도 함께 차단돼요.', style: DalmTypography.body),
-          ],
-          const SizedBox(height: 22),
-          const Divider(height: 1, color: DalmColors.border),
-          const SizedBox(height: 15),
-          Text(
-            '어떤 문제가 있었나요?',
-            style: DalmTypography.serifHeadline.copyWith(
-              color: DalmColors.textInk,
-              fontSize: 20,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '가장 가까운 사유 하나를 선택해주세요.',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 9,
-              color: DalmColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 23),
-          ..._reasons.map(
-            (reason) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: ReportReasonTile(
-                label: reason.label,
-                isSelected: _selectedReason == reason,
-                onTap: () => setState(() => _selectedReason = reason),
+    return DalmFixedActions(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            summary,
+            if (widget.targetType == ReportTargetType.user) ...[
+              const SizedBox(height: 12),
+              const Text('신고가 접수되면 상대도 함께 차단돼요.', style: DalmTypography.body),
+            ],
+            const SizedBox(height: 22),
+            const Divider(height: 1, color: DalmColors.border),
+            const SizedBox(height: 15),
+            Text(
+              '어떤 문제가 있었나요?',
+              style: DalmTypography.serifHeadline.copyWith(
+                color: DalmColors.textInk,
+                fontSize: 20,
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          ReportDescriptionField(controller: _descriptionController),
-          const SizedBox(height: 20),
-          DalmButton(
-            label: '신고 접수하기',
-            variant: DalmButtonVariant.destructive,
-            onPressed: _selectedReason == null
-                ? null
-                : () => _submit(targetId, partnerUserId),
-            isLoading: isSubmitting,
-            fontSize: 13,
-          ),
-          const SizedBox(height: 18),
-          Text(
-            '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
-            textAlign: TextAlign.center,
-            style: DalmTypography.caption.copyWith(
-              fontSize: 8,
-              color: DalmColors.textDisabled,
+            const SizedBox(height: 8),
+            Text(
+              '가장 가까운 사유 하나를 선택해주세요.',
+              style: DalmTypography.caption.copyWith(
+                fontSize: 9,
+                color: DalmColors.textSecondary,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 23),
+            ..._reasons.map(
+              (reason) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ReportReasonTile(
+                  label: reason.label,
+                  isSelected: _selectedReason == reason,
+                  onTap: () => setState(() => _selectedReason = reason),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            ReportDescriptionField(controller: _descriptionController),
+          ],
+        ),
       ),
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
+      actions: [
+        DalmButton(
+          label: '신고 접수하기',
+          variant: DalmButtonVariant.destructive,
+          onPressed: _selectedReason == null
+              ? null
+              : () => _submit(targetId, partnerUserId),
+          isLoading: isSubmitting,
+          fontSize: 13,
+        ),
+        const SizedBox(height: 18),
+        Text(
+          '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
+          textAlign: TextAlign.center,
+          style: DalmTypography.caption.copyWith(
+            fontSize: 8,
+            color: DalmColors.textDisabled,
+          ),
+        ),
+      ],
     );
   }
 }
