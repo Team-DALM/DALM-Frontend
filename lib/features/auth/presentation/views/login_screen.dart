@@ -115,6 +115,7 @@ class LoginScreen extends ConsumerWidget {
     Future<void> Function() login,
   ) async {
     var agreedToTerms = false;
+    var agreedToGeminiPhotoTransfer = false;
     final accepted = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
@@ -163,11 +164,28 @@ class LoginScreen extends ConsumerWidget {
                     setState(() => agreedToTerms = checked ?? false);
                   },
                 ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  checkboxShape: const CircleBorder(),
+                  activeColor: DalmColors.accentAction,
+                  checkColor: DalmColors.textPrimary,
+                  title: const Text(
+                    '[필수] 사진을 Google Gemini로 보내 AI 제목과 매칭 설명을 만드는 데 동의해요',
+                  ),
+                  subtitle: const Text('개인정보 처리방침 6~8장'),
+                  value: agreedToGeminiPhotoTransfer,
+                  onChanged: (checked) {
+                    setState(
+                      () => agreedToGeminiPhotoTransfer = checked ?? false,
+                    );
+                  },
+                ),
                 const SizedBox(height: 16),
                 DalmButton(
                   label: '동의하고 로그인',
                   variant: DalmButtonVariant.accent,
-                  onPressed: agreedToTerms
+                  onPressed: agreedToTerms && agreedToGeminiPhotoTransfer
                       ? () => Navigator.of(sheetContext).pop(true)
                       : null,
                 ),

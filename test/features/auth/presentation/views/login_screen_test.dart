@@ -64,19 +64,31 @@ void main() {
     await tester.tap(appleButton);
     await tester.pumpAndSettle();
     final continueButton = find.widgetWithText(FilledButton, '동의하고 로그인');
-    final consent = find.byType(CheckboxListTile);
+    final termsConsent = find.widgetWithText(
+      CheckboxListTile,
+      '[필수] 서비스 이용약관에 동의해요',
+    );
+    final geminiConsent = find.widgetWithText(
+      CheckboxListTile,
+      '[필수] 사진을 Google Gemini로 보내 AI 제목과 매칭 설명을 만드는 데 동의해요',
+    );
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
 
-    await tester.tap(consent);
+    await tester.tap(termsConsent);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+
+    await tester.tap(geminiConsent);
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
 
-    await tester.tap(consent);
+    await tester.tap(termsConsent);
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
 
-    await tester.tap(consent);
+    await tester.tap(termsConsent);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(continueButton);
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
     expect(wasPressed, isTrue);
