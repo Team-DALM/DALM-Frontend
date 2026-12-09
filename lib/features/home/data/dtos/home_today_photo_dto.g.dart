@@ -22,6 +22,9 @@ HomeTodayPhotoDto _$HomeTodayPhotoDtoFromJson(Map<String, dynamic> json) =>
       matchedAt: json['matched_at'] == null
           ? null
           : DateTime.parse(json['matched_at'] as String),
+      matchViewedAt: json['match_viewed_at'] == null
+          ? null
+          : DateTime.parse(json['match_viewed_at'] as String),
       rejectionCode: json['rejection_code'] as String?,
       rejectionMessage: json['rejection_message'] as String?,
     );
@@ -38,6 +41,7 @@ Map<String, dynamic> _$HomeTodayPhotoDtoToJson(HomeTodayPhotoDto instance) =>
       'match_id': instance.matchId,
       'partner_image_url': instance.partnerImageUrl,
       'matched_at': instance.matchedAt?.toIso8601String(),
+      'match_viewed_at': instance.matchViewedAt?.toIso8601String(),
       'rejection_code': instance.rejectionCode,
       'rejection_message': instance.rejectionMessage,
     };

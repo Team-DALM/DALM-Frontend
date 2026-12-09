@@ -42,9 +42,9 @@ class HomePage extends ConsumerWidget {
         ),
         data: (home) => HomeContent(
           home: home,
-          todayMatchViewed: viewedMatches.contains(
-            home.todayPhoto?.match?.matchId,
-          ),
+          todayMatchViewed:
+              home.todayPhoto?.match?.viewedAt != null ||
+              viewedMatches.contains(home.todayPhoto?.match?.matchId),
           onRefresh: () {
             return ref.read(homeViewModelProvider.notifier).refresh();
           },
@@ -53,8 +53,13 @@ class HomePage extends ConsumerWidget {
             context.push(AppRoutes.photoUpload);
           },
           onMatchTap: (matchId) {
+            final todayMatch = home.todayPhoto?.match;
+            final viewed =
+                viewedMatches.contains(matchId) ||
+                (todayMatch?.matchId == matchId &&
+                    todayMatch?.viewedAt != null);
             context.push(
-              viewedMatches.contains(matchId)
+              viewed
                   ? MatchRouteLocations.detail(matchId)
                   : MatchRouteLocations.reveal(matchId),
             );

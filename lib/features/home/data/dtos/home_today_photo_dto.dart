@@ -15,6 +15,7 @@ final class HomeTodayPhotoDto {
     this.matchId,
     this.partnerImageUrl,
     this.matchedAt,
+    this.matchViewedAt,
     this.rejectionCode,
     this.rejectionMessage,
   });
@@ -36,6 +37,7 @@ final class HomeTodayPhotoDto {
   final String? matchId;
   final String? partnerImageUrl;
   final DateTime? matchedAt;
+  final DateTime? matchViewedAt;
 
   // 사진 거절일 때 사용하는 정보
   final String? rejectionCode;

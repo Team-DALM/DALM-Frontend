@@ -99,6 +99,26 @@ void main() {
         expect(result.match!.matchedAt, matchedAt);
       });
 
+      test('서버에 저장된 매칭 확인 시각을 홈에 전달한다', () {
+        final json = <String, dynamic>{
+          'id': 'photo-1',
+          'image_url': 'https://example.com/mine.jpg',
+          'status': 'MATCHED',
+          'registered_at': '2026-12-09T12:00:00Z',
+          'match_id': 'match-1',
+          'partner_image_url': 'https://example.com/partner.jpg',
+          'matched_at': '2026-12-09T12:05:00Z',
+        };
+
+        HomeTodayMatch? parseMatch() =>
+            HomeMapper.toTodayPhotoEntity(HomeTodayPhotoDto.fromJson(json))
+                ?.match;
+
+        expect(parseMatch()?.viewedAt, isNull);
+        json['match_viewed_at'] = '2026-12-09T12:06:00Z';
+        expect(parseMatch()?.viewedAt, DateTime.utc(2026, 12, 9, 12, 6));
+      });
+
       test('MATCHED DTO에 필수 매칭 정보가 없으면 FormatException을 던진다', () {
         final dto = _createTodayPhotoDto(status: 'MATCHED');
 

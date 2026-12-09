@@ -66,6 +66,7 @@ final class HomeMapper {
       matchId: matchId,
       partnerImageUrl: partnerImageUrl,
       matchedAt: matchedAt,
+      viewedAt: dto.matchViewedAt,
     );
   }
 

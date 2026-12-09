@@ -43,9 +43,11 @@ final class HomeTodayMatch {
     required this.matchId,
     required this.partnerImageUrl,
     required this.matchedAt,
+    this.viewedAt,
   });
 
   final String matchId;
   final String partnerImageUrl;
   final DateTime matchedAt;
+  final DateTime? viewedAt;
 }
