@@ -18,7 +18,7 @@ void main() {
     expect(find.text('당신의 하루가\n나란해질 준비를 해요.'), findsOneWidget);
     expect(find.text('카카오 로그인'), findsOneWidget);
     expect(find.byType(LoginAppleButton), findsNothing);
-    expect(find.text('계속하면 DALM의 '), findsOneWidget);
+    expect(find.text('로그인 전에 DALM의 '), findsOneWidget);
     expect(find.text('서비스 이용약관'), findsOneWidget);
     expect(find.text('개인정보 처리방침'), findsOneWidget);
     expect(find.text('DAY 1'), findsOneWidget);
@@ -54,6 +54,17 @@ void main() {
     await tester.ensureVisible(appleButton);
     await tester.tap(appleButton);
 
+    await tester.pumpAndSettle();
+    expect(wasPressed, isFalse);
+    expect(find.text('서비스 이용 동의'), findsOneWidget);
+    await tester.tap(find.text('취소'));
+    await tester.pumpAndSettle();
+    expect(wasPressed, isFalse);
+
+    await tester.tap(appleButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('동의하고 로그인'));
+    await tester.pumpAndSettle();
     expect(wasPressed, isTrue);
   });
 
