@@ -13,7 +13,7 @@ abstract final class AppConfig {
     }
   }
 
-  static const supportEmail = 'goodshot@dalm.kr'; //관리자 이메일
+  static const supportEmail = 'imkara123@gmail.com'; //관리자 이메일
 
   static String get kakaoNativeAppKey {
     final value = dotenv.env['KAKAO_NATIVE_APP_KEY']?.trim();
