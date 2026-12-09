@@ -10,6 +10,7 @@ class HomeContent extends StatelessWidget {
   const HomeContent({
     super.key,
     required this.home,
+    this.todayMatchViewed = false,
     required this.onRefresh,
     required this.onPhotoUpload,
     required this.onMatchTap,
@@ -18,6 +19,7 @@ class HomeContent extends StatelessWidget {
 
   final HomeOverview home;
   final Future<void> Function() onRefresh;
+  final bool todayMatchViewed;
   final VoidCallback onPhotoUpload;
   final ValueChanged<String> onMatchTap;
   final ValueChanged<String> onSearchingMomentTap;
@@ -55,6 +57,7 @@ class HomeContent extends StatelessWidget {
             HomeTodaySection(
               canRegister: home.canRegister,
               photo: home.todayPhoto,
+              matchViewed: todayMatchViewed,
               layout: hasRecentMatch
                   ? HomeTodaySectionLayout.compact
                   : HomeTodaySectionLayout.primary,

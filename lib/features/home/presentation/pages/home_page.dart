@@ -8,6 +8,7 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../notification/presentation/providers/unread_notification_count_provider.dart';
 import '../../../match/presentation/routes/match_routes.dart';
+import '../../../match/data/providers/match_data_providers.dart';
 import '../../../moment/presentation/routes/moment_routes.dart';
 import '../view_models/home_view_model.dart';
 import '../widgets/home_content.dart';
@@ -17,6 +18,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final viewedMatches = ref.watch(viewedMatchesProvider);
     final homeState = ref.watch(homeViewModelProvider);
     final unreadCount = ref.watch(unreadNotificationCountProvider).value;
     final hasUnreadNotification = (unreadCount ?? 0) > 0;
@@ -40,6 +42,9 @@ class HomePage extends ConsumerWidget {
         ),
         data: (home) => HomeContent(
           home: home,
+          todayMatchViewed: viewedMatches.contains(
+            home.todayPhoto?.match?.matchId,
+          ),
           onRefresh: () {
             return ref.read(homeViewModelProvider.notifier).refresh();
           },
@@ -48,7 +53,11 @@ class HomePage extends ConsumerWidget {
             context.push(AppRoutes.photoUpload);
           },
           onMatchTap: (matchId) {
-            context.push(MatchRouteLocations.reveal(matchId));
+            context.push(
+              viewedMatches.contains(matchId)
+                  ? MatchRouteLocations.detail(matchId)
+                  : MatchRouteLocations.reveal(matchId),
+            );
           },
           onSearchingMomentTap: (photoId) {
             context.push(MomentRouteLocations.detail(photoId));
