@@ -1,3 +1,9 @@
+import 'package:dalm/app/router/app_router.dart';
+import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/features/home/data/providers/home_data_providers.dart';
+import 'package:dalm/features/home/domain/entities/home_overview.dart';
+import 'package:dalm/features/home/domain/repositories/home_repository.dart';
+import 'package:dalm/features/notification/presentation/providers/unread_notification_count_provider.dart';
 import 'package:dalm/app/app.dart';
 import 'package:dalm/app/theme/dalm_theme.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
@@ -13,6 +19,35 @@ void main() {
 
     expect(find.text('서로 다른 하루가 잠시 서로를 닮았어요.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('홈 복귀와 앱 재개 시 당겨서 새로고침하지 않아도 다시 조회한다', (tester) async {
+    final repository = _HomeRepository();
+    final container = ProviderContainer.test(
+      overrides: [
+        appInitialLocationProvider.overrideWithValue(AppRoutes.home),
+        homeRepositoryProvider.overrideWithValue(repository),
+        unreadNotificationCountProvider.overrideWithBuild((_, _) async => 0),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const DalmApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.requests, 1);
+
+    final router = container.read(appRouterProvider);
+    router.push<void>(AppRoutes.matching);
+    await tester.pumpAndSettle();
+    expect(repository.requests, 1);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(repository.requests, 2);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(repository.requests, 3);
   });
 
   testWidgets('공통 버튼과 탭은 리플 없이 탭 동작을 처리한다', (tester) async {
@@ -96,3 +131,19 @@ void main() {
 }
 
 void _onNavigationTap(int index) {}
+
+class _HomeRepository implements HomeRepository {
+  int requests = 0;
+
+  @override
+  Future<HomeOverview> getHomeOverview() async {
+    requests++;
+    return const HomeOverview(
+      canRegister: true,
+      todayPhoto: null,
+      searchingMoments: [],
+      recentMatch: null,
+      unviewedMatchCount: 0,
+    );
+  }
+}

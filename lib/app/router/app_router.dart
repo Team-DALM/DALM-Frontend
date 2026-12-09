@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/features/auth/presentation/routes/auth_routes.dart';
 import 'package:dalm/features/home/presentation/routes/home_routes.dart';
 import 'package:dalm/features/match/presentation/routes/match_routes.dart';
@@ -7,11 +9,13 @@ import 'package:dalm/features/photo/presentation/routes/photo_routes.dart';
 import 'package:dalm/features/postcard/presentation/routes/postcard_routes.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 import 'dalm_navigation_shell.dart';
+import 'route_data_refresh.dart';
 
 final appInitialLocationProvider = Provider<String>((ref) => AppRoutes.splash);
 
@@ -44,7 +48,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  ref.onDispose(router.dispose);
+  final delegate = router.routerDelegate;
+  Uri? visibleLocation;
+
+  void refreshVisibleRoute({bool resumed = false}) {
+    if (delegate.currentConfiguration.isEmpty) return;
+    final route = delegate.state;
+    final previousLocation = visibleLocation;
+    visibleLocation = route.uri;
+    if (!resumed &&
+        (previousLocation == null || previousLocation == route.uri)) {
+      return;
+    }
+
+    scheduleMicrotask(() {
+      if (!ref.mounted || visibleLocation != route.uri) return;
+      refreshRouteData(ref, route, resumed: resumed);
+    });
+  }
+
+  void onRouteChanged() => refreshVisibleRoute();
+  delegate.addListener(onRouteChanged);
+  final lifecycle = AppLifecycleListener(
+    onResume: () => refreshVisibleRoute(resumed: true),
+  );
+  ref.onDispose(() {
+    delegate.removeListener(onRouteChanged);
+    lifecycle.dispose();
+    router.dispose();
+  });
 
   return router;
 });
