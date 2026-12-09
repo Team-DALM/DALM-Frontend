@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -113,51 +114,71 @@ class LoginScreen extends ConsumerWidget {
     BuildContext context,
     Future<void> Function() login,
   ) async {
+    var agreedToTerms = false;
     final accepted = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('서비스 이용 동의', style: DalmTypography.serifHeadline),
-              const SizedBox(height: 8),
-              const Text('로그인 전에 이용약관과 개인정보 처리방침을 확인해 주세요.'),
-              const SizedBox(height: 8),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('서비스 이용약관'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _openExternalLink(
-                  sheetContext,
-                  uri: AppConfig.termsOfServiceUri,
-                  callback: onTermsPressed,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('서비스 이용 동의', style: DalmTypography.serifHeadline),
+                const SizedBox(height: 8),
+                const Text('로그인 전에 이용약관과 개인정보 처리방침을 확인해 주세요.'),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('서비스 이용약관'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openExternalLink(
+                    sheetContext,
+                    uri: AppConfig.termsOfServiceUri,
+                    callback: onTermsPressed,
+                  ),
                 ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('개인정보 처리방침'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _openExternalLink(
-                  sheetContext,
-                  uri: AppConfig.privacyPolicyUri,
-                  callback: onPrivacyPressed,
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('개인정보 처리방침'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openExternalLink(
+                    sheetContext,
+                    uri: AppConfig.privacyPolicyUri,
+                    callback: onPrivacyPressed,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => Navigator.of(sheetContext).pop(true),
-                child: const Text('동의하고 로그인'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(sheetContext).pop(false),
-                child: const Text('취소'),
-              ),
-            ],
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  checkboxShape: const CircleBorder(),
+                  activeColor: DalmColors.accentAction,
+                  checkColor: DalmColors.textPrimary,
+                  title: const Text('[필수] 서비스 이용약관에 동의해요'),
+                  value: agreedToTerms,
+                  onChanged: (checked) {
+                    setState(() => agreedToTerms = checked ?? false);
+                  },
+                ),
+                const SizedBox(height: 16),
+                DalmButton(
+                  label: '동의하고 로그인',
+                  variant: DalmButtonVariant.accent,
+                  onPressed: agreedToTerms
+                      ? () => Navigator.of(sheetContext).pop(true)
+                      : null,
+                ),
+                const SizedBox(height: 8),
+                DalmButton(
+                  label: '취소',
+                  variant: DalmButtonVariant.secondary,
+                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                ),
+              ],
+            ),
           ),
         ),
       ),
