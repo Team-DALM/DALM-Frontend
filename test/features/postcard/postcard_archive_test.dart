@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/app/router/app_router.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/match/data/providers/match_data_providers.dart';
@@ -62,6 +63,8 @@ void main() {
       of: received,
       matching: find.text('받은 엽서'),
     );
+    final photoPair = find.byType(DalmPhotoPair);
+    final beforeOpen = tester.widget<DalmPhotoPair>(photoPair);
     final closedY = tester.getTopLeft(receivedLabel).dy;
     await tester.tap(
       find.descendant(of: received, matching: find.text('엽서 열기')),
@@ -78,6 +81,9 @@ void main() {
       tester.getTopLeft(find.byType(SelectableText)).dy,
       lessThan(tester.getTopLeft(receivedLabel).dy),
     );
+    final afterOpen = tester.widget<DalmPhotoPair>(photoPair);
+    expect(afterOpen.leftImage, same(beforeOpen.leftImage));
+    expect(afterOpen.rightImage, same(beforeOpen.rightImage));
     expect(find.text('이 엽서 신고'), findsOneWidget);
     final envelope = tester.getRect(
       find.descendant(of: received, matching: find.byType(InkWell)),

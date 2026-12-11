@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class LoginKakaoButton extends StatelessWidget {
   const LoginKakaoButton({
@@ -25,7 +26,7 @@ class LoginKakaoButton extends StatelessWidget {
           foregroundColor: DalmColors.kakaoText,
           disabledForegroundColor: DalmColors.kakaoText,
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -43,10 +44,10 @@ class LoginKakaoButton extends StatelessWidget {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    'assets/icons/login_kakao.png',
-                    width: 24,
-                    height: 22,
+                  SvgPicture.asset(
+                    'assets/icons/login_kakao.svg',
+                    width: 18,
+                    height: 18,
                   ),
                   const SizedBox(width: 10),
                   const Text('카카오 로그인'),

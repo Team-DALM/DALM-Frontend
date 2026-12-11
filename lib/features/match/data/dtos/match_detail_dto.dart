@@ -5,11 +5,13 @@ final class MatchDetailDto {
     required this.partnerPhoto,
     required this.partner,
     this.explanation,
+    this.similarityScores = const {},
     this.matchedAt,
     this.postcardPermission,
   });
 
   final String? explanation;
+  final Map<String, double> similarityScores;
   final DateTime? matchedAt;
   final String? postcardPermission;
   final String matchId;
@@ -24,6 +26,7 @@ final class MatchDetailDto {
     final myPhoto = json['my_photo'];
     final partnerPhoto = json['partner_photo'];
     final partner = json['partner'];
+    final scores = json['similarity_scores'];
 
     if (myPhoto is! Map || partnerPhoto is! Map) {
       throw const FormatException('매칭 사진 정보가 올바르지 않습니다.');
@@ -32,6 +35,13 @@ final class MatchDetailDto {
     return MatchDetailDto(
       matchId: json['id'] as String,
       explanation: json['explanation'] as String?,
+      similarityScores: scores is Map
+          ? {
+              for (final MapEntry(:key, :value) in scores.entries)
+                if (key is String && value is num && value >= 0 && value <= 1)
+                  key: value.toDouble(),
+            }
+          : const {},
       matchedAt: DateTime.tryParse(json['matched_at'] as String? ?? ''),
       postcardPermission: json['postcard_permission'] as String?,
       myPhoto: MatchPhotoDto.fromJson(Map<String, dynamic>.from(myPhoto)),
