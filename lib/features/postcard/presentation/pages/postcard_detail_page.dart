@@ -162,7 +162,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
     final matchState = matchId == null
         ? null
         : ref.watch(matchDetailViewModelProvider(matchId));
-    final match = matchState?.asData?.value;
+    final match = matchState?.value;
     final canReply =
         matchState?.isLoading == false &&
         match?.postcardPermission == PostcardPermission.canSend;
@@ -424,12 +424,9 @@ class _ThreadHeader extends StatelessWidget {
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 300),
-              child: DalmPhotoPair(
-                leftImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
-                rightImage: AuthenticatedNetworkImageProvider(
-                  detail.partnerImageUrl,
-                ),
-                status: DalmPhotoPairStatus.revealed,
+              child: _ThreadPhotos(
+                leftUrl: detail.myImageUrl,
+                rightUrl: detail.partnerImageUrl,
               ),
             ),
           ),
@@ -452,4 +449,37 @@ class _ThreadHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ThreadPhotos extends StatefulWidget {
+  const _ThreadPhotos({required this.leftUrl, required this.rightUrl});
+
+  final String leftUrl;
+  final String rightUrl;
+
+  @override
+  State<_ThreadPhotos> createState() => _ThreadPhotosState();
+}
+
+class _ThreadPhotosState extends State<_ThreadPhotos> {
+  late var _left = AuthenticatedNetworkImageProvider(widget.leftUrl);
+  late var _right = AuthenticatedNetworkImageProvider(widget.rightUrl);
+
+  @override
+  void didUpdateWidget(covariant _ThreadPhotos oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.leftUrl != oldWidget.leftUrl) {
+      _left = AuthenticatedNetworkImageProvider(widget.leftUrl);
+    }
+    if (widget.rightUrl != oldWidget.rightUrl) {
+      _right = AuthenticatedNetworkImageProvider(widget.rightUrl);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => DalmPhotoPair(
+    leftImage: _left,
+    rightImage: _right,
+    status: DalmPhotoPairStatus.revealed,
+  );
 }

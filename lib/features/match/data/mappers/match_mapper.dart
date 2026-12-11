@@ -18,6 +18,7 @@ final class MatchMapper {
         null => null,
       },
       explanation: dto.explanation ?? '',
+      similarityScores: dto.similarityScores,
       matchedAt: dto.matchedAt,
       postcardPermission: switch (dto.postcardPermission) {
         'CAN_SEND' => PostcardPermission.canSend,

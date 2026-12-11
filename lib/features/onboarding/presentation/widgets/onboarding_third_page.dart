@@ -73,11 +73,10 @@ class _PostcardMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 286,
-      height: 120,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(width: 286, height: 1, color: const Color(0xFFD8D2C8)),
+          const Divider(height: 1, color: Color(0xFFD8D2C8)),
           const SizedBox(height: 24),
           Text(
             '오늘 당신의 장면 너머에\n제 하루도 조금 다르게 보였어요.',

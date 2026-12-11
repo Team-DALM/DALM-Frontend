@@ -33,37 +33,46 @@ class DalmOverlappingPhotos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: photoWidth + horizontalOffset,
-      height: photoHeight + verticalOffset,
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            width: photoWidth,
-            height: photoHeight,
-            child: _PhotoCard(
-              image: firstImage,
-              label: firstLabel,
-              borderRadius: borderRadius,
-              aspectRatio: photoWidth / photoHeight,
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = photoWidth + horizontalOffset;
+        final height = photoHeight + verticalOffset;
+        final scale = (constraints.maxWidth / width)
+            .clamp(0.0, 1.0)
+            .clamp(0.0, (constraints.maxHeight / height).clamp(0.0, 1.0));
+        return SizedBox(
+          width: width * scale,
+          height: height * scale,
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                width: photoWidth * scale,
+                height: photoHeight * scale,
+                child: _PhotoCard(
+                  image: firstImage,
+                  label: firstLabel,
+                  borderRadius: borderRadius,
+                  aspectRatio: photoWidth / photoHeight,
+                ),
+              ),
+              Positioned(
+                top: verticalOffset * scale,
+                left: horizontalOffset * scale,
+                width: photoWidth * scale,
+                height: photoHeight * scale,
+                child: _PhotoCard(
+                  image: secondImage,
+                  label: secondLabel,
+                  borderRadius: borderRadius,
+                  aspectRatio: photoWidth / photoHeight,
+                ),
+              ),
+            ],
           ),
-          Positioned(
-            top: verticalOffset,
-            left: horizontalOffset,
-            width: photoWidth,
-            height: photoHeight,
-            child: _PhotoCard(
-              image: secondImage,
-              label: secondLabel,
-              borderRadius: borderRadius,
-              aspectRatio: photoWidth / photoHeight,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

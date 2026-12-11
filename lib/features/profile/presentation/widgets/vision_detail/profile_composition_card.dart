@@ -81,14 +81,16 @@ class _CompositionRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              label,
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.textWarm,
-                fontSize: 9,
+            Expanded(
+              child: Text(
+                label,
+                style: DalmTypography.caption.copyWith(
+                  color: DalmColors.textWarm,
+                  fontSize: 9,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Text(
               '${(value * 100).round()}%',
               style: DalmTypography.bodyBold.copyWith(

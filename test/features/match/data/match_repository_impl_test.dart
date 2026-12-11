@@ -23,6 +23,7 @@ void main() {
     expect(result.myPhotoId, 'photo-1');
     expect(result.partnerImageUrl, 'https://example.com/partner.jpg');
     expect(result.explanation, '두 사진의 구도와 빛이 닮았어요.');
+    expect(result.similarityScores, {'composition': 0.92, 'mood': 1.0});
     expect(result.matchedAt, DateTime.utc(2026, 8, 6));
     expect(result.postcardPermission, PostcardPermission.canSend);
   });
@@ -106,6 +107,7 @@ Map<String, dynamic> _detail({String permission = 'CAN_SEND'}) => {
   'partner': null,
   'explanation': '두 사진의 구도와 빛이 닮았어요.',
   'matched_at': '2026-08-06T00:00:00Z',
+  'similarity_scores': {'composition': 0.92, 'mood': 1, 'color': null},
   'hidden': false,
   'postcard_permission': permission,
 };

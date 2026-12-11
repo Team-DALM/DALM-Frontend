@@ -7,11 +7,13 @@ final class MatchDetail {
     required this.partnerPhoto,
     required this.partner,
     this.explanation = '',
+    this.similarityScores = const {},
     this.matchedAt,
     this.postcardPermission = PostcardPermission.blocked,
   });
 
   final String explanation;
+  final Map<String, double> similarityScores;
   final DateTime? matchedAt;
   String get id => matchId;
   String get myPhotoId => myPhoto.id;

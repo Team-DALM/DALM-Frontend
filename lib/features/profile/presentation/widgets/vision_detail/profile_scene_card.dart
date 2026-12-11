@@ -14,7 +14,11 @@ class ProfileSceneCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visibleFeatures = features.take(3).toList(growable: false);
-    final maxCount = visibleFeatures.isEmpty ? 1 : visibleFeatures.first.count;
+    final maxCount = visibleFeatures.fold(
+      1,
+      (maxCount, feature) =>
+          feature.count > maxCount ? feature.count : maxCount,
+    );
     const colors = [
       DalmProfileColors.analysisBlue,
       DalmProfileColors.analysisGold,
@@ -42,7 +46,9 @@ class ProfileSceneCard extends StatelessWidget {
                   _SceneRow(
                     label: visibleFeatures[index].label,
                     value: visibleFeatures[index].count,
-                    fraction: visibleFeatures[index].count / maxCount,
+                    fraction:
+                        visibleFeatures[index].count.clamp(0, maxCount) /
+                        maxCount,
                     color: colors[index],
                   ),
                   if (index != visibleFeatures.length - 1)
@@ -71,8 +77,7 @@ class _SceneRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SizedBox(
-          width: 44,
+        Expanded(
           child: Padding(
             padding: const EdgeInsets.only(left: 3),
             child: Text(
@@ -85,14 +90,16 @@ class _SceneRow extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(
-          width: 220,
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 4,
           child: ProfileAnalysisProgressBar(
             value: fraction,
             color: color,
             backgroundColor: DalmProfileColors.analysisTrack,
           ),
         ),
+        const SizedBox(width: 8),
         SizedBox(
           width: 30,
           child: Text(

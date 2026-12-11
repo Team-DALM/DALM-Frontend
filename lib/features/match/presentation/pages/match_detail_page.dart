@@ -163,6 +163,41 @@ class _MatchDetailContent extends StatelessWidget {
                 color: DalmColors.textSecondary,
               ),
             ),
+            for (final (key, label, color) in const [
+              ('composition', '구도', DalmColors.secondaryAction),
+              ('color', '색감', DalmColors.emotionalAccent),
+              ('mood', '분위기', DalmColors.destructive),
+            ])
+              if (detail.similarityScores[key] case final double score)
+                Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 54,
+                        child: Text(label, style: DalmTypography.caption),
+                      ),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: score,
+                          semanticsLabel: label,
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(4),
+                          backgroundColor: DalmColors.border,
+                          color: color,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 44,
+                        child: Text(
+                          '${(score * 100).round()}',
+                          textAlign: TextAlign.end,
+                          style: DalmTypography.caption,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             const SizedBox(height: 32),
             if (detail.postcardPermission != PostcardPermission.canSend)
               MatchPostcardAction(
