@@ -135,7 +135,9 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('사진을 저장하지 못했어요. 다시 시도해 주세요.')),
+        const SnackBar(
+          content: Text('편집한 사진을 기기에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.'),
+        ),
       );
   }
 

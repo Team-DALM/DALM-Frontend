@@ -65,9 +65,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('업로드하지 못했어요'), findsOneWidget);
-    expect(find.text('사진을 남기지 못했어요.'), findsOneWidget);
-    expect(find.textContaining('등록 결과를 확인하지 못했어요'), findsOneWidget);
+    expect(find.text('사진 등록'), findsOneWidget);
+    expect(find.textContaining('같은 사진으로 다시 시도할 수 있어요'), findsOneWidget);
+    expect(find.textContaining('Wi-Fi나 모바일 데이터'), findsOneWidget);
     expect(find.text('다시 시도하기'), findsOneWidget);
     expect(find.text('나중에'), findsOneWidget);
 
@@ -76,6 +76,23 @@ void main() {
     );
     expect(imageSize, const Size(280, 350));
     expect(tester.takeException(), isNull);
+  });
+
+  test('연결, 전송, 응답 지연과 서버 오류를 구분한다', () {
+    for (final (type, status, text) in [
+      (NetworkExceptionType.connectionTimeout, null, '연결 시간이'),
+      (NetworkExceptionType.sendTimeout, null, '전송 시간이'),
+      (NetworkExceptionType.receiveTimeout, null, '이미 등록'),
+      (NetworkExceptionType.badResponse, 504, '이미 등록'),
+      (NetworkExceptionType.badResponse, 503, '서버에서'),
+      (NetworkExceptionType.badResponse, 429, '요청이 많아요'),
+    ]) {
+      final failure = PhotoUploadFailure.fromError(
+        NetworkException(type: type, statusCode: status, message: ''),
+      );
+      expect(failure.message, contains(text));
+      expect(failure.recovery, PhotoUploadRecovery.retry);
+    }
   });
 
   const nonRetryableFailures = [
@@ -150,6 +167,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _TodaySlot(canRegister: true),
+          ),
           photoUploadRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -200,7 +220,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          homeRemoteDataSourceProvider.overrideWithValue(_UsedTodaySlot()),
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _TodaySlot(canRegister: false),
+          ),
           photoUploadRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -240,6 +262,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _TodaySlot(canRegister: true),
+          ),
           photoUploadRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -274,10 +299,12 @@ final class _RecordingPhotoUploadRepository implements PhotoUploadRepository {
   }
 }
 
-class _UsedTodaySlot implements HomeRemoteDataSource {
+class _TodaySlot implements HomeRemoteDataSource {
+  _TodaySlot({required this.canRegister});
+  final bool canRegister;
   @override
   Future<HomeTodayDataDto> getToday() async =>
-      const HomeTodayDataDto(canRegister: false, photo: null);
+      HomeTodayDataDto(canRegister: canRegister, photo: null);
 
   @override
   Future<HomeRecentMatchDataDto> getRecentMatch() async =>

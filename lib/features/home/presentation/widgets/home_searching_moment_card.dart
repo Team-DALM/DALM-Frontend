@@ -18,13 +18,7 @@ class HomeSearchingMomentCard extends StatelessWidget {
 
   static const int _totalDays = 7;
 
-  // 카드 전체의 가로·세로 비율
-  static const double _cardAspectRatio = 1.65;
-
-  // 카드 전체 너비에서 사진이 차지하는 비율
-  static const double _imageWidthFactor = 0.36;
-
-  static const double _borderRadius = 14;
+  static const _radius = BorderRadius.all(Radius.circular(16));
 
   /// 서버가 내려준 남은 일수를 현재 탐색 일차로 변환합니다.
   ///
@@ -39,60 +33,128 @@ class HomeSearchingMomentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MediaQuery.withNoTextScaling(
-      child: Semantics(
-        button: true,
-        label:
-            '${moment.aiTitle ?? '닮은 순간을 찾고 있어요.'}, '
-            '${_currentDay == null ? '탐색 중' : '탐색 $_currentDay일 차'}'
-            '${moment.remainingDays == null ? '' : ', ${moment.remainingDays}일 남음'}',
-        child: AspectRatio(
-          aspectRatio: _cardAspectRatio,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final imageWidth = constraints.maxWidth * _imageWidthFactor;
+    final day = _currentDay;
+    final title = moment.aiTitle?.trim();
+    final displayTitle = title == null || title.isEmpty
+        ? '닮은 순간을 찾고 있어요.'
+        : title;
+    final remaining = moment.remainingDays;
+    final status = remaining == null ? '탐색 중' : '$remaining일 남음';
 
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(_borderRadius),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x0A11141B),
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: DalmColors.surface,
-                  borderRadius: BorderRadius.circular(_borderRadius),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onTap,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(
-                          width: imageWidth,
-                          child: _MomentImage(imageUrl: moment.imageUrl),
-                        ),
-                        Expanded(
-                          child: _MomentInformation(
-                            moment: moment,
-                            currentDay: _currentDay,
-                            totalDays: _totalDays,
-                          ),
-                        ),
-                      ],
+    return Semantics(
+      button: true,
+      onTap: onTap,
+      excludeSemantics: true,
+      label: [displayTitle, if (day != null) '탐색 $day일 차', status].join(', '),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          borderRadius: _radius,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0811141B),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Material(
+          color: DalmColors.surface,
+          borderRadius: _radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(9, 9, 16, 9),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 88,
+                      height: 110,
+                      child: _MomentImage(imageUrl: moment.imageUrl),
                     ),
                   ),
-                ),
-              );
-            },
+                  const SizedBox(width: 14),
+                  Expanded(child: _buildInfo(displayTitle, day, status)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildInfo(String displayTitle, int? day, String status) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 94),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  [
+                    _formatDate(moment.registeredAt),
+                    if (day != null) 'DAY $day',
+                  ].join('  ·  '),
+                  style: DalmTypography.caption.copyWith(
+                    fontSize: 11,
+                    letterSpacing: 0.4,
+                    color: DalmColors.secondaryAction,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: DalmColors.textSecondary,
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              displayTitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: DalmTypography.serifHeadline.copyWith(
+                fontSize: 18,
+                height: 1.3,
+                color: DalmColors.textPrimary,
+              ),
+            ),
+          ),
+          _SearchProgress(day: day, status: status),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(DateTime dateTime) {
+    const monthNames = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
+    ];
+
+    final localDate = dateTime.toLocal();
+    final month = monthNames[localDate.month - 1];
+    final day = localDate.day.toString().padLeft(2, '0');
+
+    return '$month $day';
   }
 }
 
@@ -122,109 +184,45 @@ class _MomentImage extends StatelessWidget {
   }
 }
 
-class _MomentInformation extends StatelessWidget {
-  const _MomentInformation({
-    required this.moment,
-    required this.currentDay,
-    required this.totalDays,
-  });
+class _SearchProgress extends StatelessWidget {
+  const _SearchProgress({required this.day, required this.status});
 
-  final HomeSearchingMoment moment;
-  final int? currentDay;
-  final int totalDays;
+  final int? day;
+  final String status;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${_formatDate(moment.registeredAt)}'
-            '${currentDay == null ? '' : ' · DAY $currentDay'}',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 10,
-              height: 1.2,
-              letterSpacing: 0.3,
-              color: DalmColors.secondaryAction,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            moment.aiTitle ?? '닮은 순간을 찾고 있어요.',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: DalmTypography.serifHeadline.copyWith(
-              fontSize: 18,
-              height: 1.45,
-              color: DalmColors.textPrimary,
-            ),
-          ),
-          const Spacer(),
-
-          // 기존 공통 진행바 사용
-          if (currentDay != null)
-            DalmProgressIndicator.linear(
-              currentDay: currentDay!,
-              totalDays: totalDays,
-            ),
-
-          const SizedBox(height: 8),
-          Text(
-            '닮은 순간을 찾는 중',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 11,
-              color: DalmColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, thickness: 1, color: DalmColors.border),
-          const SizedBox(height: 11),
-          Row(
-            children: [
-              Text(
-                moment.remainingDays == null
-                    ? '탐색 중'
-                    : '${moment.remainingDays}일 남음',
-                style: DalmTypography.bodyBold.copyWith(
-                  fontSize: 12,
-                  color: DalmColors.emotionalAccent,
-                ),
-              ),
-              const Spacer(),
-              const Icon(
-                Icons.arrow_forward,
-                size: 18,
-                color: DalmColors.textPrimary,
-              ),
-            ],
-          ),
-        ],
+    final label = Text(
+      status,
+      style: DalmTypography.bodyBold.copyWith(
+        fontSize: 12,
+        color: DalmColors.textWarm,
       ),
     );
-  }
+    final currentDay = day;
+    if (currentDay == null) return label;
 
-  String _formatDate(DateTime dateTime) {
-    const monthNames = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-
-    final localDate = dateTime.toLocal();
-    final month = monthNames[localDate.month - 1];
-    final day = localDate.day.toString().padLeft(2, '0');
-
-    return '$month $day';
+    final progress = DalmProgressIndicator.linear(
+      currentDay: currentDay,
+      totalDays: HomeSearchingMomentCard._totalDays,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth <
+            112 + MediaQuery.textScalerOf(context).scale(54)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [progress, const SizedBox(height: 4), label],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: progress),
+            const SizedBox(width: 10),
+            label,
+          ],
+        );
+      },
+    );
   }
 }

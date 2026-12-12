@@ -22,12 +22,14 @@ class PostcardDetailPage extends ConsumerStatefulWidget {
     super.key,
     this.matchId,
     this.postcardId,
+    this.openOnEntry = true,
     required this.onWrite,
     required this.onOpenMatch,
   }) : assert(matchId != null || postcardId != null);
 
   final String? matchId;
   final String? postcardId;
+  final bool openOnEntry;
   final Future<void> Function(String matchId) onWrite;
   final ValueChanged<String> onOpenMatch;
 
@@ -46,7 +48,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
   @override
   void initState() {
     super.initState();
-    _openPostcardId = widget.postcardId;
+    if (widget.openOnEntry) _openPostcardId = widget.postcardId;
   }
 
   void _showNotificationTarget() {

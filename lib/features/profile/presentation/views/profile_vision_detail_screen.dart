@@ -1,3 +1,5 @@
+import "../widgets/vision_detail/profile_record_calendar.dart";
+
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -89,6 +91,13 @@ class _SummaryContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
+          ProfileRecordCalendar(
+            month: DateTime(
+              year ?? DateTime.now().year,
+              month ?? DateTime.now().month,
+            ),
+          ),
+          const SizedBox(height: 20),
           ProfileSceneCard(features: summary.topFeatures),
           const SizedBox(height: 20),
           ProfileTimeCard(hour: summary.mostFrequentHour),

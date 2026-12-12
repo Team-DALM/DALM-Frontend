@@ -150,30 +150,35 @@ final class _FakeMomentRepository implements MomentRepository {
   @override
   Future<moments.MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {
+    bool visible(MomentSummary item) {
+      final date = item.registeredAt.toUtc().add(const Duration(hours: 9));
+      final key = '${date.year}-${date.month.toString().padLeft(2, '0')}';
+      return !deletedPhotoIds.contains(item.photoId) &&
+          (month == null || key == month);
+    }
+
     if (status == MomentStatus.searching) {
       final now = DateTime.now();
       const titles = ['비가 그친 골목의 빛', '창가에 머문 오후', '저녁 하늘의 색'];
       const images = [1011, 1060, 1018];
       return moments.MomentPage(
         hasNext: false,
-        items: List.generate(
-          3,
-          (index) {
-            final registeredAt = now.subtract(Duration(days: 3 - index));
-            return MomentSummary(
-              photoId: 'preview-searching-photo-$index',
-              imageUrl: 'https://picsum.photos/id/${images[index]}/800/1000',
-              aiTitle: titles[index],
-              status: MomentStatus.searching,
-              registeredAt: registeredAt,
-              searchExpiresAt: registeredAt.add(const Duration(days: 7)),
-              remainingDays: 4 + index,
-            );
-          },
-        ).where((moment) => !deletedPhotoIds.contains(moment.photoId)).toList(),
+        items: List.generate(3, (index) {
+          final registeredAt = now.subtract(Duration(days: 3 - index));
+          return MomentSummary(
+            photoId: 'preview-searching-photo-$index',
+            imageUrl: 'https://picsum.photos/id/${images[index]}/800/1000',
+            aiTitle: titles[index],
+            status: MomentStatus.searching,
+            registeredAt: registeredAt,
+            searchExpiresAt: registeredAt.add(const Duration(days: 7)),
+            remainingDays: 4 + index,
+          );
+        }).where(visible).toList(),
       );
     }
     if (status == MomentStatus.expired) {
@@ -182,20 +187,17 @@ final class _FakeMomentRepository implements MomentRepository {
       const images = [1018, 1060, 1011];
       return moments.MomentPage(
         hasNext: false,
-        items: List.generate(
-          3,
-          (index) {
-            final registeredAt = now.subtract(Duration(days: 8 + index * 2));
-            return MomentSummary(
-              photoId: 'preview-expired-photo-$index',
-              imageUrl: 'https://picsum.photos/id/${images[index]}/400/600',
-              aiTitle: titles[index],
-              status: MomentStatus.expired,
-              registeredAt: registeredAt,
-              searchExpiresAt: registeredAt.add(const Duration(days: 7)),
-            );
-          },
-        ).where((moment) => !deletedPhotoIds.contains(moment.photoId)).toList(),
+        items: List.generate(3, (index) {
+          final registeredAt = now.subtract(Duration(days: 8 + index * 2));
+          return MomentSummary(
+            photoId: 'preview-expired-photo-$index',
+            imageUrl: 'https://picsum.photos/id/${images[index]}/400/600',
+            aiTitle: titles[index],
+            status: MomentStatus.expired,
+            registeredAt: registeredAt,
+            searchExpiresAt: registeredAt.add(const Duration(days: 7)),
+          );
+        }).where(visible).toList(),
       );
     }
     if (status != MomentStatus.matched) {
@@ -229,7 +231,7 @@ final class _FakeMomentRepository implements MomentRepository {
             _ => null,
           },
         ),
-      ).where((moment) => !deletedPhotoIds.contains(moment.photoId)).toList(),
+      ).where(visible).toList(),
     );
   }
 }
@@ -246,6 +248,13 @@ final class _FakeMatchRepository implements MatchRepository {
       myImageUrl:
           'https://picsum.photos/id/${[1060, 1011, 1039, 1018][index]}/800/1200',
       partnerImageUrl: 'https://picsum.photos/id/1040/800/1200',
+      similarityScores: const {
+        'scene': .87,
+        'object_action': .63,
+        'composition': .20,
+        'color': .09,
+        'mood': .91,
+      },
       explanation: '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
       matchedAt: DateTime.now().subtract(Duration(days: index)),
       postcardPermission: PostcardPermission.values[index],

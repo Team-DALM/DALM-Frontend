@@ -11,6 +11,21 @@ void main() {
     );
   });
 
+  test('같은 사진을 다시 빌드하면 이미지 스트림을 유지한다', () {
+    final first = AuthenticatedNetworkImageProvider('/photos/1');
+    final rebuilt = AuthenticatedNetworkImageProvider('/photos/1');
+    expect(rebuilt, first);
+    expect(rebuilt.hashCode, first.hashCode);
+    expect(AuthenticatedNetworkImageProvider('/photos/2'), isNot(first));
+    expect(
+      AuthenticatedNetworkImageProvider(
+        '/photos/1',
+        tokenStorage: const _MemoryTokenStorage('other'),
+      ),
+      isNot(first),
+    );
+  });
+
   test('상대 이미지 경로를 API 서버의 절대 URL로 변환하고 토큰을 추가한다', () async {
     final provider = AuthenticatedNetworkImageProvider(
       '/v1/photos/photo-1/image',

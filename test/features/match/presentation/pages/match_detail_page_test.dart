@@ -6,10 +6,6 @@ import 'package:dalm/features/match/domain/repositories/match_repository.dart';
 import 'package:dalm/features/match/presentation/pages/match_detail_page.dart';
 import 'package:dalm/features/match/presentation/routes/match_routes.dart';
 import 'package:dalm/features/match/presentation/widgets/match_postcard_action.dart';
-import 'package:dalm/features/moment/domain/entities/moment_status.dart';
-import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
-import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
-import 'package:dalm/features/moment/presentation/view_models/moment_detail_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,11 +54,7 @@ void main() {
       ProviderScope(
         overrides: [matchRepositoryProvider.overrideWithValue(_Repository())],
         child: MaterialApp(
-          home: MatchDetailPage(
-            matchId: 'match-1',
-            onSearchingDetail: (_) {},
-            onPostcardWrite: () {},
-          ),
+          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
         ),
       ),
     );
@@ -123,14 +115,12 @@ void main() {
     expect(find.text('익명 엽서 쓰기'), findsOneWidget);
   });
 
-  testWidgets('탐색 상세는 매칭된 사진의 상태를 표시한다', (tester) async {
+  testWidgets('매칭 상세에는 탐색 상세 버튼이 없다', (tester) async {
     final router = _router();
     addTearDown(router.dispose);
     await _pumpRouter(tester, router);
-    await tester.tap(find.text('탐색 상세'));
-    await tester.pumpAndSettle();
-    expect(find.text('MATCHED'), findsOneWidget);
-    expect(find.text('EXPIRED · 7 DAYS'), findsNothing);
+    expect(find.byType(DalmPhotoPair), findsOneWidget);
+    expect(find.text('탐색 상세'), findsNothing);
   });
 
   testWidgets('조회 실패 후 재시도한다', (tester) async {
@@ -139,11 +129,7 @@ void main() {
       ProviderScope(
         overrides: [matchRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
-          home: MatchDetailPage(
-            matchId: 'match-1',
-            onSearchingDetail: (_) {},
-            onPostcardWrite: () {},
-          ),
+          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
         ),
       ),
     );
@@ -157,28 +143,13 @@ void main() {
   });
 }
 
-GoRouter _router() => GoRouter(
-  initialLocation: '/matches/match-1',
-  routes: [...matchRootRoutes, ...momentRootRoutes],
-);
+GoRouter _router() =>
+    GoRouter(initialLocation: '/matches/match-1', routes: matchRootRoutes);
 
 Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        matchRepositoryProvider.overrideWithValue(_Repository()),
-        momentDetailViewModelProvider('photo-1').overrideWith(
-          (ref) async => MomentSummary(
-            photoId: 'photo-1',
-            imageUrl: 'https://example.com/photo.jpg',
-            status: MomentStatus.matched,
-            registeredAt: DateTime(2026, 8, 6),
-            aiTitle: '같은 방향을 바라본 두 장면',
-            matchId: 'match-1',
-            matchedAt: DateTime(2026, 8, 6),
-          ),
-        ),
-      ],
+      overrides: [matchRepositoryProvider.overrideWithValue(_Repository())],
       child: MaterialApp.router(routerConfig: router),
     ),
   );

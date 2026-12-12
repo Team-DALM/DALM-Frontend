@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/dalm_colors.dart';
-import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../notification/presentation/providers/unread_notification_count_provider.dart';
 import '../../../match/presentation/routes/match_routes.dart';
 import '../../../match/data/providers/match_data_providers.dart';
@@ -25,16 +24,9 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: 'DALM',
-        infoLabel: _formatDate(DateTime.now()),
-        hasUnreadNotification: hasUnreadNotification,
-        onNotificationPressed: () {
-          context.push(AppRoutes.notifications);
-        },
-      ),
       body: homeState.when(
-        loading: () => const DalmLoadingSkeleton(DalmLoadingLayout.home),
+        loading: () =>
+            const SafeArea(child: DalmLoadingSkeleton(DalmLoadingLayout.home)),
         error: (error, stackTrace) => _HomeErrorView(
           onRetry: () {
             ref.read(homeViewModelProvider.notifier).refresh();
@@ -42,6 +34,9 @@ class HomePage extends ConsumerWidget {
         ),
         data: (home) => HomeContent(
           home: home,
+          hasUnread: hasUnreadNotification,
+          onNotifications: () => context.push(AppRoutes.notifications),
+          onAllMoments: () => context.go(AppRoutes.moments),
           todayMatchViewed:
               home.todayPhoto?.match?.viewedAt != null ||
               viewedMatches.contains(home.todayPhoto?.match?.matchId),
@@ -70,29 +65,6 @@ class HomePage extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _formatDate(DateTime dateTime) {
-    const monthNames = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-
-    final localDate = dateTime.toLocal();
-    final month = monthNames[localDate.month - 1];
-    final day = localDate.day.toString().padLeft(2, '0');
-
-    return '$month $day';
   }
 }
 

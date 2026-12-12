@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -38,17 +40,66 @@ class DalmBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: DalmColors.navigationBackground,
+    const radius = BorderRadius.all(Radius.circular(48));
+    final labelHeight = MediaQuery.textScalerOf(context).scale(12);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: DalmColors.border, width: 1)),
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x180E1521),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 72,
-            child: Row(children: List.generate(_items.length, _buildItem)),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Container(
+              height: 50 + labelHeight,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: DalmColors.navigationBackground.withValues(alpha: .82),
+                borderRadius: radius,
+                border: Border.all(color: Colors.white.withValues(alpha: .8)),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AnimatedAlign(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    alignment: AlignmentDirectional(
+                      -1 + 2 * currentIndex / (_items.length - 1),
+                      0,
+                    ),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / _items.length,
+                      heightFactor: 1,
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: DalmColors.textPrimary,
+                          borderRadius: radius,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: Row(
+                      children: List.generate(_items.length, _buildItem),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -59,9 +110,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
     final item = _items[index];
     final isSelected = currentIndex == index;
 
-    final color = isSelected
-        ? DalmColors.textPrimary
-        : DalmColors.navigationInactive;
+    final color = isSelected ? Colors.white : DalmColors.navigationInactive;
 
     return Expanded(
       child: Semantics(
@@ -75,7 +124,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox.square(
-                  dimension: 24,
+                  dimension: 22,
                   child: Center(
                     child: SvgPicture.asset(
                       item.assetPath,
@@ -83,7 +132,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 3),
                 Text(
                   item.label,
                   style: DalmTypography.caption.copyWith(

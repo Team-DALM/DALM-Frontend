@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
+import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_list_view_model.dart';
 import 'package:dalm/features/notification/presentation/providers/unread_notification_count_provider.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
@@ -22,6 +23,7 @@ void refreshRouteData(Ref ref, GoRouterState route, {required bool resumed}) {
       _refreshCached(ref, homeViewModelProvider);
       _refreshCached(ref, unreadNotificationCountProvider);
     case AppRoutes.moments:
+    case MomentRouteLocations.browsePattern:
       for (final status in [
         MomentStatus.searching,
         MomentStatus.matched,

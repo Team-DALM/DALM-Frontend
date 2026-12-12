@@ -19,29 +19,19 @@ class MatchDetailPage extends ConsumerWidget {
   const MatchDetailPage({
     super.key,
     required this.matchId,
-    required this.onSearchingDetail,
     required this.onPostcardWrite,
   });
 
   final String matchId;
-  final ValueChanged<String> onSearchingDetail;
   final VoidCallback onPostcardWrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = matchDetailViewModelProvider(matchId);
     final state = ref.watch(provider);
-    final detail = state.value;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: 'DALM',
-        showBackButton: true,
-        actionLabel: detail == null ? null : '탐색 상세',
-        onActionPressed: detail == null
-            ? null
-            : () => onSearchingDetail(detail.myPhotoId),
-      ),
+      appBar: const DalmAppBar(title: 'DALM', showBackButton: true),
       body: SafeArea(
         top: false,
         child: state.when(
@@ -164,9 +154,11 @@ class _MatchDetailContent extends StatelessWidget {
               ),
             ),
             for (final (key, label, color) in const [
-              ('composition', '구도', DalmColors.secondaryAction),
-              ('color', '색감', DalmColors.emotionalAccent),
-              ('mood', '분위기', DalmColors.destructive),
+              ('scene', '장면', DalmColors.success),
+              ('object_action', '사물', DalmColors.secondaryAction),
+              ('composition', '구도', DalmColors.textPrimary),
+              ('color', '색감', DalmColors.destructive),
+              ('mood', '분위기', DalmColors.emotionalAccent),
             ])
               if (detail.similarityScores[key] case final double score)
                 Padding(
@@ -190,7 +182,7 @@ class _MatchDetailContent extends StatelessWidget {
                       SizedBox(
                         width: 44,
                         child: Text(
-                          '${(score * 100).round()}',
+                          '${(score * 100).round()}%',
                           textAlign: TextAlign.end,
                           style: DalmTypography.caption,
                         ),

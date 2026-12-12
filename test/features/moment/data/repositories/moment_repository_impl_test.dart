@@ -22,12 +22,14 @@ void main() {
 
       final result = await repository.getMoments(
         status: MomentStatus.searching,
+        month: '2026-09',
         cursor: 'current-cursor',
         size: 10,
       );
 
       expect(dataSource.receivedStatus, 'SEARCHING');
       expect(dataSource.receivedCursor, 'current-cursor');
+      expect(dataSource.receivedMonth, '2026-09');
       expect(dataSource.receivedSize, 10);
       expect(result.items, hasLength(1));
       expect(result.items.single.status, MomentStatus.searching);
@@ -64,6 +66,7 @@ final class _FakeMomentRemoteDataSource implements MomentRemoteDataSource {
   final MomentPageDto result;
   String? receivedStatus;
   String? receivedCursor;
+  String? receivedMonth;
   int? receivedSize;
 
   @override
@@ -74,6 +77,7 @@ final class _FakeMomentRemoteDataSource implements MomentRemoteDataSource {
     String? month,
   }) async {
     receivedStatus = status;
+    receivedMonth = month;
     receivedCursor = cursor;
     receivedSize = size;
 

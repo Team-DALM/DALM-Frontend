@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/features/home/data/providers/home_data_providers.dart';
 import 'package:dalm/app/router/app_routes.dart';
@@ -36,6 +38,7 @@ class _PhotoUploadFailureScreenState
     extends ConsumerState<PhotoUploadFailureScreen> {
   late PhotoUploadFailure _failure = widget.initialFailure;
   bool _isRetrying = false;
+  late final Future<int> _fileSize = File(widget.imagePath).length();
   bool _transferredImage = false;
 
   @override
@@ -59,15 +62,15 @@ class _PhotoUploadFailureScreenState
     if (_isRetrying) return;
     setState(() => _isRetrying = true);
 
+    var checkingToday = true;
     try {
-      if (_failure.checkTodayBeforeRetry) {
-        final today = await ref.read(homeRemoteDataSourceProvider).getToday();
-        if (!mounted) return;
-        if (!today.canRegister) {
-          _goHome();
-          return;
-        }
+      final today = await ref.read(homeRemoteDataSourceProvider).getToday();
+      if (!mounted) return;
+      if (!today.canRegister) {
+        _goHome();
+        return;
       }
+      checkingToday = false;
       // 서버에 오늘 슬롯이 남아 있을 때 기존 크롭 파일로 재시도한다.
       final result = await ref
           .read(photoUploadViewModelProvider)
@@ -85,10 +88,22 @@ class _PhotoUploadFailureScreenState
     } on Object catch (error) {
       if (!mounted) return;
       final failure = PhotoUploadFailure.fromError(error);
+      if (checkingToday && failure.recovery != PhotoUploadRecovery.login) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('오늘 등록 여부를 확인하지 못해 재전송하지 않았어요. 잠시 후 다시 시도해 주세요.'),
+            ),
+          );
+        return;
+      }
       if (failure.message == _failure.message) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('업로드에 다시 실패했어요.')));
+          ..showSnackBar(
+            const SnackBar(content: Text('다시 시도했지만 등록을 확인하지 못했어요.')),
+          );
       }
       _failure = failure;
     } finally {
@@ -113,7 +128,7 @@ class _PhotoUploadFailureScreenState
       child: Scaffold(
         backgroundColor: DalmColors.background,
         appBar: const DalmAppBar(
-          title: '업로드하지 못했어요',
+          title: '사진 등록',
           showBackButton: true,
           leadingWidth: 44,
           dividerIndent: 20,
@@ -132,19 +147,51 @@ class _PhotoUploadFailureScreenState
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    '사진을 남기지 못했어요.',
+                    recovery == PhotoUploadRecovery.retry
+                        ? '사진 등록을 확인해 주세요'
+                        : '사진을 등록하지 못했어요',
                     style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     _failure.message,
                     textAlign: TextAlign.center,
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 10,
+                    style: DalmTypography.body.copyWith(
                       color: DalmColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 45),
+                  if (_failure.showFileSize)
+                    FutureBuilder<int>(
+                      future: _fileSize,
+                      builder: (context, snapshot) {
+                        final bytes = snapshot.data;
+                        if (bytes == null) return const SizedBox.shrink();
+                        final size = bytes < 1000000
+                            ? '${(bytes / 1000).ceil()} KB'
+                            : '${(bytes / 1000000).toStringAsFixed(1)} MB';
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '전송할 사진 용량 · $size',
+                            style: DalmTypography.bodyBold,
+                          ),
+                        );
+                      },
+                    ),
+                  if (recovery == PhotoUploadRecovery.retry)
+                    Container(
+                      margin: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: DalmColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        '일시적인 오류라면 같은 사진으로 다시 시도할 수 있어요. 오늘 등록 여부를 먼저 확인하고, 등록되지 않았을 때만 다시 보내요.',
+                        style: DalmTypography.body,
+                      ),
+                    ),
+                  const SizedBox(height: 24),
                   PhotoUploadFailureImage(imagePath: widget.imagePath),
                 ],
               ),
@@ -154,7 +201,7 @@ class _PhotoUploadFailureScreenState
                 label: recovery.label,
                 onPressed: onRecover,
                 isLoading: _isRetrying,
-                fontSize: 12,
+                fontSize: 15,
               ),
               if (recovery != PhotoUploadRecovery.home) ...[
                 const SizedBox(height: 12),

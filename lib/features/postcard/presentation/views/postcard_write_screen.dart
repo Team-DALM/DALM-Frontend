@@ -223,13 +223,6 @@ class _PostcardHeader extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            '1회만 전달',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 10,
-              color: DalmColors.textDisabled,
-            ),
-          ),
         ],
       ),
     );

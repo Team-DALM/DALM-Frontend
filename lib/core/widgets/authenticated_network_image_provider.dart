@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -17,14 +18,17 @@ final class AuthenticatedNetworkImageProvider
   final TokenStorage _tokenStorage;
 
   @override
-  Future<NetworkImage> obtainKey(ImageConfiguration configuration) async {
+  Future<NetworkImage> obtainKey(ImageConfiguration configuration) {
     final resolvedUrl = resolveImageUrl(imageUrl);
     final canUseToken =
         dotenv.isInitialized &&
         Uri.parse(resolvedUrl).origin == Uri.parse(AppConfig.apiBaseUrl).origin;
-    final accessToken = canUseToken
-        ? await _tokenStorage.readAccessToken()
-        : null;
+    if (!canUseToken) return SynchronousFuture(NetworkImage(resolvedUrl));
+    return _authenticatedKey(resolvedUrl);
+  }
+
+  Future<NetworkImage> _authenticatedKey(String resolvedUrl) async {
+    final accessToken = await _tokenStorage.readAccessToken();
 
     return NetworkImage(
       resolvedUrl,
@@ -41,6 +45,15 @@ final class AuthenticatedNetworkImageProvider
   ) {
     return key.loadImage(key, decode);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AuthenticatedNetworkImageProvider &&
+      imageUrl == other.imageUrl &&
+      identical(_tokenStorage, other._tokenStorage);
+
+  @override
+  int get hashCode => Object.hash(imageUrl, identityHashCode(_tokenStorage));
 
   static String resolveImageUrl(String imageUrl) {
     final uri = Uri.parse(imageUrl);
