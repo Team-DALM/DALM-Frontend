@@ -46,18 +46,39 @@ class _DalmTabTransitionState extends State<DalmTabTransition>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: const Duration(milliseconds: 320),
     value: 1,
   );
 
-  int? _previousIndex;
+  late List<double> _from = _restingPositions(widget.index);
+  late List<double> _to = _restingPositions(widget.index);
+
+  List<double> _restingPositions(int active) => [
+    for (var i = 0; i < widget.children.length; i++)
+      (i - active).sign.toDouble(),
+  ];
+
+  double _position(int index) {
+    if (_controller.isCompleted) return _to[index];
+    final t = Curves.easeInOutCubicEmphasized.transform(_controller.value);
+    return _from[index] + (_to[index] - _from[index]) * t;
+  }
 
   @override
   void didUpdateWidget(covariant DalmTabTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index == widget.index) return;
 
-    _previousIndex = oldWidget.index;
+    final positions = List.generate(widget.children.length, _position);
+    _to = _restingPositions(widget.index);
+    // Skip tabs between the two destinations. Only visible pages move.
+    _from = [
+      for (var i = 0; i < positions.length; i++)
+        if (i == widget.index || positions[i].abs() < 1)
+          positions[i]
+        else
+          _to[i],
+    ];
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1;
     } else {
@@ -73,34 +94,28 @@ class _DalmTabTransitionState extends State<DalmTabTransition>
 
   @override
   Widget build(BuildContext context) {
-    final active = widget.index;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final progress = reduceMotion ? 1.0 : _controller.value;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            for (var i = 0; i < widget.children.length; i++)
-              if (i != active)
-                _branch(i, visible: i == _previousIndex && progress < 1),
-            _branch(
-              active,
-              visible: true,
-              opacity: Curves.easeOut.transform(progress),
-            ),
-          ],
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              for (var i = 0; i < widget.children.length; i++)
+                _branch(i, reduceMotion ? _to[i] : _position(i)),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _branch(int index, {required bool visible, double opacity = 1}) {
+  Widget _branch(int index, double position) {
     final active = index == widget.index;
     return Offstage(
       key: ValueKey(index),
-      offstage: !visible,
+      offstage: !active && position.abs() >= 1,
       child: TickerMode(
         enabled: active,
         child: ExcludeFocus(
@@ -109,7 +124,15 @@ class _DalmTabTransitionState extends State<DalmTabTransition>
             excluding: !active,
             child: IgnorePointer(
               ignoring: !active,
-              child: Opacity(opacity: opacity, child: widget.children[index]),
+              child: FractionalTranslation(
+                translation: Offset(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? -position
+                      : position,
+                  0,
+                ),
+                child: widget.children[index],
+              ),
             ),
           ),
         ),

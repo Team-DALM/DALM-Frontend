@@ -15,6 +15,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('탭을 연달아 선택해도 이동 중인 화면 위치가 뛰지 않는다', (tester) async {
+    Widget host(int index) => MaterialApp(
+      home: DalmTabTransition(
+        index: index,
+        children: [
+          for (var i = 0; i < 3; i++) SizedBox.expand(key: ValueKey('page-$i')),
+        ],
+      ),
+    );
+    await tester.pumpWidget(host(0));
+    await tester.pumpWidget(host(1));
+    await tester.pump(const Duration(milliseconds: 120));
+    final middle = find.byKey(const ValueKey('page-1'));
+    final position = tester.getTopLeft(middle);
+    expect(position.dx, greaterThan(0));
+    await tester.pumpWidget(host(2));
+    expect(tester.getTopLeft(middle), position);
+    await tester.pumpAndSettle();
+    expect(middle, findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('page-2'))),
+      Offset.zero,
+    );
+  });
+
   testWidgets('탭 전환 중 이전 화면을 유지하고 입력은 새 탭으로 전달한다', (tester) async {
     var previousTaps = 0;
     var nextTaps = 0;
