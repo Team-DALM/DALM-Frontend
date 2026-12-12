@@ -139,8 +139,10 @@ flutter:
 
 flutter_native_splash:
   color: "#F4F0E8"
-  image: assets/icons/app_icon.png
+  image: assets/splash/intro_rings.png
+  web: false
   android_12:
+    image: assets/splash/intro_rings.png
     color: "#F4F0E8"
 
 flutter_launcher_icons:
