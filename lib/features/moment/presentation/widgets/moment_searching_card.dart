@@ -35,7 +35,7 @@ class MomentSearchingCard extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${moment.aiTitle ?? '닮은 순간을 찾는 중'}, '
+          '${moment.aiTitle ?? '탐색 중인 사진'}, '
           '$_currentDay일 차, '
           '$_remainingDays일 남음',
       child: Material(

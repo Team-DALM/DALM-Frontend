@@ -7,7 +7,6 @@ import 'package:dalm/features/safety/presentation/views/photo_report_complete_sc
 import 'package:dalm/features/safety/presentation/views/photo_report_screen.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../moment/presentation/routes/moment_routes.dart';
 import '../pages/match_detail_page.dart';
 import '../pages/match_reveal_page.dart';
 
@@ -57,8 +56,6 @@ final matchRootRoutes = <RouteBase>[
 
       return MatchDetailPage(
         matchId: matchId,
-        onSearchingDetail: (photoId) =>
-            context.push(MomentRouteLocations.detail(photoId)),
         onPostcardWrite: () =>
             context.push(MatchRouteLocations.postcardWrite(matchId)),
       );
@@ -70,8 +67,6 @@ final matchRootRoutes = <RouteBase>[
           final id = state.pathParameters['matchId']!;
           return MatchDetailPage(
             matchId: id,
-            onSearchingDetail: (photoId) =>
-                context.push(MomentRouteLocations.detail(photoId)),
             onPostcardWrite: () =>
                 context.push(MatchRouteLocations.postcardWrite(id)),
           );

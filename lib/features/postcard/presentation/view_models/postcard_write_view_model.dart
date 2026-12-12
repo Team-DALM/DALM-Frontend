@@ -8,8 +8,7 @@ import '../../../match/domain/entities/match_detail.dart';
 import '../../data/providers/postcard_data_providers.dart';
 import '../../domain/entities/postcard.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
-import '../postcard_providers.dart'
-    show postcardArchiveProvider, postcardConversationProvider;
+import '../postcard_providers.dart' show postcardConversationProvider;
 
 typedef IdempotencyKeyGenerator = String Function();
 
@@ -101,7 +100,7 @@ final class PostcardWriteViewModel extends AsyncNotifier<PostcardWriteState> {
           );
 
       if (ref.mounted) {
-        ref.invalidate(postcardArchiveProvider);
+        // 엽서함 목록은 해당 탭으로 돌아올 때 refreshRouteData에서 갱신한다.
         ref.invalidate(postcardConversationProvider(matchId));
         ref.invalidate(matchDetailViewModelProvider(matchId));
         state = AsyncData(current.copyWith(isSending: false));

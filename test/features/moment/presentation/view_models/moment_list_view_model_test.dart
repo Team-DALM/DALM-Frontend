@@ -9,6 +9,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('MomentListViewModel', () {
+    test('선택한 연월로 다음 페이지와 새로고침을 요청하고 전체 기간 복귀 시 초기화한다', () async {
+      final repository = _FakeMomentRepository(
+        responses: [
+          _createPage(photoIds: ['first'], hasNext: true, nextCursor: 'more'),
+          _createPage(photoIds: ['second']),
+          _createPage(photoIds: ['refresh']),
+          _createPage(photoIds: ['all']),
+        ],
+      );
+      final container = _createContainer(repository);
+      addTearDown(container.dispose);
+      final provider = momentListViewModelProvider(MomentStatus.searching);
+      container.read(momentMonthProvider.notifier).select('2026-09');
+      await container.read(provider.future);
+      await container.read(provider.notifier).loadMore();
+      await container.read(provider.notifier).refresh();
+      container.read(momentMonthProvider.notifier).select(null);
+      final list = await container.read(provider.future);
+      expect(list.items.single.photoId, 'all');
+      expect(repository.months, ['2026-09', '2026-09', '2026-09', null]);
+    });
+
     test('최초 조회 결과를 MomentListState로 저장한다', () async {
       final firstPage = _createPage(
         photoIds: const ['photo-1'],
@@ -165,14 +187,17 @@ final class _FakeMomentRepository implements MomentRepository {
     : _responses = List.of(responses);
 
   final List<Object> _responses;
+  final months = <String?>[];
   final List<({MomentStatus status, String? cursor, int size})> calls = [];
 
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {
+    months.add(month);
     calls.add((status: status, cursor: cursor, size: size));
 
     final response = _responses.removeAt(0);

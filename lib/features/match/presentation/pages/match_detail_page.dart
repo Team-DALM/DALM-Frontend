@@ -19,29 +19,19 @@ class MatchDetailPage extends ConsumerWidget {
   const MatchDetailPage({
     super.key,
     required this.matchId,
-    required this.onSearchingDetail,
     required this.onPostcardWrite,
   });
 
   final String matchId;
-  final ValueChanged<String> onSearchingDetail;
   final VoidCallback onPostcardWrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = matchDetailViewModelProvider(matchId);
     final state = ref.watch(provider);
-    final detail = state.value;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: 'DALM',
-        showBackButton: true,
-        actionLabel: detail == null ? null : '탐색 상세',
-        onActionPressed: detail == null
-            ? null
-            : () => onSearchingDetail(detail.myPhotoId),
-      ),
+      appBar: const DalmAppBar(title: 'DALM', showBackButton: true),
       body: SafeArea(
         top: false,
         child: state.when(

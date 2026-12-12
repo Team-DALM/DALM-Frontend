@@ -87,22 +87,7 @@ void main() {
       expect(find.text('그래도 이 장면은 당신의 하루로 남아 있어요.'), findsOneWidget);
       expect(find.text('구도 · 빛 · 분위기 비교 중'), findsNothing);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('탐색 상세'));
-      await tester.pumpAndSettle();
-      expect(find.text('탐색 안내'), findsOneWidget);
-      expect(find.text('7일 탐색 종료'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('닫기'),
-        100,
-        scrollable: find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      await tester.tap(find.text('닫기'));
-      await tester.pumpAndSettle();
-      expect(find.text('탐색 안내'), findsNothing);
-      expect(tester.takeException(), isNull);
+      expect(find.text('탐색 상세'), findsNothing);
     });
   }
 
@@ -123,15 +108,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('지나간 순간 1'));
+    await tester.ensureVisible(find.byKey(const ValueKey('browse-expired')));
+    await tester.tap(find.byKey(const ValueKey('browse-expired')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('장면 다시 보기'));
+    await tester.tap(find.byKey(const ValueKey('photo-1')));
     await tester.pumpAndSettle();
     expect(find.text('SEARCH ENDED · 07 DAYS'), findsOneWidget);
     expect(find.text('이번에는 평행한 순간을\n만나지 못했어요.'), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
-    expect(find.text('장면 다시 보기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('photo-1')), findsOneWidget);
   });
 
   testWidgets('순간들 헤더와 다음 페이지까지 포함한 탭 개수를 표시한다', (tester) async {
@@ -154,17 +140,54 @@ void main() {
     expect(find.text('발견 0'), findsOneWidget);
     expect(find.text('지나간 순간 0'), findsOneWidget);
 
-    final appBar = find.byType(AppBar);
-    expect(
-      find.descendant(of: appBar, matching: find.text('DALM')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: appBar, matching: find.text('나의 순간들')),
-      findsOneWidget,
-    );
-    expect(find.text('나의 순간들'), findsOneWidget);
+    expect(find.text('DALM'), findsNothing);
+    expect(find.text('순간들'), findsOneWidget);
+    expect(find.textContaining('MOMENTS'), findsNothing);
+    expect(find.byTooltip('알림'), findsNothing);
     expect(find.text('나의 기록'), findsNothing);
+  });
+
+  testWidgets('연월 선택 창은 조회 없이 열리고 모두 보기와 뒤로 가기에서 기간을 유지한다', (tester) async {
+    final repository = _Repository();
+    final router = GoRouter(
+      initialLocation: '/moments',
+      routes: [...momentShellRoutes, ...momentRootRoutes],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [momentRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = repository.calls.length;
+    await tester.tap(find.text('전체 기간'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('이전 연도'));
+    await tester.pumpAndSettle();
+    expect(repository.calls.length, before);
+    final year = DateTime.now().toUtc().add(const Duration(hours: 9)).year - 1;
+    await tester.tap(find.byKey(ValueKey('$year-08')));
+    await tester.pumpAndSettle();
+    expect(
+      repository.months.skip(before),
+      orderedEquals(List.filled(3, '$year-08')),
+    );
+    await tester.tap(find.byKey(const ValueKey('browse-searching')));
+    await tester.pumpAndSettle();
+    expect(find.text('$year년 8월'), findsOneWidget);
+    expect(find.byType(TabBar), findsOneWidget);
+    expect(find.textContaining('MOMENTS'), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('$year년 8월'), findsOneWidget);
+    expect(find.byType(TabBar), findsNothing);
+    await tester.tap(find.text('$year년 8월'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('전체 기간'));
+    await tester.pumpAndSettle();
+    expect(repository.months.last, isNull);
   });
 
   testWidgets('사진이 없으면 찾을 수 없다는 안내를 표시한다', (tester) async {
@@ -284,6 +307,7 @@ Future<void> _pump(
 }
 
 final class _Repository implements MomentRepository {
+  final months = <String?>[];
   final calls = <(MomentStatus, String?)>[];
   bool fail = false;
   bool expired = false;
@@ -295,9 +319,11 @@ final class _Repository implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {
+    months.add(month);
     calls.add((status, cursor));
     if (pending != null) return pending!.future;
     if (fail) throw Exception('연결 실패');
@@ -355,6 +381,7 @@ final class _PaginatedRepository implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {

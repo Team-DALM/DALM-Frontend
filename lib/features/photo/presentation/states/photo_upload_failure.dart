@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dalm/core/error/network_exception.dart';
 
 enum PhotoUploadRecovery {
@@ -15,17 +17,18 @@ final class PhotoUploadFailure {
   const PhotoUploadFailure._(
     this.message,
     this.recovery, {
-    this.checkTodayBeforeRetry = false,
+    this.showFileSize = false,
   });
 
   static const unknown = PhotoUploadFailure._(
-    '사진을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.',
+    '등록 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
     PhotoUploadRecovery.retry,
   );
 
   static const _tooLarge = PhotoUploadFailure._(
     '사진 용량이 너무 커요. 용량이 더 작은 사진을 선택해 주세요.',
     PhotoUploadRecovery.choosePhoto,
+    showFileSize: true,
   );
 
   static const _unsupportedFormat = PhotoUploadFailure._(
@@ -35,9 +38,16 @@ final class PhotoUploadFailure {
 
   final String message;
   final PhotoUploadRecovery recovery;
-  final bool checkTodayBeforeRetry;
+  final bool showFileSize;
 
   factory PhotoUploadFailure.fromError(Object error) {
+    if (error is FileSystemException) {
+      return const PhotoUploadFailure._(
+        '편집한 사진 파일을 읽을 수 없어요. 갤러리에서 사진을 다시 선택해 주세요.',
+        PhotoUploadRecovery.choosePhoto,
+      );
+    }
+    if (error is SocketException) return _connection;
     if (error is! NetworkException) return unknown;
 
     return switch (error.code) {
@@ -75,6 +85,15 @@ final class PhotoUploadFailure {
     };
   }
 
+  static const _connection = PhotoUploadFailure._(
+    '서버에 연결하지 못했어요. Wi-Fi나 모바일 데이터 연결을 확인해 주세요.',
+    PhotoUploadRecovery.retry,
+  );
+  static const _responseTimeout = PhotoUploadFailure._(
+    '서버 응답이 늦어 등록 결과를 확인하지 못했어요. 사진은 이미 등록됐을 수 있어요.',
+    PhotoUploadRecovery.retry,
+  );
+
   static PhotoUploadFailure _fromStatus(NetworkException error) {
     return switch (error.statusCode) {
       401 => const PhotoUploadFailure._(
@@ -92,9 +111,10 @@ final class PhotoUploadFailure {
       413 => _tooLarge,
       415 => _unsupportedFormat,
       400 || 422 => const PhotoUploadFailure._(
-        '사진을 등록할 수 없는 파일이에요. 다른 사진을 선택해 주세요.',
+        '서버가 등록 요청을 받아들이지 않았어요. 사진을 다시 선택해 주세요.',
         PhotoUploadRecovery.choosePhoto,
       ),
+      408 || 504 => _responseTimeout,
       429 => const PhotoUploadFailure._(
         '요청이 많아요. 잠시 기다린 뒤 다시 시도해 주세요.',
         PhotoUploadRecovery.retry,
@@ -104,13 +124,28 @@ final class PhotoUploadFailure {
         PhotoUploadRecovery.retry,
       ),
       _ => switch (error.type) {
-        NetworkExceptionType.connection ||
-        NetworkExceptionType.connectionTimeout ||
-        NetworkExceptionType.sendTimeout ||
-        NetworkExceptionType.receiveTimeout => const PhotoUploadFailure._(
-          '등록 결과를 확인하지 못했어요. 연결을 확인해 주세요.',
+        NetworkExceptionType.connection => _connection,
+        NetworkExceptionType.connectionTimeout => const PhotoUploadFailure._(
+          '서버 연결 시간이 초과됐어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.',
           PhotoUploadRecovery.retry,
-          checkTodayBeforeRetry: true,
+        ),
+        NetworkExceptionType.sendTimeout => const PhotoUploadFailure._(
+          '사진 전송 시간이 초과됐어요. 연결이 안정적인 곳에서 다시 시도해 주세요.',
+          PhotoUploadRecovery.retry,
+          showFileSize: true,
+        ),
+        NetworkExceptionType.receiveTimeout => _responseTimeout,
+        NetworkExceptionType.transformTimeout => const PhotoUploadFailure._(
+          '서버 응답을 처리하는 시간이 길어져 등록 여부를 확인하지 못했어요.',
+          PhotoUploadRecovery.retry,
+        ),
+        NetworkExceptionType.badCertificate => const PhotoUploadFailure._(
+          '서버와 안전하게 연결할 수 없어요. 잠시 후 다시 시도해 주세요.',
+          PhotoUploadRecovery.retry,
+        ),
+        NetworkExceptionType.cancelled => const PhotoUploadFailure._(
+          '사진 전송이 중단됐어요.',
+          PhotoUploadRecovery.retry,
         ),
         _ => unknown,
       },

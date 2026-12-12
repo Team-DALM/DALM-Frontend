@@ -100,12 +100,11 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                   const SizedBox(height: 15),
                   Text(
                     validationFailed
-                        ? '잠시 후 다시 등록해 주세요.'
+                        ? '사진은 전송됐지만 검증을 마치지 못했어요. 잠시 후 오늘 화면에서 같은 사진을 다시 등록해 보세요.'
                         : widget.rejectionMessage ??
                               '사진 검증 기준을 충족하지 못했어요.\n다른 사진을 선택해 주세요.',
                     textAlign: TextAlign.center,
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 10,
+                    style: DalmTypography.body.copyWith(
                       color: DalmColors.textSecondary,
                     ),
                   ),
