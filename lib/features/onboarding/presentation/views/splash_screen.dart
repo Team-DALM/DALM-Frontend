@@ -99,109 +99,150 @@ class _SplashContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return ColoredBox(
       color: DalmColors.background,
-      child: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 325),
-            const _SplashBrandSection(),
-            const Spacer(),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 48),
-              child: _SplashFooter(),
-            ),
-          ],
-        ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: reducedMotion ? 1 : 0, end: 1),
+        duration: reducedMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 1700),
+        curve: Curves.linear,
+        builder: (context, progress, _) {
+          final caption = const Interval(
+            .68,
+            1,
+            curve: Curves.easeOut,
+          ).transform(progress);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child: Semantics(
+                  label: 'DALM',
+                  image: true,
+                  child: CustomPaint(
+                    size: const Size(200, 84),
+                    painter: _IntroWordmark(progress),
+                  ),
+                ),
+              ),
+              Center(
+                child: Transform.translate(
+                  offset: const Offset(0, 72),
+                  child: FadeTransition(
+                    opacity: AlwaysStoppedAnimation(caption),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 1,
+                          color: DalmColors.emotionalAccent,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          '서로 다른 하루가 잠시 서로를 닮았어요.',
+                          textAlign: TextAlign.center,
+                          style: DalmTypography.serifBody,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Opacity(
+                      opacity: caption,
+                      child: const Text(
+                        '사진 한 장에서 시작되는 우연',
+                        style: DalmTypography.caption,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _SplashBrandSection extends StatelessWidget {
-  const _SplashBrandSection();
+class _IntroWordmark extends CustomPainter {
+  const _IntroWordmark(this.progress);
+  final double progress;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(width: 188, child: _ParallelLines()),
-          const SizedBox(height: 24),
-          Image.asset('assets/logos/logo_dalm_hd.png', width: 169, height: 58),
-          const SizedBox(height: 4),
-          Text(
-            '서로 다른 하루가 잠시 서로를 닮았어요.',
-            textAlign: TextAlign.center,
-            softWrap: false,
-            style: DalmTypography.serifBody.copyWith(
-              color: DalmColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
+  void paint(Canvas canvas, Size size) {
+    final morph = const Interval(
+      .18,
+      .64,
+      curve: Curves.easeInOutCubic,
+    ).transform(progress);
+    final radius = 38 - 18 * morph;
+    final black = Paint()
+      ..color = DalmColors.textPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 6 - 2 * morph;
+    final gold = Paint()
+      ..color = DalmColors.emotionalAccent
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = black.strokeWidth;
+    final y = 42 + 12 * morph;
+    final d = Offset(77 - 42 * morph, y);
+    final a = Offset(123 - 37 * morph, y);
+    canvas.drawCircle(d, radius, black);
+    canvas.drawCircle(a, radius, gold);
+
+    final stems = const Interval(
+      .49,
+      .77,
+      curve: Curves.easeOut,
+    ).transform(progress);
+    if (stems > 0) {
+      canvas.drawLine(
+        d.translate(radius, 0),
+        d.translate(radius, -45 * stems),
+        black,
+      );
+      canvas.drawLine(
+        a.translate(radius, -18 * stems),
+        a.translate(radius, 20 * stems),
+        gold,
+      );
+      canvas.drawLine(Offset(121, 74), Offset(121, 74 - 65 * stems), black);
+    }
+    final finish = const Interval(
+      .61,
+      .86,
+      curve: Curves.easeOut,
+    ).transform(progress);
+    if (finish > 0) {
+      final m = Path()
+        ..moveTo(137, 74)
+        ..lineTo(137, 49)
+        ..cubicTo(137, 30, 162, 30, 162, 49)
+        ..lineTo(162, 74);
+      final arch = Path()
+        ..moveTo(162, 49)
+        ..cubicTo(162, 30, 187, 30, 187, 49)
+        ..lineTo(187, 74);
+      for (final path in [m, arch]) {
+        final metric = path.computeMetrics().first;
+        canvas.drawPath(metric.extractPath(0, metric.length * finish), black);
+      }
+    }
   }
-}
-
-class _SplashFooter extends StatelessWidget {
-  const _SplashFooter();
-
-  static const _postalWidth = 63.0;
-  static const _postalHeight = 34.0;
-  static const _spacing = 7.0;
 
   @override
-  Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: const Offset((_postalWidth + _spacing) / 2, 0),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            '사진 한 장에서 시작되는 우연',
-            softWrap: false,
-            style: DalmTypography.caption.copyWith(
-              fontSize: 11,
-              color: DalmColors.textSecondary,
-            ),
-          ),
-          const SizedBox(width: _spacing),
-          Image.asset(
-            'assets/icons/splash_postal.png',
-            width: _postalWidth,
-            height: _postalHeight,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ParallelLines extends StatelessWidget {
-  const _ParallelLines();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(
-          child: ColoredBox(
-            color: DalmColors.secondaryAction,
-            child: SizedBox(height: 1),
-          ),
-        ),
-        const SizedBox(width: 20),
-        const Expanded(
-          child: ColoredBox(
-            color: DalmColors.secondaryAction,
-            child: SizedBox(height: 1),
-          ),
-        ),
-      ],
-    );
-  }
+  bool shouldRepaint(_IntroWordmark oldDelegate) =>
+      oldDelegate.progress != progress;
 }
