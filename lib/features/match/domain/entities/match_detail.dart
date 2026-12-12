@@ -26,6 +26,7 @@ final class MatchDetail {
     required String partnerImageUrl,
     required DateTime matchedAt,
     required String explanation,
+    Map<String, double> similarityScores = const {},
     required PostcardPermission postcardPermission,
   }) : this(
          matchId: id,
@@ -44,6 +45,7 @@ final class MatchDetail {
          partner: null,
          matchedAt: matchedAt,
          explanation: explanation,
+         similarityScores: similarityScores,
          postcardPermission: postcardPermission,
        );
 

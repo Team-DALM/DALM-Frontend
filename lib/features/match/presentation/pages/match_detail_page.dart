@@ -164,9 +164,11 @@ class _MatchDetailContent extends StatelessWidget {
               ),
             ),
             for (final (key, label, color) in const [
-              ('composition', '구도', DalmColors.secondaryAction),
-              ('color', '색감', DalmColors.emotionalAccent),
-              ('mood', '분위기', DalmColors.destructive),
+              ('scene', '장면', DalmColors.success),
+              ('object_action', '사물', DalmColors.secondaryAction),
+              ('composition', '구도', DalmColors.textPrimary),
+              ('color', '색감', DalmColors.destructive),
+              ('mood', '분위기', DalmColors.emotionalAccent),
             ])
               if (detail.similarityScores[key] case final double score)
                 Padding(
@@ -190,7 +192,7 @@ class _MatchDetailContent extends StatelessWidget {
                       SizedBox(
                         width: 44,
                         child: Text(
-                          '${(score * 100).round()}',
+                          '${(score * 100).round()}%',
                           textAlign: TextAlign.end,
                           style: DalmTypography.caption,
                         ),

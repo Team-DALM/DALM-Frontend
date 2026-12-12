@@ -246,6 +246,13 @@ final class _FakeMatchRepository implements MatchRepository {
       myImageUrl:
           'https://picsum.photos/id/${[1060, 1011, 1039, 1018][index]}/800/1200',
       partnerImageUrl: 'https://picsum.photos/id/1040/800/1200',
+      similarityScores: const {
+        'scene': .87,
+        'object_action': .63,
+        'composition': .20,
+        'color': .09,
+        'mood': .91,
+      },
       explanation: '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
       matchedAt: DateTime.now().subtract(Duration(days: index)),
       postcardPermission: PostcardPermission.values[index],
