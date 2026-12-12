@@ -4,6 +4,17 @@ import '../../data/providers/moment_data_providers.dart';
 import '../../domain/entities/moment_status.dart';
 import 'moment_list_state.dart';
 
+final momentMonthProvider = NotifierProvider<MomentMonth, String?>(
+  MomentMonth.new,
+);
+
+class MomentMonth extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? month) => state = month;
+}
+
 /// 상태별 순간 목록 ViewModel을 생성한다.
 ///
 /// MomentStatus를 family 매개변수로 받아서
@@ -19,12 +30,20 @@ final class MomentListViewModel extends AsyncNotifier<MomentListState> {
   MomentListViewModel(this._status);
 
   final MomentStatus _status;
+  int _generation = 0;
+
+  String? get _month =>
+      _status == MomentStatus.hidden ? null : ref.read(momentMonthProvider);
 
   @override
   Future<MomentListState> build() async {
+    _generation++;
     final repository = ref.watch(momentRepositoryProvider);
+    final month = _status == MomentStatus.hidden
+        ? null
+        : ref.watch(momentMonthProvider);
 
-    final page = await repository.getMoments(status: _status);
+    final page = await repository.getMoments(status: _status, month: month);
 
     return MomentListState.fromPage(page);
   }
@@ -40,13 +59,15 @@ final class MomentListViewModel extends AsyncNotifier<MomentListState> {
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(() async {
+    final generation = ++_generation;
+    final result = await AsyncValue.guard(() async {
       final repository = ref.read(momentRepositoryProvider);
 
-      final page = await repository.getMoments(status: _status);
+      final page = await repository.getMoments(status: _status, month: _month);
 
       return MomentListState.fromPage(page);
     });
+    if (ref.mounted && generation == _generation) state = result;
   }
 
   /// 현재 목록 뒤에 다음 페이지를 추가한다.
@@ -75,6 +96,7 @@ final class MomentListViewModel extends AsyncNotifier<MomentListState> {
       return;
     }
 
+    final generation = _generation;
     state = AsyncData(currentState.startLoadingMore());
 
     try {
@@ -83,10 +105,13 @@ final class MomentListViewModel extends AsyncNotifier<MomentListState> {
       final nextPage = await repository.getMoments(
         status: _status,
         cursor: nextCursor,
+        month: _month,
       );
 
+      if (!ref.mounted || generation != _generation) return;
       state = AsyncData(currentState.appendPage(nextPage));
     } catch (error, stackTrace) {
+      if (!ref.mounted || generation != _generation) return;
       state = AsyncData(currentState.stopLoadingMore());
 
       Error.throwWithStackTrace(error, stackTrace);

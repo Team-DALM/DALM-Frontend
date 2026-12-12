@@ -20,28 +20,48 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('읽지 않은 엽서만 크게 표시하고 봉인을 열면 목록으로 옮긴다', (tester) async {
+    final repository = _ArchiveRepository();
+    await _openApp(tester, repository, _MatchRepository());
+    expect(find.text('DALM'), findsNothing);
+    expect(find.textContaining('지난 엽서'), findsNothing);
+    expect(find.textContaining('새 엽서 도착'), findsOneWidget);
+    expect(find.text('다른 매칭의 엽서'), findsNothing);
+    expect(repository.readIds, isEmpty);
+    await tester.tap(find.text('봉인을 뜯어 엽서 열기'));
+    await tester.pumpAndSettle();
+    expect(repository.readIds, ['received-other']);
+    expect(find.text('다른 매칭의 엽서'), findsOneWidget);
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('새 엽서 도착'), findsNothing);
+    expect(find.text('봉인을 뜯어 엽서 열기'), findsNothing);
+    expect(find.text('답장할 차례 1'), findsOneWidget);
+    expect(find.text('답장을 기다리는 중 1'), findsOneWidget);
+    expect(find.text('다른 매칭의 엽서'), findsOneWidget);
+  });
+
   testWidgets('매칭당 최신 엽서 하나를 미리 보고 상세에서 전체 엽서를 읽는다', (tester) async {
     final repository = _ArchiveRepository()..failNextPage = true;
     final match = _MatchRepository();
     await _openApp(tester, repository, match);
 
-    expect(find.text('나의 엽서함'), findsOneWidget);
+    expect(find.text('엽서함'), findsWidgets);
     expect(find.byType(TabBar), findsNothing);
     expect(repository.receivedCursors, [null]);
+    await tester.ensureVisible(find.text('이전 엽서 더 보기'));
     await tester.tap(find.text('이전 엽서 더 보기'));
     await tester.pumpAndSettle();
-    expect(find.text('보냄 · 최근에 보낸 엽서'), findsOneWidget);
+    expect(find.text('최근에 보낸 엽서'), findsOneWidget);
+    await tester.ensureVisible(find.text('불러오지 못한 엽서 다시 시도'));
     await tester.tap(find.text('불러오지 못한 엽서 다시 시도'));
     await tester.pumpAndSettle();
     expect(repository.receivedCursors, [null, 'next', 'next']);
-    expect(find.textContaining('새 엽서'), findsNWidgets(2));
-    expect(find.text('보냄 · 최근에 보낸 엽서'), findsOneWidget);
+    expect(find.byIcon(Icons.circle), findsOneWidget);
+    expect(find.text('최근에 보낸 엽서'), findsOneWidget);
     expect(find.textContaining('먼저 받은 엽서'), findsNothing);
-    expect(
-      tester.getTopLeft(find.textContaining('최근에 보낸 엽서')).dy,
-      lessThan(tester.getTopLeft(find.textContaining('다른 매칭의 엽서')).dy),
-    );
-
+    expect(find.textContaining('새 엽서 도착'), findsOneWidget);
+    await tester.ensureVisible(find.text('최근에 보낸 엽서'));
     await tester.tap(find.textContaining('최근에 보낸 엽서'));
     await tester.pumpAndSettle();
 
@@ -128,7 +148,8 @@ void main() {
 
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('새 엽서'), findsOneWidget);
+    expect(find.byIcon(Icons.circle), findsNothing);
+    expect(find.textContaining('새 엽서 도착'), findsOneWidget);
   });
 
   testWidgets('긴 대화의 오래된 알림 대상은 먼저 보이고 읽음 처리한다', (tester) async {
@@ -161,6 +182,7 @@ void main() {
       safety: safety,
     );
 
+    await tester.ensureVisible(find.text('최근에 보낸 엽서'));
     await tester.tap(find.textContaining('최근에 보낸 엽서'));
     await tester.pumpAndSettle();
     final received = find.byKey(const ValueKey('received-old'));
@@ -188,7 +210,7 @@ void main() {
     expect(find.text('주고받은 엽서'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('나의 엽서함'), findsOneWidget);
+    expect(find.text('엽서함'), findsWidgets);
   });
 
   testWidgets('알림의 엽서 ID에서 같은 매칭 상세를 열고 내 차례에만 답장한다', (tester) async {
@@ -213,6 +235,7 @@ void main() {
       find.byKey(const ValueKey('received-old')).hitTestable(),
       findsOneWidget,
     );
+    expect(repository.receivedCursors, [null]);
     expect(find.text('답장 쓰기'), findsOneWidget);
 
     await tester.tap(find.text('답장 쓰기'));
@@ -258,6 +281,10 @@ void main() {
     );
     expect(repository.receivedCursors, [null]);
     expect(repository.conversations, ['match-one', 'match-one']);
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await tester.pumpAndSettle();
+    expect(find.text('새로 쓴 답장'), findsOneWidget);
+    expect(repository.receivedCursors, [null, null]);
   });
 }
 
@@ -312,7 +339,13 @@ class _ArchiveRepository implements PostcardRepository {
     if (folder == PostcardFolder.received) {
       if (matchId != null) {
         conversations.add(matchId);
-        return PostcardPage(items: [await detail('received-old')]);
+        return PostcardPage(
+          items: [
+            await detail(
+              matchId == 'match-two' ? 'received-other' : 'received-old',
+            ),
+          ],
+        );
       }
       receivedCursors.add(cursor);
       if (cursor != null && failNextPage) {

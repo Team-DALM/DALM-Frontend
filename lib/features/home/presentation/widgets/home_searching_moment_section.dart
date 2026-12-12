@@ -22,13 +22,15 @@ class HomeSearchingMomentSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              '평행한 순간을 찾는 중',
-              style: DalmTypography.bodyBold.copyWith(
-                color: DalmColors.textPrimary,
+            Expanded(
+              child: Text(
+                '평행한 순간을 찾는 중',
+                style: DalmTypography.bodyBold.copyWith(
+                  color: DalmColors.textPrimary,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Text(
               '${moments.length}개',
               style: DalmTypography.caption.copyWith(

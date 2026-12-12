@@ -20,11 +20,12 @@ final postcardShellRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.postcards,
     builder: (context, state) => PostcardArchivePage(
+      onOpenUnread: (id) => context.push(PostcardRouteLocations.detail(id)),
       onOpen: (thread) {
         final matchId = thread.matchId;
         context.push(
           matchId == null
-              ? PostcardRouteLocations.detail(thread.latest.postcard.id)
+              ? '${PostcardRouteLocations.detail(thread.latest.postcard.id)}?closed=true'
               : PostcardRouteLocations.thread(matchId),
         );
       },
@@ -42,6 +43,7 @@ final postcardRootRoutes = <RouteBase>[
       builder: (context, state) => PostcardDetailPage(
         matchId: state.pathParameters['matchId'],
         postcardId: state.pathParameters['postcardId'],
+        openOnEntry: state.uri.queryParameters['closed'] != 'true',
         onWrite: (id) =>
             context.push<void>(MatchRouteLocations.postcardWrite(id)),
         onOpenMatch: (id) => context.push(MatchRouteLocations.detail(id)),

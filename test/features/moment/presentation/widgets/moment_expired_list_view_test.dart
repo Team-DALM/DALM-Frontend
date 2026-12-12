@@ -22,6 +22,8 @@ void main() {
         overrides: [momentRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
           home: ui.MomentPage(
+            initialTab: MomentStatus.expired,
+            onBrowse: (_) {},
             onSearchingMomentTap: (_) {},
             onMatchedMomentTap: (_) {},
             onExpiredMomentTap: (id) => tappedPhotoId = id,
@@ -33,11 +35,8 @@ void main() {
     await tester.tap(find.text('지나간 순간 1'));
     await tester.pumpAndSettle();
     expect(repository.statuses, contains(MomentStatus.expired));
-    expect(find.text('저녁 하늘을 올려다본 순간'), findsOneWidget);
-    expect(find.text('AUG 01 · 7 DAYS'), findsOneWidget);
-    expect(find.text('7일 탐색이 종료됐어요.'), findsOneWidget);
-    expect(find.text('연결되지 않은 사진도 당신의 하루로 계속 남아 있어요.'), findsOneWidget);
-    await tester.tap(find.text('장면 다시 보기'));
+    expect(find.text('2026년 8월'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('expired-photo-1')));
     expect(tappedPhotoId, 'expired-photo-1');
     expect(tester.takeException(), isNull);
   });
@@ -89,6 +88,7 @@ final class _Repository implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {

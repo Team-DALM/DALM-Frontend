@@ -8,6 +8,7 @@ import 'moment_list_view_model.dart';
 final momentTabCountProvider = FutureProvider.autoDispose
     .family<int?, MomentStatus>((ref, status) async {
       final repository = ref.watch(momentRepositoryProvider);
+      final month = ref.watch(momentMonthProvider);
       final list = ref.watch(
         momentListViewModelProvider(status).select((state) {
           final value = state.asData?.value;
@@ -34,6 +35,7 @@ final momentTabCountProvider = FutureProvider.autoDispose
         final page = await repository.getMoments(
           status: status,
           cursor: cursor,
+          month: month,
         );
         if (!ref.mounted) return null;
         ids.addAll(page.items.map((moment) => moment.photoId));

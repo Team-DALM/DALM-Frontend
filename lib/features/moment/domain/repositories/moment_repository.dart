@@ -7,6 +7,7 @@ import '../entities/moment_status.dart';
 abstract interface class MomentRepository {
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   });

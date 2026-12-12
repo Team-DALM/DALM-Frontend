@@ -30,26 +30,15 @@ class MomentDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = momentDetailViewModelProvider(photoId);
     final detail = ref.watch(provider);
-    final isExpired = detail.value?.status == MomentStatus.expired;
+    final moment = detail.value;
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
         title: 'DALM',
         showBackButton: true,
-        actionLabel: isExpired ? '탐색 상세' : null,
-        onActionPressed: isExpired
-            ? () => _showInformation(context, detail.value!)
+        onMorePressed: moment != null && moment.status == MomentStatus.searching
+            ? () => _showManagement(context, moment)
             : null,
-        onMorePressed: isExpired || detail.value == null
-            ? null
-            : () {
-                final moment = detail.value!;
-                if (moment.status == MomentStatus.searching) {
-                  _showManagement(context, moment);
-                } else {
-                  _showInformation(context, moment);
-                }
-              },
       ),
       body: SafeArea(
         top: false,
@@ -104,37 +93,6 @@ class MomentDetailPage extends ConsumerWidget {
         ),
       );
     }
-  }
-
-  void _showInformation(BuildContext context, MomentSummary moment) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: DalmColors.background,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('탐색 안내', style: DalmTypography.title),
-              const SizedBox(height: 16),
-              MomentSearchInformation(
-                isExpired: moment.status == MomentStatus.expired,
-                isMatched: moment.status == MomentStatus.matched,
-              ),
-              const SizedBox(height: 20),
-              DalmButton(
-                label: '닫기',
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

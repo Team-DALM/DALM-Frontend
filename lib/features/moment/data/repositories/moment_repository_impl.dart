@@ -15,11 +15,13 @@ final class MomentRepositoryImpl implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {
     final pageDto = await _remoteDataSource.getMoments(
       status: _toApiStatus(status),
+      month: month,
       cursor: cursor,
       size: size,
     );

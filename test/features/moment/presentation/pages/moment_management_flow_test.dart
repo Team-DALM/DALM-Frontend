@@ -271,6 +271,7 @@ final class _MomentsRepository implements MomentRepository {
   @override
   Future<MomentPage> getMoments({
     required MomentStatus status,
+    String? month,
     String? cursor,
     int size = 20,
   }) async {

@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/entities/home_overview.dart';
+import '../../domain/entities/home_searching_moment.dart';
+import 'home_accordion.dart';
 import 'home_empty_searching_section.dart';
 import 'home_recent_match_section.dart';
 import 'home_searching_moment_section.dart';
 import 'home_today_section.dart';
 
-class HomeContent extends StatelessWidget {
+class HomeContent extends StatefulWidget {
   const HomeContent({
     super.key,
     required this.home,
+    required this.hasUnread,
+    required this.onNotifications,
+    required this.onAllMoments,
     this.todayMatchViewed = false,
     required this.onRefresh,
     required this.onPhotoUpload,
@@ -18,6 +24,9 @@ class HomeContent extends StatelessWidget {
   });
 
   final HomeOverview home;
+  final bool hasUnread;
+  final VoidCallback onNotifications;
+  final VoidCallback onAllMoments;
   final Future<void> Function() onRefresh;
   final bool todayMatchViewed;
   final VoidCallback onPhotoUpload;
@@ -25,63 +34,253 @@ class HomeContent extends StatelessWidget {
   final ValueChanged<String> onSearchingMomentTap;
 
   @override
+  State<HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<HomeContent> {
+  final _pages = PageController(keepPage: false);
+  final _scroll = ScrollController();
+  int _page = 0;
+  int _selected = 0;
+  int? _target;
+  late List<HomeSearchingMoment> _photos = _previousPhotos();
+
+  List<HomeSearchingMoment> _previousPhotos() {
+    final home = widget.home;
+    final seen = {home.todayPhoto?.id};
+    return home.searchingMoments.where((m) => seen.add(m.id)).take(6).toList();
+  }
+
+  @override
+  void didUpdateWidget(HomeContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.home, widget.home)) return;
+    final id = _photos.isEmpty ? null : _photos[_selected].id;
+    _photos = _previousPhotos();
+    final index = _photos.indexWhere((photo) => photo.id == id);
+    _selected = index < 0 ? 0 : index;
+    final next = _page == 0 ? 0 : index + 1;
+    if (next != _page || _target != null) {
+      _page = next;
+      _target = null;
+      if (_pages.hasClients) _pages.jumpToPage(next);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onPage(int page) {
+    if (page > _photos.length || (_target != null && _target != page)) return;
+    setState(() {
+      _page = page;
+      if (page > 0) _selected = page - 1;
+    });
+  }
+
+  Future<void> _open(int index) async {
+    final page = index + 1;
+    if (page == _page && _target == null) {
+      widget.onSearchingMomentTap(_photos[index].id);
+      return;
+    }
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final duration = Duration(milliseconds: reduced ? 1 : 380);
+    _target = page;
+    _scroll.animateTo(0, duration: duration, curve: Curves.easeOutCubic);
+    if (!reduced) {
+      await _pages.animateToPage(
+        page,
+        duration: duration,
+        curve: Curves.easeInOutCubic,
+      );
+    } else {
+      _pages.jumpToPage(page);
+    }
+    if (!mounted || _target != page) return;
+    _target = null;
+    _onPage(_pages.page!.round());
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final hasRecentMatch = home.recentMatch != null;
-    final shouldShowEmptySearching =
-        home.failedSections.isEmpty &&
-        home.todayPhoto == null &&
-        home.searchingMoments.isEmpty &&
-        !hasRecentMatch;
-
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
-        children: [
-          if (home.failedSections.contains(HomeSection.recentMatch)) ...[
-            _SectionRetry(label: '최근 매칭', onRetry: onRefresh),
-            const SizedBox(height: 20),
-          ] else if (home.recentMatch case final recentMatch?) ...[
-            HomeRecentMatchSection(
-              match: recentMatch,
-              unviewedMatchCount: home.unviewedMatchCount,
-              onTap: () => onMatchTap(recentMatch.matchId),
+    final home = widget.home;
+    final recent = home.recentMatch;
+    final empty = _page == 0 && home.todayPhoto == null;
+    final media = MediaQuery.of(context);
+    final height = (media.size.height * .515).clamp(360.0, 580.0);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: empty ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: RefreshIndicator(
+        edgeOffset: media.padding.top,
+        onRefresh: widget.onRefresh,
+        child: ListView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(bottom: media.padding.bottom + 22),
+          children: [
+            SizedBox(
+              height: height,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PageView.builder(
+                    controller: _pages,
+                    itemCount: _photos.length + 1,
+                    onPageChanged: _onPage,
+                    itemBuilder: (context, page) {
+                      if (page == 0) {
+                        return HomeTodaySection(
+                          home: home,
+                          viewed: widget.todayMatchViewed,
+                          onRetry: widget.onRefresh,
+                          onUpload: widget.onPhotoUpload,
+                          onMatch: widget.onMatchTap,
+                          onDetail: widget.onSearchingMomentTap,
+                        );
+                      }
+                      final photo = _photos[page - 1];
+                      return PreviousPhotoSlide(
+                        key: ValueKey(photo.id),
+                        photo: photo,
+                        onTap: () => widget.onSearchingMomentTap(photo.id),
+                      );
+                    },
+                  ),
+                  Positioned(
+                    top: media.padding.top + 6,
+                    left: 22,
+                    right: 16,
+                    child: _HeroHeader(
+                      dark: empty,
+                      unread: widget.hasUnread,
+                      onTap: widget.onNotifications,
+                    ),
+                  ),
+                  if (_photos.isNotEmpty)
+                    Positioned(
+                      bottom: 16,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i <= _photos.length; i++)
+                            AnimatedContainer(
+                              duration: Duration(
+                                milliseconds: media.disableAnimations ? 0 : 220,
+                              ),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: i == _page ? 19 : 5,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: (empty ? Colors.black : Colors.white)
+                                    .withValues(alpha: i == _page ? .96 : .4),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 28),
+            if (home.failedSections.contains(HomeSection.searching))
+              _SectionRetry(label: '탐색 중인 순간', onRetry: widget.onRefresh)
+            else if (_photos.length == 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                child: HomeSearchingMomentSection(
+                  moments: _photos,
+                  onMomentTap: (_) => _open(0),
+                ),
+              )
+            else if (_photos.isNotEmpty)
+              HomeAccordion(
+                photos: _photos,
+                selected: _selected,
+                compact: _page != 0,
+                onAll: widget.onAllMoments,
+                onTap: (index) {
+                  if (_page == 0 && index != _selected) {
+                    setState(() => _selected = index);
+                  } else {
+                    _open(index);
+                  }
+                },
+              ),
+            if (home.failedSections.contains(HomeSection.recentMatch))
+              _SectionRetry(label: '최근 매칭', onRetry: widget.onRefresh)
+            else if (recent != null &&
+                recent.matchId != home.todayPhoto?.match?.matchId)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                child: HomeRecentMatchSection(
+                  match: recent,
+                  unviewedMatchCount: home.unviewedMatchCount,
+                  onTap: () => widget.onMatchTap(recent.matchId),
+                ),
+              )
+            else if (_photos.isEmpty &&
+                home.failedSections.isEmpty &&
+                home.todayPhoto == null)
+              const Padding(
+                padding: EdgeInsets.all(22),
+                child: HomeEmptySearchingSection(),
+              ),
           ],
-
-          if (home.failedSections.contains(HomeSection.today))
-            _SectionRetry(label: '오늘의 사진', onRetry: onRefresh)
-          else
-            HomeTodaySection(
-              canRegister: home.canRegister,
-              photo: home.todayPhoto,
-              matchViewed: todayMatchViewed,
-              layout: hasRecentMatch
-                  ? HomeTodaySectionLayout.compact
-                  : HomeTodaySectionLayout.primary,
-              onPhotoUpload: onPhotoUpload,
-              onMatchTap: onMatchTap,
-            ),
-
-          if (shouldShowEmptySearching) ...[
-            const SizedBox(height: 28),
-            const HomeEmptySearchingSection(),
-          ],
-
-          if (home.failedSections.contains(HomeSection.searching)) ...[
-            const SizedBox(height: 20),
-            _SectionRetry(label: '탐색 중인 순간', onRetry: onRefresh),
-          ] else if (home.searchingMoments.isNotEmpty) ...[
-            const SizedBox(height: 28),
-            HomeSearchingMomentSection(
-              moments: home.searchingMoments,
-              onMomentTap: onSearchingMomentTap,
-            ),
-          ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _HeroHeader extends StatelessWidget {
+  const _HeroHeader({
+    required this.dark,
+    required this.unread,
+    required this.onTap,
+  });
+  final bool dark;
+  final bool unread;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = dark ? const Color(0xff11141b) : Colors.white;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          'DALM',
+          style: TextStyle(
+            color: color,
+            letterSpacing: 2.8,
+            fontWeight: FontWeight.w800,
+            fontSize: 19,
+          ),
+        ),
+        IconButton(
+          onPressed: onTap,
+          tooltip: unread ? '읽지 않은 알림' : '알림',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: dark ? .48 : .22),
+          ),
+          icon: Badge(
+            isLabelVisible: unread,
+            backgroundColor: const Color(0xffefb84b),
+            child: Icon(
+              Icons.notifications_none_rounded,
+              color: color,
+              size: 24,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

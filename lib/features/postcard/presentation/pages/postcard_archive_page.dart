@@ -1,167 +1,174 @@
-import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
-import '../../../../core/widgets/authenticated_network_image_provider.dart';
-import '../../../../core/widgets/dalm_app_bar.dart';
-import '../../../../core/widgets/dalm_photo_frame.dart';
+import '../../../../core/widgets/dalm_loading_skeleton.dart';
+import '../../../moment/data/providers/moment_data_providers.dart';
+import '../../../moment/domain/entities/moment_status.dart';
+import '../../../moment/domain/entities/moment_summary.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
+import '../widgets/postcard_thread_card.dart';
+
+// 엽서 목록에는 장면 제목과 발송 권한이 없다. 순간들 탭의 연월 필터와 독립적으로 조회한다.
+final _matchedMoments = FutureProvider.autoDispose((ref) async {
+  ref.watch(
+    postcardArchiveProvider.select(
+      (s) => s.value?.threads.firstOrNull?.latest.postcard.id,
+    ),
+  );
+  final page = await ref
+      .watch(momentRepositoryProvider)
+      .getMoments(status: MomentStatus.matched, size: 50);
+  return {
+    for (final item in page.items)
+      if (item.matchId != null) item.matchId!: item,
+  };
+}, retry: (_, _) => null);
 
 class PostcardArchivePage extends ConsumerWidget {
-  const PostcardArchivePage({super.key, required this.onOpen});
-
+  const PostcardArchivePage({
+    super.key,
+    required this.onOpen,
+    required this.onOpenUnread,
+  });
   final ValueChanged<PostcardThread> onOpen;
+  final ValueChanged<String> onOpenUnread;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final archive = ref.watch(postcardArchiveProvider);
+    final data = archive.value;
+    final threads = data?.threads ?? const <PostcardThread>[];
+    final matches = threads.isEmpty ? null : ref.watch(_matchedMoments).value;
+    final reply = <PostcardThread>[];
+    final waiting = <PostcardThread>[];
+    PostcardThread? featured;
+    Postcard? newest;
+    for (final thread in threads) {
+      for (final message in thread.messages) {
+        final card = message.postcard;
+        if (message.folder == PostcardFolder.received &&
+            !card.isRead &&
+            (newest == null || card.sentAt.isAfter(newest.sentAt))) {
+          newest = card;
+          featured = thread;
+        }
+      }
+    }
+    for (final thread in threads) {
+      if (thread == featured && thread.latest.postcard.id == newest?.id) {
+        continue;
+      }
+      final status = matches?[thread.matchId]?.postcardStatus;
+      if (status == MomentPostcardStatus.blocked && thread.unreadIds.isEmpty) {
+        continue;
+      }
+      final mine = switch (status) {
+        MomentPostcardStatus.notSent ||
+        MomentPostcardStatus.received ||
+        MomentPostcardStatus.receivedRead => true,
+        MomentPostcardStatus.waiting || MomentPostcardStatus.sent => false,
+        _ => thread.latest.folder == PostcardFolder.received,
+      };
+      (mine ? reply : waiting).add(thread);
+    }
+    Widget section(String title, List<PostcardThread> items) => Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 4),
+      child: Text('$title ${items.length}', style: DalmTypography.title),
+    );
+    Widget row(PostcardThread thread) => PostcardThreadCard(
+      key: ValueKey(thread.matchId ?? thread.latest.postcard.id),
+      thread: thread,
+      title: matches?[thread.matchId]?.aiTitle,
+      onTap: () => onOpen(thread),
+    );
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(title: 'DALM', infoLabel: '나의 엽서함'),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          try {
-            ref.invalidate(postcardArchiveProvider);
-            await ref.read(postcardArchiveProvider.future);
-          } catch (_) {
-            // The error state below provides a retry action.
-          }
-        },
-        child: archive.when(
-          loading: () =>
-              const DalmLoadingSkeleton(DalmLoadingLayout.postcardArchive),
-          error: (_, _) => ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(24),
-            children: [
-              const Text('엽서를 불러오지 못했어요.'),
-              TextButton(
-                onPressed: () => ref.invalidate(postcardArchiveProvider),
-                child: const Text('다시 시도'),
-              ),
-            ],
-          ),
-          data: (data) => ListView.separated(
-            key: const PageStorageKey('postcard-threads'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            itemCount:
-                data.threads.length +
-                (data.hasMore || data.threads.isEmpty ? 1 : 0),
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              if (index == data.threads.length && data.hasMore) {
-                return TextButton(
-                  onPressed: data.loadingMore
-                      ? null
-                      : () => ref
-                            .read(postcardArchiveProvider.notifier)
-                            .loadMore(),
-                  child: Text(
-                    data.loadingMore
-                        ? '엽서를 불러오는 중…'
-                        : data.hasError
-                        ? '불러오지 못한 엽서 다시 시도'
-                        : '이전 엽서 더 보기',
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(_matchedMoments);
+            try {
+              ref.invalidate(postcardArchiveProvider);
+              await ref.read(postcardArchiveProvider.future);
+            } catch (_) {
+              // 목록에 재시도 버튼을 표시한다.
+            }
+          },
+          child: data == null && archive.isLoading
+              ? const DalmLoadingSkeleton(DalmLoadingLayout.postcardArchive)
+              : ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    18,
+                    20,
+                    MediaQuery.paddingOf(context).bottom + 22,
                   ),
-                );
-              }
-              if (data.threads.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.only(top: 72),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.mail_outline,
-                        color: DalmColors.secondaryAction,
-                        size: 32,
-                      ),
-                      SizedBox(height: 16),
-                      Text('아직 주고받은 엽서가 없어요.', style: DalmTypography.bodyBold),
-                    ],
-                  ),
-                );
-              }
-              final thread = data.threads[index];
-              return _PostcardCard(thread: thread, onTap: () => onOpen(thread));
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PostcardCard extends StatelessWidget {
-  const _PostcardCard({required this.thread, required this.onTap});
-
-  final PostcardThread thread;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final postcard = thread.latest.postcard;
-    final received = thread.latest.folder == PostcardFolder.received;
-    final unread = thread.unreadIds.isNotEmpty;
-    final date = MaterialLocalizations.of(context)
-        .formatShortDate(postcard.sentAt.toLocal());
-    return Material(
-      color: DalmColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 62,
-                child: DalmPhotoFrame(
-                  image: AuthenticatedNetworkImageProvider(
-                    postcard.thumbnailUrl,
-                  ),
-                  excludeFromSemantics: true,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      unread ? '새 엽서 · $date' : date,
-                      style: DalmTypography.caption.copyWith(
-                        color: unread
-                            ? DalmColors.secondaryAction
-                            : DalmColors.textSecondary,
+                      '엽서함',
+                      style: DalmTypography.serifHeadline.copyWith(
+                        color: DalmColors.textPrimary,
+                        fontSize: 26,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${thread.partnerName} 님',
-                      style: DalmTypography.bodyBold,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${received ? '받음' : '보냄'} · ${postcard.content}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: DalmTypography.body,
-                    ),
+                    if (newest != null && featured != null) ...[
+                      const SizedBox(height: 18),
+                      PostcardThreadCard(
+                        key: ValueKey('new-${newest.id}'),
+                        thread: featured,
+                        unread: newest,
+                        title: matches?[featured.matchId]?.aiTitle,
+                        onTap: () => onOpenUnread(newest!.id),
+                      ),
+                    ],
+                    if (reply.isNotEmpty) ...[
+                      section('답장할 차례', reply),
+                      ...reply.map(row),
+                    ],
+                    if (waiting.isNotEmpty) ...[
+                      section('답장을 기다리는 중', waiting),
+                      ...waiting.map(row),
+                    ],
+                    if (data == null)
+                      TextButton(
+                        onPressed: () =>
+                            ref.invalidate(postcardArchiveProvider),
+                        child: const Text('다시 시도'),
+                      )
+                    else if (data.hasMore)
+                      TextButton(
+                        onPressed: data.loadingMore
+                            ? null
+                            : () => ref
+                                  .read(postcardArchiveProvider.notifier)
+                                  .loadMore(),
+                        child: Text(
+                          data.loadingMore
+                              ? '엽서를 불러오는 중…'
+                              : data.hasError
+                              ? '불러오지 못한 엽서 다시 시도'
+                              : '이전 엽서 더 보기',
+                        ),
+                      )
+                    else if (newest == null && reply.isEmpty && waiting.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 90),
+                        child: Center(
+                          child: Text(
+                            threads.isEmpty
+                                ? '아직 주고받은 엽서가 없어요.'
+                                : '진행 중인 엽서가 없어요.',
+                            style: DalmTypography.body,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: DalmColors.textSecondary,
-              ),
-            ],
-          ),
         ),
       ),
     );
