@@ -34,7 +34,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ...safetyRootRoutes,
 
       // 바텀 네비게이션이 있는 화면
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (context, shell, children) =>
+            DalmTabTransition(index: shell.currentIndex, children: children),
         builder: (context, state, navigationShell) {
           return DalmNavigationShell(navigationShell: navigationShell);
         },

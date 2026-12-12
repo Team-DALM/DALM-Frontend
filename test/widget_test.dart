@@ -1,3 +1,4 @@
+import 'package:dalm/app/router/dalm_navigation_shell.dart';
 import 'package:dalm/app/router/app_router.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/home/data/providers/home_data_providers.dart';
@@ -14,6 +15,45 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('탭 전환 중 이전 화면을 유지하고 입력은 새 탭으로 전달한다', (tester) async {
+    var previousTaps = 0;
+    var nextTaps = 0;
+    final children = [
+      Center(
+        child: TextButton(
+          onPressed: () => previousTaps++,
+          child: const Text('이전 탭'),
+        ),
+      ),
+      Center(
+        child: TextButton(
+          onPressed: () => nextTaps++,
+          child: const Text('새 탭'),
+        ),
+      ),
+    ];
+    Widget host(int index) => MaterialApp(
+      home: Scaffold(
+        body: DalmTabTransition(index: index, children: children),
+      ),
+    );
+
+    await tester.pumpWidget(host(0));
+    final previousElement = tester.element(find.text('이전 탭'));
+    await tester.pumpWidget(host(1));
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('이전 탭'), findsOneWidget);
+    await tester.tap(find.text('새 탭'));
+    expect(nextTaps, 1);
+    expect(previousTaps, 0);
+    await tester.pumpAndSettle();
+    expect(find.text('이전 탭'), findsNothing);
+    expect(
+      tester.element(find.text('이전 탭', skipOffstage: false)),
+      same(previousElement),
+    );
+  });
+
   testWidgets('DALM 앱이 스플래시 화면으로 시작된다', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: DalmApp()));
 
