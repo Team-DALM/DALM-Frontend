@@ -1,6 +1,8 @@
 import 'package:dalm/core/storage/token_storage.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
-import 'package:flutter/painting.dart';
+import 'package:dalm/core/widgets/dalm_entrance.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +49,48 @@ void main() {
     expect(key.headers, {'Authorization': 'Bearer access-token'});
   });
 
+  testWidgets('받아 둔 사진은 진입 효과가 끝나 다시 붙어도 깜빡이지 않는다', (tester) async {
+    final storage = _CountingTokenStorage('access-token');
+    final provider = AuthenticatedNetworkImageProvider(
+      '/v1/photos/flicker/image',
+      tokenStorage: storage,
+    );
+    // 처음 한 번은 토큰을 읽어 키를 만들고, 그 키로 사진을 받아 둔 상태를 만든다.
+    final key = (await tester.runAsync(
+      () => provider.obtainKey(ImageConfiguration.empty),
+    ))!;
+    final image = (await tester.runAsync(() => createTestImage()))!;
+    PaintingBinding.instance.imageCache.putIfAbsent(
+      key,
+      () => OneFrameImageStreamCompleter(
+        SynchronousFuture(ImageInfo(image: image)),
+      ),
+    );
+    final readsBefore = storage.reads;
+
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: DalmEntrance(
+          child: SizedBox(
+            width: 100,
+            height: 100,
+            child: Image(image: provider),
+          ),
+        ),
+      ),
+    );
+    RawImage raw() => tester.widget<RawImage>(find.byType(RawImage));
+    expect(raw().image, isNotNull);
+
+    // 진입 효과가 끝나는 순간 감싼 겹이 빠지며 사진 위젯이 다시 붙는다.
+    for (var elapsed = 0; elapsed <= 480; elapsed += 16) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(raw().image, isNotNull, reason: '$elapsed ms');
+    }
+    expect(storage.reads, readsBefore);
+  });
+
   test('이미 완전한 이미지 URL이면 주소를 변경하지 않는다', () async {
     final provider = AuthenticatedNetworkImageProvider(
       'https://cdn.example.com/photo.jpg',
@@ -67,6 +111,31 @@ final class _MemoryTokenStorage implements TokenStorage {
 
   @override
   Future<String?> readAccessToken() async => accessToken;
+
+  @override
+  Future<String?> readRefreshToken() async => null;
+
+  @override
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {}
+
+  @override
+  Future<void> clearTokens() async {}
+}
+
+final class _CountingTokenStorage implements TokenStorage {
+  _CountingTokenStorage(this.accessToken);
+
+  final String accessToken;
+  var reads = 0;
+
+  @override
+  Future<String?> readAccessToken() async {
+    reads++;
+    return accessToken;
+  }
 
   @override
   Future<String?> readRefreshToken() async => null;
