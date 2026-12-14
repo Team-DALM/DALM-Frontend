@@ -6,6 +6,7 @@ import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../core/widgets/dalm_photo_frame.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
@@ -30,21 +31,41 @@ class MomentGalleryTile extends StatelessWidget {
     final searching = item.status == MomentStatus.searching;
     final date = momentDate(item.registeredAt);
     final days = item.remainingDays?.clamp(1, 7);
-    final dayLabel = '${date.month}월 ${date.day}일';
-    final title = item.aiTitle ?? (matched ? '닮은 순간' : '기록한 장면');
+    final l10n = context.l10n;
+    final dayLabel = l10n.dateMonthDay('${date.month}', date.day);
+    final title =
+        item.aiTitle ??
+        (matched
+            ? l10n.momentGalleryMatchedFallbackTitle
+            : l10n.momentGalleryRecordedFallbackTitle);
     final showTitle = matched || searching;
     final label = switch (item.postcardStatus) {
-      MomentPostcardStatus.received => '새 엽서',
-      MomentPostcardStatus.sent => '보낸 엽서',
-      MomentPostcardStatus.notSent => '엽서 쓰기',
-      MomentPostcardStatus.waiting => '기다리는 중',
-      MomentPostcardStatus.receivedRead => '받은 엽서',
+      MomentPostcardStatus.received => l10n.momentGalleryPostcardNew,
+      MomentPostcardStatus.sent => l10n.commonSentPostcard,
+      MomentPostcardStatus.notSent => l10n.commonWritePostcard,
+      MomentPostcardStatus.waiting => l10n.momentGalleryPostcardWaiting,
+      MomentPostcardStatus.receivedRead => l10n.commonReceivedPostcard,
       _ => null,
     };
+    final String semanticLabel;
+    if (searching && days != null) {
+      semanticLabel = l10n.momentGallerySemanticsSearching(
+        dayLabel,
+        title,
+        days,
+      );
+    } else if (matched && label != null) {
+      semanticLabel = l10n.momentGallerySemanticsPostcard(
+        dayLabel,
+        title,
+        label,
+      );
+    } else {
+      semanticLabel = l10n.momentGallerySemantics(dayLabel, title);
+    }
     return Semantics(
       button: true,
-      label:
-          '$dayLabel, $title${searching && days != null ? ', $days일 남음' : ''}${matched && label != null ? ', $label' : ''}',
+      label: semanticLabel,
       child: ExcludeSemantics(
         child: GestureDetector(
           onTap: onTap,
@@ -118,7 +139,10 @@ class MomentGalleryTile extends StatelessWidget {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   searching && days != null
-                                      ? '$dayLabel · ${8 - days}일째'
+                                      ? l10n.momentDateWithDay(
+                                          dayLabel,
+                                          8 - days,
+                                        )
                                       : dayLabel,
                                   style: DalmTypography.caption.copyWith(
                                     color: Colors.white,
@@ -155,7 +179,7 @@ class MomentGalleryTile extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      '$days일 남음',
+                      l10n.commonDaysLeft(days),
                       style: DalmTypography.caption.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

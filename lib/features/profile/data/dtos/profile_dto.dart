@@ -1,3 +1,5 @@
+import 'package:dalm/l10n/l10n.dart';
+
 final class ProfileDto {
   const ProfileDto({
     required this.id,
@@ -21,7 +23,7 @@ final class ProfileDto {
     final stats = json['stats'];
 
     if (stats is! Map) {
-      throw const FormatException('프로필 통계 형식이 올바르지 않습니다.');
+      throw FormatException(DalmL10n.current.profileErrorInvalidStats);
     }
 
     return ProfileDto(

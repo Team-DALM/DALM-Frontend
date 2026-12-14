@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
+import '../../l10n/l10n.dart';
 
 enum DalmLoadingLayout {
   home,
@@ -101,7 +102,7 @@ class DalmLoadingSkeleton extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      label: '불러오는 중',
+      label: context.l10n.coreLoadingContent,
       child: ExcludeSemantics(
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),

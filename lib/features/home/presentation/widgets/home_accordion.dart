@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../core/formatters/dalm_date.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import 'home_today_section.dart';
 
@@ -69,6 +71,7 @@ class _HomeAccordionState extends State<HomeAccordion> {
     final count = widget.photos.length;
     final photo = widget.photos[widget.selected];
     final days = photo.remainingDays;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Column(
@@ -79,8 +82,11 @@ class _HomeAccordionState extends State<HomeAccordion> {
               Expanded(
                 child: Row(
                   children: [
-                    const Flexible(
-                      child: Text('탐색 중인 순간', style: DalmTypography.title),
+                    Flexible(
+                      child: Text(
+                        l10n.homeSearchingMomentsTitle,
+                        style: DalmTypography.title,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -98,11 +104,11 @@ class _HomeAccordionState extends State<HomeAccordion> {
                   foregroundColor: DalmColors.textWarm,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('모두 보기', style: DalmTypography.caption),
-                    Icon(Icons.chevron_right, size: 17),
+                    Text(l10n.commonSeeAll, style: DalmTypography.caption),
+                    const Icon(Icons.chevron_right, size: 17),
                   ],
                 ),
               ),
@@ -161,7 +167,7 @@ class _HomeAccordionState extends State<HomeAccordion> {
                   child: _Progress(days: days, duration: _duration),
                 ),
                 const SizedBox(width: 14),
-                Text('$days일 남음', style: DalmTypography.bodyBold),
+                Text(l10n.commonDaysLeft(days), style: DalmTypography.bodyBold),
               ],
             ),
           ],
@@ -192,22 +198,22 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = photo.registeredAt.toLocal();
+    final l10n = context.l10n;
+    final date = dalmMonthDay(photo.registeredAt);
     final days = photo.remainingDays;
-    final title = photo.aiTitle ?? '닮은 순간을 찾고 있어요.';
-    final stamp = [
-      '${date.month}월 ${date.day}일',
-      if (days != null) '${(8 - days).clamp(1, 7)}일째',
-    ].join('  ·  ');
+    final title = photo.aiTitle ?? l10n.commonSearchingForMoment;
+    final stamp = days == null
+        ? date
+        : l10n.homeMomentStamp(date, (8 - days).clamp(1, 7));
     return Semantics(
       button: true,
       selected: selected,
       label: '$stamp, $title',
       hint: compact && selected
-          ? '상세 보기'
+          ? l10n.homeAccordionHintDetail
           : selected || compact
-          ? '크게 보기'
-          : '펼치기',
+          ? l10n.homeAccordionHintEnlarge
+          : l10n.homeAccordionHintExpand,
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(

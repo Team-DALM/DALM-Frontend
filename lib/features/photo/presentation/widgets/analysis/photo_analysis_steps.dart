@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class PhotoAnalysisSteps extends StatelessWidget {
@@ -7,10 +8,16 @@ class PhotoAnalysisSteps extends StatelessWidget {
 
   final Animation<double> progress;
 
-  static const _labels = ['장면 이해', '빛과 색', '구도', '안전 확인'];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final labels = [
+      l10n.photoAnalysisStepScene,
+      l10n.photoAnalysisStepLightAndColor,
+      l10n.commonComposition,
+      l10n.photoAnalysisStepSafety,
+    ];
+
     return Column(
       key: const Key('photoAnalysisSteps'),
       children: [
@@ -19,11 +26,11 @@ class PhotoAnalysisSteps extends StatelessWidget {
           child: AnimatedBuilder(
             animation: progress,
             builder: (context, _) {
-              final position = progress.value * (_labels.length - 1);
+              final position = progress.value * (labels.length - 1);
               final activeStep = position.floor();
 
               return Row(
-                children: List.generate(_labels.length * 2 - 1, (index) {
+                children: List.generate(labels.length * 2 - 1, (index) {
                   final step = index ~/ 2;
                   if (index.isOdd) {
                     final fill = (position - step).clamp(0.0, 1.0);
@@ -66,7 +73,7 @@ class PhotoAnalysisSteps extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: _labels
+          children: labels
               .map(
                 (label) => SizedBox(
                   width: 58,

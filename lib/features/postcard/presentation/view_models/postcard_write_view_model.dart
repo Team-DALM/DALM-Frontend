@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/network_exception.dart';
@@ -82,7 +83,9 @@ final class PostcardWriteViewModel extends AsyncNotifier<PostcardWriteState> {
     final trimmedContent = content.trim();
     if (trimmedContent.isEmpty || trimmedContent.length > 200) {
       state = AsyncData(
-        current.copyWith(sendErrorMessage: '엽서 내용은 1자 이상 200자 이하로 입력해주세요.'),
+        current.copyWith(
+          sendErrorMessage: DalmL10n.current.postcardWriteErrorLength,
+        ),
       );
       return null;
     }
@@ -121,15 +124,16 @@ final class PostcardWriteViewModel extends AsyncNotifier<PostcardWriteState> {
   }
 
   String _messageFor(Object error) {
+    final l10n = DalmL10n.current;
     if (error is! NetworkException) {
-      return '엽서를 보내는 중 오류가 발생했습니다. 다시 시도해주세요.';
+      return l10n.postcardWriteErrorGeneric;
     }
 
     return switch (error.statusCode) {
-      400 || 422 => '엽서 내용을 확인해주세요.',
-      403 => '이 매칭에는 엽서를 보낼 수 없습니다.',
-      404 => '매칭 정보를 찾을 수 없습니다.',
-      409 => '이미 엽서를 보냈거나 처리 중인 요청입니다.',
+      400 || 422 => l10n.postcardWriteErrorContent,
+      403 => l10n.postcardWriteErrorForbidden,
+      404 => l10n.postcardWriteErrorMatchNotFound,
+      409 => l10n.postcardWriteErrorConflict,
       _ => error.message,
     };
   }

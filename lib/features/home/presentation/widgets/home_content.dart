@@ -1,5 +1,6 @@
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_wordmark.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -110,6 +111,7 @@ class _HomeContentState extends State<HomeContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final home = widget.home;
     final recent = home.recentMatch;
     final empty = _page == 0 && home.todayPhoto == null;
@@ -192,7 +194,10 @@ class _HomeContentState extends State<HomeContent> {
               ),
             ),
             if (home.failedSections.contains(HomeSection.searching))
-              _SectionRetry(label: '탐색 중인 순간', onRetry: widget.onRefresh)
+              _SectionRetry(
+                label: l10n.homeSearchingMomentsTitle,
+                onRetry: widget.onRefresh,
+              )
             else if (_photos.length == 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
@@ -216,7 +221,10 @@ class _HomeContentState extends State<HomeContent> {
                 },
               ),
             if (home.failedSections.contains(HomeSection.recentMatch))
-              _SectionRetry(label: '최근 매칭', onRetry: widget.onRefresh)
+              _SectionRetry(
+                label: l10n.homeRecentMatchSectionLabel,
+                onRetry: widget.onRefresh,
+              )
             else if (recent != null &&
                 recent.matchId != home.todayPhoto?.match?.matchId)
               Padding(
@@ -254,13 +262,16 @@ class _HeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = dark ? const Color(0xff11141b) : Colors.white;
+    final l10n = context.l10n;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         DalmWordmark(color: color),
         IconButton(
           onPressed: onTap,
-          tooltip: unread ? '읽지 않은 알림' : '알림',
+          tooltip: unread
+              ? l10n.homeNotificationsUnreadTooltip
+              : l10n.homeNotificationsTooltip,
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: dark ? .48 : .22),
           ),
@@ -288,8 +299,11 @@ class _SectionRetry extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     title: Text(label),
-    subtitle: const Text('불러오지 못했어요.'),
-    trailing: TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+    subtitle: Text(context.l10n.homeSectionLoadFailed),
+    trailing: TextButton(
+      onPressed: onRetry,
+      child: Text(context.l10n.commonRetry),
+    ),
     contentPadding: EdgeInsets.zero,
   );
 }

@@ -5,6 +5,7 @@ import 'package:dalm/core/storage/token_storage_provider.dart';
 import '../../data/onboarding_intro_preferences.dart';
 
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_first_page.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_second_page.dart';
@@ -73,6 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final isLastPage = _currentPage == _pageCount - 1;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -110,7 +112,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(28, 0, 28, 68),
               child: DalmButton(
-                label: isLastPage ? 'DALM 시작하기' : '다음',
+                label: isLastPage ? l10n.onboardingStart : l10n.onboardingNext,
                 isLoading: _isCheckingLogin,
                 onPressed: () => _moveToNextPage(),
               ),

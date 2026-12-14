@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class PhotoAnalysisImage extends StatelessWidget {
@@ -22,7 +23,7 @@ class PhotoAnalysisImage extends StatelessWidget {
       child: DalmPhotoFrame(
         image: FileImage(File(imagePath)),
         borderRadius: BorderRadius.circular(6),
-        semanticLabel: '분석 중인 오늘의 장면',
+        semanticLabel: context.l10n.photoAnalysisImageSemantics,
         overlay: ColoredBox(
           color: const Color(0x26000000),
           child: const Center(child: _LoadingIndicator()),

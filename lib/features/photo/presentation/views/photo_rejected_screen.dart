@@ -9,6 +9,7 @@ import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_rejected_image.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_rejection_reasons.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,7 +64,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('사진을 삭제하지 못했어요. 다시 시도해 주세요.')),
+          SnackBar(content: Text(context.l10n.photoRejectedDeleteFailed)),
         );
     } finally {
       if (mounted) setState(() => _isDeleting = false);
@@ -72,13 +73,16 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final validationFailed = widget.rejectionCode == 'VALIDATION_FAILED';
     return PopScope(
       canPop: !_isDeleting,
       child: Scaffold(
         backgroundColor: DalmColors.background,
         appBar: DalmAppBar(
-          title: validationFailed ? '사진 검증 오류' : '사진을 다시 골라주세요',
+          title: validationFailed
+              ? l10n.photoRejectedTitleValidationFailed
+              : l10n.photoRejectedTitle,
           showBackButton: true,
           leadingWidth: 44,
           dividerIndent: 20,
@@ -97,7 +101,9 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    validationFailed ? '사진을 확인하지 못했어요.' : '장면을 충분히 읽지 못했어요.',
+                    validationFailed
+                        ? l10n.photoRejectedHeadlineValidationFailed
+                        : l10n.photoRejectedHeadline,
                     style: DalmTypography.title.copyWith(
                       fontSize: 20,
                       height: 1.35,
@@ -107,9 +113,9 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                   const SizedBox(height: 8),
                   Text(
                     validationFailed
-                        ? '사진은 전송됐지만 검증을 마치지 못했어요. 잠시 후 오늘 화면에서 같은 사진을 다시 등록해 보세요.'
+                        ? l10n.photoRejectedBodyValidationFailed
                         : widget.rejectionMessage ??
-                              '사진 검증 기준을 충족하지 못했어요.\n다른 사진을 선택해 주세요.',
+                              l10n.photoRejectedBodyDefault,
                     style: DalmTypography.body.copyWith(
                       fontSize: 15,
                       height: 1.6,
@@ -123,7 +129,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                   if (!validationFailed) ...[
                     const SizedBox(height: 16),
                     Text(
-                      '거절된 사진과 AI 분석 정보는 서버에 저장되지 않아요.',
+                      l10n.photoRejectedNotStoredNote,
                       style: DalmTypography.caption.copyWith(
                         color: DalmColors.textSecondary,
                       ),
@@ -134,7 +140,9 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
             ),
             actions: [
               DalmButton(
-                label: validationFailed ? '잠시 후 다시 시도하기' : '다른 사진 선택하기',
+                label: validationFailed
+                    ? l10n.photoRejectedRetryLater
+                    : l10n.commonChooseAnotherPhoto,
                 onPressed: () => _deleteAndGo(
                   validationFailed ? AppRoutes.home : AppRoutes.photoUpload,
                 ),
@@ -143,7 +151,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
               if (!validationFailed) ...[
                 const SizedBox(height: 8),
                 DalmTextAction(
-                  label: '오늘은 나중에 남기기',
+                  label: l10n.photoRejectedLeaveForLater,
                   onPressed: _isDeleting
                       ? null
                       : () => _deleteAndGo(AppRoutes.home),

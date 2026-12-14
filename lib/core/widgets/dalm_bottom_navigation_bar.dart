@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/theme/dalm_colors.dart';
+import '../../l10n/l10n.dart';
 
 class DalmBottomNavigationBar extends StatelessWidget {
   const DalmBottomNavigationBar({
@@ -11,28 +12,31 @@ class DalmBottomNavigationBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
   }) : assert(
-         currentIndex >= 0 && currentIndex < _items.length,
+         currentIndex >= 0 && currentIndex < _itemCount,
          'currentIndex가 바텀 네비게이션 범위를 벗어났습니다.',
        );
 
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const List<_DalmBottomNavigationItem> _items = [
+  static const _itemCount = 4;
+
+  /// 탭 이름은 화면 언어를 따르므로 그릴 때마다 만든다.
+  static List<_DalmBottomNavigationItem> _itemsOf(AppLocalizations l10n) => [
     _DalmBottomNavigationItem(
-      label: '오늘',
+      label: l10n.commonToday,
       assetPath: 'assets/icons/nav_home.svg',
     ),
     _DalmBottomNavigationItem(
-      label: '순간들',
+      label: l10n.coreNavMoments,
       assetPath: 'assets/icons/nav_moments.svg',
     ),
     _DalmBottomNavigationItem(
-      label: '엽서함',
+      label: l10n.coreNavPostcards,
       assetPath: 'assets/icons/nav_postcards.svg',
     ),
     _DalmBottomNavigationItem(
-      label: '나',
+      label: l10n.coreNavMe,
       assetPath: 'assets/icons/nav_profile.svg',
     ),
   ];
@@ -41,6 +45,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // 하단 바는 다른 버튼과 달리 알약 모양으로 둔다.
     const radius = BorderRadius.all(Radius.circular(48));
+    final items = _itemsOf(context.l10n);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -76,11 +81,11 @@ class DalmBottomNavigationBar extends StatelessWidget {
                         : const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     alignment: AlignmentDirectional(
-                      -1 + 2 * currentIndex / (_items.length - 1),
+                      -1 + 2 * currentIndex / (items.length - 1),
                       0,
                     ),
                     child: FractionallySizedBox(
-                      widthFactor: 1 / _items.length,
+                      widthFactor: 1 / items.length,
                       heightFactor: 1,
                       child: const DecoratedBox(
                         decoration: BoxDecoration(
@@ -93,7 +98,10 @@ class DalmBottomNavigationBar extends StatelessWidget {
                   Material(
                     type: MaterialType.transparency,
                     child: Row(
-                      children: List.generate(_items.length, _buildItem),
+                      children: [
+                        for (final (index, item) in items.indexed)
+                          _buildItem(index, item),
+                      ],
                     ),
                   ),
                 ],
@@ -105,8 +113,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  Widget _buildItem(int index) {
-    final item = _items[index];
+  Widget _buildItem(int index, _DalmBottomNavigationItem item) {
     final isSelected = currentIndex == index;
 
     final color = isSelected ? Colors.white : DalmColors.navigationInactive;

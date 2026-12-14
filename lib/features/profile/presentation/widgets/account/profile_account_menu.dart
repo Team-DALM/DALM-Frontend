@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 계정 화면의 메뉴. 로그아웃과 회원 탈퇴만 둔다.
@@ -19,18 +20,23 @@ class ProfileAccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         ProfileMenuTile(
           key: const Key('logout-tile'),
-          label: isLoggingOut ? '로그아웃 중...' : '로그아웃',
+          label: isLoggingOut
+              ? l10n.profileAccountLoggingOut
+              : l10n.profileAccountLogout,
           onTap: isLoggingOut ? null : onLogout,
           showChevron: true,
         ),
         ProfileMenuTile(
           key: const Key('delete-account-tile'),
-          label: isDeletingAccount ? '탈퇴 처리 중...' : '회원 탈퇴',
-          caption: '모든 사진·매칭·엽서가 영구적으로 삭제되고 복구할 수 없어요.',
+          label: isDeletingAccount
+              ? l10n.profileAccountDeleting
+              : l10n.profileAccountDelete,
+          caption: l10n.profileAccountDeleteCaption,
           labelColor: DalmColors.destructive,
           onTap: isDeletingAccount ? null : onDeleteAccount,
           showChevron: true,

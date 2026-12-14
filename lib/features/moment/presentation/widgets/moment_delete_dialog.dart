@@ -6,6 +6,7 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_dialog.dart';
 import '../../../../core/widgets/dalm_photo_frame.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_management.dart';
 import '../../domain/entities/moment_summary.dart';
 import '../view_models/moment_management_view_model.dart';
@@ -19,13 +20,13 @@ class MomentDeleteDialog extends ConsumerStatefulWidget {
 
 class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
   bool _isDeleting = false;
-  String? _error;
+  bool _failed = false;
 
   Future<void> _delete() async {
     if (_isDeleting) return;
     setState(() {
       _isDeleting = true;
-      _error = null;
+      _failed = false;
     });
     try {
       final result = await ref
@@ -38,7 +39,7 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
       if (mounted) {
         setState(() {
           _isDeleting = false;
-          _error = '삭제하지 못했어요. 다시 시도해주세요.';
+          _failed = true;
         });
       }
     }
@@ -46,6 +47,7 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return PopScope(
       canPop: !_isDeleting,
       child: DalmDialogFrame(
@@ -54,41 +56,41 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
           child: DalmPhotoFrame(
             image: AuthenticatedNetworkImageProvider(widget.moment.imageUrl),
             borderRadius: BorderRadius.circular(8),
-            semanticLabel: '삭제할 사진',
+            semanticLabel: l10n.momentDeletePhotoSemantics,
           ),
         ),
-        title: '이 장면의 탐색을\n중단할까요?',
-        message: '삭제한 사진으로는 더 이상 닮은 장면을 찾지 않아요.',
+        title: l10n.momentDeleteDialogTitle,
+        message: l10n.momentDeleteDialogMessage,
         actions: [
           DalmDialogButton(
-            label: '탐색 중단하고 삭제',
+            label: l10n.momentDeleteDialogConfirm,
             variant: DalmDialogButtonVariant.destructive,
             isLoading: _isDeleting,
             onPressed: _delete,
           ),
           DalmDialogButton(
-            label: '계속 탐색하기',
+            label: l10n.momentDeleteDialogKeep,
             variant: DalmDialogButtonVariant.secondary,
             onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),
           ),
         ],
         children: [
-          const DalmDialogNotes([
-            '사진이 나의 순간들에서 삭제돼요',
-            '이 사진의 탐색을 중단해요',
-            '이 장면으로 더 이상 매칭하지 않아요',
+          DalmDialogNotes([
+            l10n.momentDeleteDialogNoteRemoved,
+            l10n.momentDeleteDialogNoteSearchStops,
+            l10n.momentDeleteDialogNoteNoMatch,
           ]),
           const SizedBox(height: 14),
           Text(
-            '삭제한 사진은 앱에서 되돌릴 수 없어요.',
+            l10n.momentDeleteDialogIrreversible,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.destructive,
             ),
           ),
-          if (_error != null) ...[
+          if (_failed) ...[
             const SizedBox(height: 8),
             Text(
-              _error!,
+              l10n.momentDeleteFailed,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.destructive,
               ),

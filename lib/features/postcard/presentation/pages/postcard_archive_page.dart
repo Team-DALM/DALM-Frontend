@@ -15,6 +15,7 @@ import '../widgets/postcard_thread_card.dart';
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_entrance.dart';
 import 'package:dalm/core/widgets/dalm_tab_header.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 // 엽서 목록에는 장면 제목과 발송 권한이 없다. 순간들 탭의 연월 필터와 독립적으로 조회한다.
 final _matchedMoments = FutureProvider.autoDispose((ref) async {
@@ -93,9 +94,10 @@ class PostcardArchivePage extends ConsumerWidget {
         recent = thread;
       }
     }
-    Widget section(String title, List<PostcardThread> items) => Padding(
+    final l10n = context.l10n;
+    Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 4),
-      child: Text('$title ${items.length}', style: DalmTypography.title),
+      child: Text(title, style: DalmTypography.title),
     );
     Widget row(PostcardThread thread) => PostcardThreadCard(
       key: ValueKey(thread.matchId ?? thread.latest.postcard.id),
@@ -113,7 +115,7 @@ class PostcardArchivePage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const DalmTabHeader(title: '엽서함'),
+              DalmTabHeader(title: l10n.postcardArchiveTitle),
               Expanded(
                 child: DalmRefresh(
                   onRefresh: () async {
@@ -160,18 +162,26 @@ class PostcardArchivePage extends ConsumerWidget {
                                   onBrowseMoments: onBrowseMoments,
                                 ),
                               if (reply.isNotEmpty) ...[
-                                section('답장할 차례', reply),
+                                section(
+                                  l10n.postcardArchiveSectionReply(
+                                    reply.length,
+                                  ),
+                                ),
                                 ...reply.map(row),
                               ],
                               if (waiting.isNotEmpty) ...[
-                                section('답장을 기다리는 중', waiting),
+                                section(
+                                  l10n.postcardArchiveSectionWaiting(
+                                    waiting.length,
+                                  ),
+                                ),
                                 ...waiting.map(row),
                               ],
                               if (data == null)
                                 TextButton(
                                   onPressed: () =>
                                       ref.invalidate(postcardArchiveProvider),
-                                  child: const Text('다시 시도'),
+                                  child: Text(l10n.commonRetry),
                                 )
                               else if (data.hasMore)
                                 TextButton(
@@ -184,10 +194,10 @@ class PostcardArchivePage extends ConsumerWidget {
                                             .loadMore(),
                                   child: Text(
                                     data.loadingMore
-                                        ? '엽서를 불러오는 중…'
+                                        ? l10n.postcardLoadingMore
                                         : data.hasError
-                                        ? '불러오지 못한 엽서 다시 시도'
-                                        : '이전 엽서 더 보기',
+                                        ? l10n.postcardRetryFailedLoad
+                                        : l10n.postcardLoadEarlier,
                                   ),
                                 ),
                             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
+import '../../l10n/l10n.dart';
 
 class DalmPhotoFrame extends StatelessWidget {
   const DalmPhotoFrame({
@@ -91,7 +92,7 @@ class DalmPhotoFrame extends StatelessWidget {
 
     return ExcludeSemantics(
       excluding: excludeFromSemantics,
-      child: const ColoredBox(
+      child: ColoredBox(
         color: DalmColors.surfaceMuted,
         child: Center(
           child: SizedBox.square(
@@ -99,7 +100,7 @@ class DalmPhotoFrame extends StatelessWidget {
             child: CircularProgressIndicator(
               color: DalmColors.secondaryAction,
               strokeWidth: 2,
-              semanticsLabel: '사진 로딩 중',
+              semanticsLabel: context.l10n.corePhotoLoading,
             ),
           ),
         ),
@@ -114,14 +115,14 @@ class DalmPhotoFrame extends StatelessWidget {
   ) {
     return ExcludeSemantics(
       excluding: excludeFromSemantics,
-      child: const ColoredBox(
+      child: ColoredBox(
         color: DalmColors.surfaceMuted,
         child: Center(
           child: Icon(
             Icons.broken_image_outlined,
             size: _errorIconSize,
             color: DalmColors.textSecondary,
-            semanticLabel: '사진을 불러오지 못했습니다',
+            semanticLabel: context.l10n.commonPhotoLoadFailed,
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 프로필 줄. 동그란 사람 모양 옆에 이름과 기록을 시작한 때를 적는다.
@@ -25,12 +26,12 @@ class ProfileIdentityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: _row(),
+      child: _row(context.l10n),
     );
     if (onTap == null) return row;
     return Semantics(
       button: true,
-      hint: '계정',
+      hint: context.l10n.profileAccountTitle,
       child: InkWell(
         key: const Key('profile-account-link'),
         onTap: onTap,
@@ -39,7 +40,7 @@ class ProfileIdentityRow extends StatelessWidget {
     );
   }
 
-  Widget _row() {
+  Widget _row(AppLocalizations l10n) {
     final joined = joinedAt?.toLocal();
     return Row(
       children: [
@@ -73,7 +74,9 @@ class ProfileIdentityRow extends StatelessWidget {
                 )
               else
                 Text(
-                  nickname == null || nickname!.isEmpty ? '나' : nickname!,
+                  nickname == null || nickname!.isEmpty
+                      ? l10n.profileIdentityFallbackName
+                      : nickname!,
                   key: const Key('profile-nickname'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -87,8 +90,11 @@ class ProfileIdentityRow extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 joined == null
-                    ? (isLoading ? ' ' : '프로필을 불러오지 못했어요.')
-                    : '${joined.year}년 ${joined.month}월부터 기록 중',
+                    ? (isLoading ? ' ' : l10n.profileIdentityLoadFailed)
+                    : l10n.profileIdentityRecordingSince(
+                        joined.year,
+                        '${joined.month}',
+                      ),
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                 ),

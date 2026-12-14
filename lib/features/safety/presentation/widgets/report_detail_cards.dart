@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
@@ -37,7 +38,7 @@ class ReportDetailSummaryCard extends StatelessWidget {
               ),
               // 알약 배지 대신 색 글자로만 상태를 적는다.
               Text(
-                status.label,
+                status.label(context.l10n),
                 style: DalmTypography.caption.copyWith(
                   color: status.color,
                   fontWeight: FontWeight.w600,
@@ -156,7 +157,7 @@ class ReportHelpCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '추가로 불편한 점이 있나요?',
+                  context.l10n.safetyReportHelpTitle,
                   style: DalmTypography.body.copyWith(
                     fontSize: 15,
                     color: DalmColors.textPrimary,
@@ -164,7 +165,7 @@ class ReportHelpCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '문의하기',
+                  context.l10n.safetyReportHelpContact,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.secondaryAction,
                   ),

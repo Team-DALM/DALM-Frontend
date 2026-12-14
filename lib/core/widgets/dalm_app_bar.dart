@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
+import '../../l10n/l10n.dart';
 
 class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DalmAppBar({
@@ -80,7 +81,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
                     Navigator.of(context).maybePop();
                   },
               icon: const Icon(Icons.chevron_left_rounded),
-              tooltip: '뒤로 가기',
+              tooltip: context.l10n.commonBack,
             )
           : null,
       leadingWidth: leadingWidth,
@@ -129,7 +130,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
               Icons.more_horiz_rounded,
               color: onDark ? DalmColors.textInverse : DalmColors.textSecondary,
             ),
-            tooltip: '더보기',
+            tooltip: context.l10n.commonMore,
           ),
         if (onNotificationPressed != null)
           Padding(
@@ -157,7 +158,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                 ],
               ),
-              tooltip: '알림',
+              tooltip: context.l10n.coreAppBarNotifications,
             ),
           ),
       ],

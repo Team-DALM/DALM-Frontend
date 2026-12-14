@@ -2,6 +2,7 @@ import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,22 +121,23 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
   }
 
   Future<void> _showManagement(PostcardMessage message) async {
+    final l10n = context.l10n;
     final report = await showDalmSheet<bool>(
       context,
       builder: (sheetContext) => DalmSheetFrame(
-        title: '이 엽서 관리',
+        title: l10n.postcardDetailManageTitle,
         children: [
           const SizedBox(height: 14),
           const Divider(height: 1, color: DalmColors.border),
           DalmSheetRow(
-            title: '이 엽서 신고',
-            description: '신고 사유를 고르고 접수해요.',
+            title: l10n.postcardDetailReport,
+            description: l10n.postcardDetailReportDescription,
             titleColor: DalmColors.destructive,
             onTap: () => Navigator.of(sheetContext).pop(true),
           ),
           const SizedBox(height: 20),
           DalmDialogButton(
-            label: '취소',
+            label: l10n.commonCancel,
             variant: DalmDialogButtonVariant.secondary,
             onPressed: () => Navigator.of(sheetContext).pop(),
           ),
@@ -241,10 +243,11 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
         )
         .firstOrNull;
 
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '주고받은 엽서',
+        title: l10n.postcardDetailTitle,
         showBackButton: true,
         onMorePressed: reportable == null
             ? null
@@ -262,10 +265,10 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('엽서를 불러오지 못했어요.'),
+                      Text(l10n.postcardDetailLoadFailed),
                       TextButton(
                         onPressed: () => _refresh(matchId, provider),
-                        child: const Text('다시 시도'),
+                        child: Text(l10n.commonRetry),
                       ),
                     ],
                   ),
@@ -284,14 +287,14 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                           : () => ref
                                                 .read(provider.notifier)
                                                 .loadMore(),
-                                      child: const Text('이전 엽서 더 보기'),
+                                      child: Text(l10n.postcardLoadEarlier),
                                     )
-                                  : const Text('엽서를 찾지 못했어요.')
+                                  : Text(l10n.postcardDetailNotFound)
                             : TextButton(
                                 onPressed: () => ref.invalidate(
                                   postcardTargetProvider(postcardId),
                                 ),
-                                child: const Text('엽서를 불러오지 못했어요. 다시 시도'),
+                                child: Text(l10n.postcardDetailLoadFailedRetry),
                               ),
                       )
                     : DalmRefresh(
@@ -325,7 +328,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                   10,
                                 ),
                                 child: Text(
-                                  '최근 엽서부터',
+                                  l10n.postcardDetailNewestFirst,
                                   style: DalmTypography.caption.copyWith(
                                     color: DalmColors.textSecondary,
                                   ),
@@ -365,10 +368,10 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                                   .loadMore(),
                                         child: Text(
                                           data.loadingMore
-                                              ? '엽서를 불러오는 중…'
+                                              ? l10n.postcardLoadingMore
                                               : data.hasError
-                                              ? '불러오지 못한 엽서 다시 시도'
-                                              : '이전 엽서 더 보기',
+                                              ? l10n.postcardRetryFailedLoad
+                                              : l10n.postcardLoadEarlier,
                                         ),
                                       ),
                                     if (_failedReads.isNotEmpty)
@@ -376,7 +379,9 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                         onPressed: () => _retryFailedReads(
                                           ref.read(provider.notifier),
                                         ),
-                                        child: const Text('읽음 처리 다시 시도'),
+                                        child: Text(
+                                          l10n.postcardDetailRetryMarkRead,
+                                        ),
                                       ),
                                     if (matchState?.hasError == true)
                                       TextButton(
@@ -385,14 +390,16 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                             matchId!,
                                           ),
                                         ),
-                                        child: const Text('답장 가능 여부 다시 확인'),
+                                        child: Text(
+                                          l10n.postcardDetailRecheckReply,
+                                        ),
                                       ),
                                     if (match?.postcardPermission
                                         case PostcardPermission
                                                 .waitingForFirst ||
                                             PostcardPermission.waitingForReply)
                                       Text(
-                                        '상대의 엽서를 기다리고 있어요.',
+                                        l10n.postcardDetailWaiting,
                                         style: DalmTypography.caption.copyWith(
                                           color: DalmColors.textSecondary,
                                         ),
@@ -410,7 +417,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: DalmButton(
-                  label: '답장 쓰기',
+                  label: l10n.postcardDetailWriteReply,
                   onPressed: _openingComposer ? null : () => _write(matchId),
                 ),
               ),
@@ -463,7 +470,7 @@ class _ThreadHeader extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: DalmColors.textWarm,
                 ),
-                child: const Text('닮은 순간 보기'),
+                child: Text(context.l10n.postcardDetailViewMoment),
               ),
           ],
         ),

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_page.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
@@ -56,7 +57,9 @@ final class MomentMapper {
       'MATCHED' => MomentStatus.matched,
       'EXPIRED' => MomentStatus.expired,
       'HIDDEN' => MomentStatus.hidden,
-      _ => throw FormatException('지원하지 않는 순간 상태입니다: $status'),
+      _ => throw FormatException(
+        DalmL10n.current.momentUnsupportedStatus(status),
+      ),
     };
   }
 
@@ -65,12 +68,12 @@ final class MomentMapper {
     switch (status) {
       case MomentStatus.searching:
         if (dto.searchExpiresAt == null || dto.remainingDays == null) {
-          throw const FormatException('탐색 중인 순간의 탐색 진행 정보가 부족합니다.');
+          throw FormatException(DalmL10n.current.momentSearchingDataMissing);
         }
 
       case MomentStatus.matched:
         if (dto.matchId == null || dto.matchedAt == null) {
-          throw const FormatException('매칭 완료 순간의 매칭 정보가 부족합니다.');
+          throw FormatException(DalmL10n.current.momentMatchedDataMissing);
         }
 
       case MomentStatus.expired:

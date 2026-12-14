@@ -1,5 +1,6 @@
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_page_layout.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class OnboardingFirstPage extends StatelessWidget {
@@ -11,10 +12,11 @@ class OnboardingFirstPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return OnboardingPageLayout(
       currentDay: 2,
-      title: '하루에서, 한 장만 남겨요.',
-      description: '잘 찍은 사진보다 오늘 마음에 남은 장면을\n부담 없이 한 장 기록해보세요.',
+      title: l10n.onboardingFirstTitle,
+      description: l10n.onboardingFirstDescription,
       visual: Center(
         child: SizedBox(
           width: _photoWidth,

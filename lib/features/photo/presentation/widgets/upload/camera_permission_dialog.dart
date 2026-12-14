@@ -1,4 +1,5 @@
 import 'package:dalm/core/widgets/dalm_dialog.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 카메라 권한 거절 후 재요청을 안내하는 다이얼로그
@@ -31,22 +32,23 @@ class CameraPermissionDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DalmDialogFrame(
-      title: '카메라 사용 권한이 필요해요',
-      message: '오늘의 사진을 촬영하기 위해 사용하며 허락 없이 카메라를 실행하지 않아요.',
+      title: l10n.photoCameraPermissionTitle,
+      message: l10n.photoCameraPermissionMessage,
       actions: [
         DalmDialogButton(
-          label: '카메라 사용 허용',
+          label: l10n.photoCameraPermissionAllow,
           onPressed: () => _closeThen(context, onAllow),
         ),
         DalmDialogButton(
-          label: '지금은 허용하지 않기',
+          label: l10n.photoCameraPermissionDeny,
           variant: DalmDialogButtonVariant.secondary,
           onPressed: () => _closeThen(context, onDeny),
         ),
       ],
-      children: const [
-        DalmDialogNotes(['설정에서 언제든 변경할 수 있어요.']),
+      children: [
+        DalmDialogNotes([l10n.photoCameraPermissionNote]),
       ],
     );
   }

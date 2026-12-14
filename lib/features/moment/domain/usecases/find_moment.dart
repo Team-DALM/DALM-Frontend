@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import '../entities/moment_status.dart';
 import '../entities/moment_summary.dart';
 import '../repositories/moment_repository.dart';
@@ -27,7 +28,7 @@ final class FindMoment {
         if (!page.hasNext) break;
         final next = page.nextCursor;
         if (next == null || !requestedCursors.add(next)) {
-          throw const FormatException('순간 목록의 다음 페이지 정보가 올바르지 않습니다.');
+          throw FormatException(DalmL10n.current.momentListInvalidNextPage);
         }
         cursor = next;
       }

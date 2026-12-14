@@ -4,6 +4,7 @@ import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/moment/domain/entities/moment_management.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_management_view_model.dart';
 import 'package:dalm/features/profile/presentation/widgets/notification/profile_notification_toggle_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,7 +30,7 @@ class _ProfileNotificationScreenState
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('알림 설정을 저장하지 못했어요. 다시 시도해주세요.')),
+        SnackBar(content: Text(context.l10n.profileNotificationSaveFailed)),
       );
     } finally {
       if (mounted) setState(() => _saving.remove(setting));
@@ -39,11 +40,12 @@ class _ProfileNotificationScreenState
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(searchNotificationSettingsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '알림 설정',
+        title: l10n.profileNotificationTitle,
         showBackButton: true,
         dividerIndent: 20,
         titleStyle: DalmTypography.bodyBold.copyWith(
@@ -56,7 +58,7 @@ class _ProfileNotificationScreenState
         error: (_, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(searchNotificationSettingsProvider),
-            child: const Text('알림 설정을 불러오지 못했어요. 다시 시도'),
+            child: Text(l10n.profileNotificationLoadFailedRetry),
           ),
         ),
         data: (settings) => SingleChildScrollView(
@@ -65,8 +67,8 @@ class _ProfileNotificationScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ProfileNotificationToggleCard(
-                title: '사진 분석 결과',
-                description: '사진 검증이 끝나면 결과를 알려드려요.',
+                title: l10n.profileNotificationValidationTitle,
+                description: l10n.profileNotificationValidationDescription,
                 value: settings.validationEnabled,
                 onChanged: _saving.contains(NotificationSetting.dailyRecord)
                     ? null
@@ -74,16 +76,16 @@ class _ProfileNotificationScreenState
                           _setSetting(NotificationSetting.dailyRecord, value),
               ),
               ProfileNotificationToggleCard(
-                title: '평행한 순간 발견',
-                description: '새로운 매칭이 발견되면 알려드려요.',
+                title: l10n.profileNotificationMatchTitle,
+                description: l10n.profileNotificationMatchDescription,
                 value: settings.matchEnabled,
                 onChanged: _saving.contains(NotificationSetting.match)
                     ? null
                     : (value) => _setSetting(NotificationSetting.match, value),
               ),
               ProfileNotificationToggleCard(
-                title: '새 엽서 도착',
-                description: '익명 엽서가 도착하면 알려드려요.',
+                title: l10n.profileNotificationPostcardTitle,
+                description: l10n.profileNotificationPostcardDescription,
                 value: settings.postcardEnabled,
                 onChanged: _saving.contains(NotificationSetting.postcard)
                     ? null
@@ -91,8 +93,8 @@ class _ProfileNotificationScreenState
                           _setSetting(NotificationSetting.postcard, value),
               ),
               ProfileNotificationToggleCard(
-                title: '7일 탐색 종료',
-                description: '매칭 여부와 기록 보관을 알려드려요.',
+                title: l10n.profileNotificationSearchExpiredTitle,
+                description: l10n.profileNotificationSearchExpiredDescription,
                 value: settings.searchExpiredEnabled,
                 onChanged: _saving.contains(NotificationSetting.searchExpired)
                     ? null

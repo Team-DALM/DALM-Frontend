@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -9,18 +10,19 @@ class HomeEmptySearchingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '아직 찾고 있는 닮은 순간이 없어요.',
+          l10n.homeEmptySearchingTitle,
           style: DalmTypography.bodyBold.copyWith(
             color: DalmColors.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          '사진을 남기면 가까운 곳부터 7일 동안 찾아요.',
+          l10n.homeEmptySearchingBody,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
           ),

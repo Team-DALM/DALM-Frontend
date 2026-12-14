@@ -5,6 +5,7 @@ import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,22 +23,23 @@ class ProfileRecordCalendar extends ConsumerWidget {
         ? currentMonthMomentsProvider
         : monthMomentsProvider(monthKey!);
     final records = ref.watch(provider);
+    final l10n = context.l10n;
     return records.when(
-      loading: () => const ProfileAnalysisCard(
-        title: '기록 달력',
-        child: LinearProgressIndicator(
+      loading: () => ProfileAnalysisCard(
+        title: l10n.profileCalendarTitle,
+        child: const LinearProgressIndicator(
           minHeight: 2,
           color: DalmColors.textPrimary,
           backgroundColor: DalmColors.border,
         ),
       ),
       error: (_, _) => ProfileAnalysisCard(
-        title: '기록 달력',
+        title: l10n.profileCalendarTitle,
         child: Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: () => ref.invalidate(provider),
-            child: const Text('달력 다시 불러오기'),
+            child: Text(l10n.profileCalendarReload),
           ),
         ),
       ),
@@ -65,19 +67,24 @@ class _MonthGrid extends StatelessWidget {
     final days = DateTime(month.year, month.month + 1, 0).day;
     final currentMonth = today.year == month.year && today.month == month.month;
     final offset = DateTime(month.year, month.month).weekday % 7;
+    final l10n = context.l10n;
     return ProfileAnalysisCard(
-      title: '기록 달력',
-      trailing: '${month.month}월 중 ${photos.length}일 기록했어요',
+      title: l10n.profileCalendarTitle,
+      trailing: l10n.profileCalendarRecordedDays(
+        '${month.month}',
+        photos.length,
+      ),
       child: Table(
         children: [
           TableRow(
             children: [
-              for (final label in ['일', '월', '화', '수', '목', '금', '토'])
+              // 일요일(0)부터 토요일(6)까지.
+              for (var weekday = 0; weekday < 7; weekday++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Center(
                     child: Text(
-                      label,
+                      l10n.profileWeekdayShort('$weekday'),
                       style: DalmTypography.caption.copyWith(
                         color: DalmColors.textSecondary,
                       ),
@@ -127,6 +134,7 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.all(3),
       child: AspectRatio(
@@ -151,7 +159,9 @@ class _DayCell extends StatelessWidget {
               Center(
                 child: Text(
                   '$day',
-                  semanticsLabel: '$month월 $day일${recorded ? ', 기록 있음' : ''}',
+                  semanticsLabel: recorded
+                      ? l10n.profileCalendarDayRecorded('$month', day)
+                      : l10n.profileCalendarDay('$month', day),
                   style: DalmTypography.body.copyWith(
                     fontSize: 15,
                     height: 1.2,

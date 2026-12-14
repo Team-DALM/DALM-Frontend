@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/dto/api_response_dto.dart';
 import '../../../../core/network/execute_api_call.dart';
 import '../../../../core/network/interceptors/auth_interceptor.dart';
+import '../../../../l10n/l10n.dart';
 import '../dtos/auth_login_result_dto.dart';
 
 abstract interface class AuthRemoteDataSource {
@@ -58,7 +59,7 @@ final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
 
@@ -66,7 +67,7 @@ final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
         responseBody,
         (json) {
           if (json is! Map) {
-            throw const FormatException('로그인 응답 형식이 올바르지 않습니다.');
+            throw FormatException(DalmL10n.current.authLoginInvalidResponse);
           }
 
           return AuthLoginResultDto.fromJson(Map<String, dynamic>.from(json));
@@ -80,7 +81,8 @@ final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '로그인에 실패했습니다.',
+          message:
+              apiResponse.error?.message ?? DalmL10n.current.authLoginFailed,
         );
       }
 

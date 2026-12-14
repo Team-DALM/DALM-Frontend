@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class PostcardComposeCard extends StatelessWidget {
@@ -19,6 +20,7 @@ class PostcardComposeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 600),
       child: DecoratedBox(
@@ -45,11 +47,11 @@ class PostcardComposeCard extends StatelessWidget {
                     connectorWidth: 50,
                   ),
                   const SizedBox(height: 9),
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: _PhotoCaption('나의 장면')),
-                      SizedBox(width: 50),
-                      Expanded(child: _PhotoCaption('낯선 이의 장면')),
+                      Expanded(child: _PhotoCaption(l10n.commonMyScene)),
+                      const SizedBox(width: 50),
+                      Expanded(child: _PhotoCaption(l10n.commonStrangerScene)),
                     ],
                   ),
                   const SizedBox(height: 17),
@@ -58,7 +60,7 @@ class PostcardComposeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        '낯선 이에게',
+                        l10n.postcardComposeTo,
                         style: DalmTypography.caption.copyWith(
                           color: DalmColors.secondaryAction,
                         ),
@@ -145,10 +147,16 @@ class _PhotoCaption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      label,
-      textAlign: TextAlign.center,
-      style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
+    // 영어·일본어는 사진 반쪽 폭보다 조금 길어 두 줄로 꺾이므로,
+    // 한 줄로 두고 넘칠 때만 살짝 줄인다. 한국어는 그대로다.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        maxLines: 1,
+        textAlign: TextAlign.center,
+        style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
+      ),
     );
   }
 }
@@ -181,7 +189,7 @@ class _LinedMessageField extends StatelessWidget {
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               // 어디에 쓰는지 알 수 있게 첫 줄에 안내를 둔다.
-              hintText: '상대에게 건네고 싶은 마음을 적어주세요.',
+              hintText: context.l10n.postcardComposeHint,
               hintStyle: DalmTypography.postcardBody.copyWith(
                 color: DalmColors.textDisabled,
                 height: 1.85,
@@ -244,7 +252,7 @@ class _PrivacyNotice extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '이름과 촬영 정보는 공개되지 않아요.',
+                context.l10n.postcardComposePrivacyTitle,
                 style: DalmTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                   color: DalmColors.textInk,
@@ -252,7 +260,7 @@ class _PrivacyNotice extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                '보낸 후에는 수정하거나 취소할 수 없어요.',
+                context.l10n.postcardComposePrivacyDetail,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                 ),
@@ -275,7 +283,7 @@ class _PostalMarkIcon extends StatelessWidget {
       width: 60,
       height: 30,
       fit: BoxFit.contain,
-      semanticLabel: 'DALM 우편 소인',
+      semanticLabel: context.l10n.postcardComposePostmarkLabel,
     );
   }
 }

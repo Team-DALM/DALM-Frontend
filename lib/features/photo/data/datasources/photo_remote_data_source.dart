@@ -1,5 +1,6 @@
 import 'package:dalm/core/network/dto/api_response_dto.dart';
 import 'package:dalm/core/network/execute_api_call.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 
 import '../dtos/create_photo_data_dto.dart';
@@ -32,7 +33,7 @@ final class DioPhotoRemoteDataSource implements PhotoRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
 
@@ -40,7 +41,7 @@ final class DioPhotoRemoteDataSource implements PhotoRemoteDataSource {
         responseBody,
         (json) {
           if (json is! Map) {
-            throw const FormatException('서버 응답의 data 형식이 올바르지 않습니다.');
+            throw FormatException(DalmL10n.current.commonInvalidServerData);
           }
 
           return CreatePhotoDataDto.fromJson(Map<String, dynamic>.from(json));
@@ -53,7 +54,9 @@ final class DioPhotoRemoteDataSource implements PhotoRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '사진을 등록하지 못했습니다.',
+          message:
+              apiResponse.error?.message ??
+              DalmL10n.current.photoUploadErrorRegisterFailed,
         );
       }
 

@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/safety_outline_button.dart';
@@ -59,7 +60,7 @@ class BlockedUserCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${user.blockedAt} 차단',
+                  context.l10n.safetyBlockedUserBlockedAt(user.blockedAt),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: DalmTypography.caption.copyWith(
@@ -70,7 +71,10 @@ class BlockedUserCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          SafetyOutlineButton(label: '차단 해제', onPressed: onUnblock),
+          SafetyOutlineButton(
+            label: context.l10n.safetyBlockedUserUnblock,
+            onPressed: onUnblock,
+          ),
         ],
       ),
     );

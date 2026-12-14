@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/network_exception.dart';
@@ -39,15 +40,16 @@ final class BlockUserViewModel extends Notifier<BlockUserState> {
   }
 
   String _messageFor(Object error) {
+    final l10n = DalmL10n.current;
     if (error is! NetworkException) {
-      return '사용자를 차단하는 중 오류가 발생했습니다.';
+      return l10n.safetyBlockErrorGeneric;
     }
 
     return switch (error.statusCode) {
-      400 || 422 => '차단할 사용자 정보를 확인해주세요.',
-      403 => '해당 사용자를 차단할 수 없습니다.',
-      404 => '차단할 사용자를 찾을 수 없습니다.',
-      409 => '이미 차단한 사용자입니다.',
+      400 || 422 => l10n.safetyBlockErrorCheckUser,
+      403 => l10n.safetyBlockErrorNotAllowed,
+      404 => l10n.safetyBlockErrorNotFound,
+      409 => l10n.safetyBlockErrorAlreadyBlocked,
       _ => error.message,
     };
   }

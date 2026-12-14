@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_tab_header.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 import '../moment_date.dart';
@@ -20,8 +21,32 @@ const momentTabs = [
   MomentStatus.matched,
   MomentStatus.expired,
 ];
-const _labels = ['탐색 중', '발견', '지나간 순간'];
-const _empty = ['탐색 중인 순간이 없어요.', '아직 발견한 순간이 없어요.', '지나간 순간이 없어요.'];
+
+/// 구역 이름. 개수를 알면 이름 뒤에 붙인다.
+String _sectionLabel(AppLocalizations l10n, MomentStatus status, int? count) {
+  return switch (status) {
+    MomentStatus.searching =>
+      count == null
+          ? l10n.commonSearching
+          : l10n.momentSectionSearchingCount(count),
+    MomentStatus.matched =>
+      count == null
+          ? l10n.momentSectionFound
+          : l10n.momentSectionFoundCount(count),
+    MomentStatus.expired || MomentStatus.hidden =>
+      count == null
+          ? l10n.momentSectionPast
+          : l10n.momentSectionPastCount(count),
+  };
+}
+
+String _sectionEmpty(AppLocalizations l10n, MomentStatus status) {
+  return switch (status) {
+    MomentStatus.searching => l10n.momentSectionSearchingEmpty,
+    MomentStatus.matched => l10n.momentSectionFoundEmpty,
+    MomentStatus.expired || MomentStatus.hidden => l10n.momentSectionPastEmpty,
+  };
+}
 
 class MomentPage extends ConsumerWidget {
   const MomentPage({
@@ -57,8 +82,8 @@ class MomentPage extends ConsumerWidget {
     final counts = [
       for (final s in momentTabs) ref.watch(momentTabCountProvider(s)).value,
     ];
-    String label(int i) =>
-        counts[i] == null ? _labels[i] : '${_labels[i]} ${counts[i]}';
+    final l10n = context.l10n;
+    String label(int i) => _sectionLabel(l10n, momentTabs[i], counts[i]);
     final browse = initialTab != null;
     final bottom = MediaQuery.paddingOf(context).bottom + 20;
     // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
@@ -72,7 +97,10 @@ class MomentPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 모두 보기에서도 제목 줄은 그대로 둬서 화면이 제자리에서 바뀌게 한다.
-              const DalmTabHeader(title: '순간들', trailing: MomentMonthFilter()),
+              DalmTabHeader(
+                title: l10n.momentPageTitle,
+                trailing: const MomentMonthFilter(),
+              ),
               if (!browse)
                 Expanded(
                   child: DalmRefresh(
@@ -106,7 +134,7 @@ class MomentPage extends ConsumerWidget {
                                   style: TextButton.styleFrom(
                                     foregroundColor: DalmColors.textWarm,
                                   ),
-                                  child: const Text('모두 보기'),
+                                  child: Text(l10n.commonSeeAll),
                                 ),
                               ],
                             ),
@@ -140,7 +168,7 @@ class MomentPage extends ConsumerWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: DalmColors.textWarm,
                         ),
-                        child: const Text('닫기'),
+                        child: Text(l10n.commonClose),
                       ),
                     ],
                   ),
@@ -182,6 +210,7 @@ class _Gallery extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final provider = momentListViewModelProvider(status);
     final result = ref.watch(provider);
     final items = result.isReloading ? null : result.value?.items;
@@ -192,7 +221,7 @@ class _Gallery extends ConsumerWidget {
           child: result.hasError
               ? TextButton(
                   onPressed: () => ref.invalidate(provider),
-                  child: const Text('다시 시도'),
+                  child: Text(l10n.commonRetry),
                 )
               : result.isLoading
               ? const SizedBox.square(
@@ -200,7 +229,7 @@ class _Gallery extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(
-                  _empty[momentTabs.indexOf(status)],
+                  _sectionEmpty(l10n, status),
                   style: DalmTypography.body.copyWith(
                     color: DalmColors.textSecondary,
                   ),
@@ -269,7 +298,7 @@ class _Gallery extends ConsumerWidget {
             child: Row(
               children: [
                 Text(
-                  momentMonthLabel(entry.key),
+                  momentMonthLabel(l10n, entry.key),
                   style: DalmTypography.bodyBold,
                 ),
                 const SizedBox(width: 12),
@@ -303,12 +332,16 @@ class _Gallery extends ConsumerWidget {
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('다음 순간들을 불러오지 못했어요.')),
+                        SnackBar(
+                          content: Text(context.l10n.momentLoadMoreFailed),
+                        ),
                       );
                     }
                   }
                 },
-          child: Text(state.isLoadingMore ? '불러오는 중…' : '더 보기'),
+          child: Text(
+            state.isLoadingMore ? l10n.momentLoadingMore : l10n.momentLoadMore,
+          ),
         ),
       );
     }

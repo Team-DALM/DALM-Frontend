@@ -18,6 +18,7 @@ import 'package:dalm/features/moment/presentation/view_models/moment_list_view_m
 import 'package:dalm/features/moment/presentation/view_models/moment_tab_count_provider.dart';
 import 'package:dalm/features/safety/presentation/view_models/block_user_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/block_user_dialog.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,7 +61,9 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(_errorMessage(error, '평가를 저장하지 못했어요. 다시 시도해주세요.')),
+            content: Text(
+              _errorMessage(error, context.l10n.matchEvaluationSaveFailed),
+            ),
           ),
         );
     } finally {
@@ -77,7 +80,11 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     if (partnerUserId == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('차단할 사용자 정보를 찾을 수 없어요.')));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.matchEvaluationBlockTargetMissing),
+          ),
+        );
       return;
     }
 
@@ -97,7 +104,8 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     }
 
     final message =
-        ref.read(blockUserViewModelProvider).errorMessage ?? '사용자를 차단하지 못했어요.';
+        ref.read(blockUserViewModelProvider).errorMessage ??
+        context.l10n.matchEvaluationBlockFailed;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -116,7 +124,10 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       context.go(AppRoutes.moments);
     } on Object catch (error) {
       if (!mounted) return;
-      final message = _errorMessage(error, '이 순간을 숨기지 못했어요. 다시 시도해주세요.');
+      final message = _errorMessage(
+        error,
+        context.l10n.matchEvaluationHideFailed,
+      );
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
@@ -140,13 +151,15 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       body: detailState.when(
         loading: () => const _MatchEvaluationSkeleton(),
         error: (error, stackTrace) => _MatchEvaluationLoadFailure(
-          message: _errorMessage(error, '매칭 정보를 불러오지 못했어요.'),
+          message: _errorMessage(error, context.l10n.matchEvaluationLoadFailed),
           onRetry: () => ref.invalidate(provider),
         ),
         data: (detail) => _buildEvaluationContent(
           myImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
           theirImage: AuthenticatedNetworkImageProvider(detail.partnerImageUrl),
-          partnerNickname: detail.partner?.nickname ?? '익명 사용자',
+          partnerNickname:
+              detail.partner?.nickname ??
+              context.l10n.matchEvaluationAnonymousUser,
         ),
       ),
     );
@@ -156,7 +169,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '매칭 평가',
+        title: context.l10n.matchEvaluationTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -191,6 +204,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
     required ImageProvider theirImage,
     required String partnerNickname,
   }) {
+    final l10n = context.l10n;
     return DalmFixedActions(
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -208,14 +222,14 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             const SizedBox(height: 9),
             Row(
               children: [
-                const Expanded(child: _PhotoCaption('나의 장면')),
+                Expanded(child: _PhotoCaption(l10n.commonMyScene)),
                 const SizedBox(width: 42),
                 Expanded(child: _PhotoCaption(partnerNickname)),
               ],
             ),
             const SizedBox(height: 28),
             Text(
-              '두 장면이 얼마나 닮았나요?',
+              l10n.matchEvaluationQuestion,
               style: DalmTypography.title.copyWith(
                 fontSize: 18,
                 height: 1.35,
@@ -224,7 +238,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
+              l10n.matchEvaluationPurpose,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
               ),
@@ -243,12 +257,14 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       ),
       actions: [
         DalmButton(
-          label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
+          label: _isSubmitting
+              ? l10n.matchEvaluationSubmitting
+              : l10n.matchEvaluationSubmit,
           onPressed: _selectedOption == null || _isSubmitting ? null : _submit,
         ),
         const SizedBox(height: 12),
         Text(
-          '상대방에게는 평가 내용이 공개되지 않아요.',
+          l10n.matchEvaluationPrivateNotice,
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
@@ -287,7 +303,10 @@ class _MatchEvaluationLoadFailure extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               width: 160,
-              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+              child: DalmButton(
+                label: context.l10n.commonRetry,
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),

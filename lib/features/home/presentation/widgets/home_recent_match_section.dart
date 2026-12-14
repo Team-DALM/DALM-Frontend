@@ -1,4 +1,5 @@
 import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -24,17 +25,19 @@ class HomeRecentMatchSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final title = match.aiTitle ?? l10n.commonFoundMoment;
     return MediaQuery.withNoTextScaling(
       child: Semantics(
         button: true,
-        label: '${match.aiTitle ?? '닮은 순간을 발견했어요.'}, 닮은 순간 열기',
+        label: l10n.homeRecentMatchSemantics(title),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Text(
-                  '${dalmDaysAgo(match.matchedAt)} · 닮은 순간 발견',
+                  l10n.homeRecentMatchFoundStamp(dalmDaysAgo(match.matchedAt)),
                   style: DalmTypography.caption.copyWith(
                     fontSize: 10,
                     letterSpacing: 0.2,
@@ -44,7 +47,7 @@ class HomeRecentMatchSection extends StatelessWidget {
                 const Spacer(),
                 if (unviewedMatchCount > 1)
                   Text(
-                    '$unviewedMatchCount개의 새로운 발견',
+                    l10n.homeRecentMatchNewCount(unviewedMatchCount),
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.secondaryAction,
                     ),
@@ -53,7 +56,7 @@ class HomeRecentMatchSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              match.aiTitle ?? '닮은 순간을 발견했어요.',
+              title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: DalmTypography.serifHeadline.copyWith(
@@ -92,7 +95,7 @@ class HomeRecentMatchSection extends StatelessWidget {
                           ),
                           const Spacer(),
                           Text(
-                            '닮은 순간 열기',
+                            l10n.homeOpenSimilarMoment,
                             style: DalmTypography.bodyBold.copyWith(
                               fontSize: 12,
                               color: DalmColors.textPrimary,

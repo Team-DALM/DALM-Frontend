@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 import '../../../core/network/dto/api_response_dto.dart';
 import '../../../core/network/execute_api_call.dart';
@@ -43,7 +44,7 @@ final class DioPostcardRepository implements PostcardRepository {
         : null;
     if (data['has_next'] == true &&
         (nextCursor == null || nextCursor == cursor || nextCursor.isEmpty)) {
-      throw const FormatException('엽서 목록의 다음 페이지가 올바르지 않습니다.');
+      throw FormatException(DalmL10n.current.postcardListInvalidNextPage);
     }
     return PostcardPage(
       items: (data['items'] as List<dynamic>).map(_postcard).toList(),
@@ -74,7 +75,9 @@ final class DioPostcardRepository implements PostcardRepository {
       queryParameters: query,
     );
     final body = response.data;
-    if (body == null) throw const FormatException('엽서 응답이 비어 있습니다.');
+    if (body == null) {
+      throw FormatException(DalmL10n.current.postcardResponseEmpty);
+    }
     final envelope = ApiResponseDto<Map<String, dynamic>>.fromJson(body, _map);
     final data = envelope.data;
     if (!envelope.isSuccess || data == null) {
@@ -89,7 +92,7 @@ final class DioPostcardRepository implements PostcardRepository {
 
   static Map<String, dynamic> _map(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw const FormatException('엽서 응답 형식이 올바르지 않습니다.');
+      throw FormatException(DalmL10n.current.postcardResponseInvalidFormat);
     }
     return json;
   }

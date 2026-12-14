@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dalm/core/error/network_exception.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 import '../dtos/photo_detail_dto.dart';
 
@@ -87,10 +88,12 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
           );
           return;
         case PhotoUploadStatus.unknown:
-          throw const FormatException('지원하지 않는 사진 분석 상태입니다.');
+          throw FormatException(
+            DalmL10n.current.photoAnalysisErrorUnsupportedStatus,
+          );
       }
     }
-    throw TimeoutException('사진 분석 결과가 아직 준비되지 않았습니다.');
+    throw TimeoutException(DalmL10n.current.photoAnalysisErrorNotReady);
   }
 
   int _stageFor(Duration elapsed) {

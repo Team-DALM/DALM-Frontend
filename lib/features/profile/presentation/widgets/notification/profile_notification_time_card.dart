@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ProfileNotificationTimeCard extends StatelessWidget {
@@ -7,6 +8,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: DalmColors.surfaceMuted,
@@ -19,7 +21,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '기록 알림 시간',
+                  l10n.profileNotificationTimeRecordLabel,
                   style: DalmTypography.bodyBold.copyWith(
                     color: DalmColors.textPrimary,
                     fontSize: 12,
@@ -27,7 +29,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '오후 9:00',
+                  l10n.profileNotificationTimeRecordValue,
                   style: DalmTypography.bodyBold.copyWith(
                     color: DalmColors.secondaryAction,
                     fontSize: 12,
@@ -41,7 +43,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '방해 금지 시간',
+                  l10n.profileNotificationTimeQuietLabel,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.textSecondary,
                     fontSize: 9,
@@ -49,7 +51,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '오후 11:00–오전 8:00',
+                  l10n.profileNotificationTimeQuietValue,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.textWarm,
                     fontSize: 10,

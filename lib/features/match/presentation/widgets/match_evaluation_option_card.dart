@@ -1,34 +1,33 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 enum MatchEvaluationOption {
-  verySimilar(
-    apiValue: 'LIKE',
-    title: '정말 닮았어요',
-    description: '빛·구도·분위기가 모두 닮았어요.',
-  ),
-  somewhatSimilar(
-    apiValue: 'SOMEWHAT_SIMILAR',
-    title: '조금 닮았어요',
-    description: '일부 특징은 비슷하게 느껴져요.',
-  ),
-  unsure(apiValue: 'UNSURE', title: '잘 모르겠어요', description: '닮은 점을 판단하기 어려워요.'),
-  notSimilar(
-    apiValue: 'DISLIKE',
-    title: '전혀 닮지 않았어요',
-    description: '다음에는 이런 결과를 피하고 싶어요.',
-  );
+  verySimilar(apiValue: 'LIKE'),
+  somewhatSimilar(apiValue: 'SOMEWHAT_SIMILAR'),
+  unsure(apiValue: 'UNSURE'),
+  notSimilar(apiValue: 'DISLIKE');
 
-  const MatchEvaluationOption({
-    required this.apiValue,
-    required this.title,
-    required this.description,
-  });
+  const MatchEvaluationOption({required this.apiValue});
 
   final String apiValue;
-  final String title;
-  final String description;
+
+  /// 화면 언어에 맞는 선택지 제목.
+  String title(AppLocalizations l10n) => switch (this) {
+    verySimilar => l10n.matchEvaluationOptionVerySimilarTitle,
+    somewhatSimilar => l10n.matchEvaluationOptionSomewhatSimilarTitle,
+    unsure => l10n.matchEvaluationOptionUnsureTitle,
+    notSimilar => l10n.matchEvaluationOptionNotSimilarTitle,
+  };
+
+  /// 화면 언어에 맞는 선택지 설명.
+  String description(AppLocalizations l10n) => switch (this) {
+    verySimilar => l10n.matchEvaluationOptionVerySimilarDescription,
+    somewhatSimilar => l10n.matchEvaluationOptionSomewhatSimilarDescription,
+    unsure => l10n.matchEvaluationOptionUnsureDescription,
+    notSimilar => l10n.matchEvaluationOptionNotSimilarDescription,
+  };
 }
 
 /// 평가 선택지 한 줄. 카드 없이 아래 줄로만 나눈다(사진 신고의 사유 줄과 같은 모양).
@@ -66,7 +65,7 @@ class MatchEvaluationOptionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        option.title,
+                        option.title(context.l10n),
                         style: DalmTypography.body.copyWith(
                           fontSize: 15,
                           color: DalmColors.textPrimary,
@@ -74,7 +73,7 @@ class MatchEvaluationOptionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        option.description,
+                        option.description(context.l10n),
                         style: DalmTypography.caption.copyWith(
                           height: 1.45,
                           color: DalmColors.textSecondary,

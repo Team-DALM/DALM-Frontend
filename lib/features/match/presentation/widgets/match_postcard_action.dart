@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -22,12 +23,13 @@ class MatchPostcardAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return switch (permission) {
       PostcardPermission.canSend => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '엽서 한 장을 건넬 차례예요.',
+            l10n.matchPostcardYourTurn,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(
               color: onDark
@@ -37,7 +39,7 @@ class MatchPostcardAction extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           DalmButton(
-            label: '엽서 쓰기',
+            label: l10n.commonWritePostcard,
             onPressed: onWrite,
             variant: onDark
                 ? DalmButtonVariant.light
@@ -46,17 +48,17 @@ class MatchPostcardAction extends StatelessWidget {
         ],
       ),
       PostcardPermission.waitingForFirst => _StatusNotice(
-        message: '상대의 첫 엽서를 기다리고 있어요',
-        description: '사진을 먼저 남긴 상대가 엽서를 건넬 차례예요.',
+        message: l10n.matchPostcardWaitingFirstTitle,
+        description: l10n.matchPostcardWaitingFirstDescription,
         onDark: onDark,
       ),
       PostcardPermission.waitingForReply => _StatusNotice(
-        message: '상대의 답장을 기다리고 있어요',
-        description: '엽서를 건넸어요. 다음 엽서는 상대가 보낼 차례예요.',
+        message: l10n.matchPostcardWaitingReplyTitle,
+        description: l10n.matchPostcardWaitingReplyDescription,
         onDark: onDark,
       ),
       PostcardPermission.blocked => _StatusNotice(
-        message: '지금은 엽서를 보낼 수 없어요',
+        message: l10n.matchPostcardBlocked,
         onDark: onDark,
       ),
     };

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/dto/api_response_dto.dart';
 import '../../../../core/network/execute_api_call.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_management.dart';
 import '../../domain/repositories/moment_management_repository.dart';
 
@@ -90,14 +91,14 @@ final class MomentManagementRepositoryImpl
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
       final envelope = ApiResponseDto<Map<String, dynamic>>.fromJson(json, (
         data,
       ) {
         if (data is! Map) {
-          throw const FormatException('사진 관리 응답의 data 형식이 올바르지 않습니다.');
+          throw FormatException(DalmL10n.current.momentManagementInvalidData);
         }
         return Map<String, dynamic>.from(data);
       });
@@ -106,7 +107,9 @@ final class MomentManagementRepositoryImpl
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: envelope.error?.message ?? '사진 관리 요청을 처리하지 못했습니다.',
+          message:
+              envelope.error?.message ??
+              DalmL10n.current.momentManagementRequestFailed,
         );
       }
       return envelope.data!;

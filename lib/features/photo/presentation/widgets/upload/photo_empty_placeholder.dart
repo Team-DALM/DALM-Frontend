@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 등록할 사진의 4:5 비율을 미리 보여주는 빈 영역. 누르면 앨범이 열린다.
@@ -18,10 +19,11 @@ class PhotoEmptyPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
       button: true,
       enabled: onTap != null,
-      label: '앨범에서 사진 고르기',
+      label: l10n.photoUploadPlaceholderSemantics,
       child: SizedBox(
         // 높이도 정해 둬야 화면 높이를 잴 때 화면 너비 기준으로 잘못 크게 잡지 않는다.
         width: width,
@@ -37,16 +39,16 @@ class PhotoEmptyPlaceholder extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: _radius,
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _AddPhotoIcon(),
-                      SizedBox(height: 15),
+                      const _AddPhotoIcon(),
+                      const SizedBox(height: 15),
                       Text(
-                        '사진 한 장',
+                        l10n.photoUploadPlaceholderTitle,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: DalmTypography.pretendard,
                           fontSize: 14,
                           height: 1.2,
@@ -54,11 +56,11 @@ class PhotoEmptyPlaceholder extends StatelessWidget {
                           color: DalmColors.textInk,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
-                        '4:5 세로 비율로 기록돼요.',
+                        l10n.photoUploadPlaceholderRatioNote,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: DalmTypography.pretendard,
                           fontSize: 12,
                           height: 1.3,

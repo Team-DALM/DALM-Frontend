@@ -1,4 +1,5 @@
 import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -34,19 +35,26 @@ class HomeSearchingMomentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final day = _currentDay;
     final title = moment.aiTitle?.trim();
     final displayTitle = title == null || title.isEmpty
-        ? '닮은 순간을 찾고 있어요.'
+        ? l10n.commonSearchingForMoment
         : title;
     final remaining = moment.remainingDays;
-    final status = remaining == null ? '탐색 중' : '$remaining일 남음';
+    final status = remaining == null
+        ? l10n.commonSearching
+        : l10n.commonDaysLeft(remaining);
 
     return Semantics(
       button: true,
       onTap: onTap,
       excludeSemantics: true,
-      label: [displayTitle, if (day != null) '탐색 $day일 차', status].join(', '),
+      label: [
+        displayTitle,
+        if (day != null) l10n.homeSearchingCardDaySemantics(day),
+        status,
+      ].join(', '),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           borderRadius: _radius,
@@ -77,7 +85,7 @@ class HomeSearchingMomentCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  Expanded(child: _buildInfo(displayTitle, day, status)),
+                  Expanded(child: _buildInfo(l10n, displayTitle, day, status)),
                 ],
               ),
             ),
@@ -87,7 +95,13 @@ class HomeSearchingMomentCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfo(String displayTitle, int? day, String status) {
+  Widget _buildInfo(
+    AppLocalizations l10n,
+    String displayTitle,
+    int? day,
+    String status,
+  ) {
+    final date = dalmMonthDay(moment.registeredAt);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 94),
       child: Column(
@@ -98,10 +112,7 @@ class HomeSearchingMomentCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  [
-                    dalmMonthDay(moment.registeredAt),
-                    if (day != null) '$day일째',
-                  ].join('  ·  '),
+                  day == null ? date : l10n.homeMomentStamp(date, day),
                   style: DalmTypography.caption.copyWith(
                     fontSize: 11,
                     letterSpacing: 0.4,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_summary.dart';
 
 class MomentMatchedCard extends StatelessWidget {
@@ -18,26 +19,37 @@ class MomentMatchedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final date = moment.matchedAt ?? moment.registeredAt;
     final (label, color) = switch (moment.postcardStatus) {
-      MomentPostcardStatus.received => ('새 엽서가 도착했어요', DalmColors.destructive),
-      MomentPostcardStatus.sent => ('내가 엽서를 보냈어요', DalmColors.emotionalAccent),
+      MomentPostcardStatus.received => (
+        l10n.momentMatchedCardPostcardReceived,
+        DalmColors.destructive,
+      ),
+      MomentPostcardStatus.sent => (
+        l10n.momentMatchedCardPostcardSent,
+        DalmColors.emotionalAccent,
+      ),
       MomentPostcardStatus.notSent => (
-        '엽서 한 장을 건네보세요',
+        l10n.momentMatchedCardPostcardNotSent,
         DalmColors.secondaryAction,
       ),
       MomentPostcardStatus.waiting => (
-        '상대의 엽서를 기다리는 중',
+        l10n.momentMatchedCardPostcardWaiting,
         DalmColors.textSecondary,
       ),
       MomentPostcardStatus.receivedRead => (
-        '받은 엽서를 보관했어요',
+        l10n.momentMatchedCardPostcardReceivedRead,
         DalmColors.secondaryAction,
       ),
       MomentPostcardStatus.blocked => (
-        '지금은 엽서를 보낼 수 없어요',
+        l10n.momentMatchedCardPostcardBlocked,
         DalmColors.textSecondary,
       ),
-      null => ('엽서를 확인해 보세요', DalmColors.secondaryAction),
+      null => (
+        l10n.momentMatchedCardPostcardUnknown,
+        DalmColors.secondaryAction,
+      ),
     };
     return Material(
       color: DalmColors.surface,
@@ -79,7 +91,10 @@ class MomentMatchedCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _dateLabel(),
+                          l10n.momentMatchedCardDateLabel(
+                            dalmMonthDay(date),
+                            dalmDaysAgo(date),
+                          ),
                           style: DalmTypography.caption.copyWith(
                             fontSize: 10,
                             color: DalmColors.secondaryAction,
@@ -87,7 +102,7 @@ class MomentMatchedCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          moment.aiTitle ?? '닮은 순간을 발견했어요.',
+                          moment.aiTitle ?? l10n.commonFoundMoment,
                           style: DalmTypography.bodyBold,
                         ),
                         const SizedBox(height: 12),
@@ -105,7 +120,7 @@ class MomentMatchedCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                '평행한 순간 보기',
+                                l10n.momentMatchedCardView,
                                 style: DalmTypography.caption.copyWith(
                                   color: DalmColors.textSecondary,
                                 ),
@@ -128,10 +143,5 @@ class MomentMatchedCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _dateLabel() {
-    final date = moment.matchedAt ?? moment.registeredAt;
-    return '${dalmMonthDay(date)} · ${dalmDaysAgo(date)}';
   }
 }

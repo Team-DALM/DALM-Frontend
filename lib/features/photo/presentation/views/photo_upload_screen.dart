@@ -11,6 +11,7 @@ import 'package:dalm/features/photo/presentation/widgets/upload/camera_settings_
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_empty_placeholder.dart';
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_lost_data_recovery.dart';
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_source_action_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,7 +64,10 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       permission = await viewModel.checkPermission();
     } catch (_) {
       if (context.mounted) {
-        _showMessage(context, '카메라 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        _showMessage(
+          context,
+          context.l10n.photoUploadCameraPermissionCheckFailed,
+        );
       }
       return;
     }
@@ -84,7 +88,10 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         await _showCameraSettingsDialog(context, viewModel);
         return;
       case PhotoCameraPermissionStatus.restricted:
-        _showMessage(context, '이 기기에서는 카메라 권한을 변경할 수 없어요.');
+        _showMessage(
+          context,
+          context.l10n.photoUploadCameraPermissionRestricted,
+        );
         return;
       case PhotoCameraPermissionStatus.denied:
         await _requestPermissionAndTakePhoto(context, ref);
@@ -135,10 +142,13 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         );
         return;
       case PhotoCameraCaptureOutcome.permissionRestricted:
-        _showMessage(context, '이 기기에서는 카메라 권한을 변경할 수 없어요.');
+        _showMessage(
+          context,
+          context.l10n.photoUploadCameraPermissionRestricted,
+        );
         return;
       case PhotoCameraCaptureOutcome.failed:
-        _showMessage(context, '카메라를 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+        _showMessage(context, context.l10n.photoUploadCameraOpenFailed);
         return;
     }
   }
@@ -186,15 +196,16 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       case PhotoLibrarySelectionOutcome.cancelled:
         return;
       case PhotoLibrarySelectionOutcome.failed:
-        _showMessage(context, '앨범을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+        _showMessage(context, context.l10n.photoUploadAlbumOpenFailed);
         return;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: const DalmAppBar(title: '오늘의 사진', showBackButton: true),
+      appBar: DalmAppBar(title: l10n.commonTodaysPhoto, showBackButton: true),
       body: Stack(
         children: [
           SafeArea(
@@ -240,8 +251,9 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                                 PhotoSourceActionCard(
                                   icon: Icons.photo_camera_outlined,
                                   iconBackgroundColor: DalmColors.primaryAction,
-                                  title: '카메라로 촬영하기',
-                                  description: '지금 마주한 장면을 바로 남겨요.',
+                                  title: l10n.photoUploadCameraTitle,
+                                  description:
+                                      l10n.photoUploadCameraDescription,
                                   onPressed: _isChoosingSource
                                       ? null
                                       : () => _runSourceAction(
@@ -256,8 +268,8 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                                   icon: Icons.photo_outlined,
                                   iconBackgroundColor:
                                       DalmColors.secondaryAction,
-                                  title: '앨범에서 선택하기',
-                                  description: '최근 사진에서 한 장을 골라요.',
+                                  title: l10n.photoUploadAlbumTitle,
+                                  description: l10n.photoUploadAlbumDescription,
                                   onPressed: _isChoosingSource
                                       ? null
                                       : () => _runSourceAction(
@@ -273,7 +285,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                           ),
                           const SizedBox(height: 32),
                           Text(
-                            '사진은 공개 피드에 게시되지 않아요.',
+                            l10n.photoUploadPrivacyNote,
                             style: DalmTypography.caption.copyWith(
                               color: DalmColors.textWarm,
                             ),
@@ -289,8 +301,10 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
           ),
           PhotoLostDataRecovery(
             onRecovered: (path) => widget.onPhotoSelected?.call(path),
-            onFailed: () =>
-                _showMessage(context, '선택했던 사진을 복구하지 못했어요. 다시 선택해 주세요.'),
+            onFailed: () => _showMessage(
+              context,
+              context.l10n.photoUploadLostPhotoRestoreFailed,
+            ),
           ),
         ],
       ),

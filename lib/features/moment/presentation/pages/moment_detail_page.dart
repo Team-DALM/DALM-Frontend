@@ -7,6 +7,7 @@ import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
 import '../../../../core/widgets/dalm_sheet.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_management.dart';
 import '../widgets/moment_management_sheet.dart';
@@ -34,7 +35,7 @@ class MomentDetailPage extends ConsumerWidget {
       backgroundColor: DalmColors.primaryAction,
       extendBodyBehindAppBar: true,
       appBar: DalmAppBar(
-        title: '나의 순간',
+        title: context.l10n.momentDetailTitle,
         showBackButton: true,
         onDark: true,
         onMorePressed: moment != null && moment.status == MomentStatus.searching
@@ -54,11 +55,11 @@ class MomentDetailPage extends ConsumerWidget {
               child: const DalmLoadingSkeleton(DalmLoadingLayout.momentDetail),
             ),
             error: (error, stackTrace) => _DetailMessage(
-              message: '순간을 불러오지 못했어요.',
+              message: context.l10n.momentDetailLoadFailed,
               onRetry: () => ref.invalidate(provider),
             ),
             data: (moment) => moment == null
-                ? const _DetailMessage(message: '이 순간을 찾을 수 없어요.')
+                ? _DetailMessage(message: context.l10n.momentDetailNotFound)
                 : MomentDetailContent(moment: moment),
           ),
         ),
@@ -120,7 +121,7 @@ class _DetailMessage extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               DalmButton(
-                label: '다시 시도',
+                label: context.l10n.commonRetry,
                 variant: DalmButtonVariant.secondary,
                 onPressed: onRetry,
               ),

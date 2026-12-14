@@ -8,6 +8,7 @@ import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/features/postcard/domain/entities/postcard.dart';
 import 'package:dalm/features/postcard/presentation/view_models/postcard_write_view_model.dart';
 import 'package:dalm/features/postcard/presentation/widgets/postcard_compose_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dalm/core/widgets/dalm_entrance.dart';
@@ -58,7 +59,10 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(errorMessage),
-            action: SnackBarAction(label: '다시 시도', onPressed: _send),
+            action: SnackBarAction(
+              label: context.l10n.commonRetry,
+              onPressed: _send,
+            ),
           ),
         );
     }
@@ -135,10 +139,14 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
         ),
       ),
       actions: [
-        DalmButton(label: '이 엽서 보내기', onPressed: _send, isLoading: isSending),
+        DalmButton(
+          label: context.l10n.postcardWriteSend,
+          onPressed: _send,
+          isLoading: isSending,
+        ),
         const SizedBox(height: 12),
         Text(
-          '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.',
+          context.l10n.postcardWriteTurnNotice,
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
@@ -183,7 +191,10 @@ class _LoadFailure extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               width: 160,
-              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+              child: DalmButton(
+                label: context.l10n.commonRetry,
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),
@@ -211,12 +222,12 @@ class _PostcardHeader extends StatelessWidget {
               Icons.chevron_left_rounded,
               color: DalmColors.textPrimary,
             ),
-            tooltip: '뒤로 가기',
+            tooltip: context.l10n.commonBack,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '엽서 쓰기',
+              context.l10n.commonWritePostcard,
               style: DalmTypography.title.copyWith(
                 color: DalmColors.textPrimary,
               ),

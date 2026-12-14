@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../storage/token_storage.dart';
 import '../auth/token_refresher.dart';
 
@@ -46,7 +47,7 @@ final class AuthInterceptor extends Interceptor {
           type: DioExceptionType.unknown,
           error: error,
           stackTrace: stackTrace,
-          message: 'Access Token을 읽지 못했습니다.',
+          message: DalmL10n.current.coreAuthAccessTokenReadFailed,
         ),
       );
     }
@@ -99,7 +100,7 @@ final class AuthInterceptor extends Interceptor {
           type: DioExceptionType.unknown,
           error: refreshError,
           stackTrace: stackTrace,
-          message: '토큰 재발급에 실패했습니다.',
+          message: DalmL10n.current.coreAuthTokenRefreshFailed,
         ),
       );
     }

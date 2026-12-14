@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class PhotoSearchProgressCard extends StatelessWidget {
@@ -7,6 +8,8 @@ class PhotoSearchProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    const searchDays = _SearchTimeline._stepCount;
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
@@ -19,9 +22,9 @@ class PhotoSearchProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('평행한 순간 탐색 시작', style: DalmTypography.bodyBold),
+              Text(l10n.photoSearchStartTitle, style: DalmTypography.bodyBold),
               Text(
-                '1일째 / 7일',
+                l10n.photoSearchDayProgress(1, searchDays),
                 style: DalmTypography.caption.copyWith(
                   fontSize: 9,
                   color: DalmColors.secondaryAction,
@@ -36,14 +39,14 @@ class PhotoSearchProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '오늘',
+                l10n.commonToday,
                 style: DalmTypography.caption.copyWith(
                   fontSize: 9,
                   color: DalmColors.destructive,
                 ),
               ),
               Text(
-                '7일 후',
+                l10n.photoSearchDaysLater(searchDays),
                 style: DalmTypography.caption.copyWith(
                   fontSize: 9,
                   color: DalmColors.textSecondary,
@@ -53,7 +56,7 @@ class PhotoSearchProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '업로드 사진이 7일 이내의 사진들과 비교돼요.',
+            l10n.photoSearchCompareNote(searchDays),
             style: DalmTypography.caption.copyWith(
               fontSize: 9,
               color: DalmColors.textSecondary,

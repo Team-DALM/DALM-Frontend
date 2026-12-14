@@ -10,6 +10,12 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>ko</string>
+			<string>en</string>
+			<string>ja</string>
+		</array>
 		<key>CFBundleDisplayName</key>
 		<string>DALM</string>
 		<key>CFBundleExecutable</key>

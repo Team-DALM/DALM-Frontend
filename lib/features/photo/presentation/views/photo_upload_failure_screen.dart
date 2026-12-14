@@ -13,6 +13,7 @@ import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.d
 import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_upload_failure_image.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,17 +93,18 @@ class _PhotoUploadFailureScreenState
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('오늘 등록 여부를 확인하지 못해 재전송하지 않았어요. 잠시 후 다시 시도해 주세요.'),
+            SnackBar(
+              content: Text(context.l10n.photoUploadFailureTodayCheckFailed),
             ),
           );
         return;
       }
-      if (failure.message == _failure.message) {
+      final l10n = context.l10n;
+      if (failure.messageFor(l10n) == _failure.messageFor(l10n)) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('다시 시도했지만 등록을 확인하지 못했어요.')),
+            SnackBar(content: Text(l10n.photoUploadFailureRetryUnconfirmed)),
           );
       }
       _failure = failure;
@@ -113,6 +115,8 @@ class _PhotoUploadFailureScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final message = _failure.messageFor(l10n);
     final recovery = _failure.recovery;
     final retry = recovery == PhotoUploadRecovery.retry;
     final onRecover = switch (recovery) {
@@ -128,8 +132,8 @@ class _PhotoUploadFailureScreenState
       canPop: !_isRetrying,
       child: Scaffold(
         backgroundColor: DalmColors.background,
-        appBar: const DalmAppBar(
-          title: '사진 등록',
+        appBar: DalmAppBar(
+          title: l10n.photoUploadFailureTitle,
           showBackButton: true,
           leadingWidth: 44,
           dividerIndent: 20,
@@ -164,7 +168,7 @@ class _PhotoUploadFailureScreenState
                         return Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: Text(
-                            '사진 용량 $size',
+                            l10n.photoUploadFailureFileSize(size),
                             style: DalmTypography.caption.copyWith(
                               fontSize: 13,
                               color: DalmColors.textSecondary,
@@ -175,14 +179,17 @@ class _PhotoUploadFailureScreenState
                     ),
                   const SizedBox(height: 28),
                   Text(
-                    retry ? '아직 보내지 못했어요' : '이 사진은 올릴 수 없어요',
+                    retry
+                        ? l10n.photoUploadFailureHeadlineRetry
+                        : l10n.photoUploadFailureHeadlineBlocked,
                     textAlign: TextAlign.center,
                     style: DalmTypography.serifHeadline,
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _keepWords(_failure.message),
-                    semanticsLabel: _failure.message,
+                    // 한국어에서만 낱말이 글자 사이에서 끊기지 않게 묶는다.
+                    l10n.localeName == 'ko' ? _keepWords(message) : message,
+                    semanticsLabel: message,
                     textAlign: TextAlign.center,
                     style: DalmTypography.body.copyWith(
                       fontSize: 15,
@@ -194,7 +201,7 @@ class _PhotoUploadFailureScreenState
                     const SizedBox(height: 18),
                     // 다시 보내도 두 번 올라가지 않는다는 것만 짧게 알린다.
                     Text(
-                      '다시 시도하면 오늘 등록됐는지부터 확인해요.',
+                      l10n.photoUploadFailureRetryNote,
                       textAlign: TextAlign.center,
                       style: DalmTypography.caption.copyWith(
                         fontSize: 13,
@@ -208,7 +215,7 @@ class _PhotoUploadFailureScreenState
             ),
             actions: [
               DalmButton(
-                label: recovery.label,
+                label: recovery.labelFor(l10n),
                 onPressed: onRecover,
                 isLoading: _isRetrying,
                 fontSize: 15,
@@ -216,7 +223,7 @@ class _PhotoUploadFailureScreenState
               if (recovery != PhotoUploadRecovery.home) ...[
                 const SizedBox(height: 8),
                 DalmTextAction(
-                  label: '나중에',
+                  label: l10n.photoUploadFailureLater,
                   color: DalmColors.textSecondary,
                   onPressed: _isRetrying ? null : _goHome,
                 ),

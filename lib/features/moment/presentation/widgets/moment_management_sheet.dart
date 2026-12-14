@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../view_models/moment_management_view_model.dart';
 
 enum MomentManagementAction { delete }
@@ -19,20 +20,20 @@ class MomentManagementSheet extends ConsumerStatefulWidget {
 
 class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
   bool _isSaving = false;
-  String? _error;
+  bool _saveFailed = false;
 
   Future<void> _setNotifications(bool enabled) async {
     if (_isSaving) return;
     setState(() {
       _isSaving = true;
-      _error = null;
+      _saveFailed = false;
     });
     try {
       await ref
           .read(searchNotificationSettingsProvider.notifier)
           .setEnabled(enabled);
     } catch (_) {
-      if (mounted) setState(() => _error = '알림 설정을 저장하지 못했어요. 다시 시도해주세요.');
+      if (mounted) setState(() => _saveFailed = true);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -40,15 +41,16 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final settings = ref.watch(searchNotificationSettingsProvider);
     return DalmSheetFrame(
-      title: '탐색 중인 사진 관리',
+      title: l10n.momentManageSheetTitle,
       children: [
         const SizedBox(height: 14),
         const Divider(height: 1, color: DalmColors.border),
         settings.when(
           loading: () => Semantics(
-            label: '알림 설정을 불러오는 중',
+            label: l10n.momentManageNotificationLoading,
             child: const _Line(
               child: Row(
                 children: [
@@ -73,7 +75,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    '알림 설정을 불러오지 못했어요.',
+                    l10n.momentManageNotificationLoadFailed,
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
                     ),
@@ -82,16 +84,16 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
                 TextButton(
                   onPressed: () =>
                       ref.invalidate(searchNotificationSettingsProvider),
-                  child: const Text('다시 시도'),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),
           ),
           data: (value) => DalmSheetRow(
-            title: '탐색 결과 알림',
+            title: l10n.momentManageNotificationTitle,
             description: value.isMixed
-                ? '현재 두 알림 설정이 달라요. 켜면 둘 다 받아요.'
-                : '모든 순간의 매칭·7일 탐색 종료 알림에 적용돼요.',
+                ? l10n.momentManageNotificationMixed
+                : l10n.momentManageNotificationDescription,
             trailing: Switch.adaptive(
               value: value.enabled,
               activeTrackColor: DalmColors.secondaryAction,
@@ -99,19 +101,19 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
             ),
           ),
         ),
-        if (_error != null)
+        if (_saveFailed)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              _error!,
+              l10n.momentManageNotificationSaveFailed,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.destructive,
               ),
             ),
           ),
         DalmSheetRow(
-          title: '탐색 중단 및 사진 삭제',
-          description: '사진을 삭제하고 이 장면의 탐색을 중단해요.',
+          title: l10n.momentManageDeleteTitle,
+          description: l10n.momentManageDeleteDescription,
           titleColor: DalmColors.destructive,
           onTap: _isSaving
               ? null
@@ -119,7 +121,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
         ),
         const SizedBox(height: 12),
         Text(
-          '매칭된 이후에는 이 메뉴에서 사진을 삭제할 수 없어요.',
+          l10n.momentManageDeleteNote,
           style: DalmTypography.caption.copyWith(
             height: 1.45,
             color: DalmColors.textSecondary,
@@ -127,7 +129,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
         ),
         const SizedBox(height: 20),
         DalmDialogButton(
-          label: '취소',
+          label: l10n.commonCancel,
           variant: DalmDialogButtonVariant.secondary,
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
         ),

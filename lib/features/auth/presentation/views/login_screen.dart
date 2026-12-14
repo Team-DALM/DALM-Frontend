@@ -11,6 +11,7 @@ import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_apple_button.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_kakao_button.dart';
 import 'package:dalm/features/auth/presentation/view_models/login_view_model.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,12 +49,13 @@ class LoginScreen extends ConsumerWidget {
     }
 
     // 오류 종류에 맞는 안내 문구 표시
+    final l10n = context.l10n;
     final message = switch (result) {
-      AppleLoginResult.retryableFailure => 'Apple 인증에 실패했어요. 다시 시도해주세요.',
+      AppleLoginResult.retryableFailure => l10n.authLoginAppleAuthFailed,
       AppleLoginResult.temporarilyUnavailable =>
-        'Apple 로그인 연결이 원활하지 않아요. 잠시 후 다시 시도해주세요.',
-      AppleLoginResult.unavailable => '현재 Apple 로그인을 이용할 수 없어요.',
-      AppleLoginResult.failed => 'Apple 로그인에 실패했어요. 다시 시도해주세요.',
+        l10n.authLoginAppleTemporarilyUnavailable,
+      AppleLoginResult.unavailable => l10n.authLoginAppleUnavailable,
+      AppleLoginResult.failed => l10n.authLoginAppleFailed,
       AppleLoginResult.authenticated || AppleLoginResult.cancelled => '',
     };
 
@@ -76,10 +78,11 @@ class LoginScreen extends ConsumerWidget {
     }
 
     // 오류 종류에 맞는 안내 문구 표시
+    final l10n = context.l10n;
     final message = switch (result) {
-      KakaoLoginResult.accountRestricted => '현재 이용이 제한된 계정이에요.',
-      KakaoLoginResult.accountWithdrawn => '탈퇴 처리된 계정이에요.',
-      KakaoLoginResult.failed => '카카오 로그인에 실패했어요. 다시 시도해주세요.',
+      KakaoLoginResult.accountRestricted => l10n.authLoginAccountRestricted,
+      KakaoLoginResult.accountWithdrawn => l10n.authLoginAccountWithdrawn,
+      KakaoLoginResult.failed => l10n.authLoginKakaoFailed,
       KakaoLoginResult.authenticated || KakaoLoginResult.cancelled => '',
     };
 
@@ -108,8 +111,9 @@ class LoginScreen extends ConsumerWidget {
 
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('페이지를 열지 못했습니다.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.authLoginLinkOpenFailed)),
+    );
   }
 
   Future<void> _confirmTermsAndLogin(
@@ -122,13 +126,13 @@ class LoginScreen extends ConsumerWidget {
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setState) => DalmSheetFrame(
-          title: '서비스 이용 동의',
-          message: '로그인 전에 이용약관과 개인정보 처리방침을 확인해 주세요.',
+          title: context.l10n.authLoginConsentSheetTitle,
+          message: context.l10n.authLoginConsentSheetMessage,
           children: [
             const SizedBox(height: 16),
             const Divider(height: 1, color: DalmColors.border),
             DalmSheetRow(
-              title: '서비스 이용약관',
+              title: context.l10n.authLoginTermsOfService,
               onTap: () => _openExternalLink(
                 sheetContext,
                 uri: AppConfig.termsOfServiceUri,
@@ -136,7 +140,7 @@ class LoginScreen extends ConsumerWidget {
               ),
             ),
             DalmSheetRow(
-              title: '개인정보 처리방침',
+              title: context.l10n.commonPrivacyPolicy,
               onTap: () => _openExternalLink(
                 sheetContext,
                 uri: AppConfig.privacyPolicyUri,
@@ -144,27 +148,27 @@ class LoginScreen extends ConsumerWidget {
               ),
             ),
             _ConsentTile(
-              title: '[필수] 서비스 이용약관에 동의해요',
+              title: context.l10n.authLoginConsentTerms,
               value: agreedToTerms,
               onChanged: (checked) => setState(() => agreedToTerms = checked),
             ),
             _ConsentTile(
-              title: '[필수] 사진을 Google Gemini로 보내 AI 제목과 매칭 설명을 만드는 데 동의해요',
-              subtitle: '개인정보 처리방침 6~8장',
+              title: context.l10n.authLoginConsentGemini,
+              subtitle: context.l10n.authLoginConsentGeminiReference,
               value: agreedToGeminiPhotoTransfer,
               onChanged: (checked) =>
                   setState(() => agreedToGeminiPhotoTransfer = checked),
             ),
             const SizedBox(height: 20),
             DalmDialogButton(
-              label: '동의하고 로그인',
+              label: context.l10n.authLoginAgreeAndLogin,
               onPressed: agreedToTerms && agreedToGeminiPhotoTransfer
                   ? () => Navigator.of(sheetContext).pop(true)
                   : null,
             ),
             const SizedBox(height: 8),
             DalmDialogButton(
-              label: '취소',
+              label: context.l10n.commonCancel,
               variant: DalmDialogButtonVariant.secondary,
               onPressed: () => Navigator.of(sheetContext).pop(false),
             ),
@@ -186,18 +190,21 @@ class LoginScreen extends ConsumerWidget {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final actionsBottom = (bottomInset - 20).clamp(12.0, double.infinity);
 
-    const photos = SizedBox(
+    final l10n = context.l10n;
+    final photos = SizedBox(
       width: 350,
       height: 336,
       child: DalmOverlappingPhotos(
-        firstImage: AssetImage('assets/images/onboarding_bridge.jpg'),
-        secondImage: AssetImage('assets/images/onboarding_river_bridge.jpg'),
+        firstImage: const AssetImage('assets/images/onboarding_bridge.jpg'),
+        secondImage: const AssetImage(
+          'assets/images/onboarding_river_bridge.jpg',
+        ),
         photoWidth: 218,
         photoHeight: 290,
         horizontalOffset: 132,
         verticalOffset: 46,
-        firstLabel: '오늘',
-        secondLabel: '7일 안에',
+        firstLabel: l10n.commonToday,
+        secondLabel: l10n.authLoginPhotoLabelWithinSevenDays,
       ),
     );
     const header = [
@@ -210,7 +217,7 @@ class LoginScreen extends ConsumerWidget {
     final headline = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Text(
-        '당신의 하루가\n나란해질 준비를 해요.',
+        l10n.authLoginHeadline,
         style: DalmTypography.serifHeadline.copyWith(
           fontSize: 27,
           color: DalmColors.textPrimary,
@@ -238,7 +245,7 @@ class LoginScreen extends ConsumerWidget {
                       ...header,
                       headline,
                       const SizedBox(height: 40),
-                      const Center(child: photos),
+                      Center(child: photos),
                       const SizedBox(height: 32),
                       progress,
                       const SizedBox(height: 24),
@@ -252,7 +259,7 @@ class LoginScreen extends ConsumerWidget {
                   ...header,
                   headline,
                   const SizedBox(height: 20),
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: FittedBox(fit: BoxFit.scaleDown, child: photos),
                     ),
@@ -327,38 +334,73 @@ class _TermsConsentText extends StatelessWidget {
   Widget build(BuildContext context) {
     // 첫 줄은 위로, 둘째 줄은 아래로 누를 자리를 넓혀 두 줄 간격은 그대로 둔다.
     // 글씨를 크게 키우면 줄이 넘치지 않고 다음 줄로 넘어간다.
+    //
+    // 문장은 언어마다 어순이 달라 한 문구로 두고, 링크 자리만 표시해 받아 나눈다.
+    final l10n = context.l10n;
+    final lines = l10n
+        .authLoginConsentSentence(_termsMark, _privacyMark)
+        .split('\n');
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            Text('로그인 전에 DALM의 ', style: _textStyle),
-            _ConsentLink(
-              label: '서비스 이용약관',
-              onPressed: onTermsPressed,
-              style: _textStyle,
-              padding: const EdgeInsets.only(top: _tapExtent),
-            ),
-            Text(' 및', style: _textStyle),
-          ],
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            _ConsentLink(
-              label: '개인정보 처리방침',
-              onPressed: onPrivacyPressed,
-              style: _textStyle,
-              padding: const EdgeInsets.only(bottom: _tapExtent),
-            ),
-            Text('를 확인해 주세요.', style: _textStyle),
-          ],
-        ),
+        for (final (index, line) in lines.indexed)
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: index == 0
+                ? WrapCrossAlignment.end
+                : WrapCrossAlignment.start,
+            children: [
+              for (final part in _splitLinks(line))
+                if (part == _termsMark)
+                  _ConsentLink(
+                    label: l10n.authLoginTermsOfService,
+                    onPressed: onTermsPressed,
+                    style: _textStyle,
+                    padding: _linkPadding(index),
+                  )
+                else if (part == _privacyMark)
+                  _ConsentLink(
+                    label: l10n.commonPrivacyPolicy,
+                    onPressed: onPrivacyPressed,
+                    style: _textStyle,
+                    padding: _linkPadding(index),
+                  )
+                else if (line.contains(_termsMark) ||
+                    line.contains(_privacyMark))
+                  Text(part, style: _textStyle)
+                else
+                  // 링크가 없는 줄도 같은 여백을 둬 위아래 간격을 지킨다.
+                  Padding(
+                    padding: _linkPadding(index),
+                    child: Text(part, style: _textStyle),
+                  ),
+            ],
+          ),
       ],
     );
+  }
+
+  /// 문구 안에서 링크가 들어갈 자리를 나타내는 표시. 화면에는 나오지 않는다.
+  static const _termsMark = '\u{E000}';
+  static const _privacyMark = '\u{E001}';
+
+  static EdgeInsets _linkPadding(int lineIndex) => lineIndex == 0
+      ? const EdgeInsets.only(top: _tapExtent)
+      : const EdgeInsets.only(bottom: _tapExtent);
+
+  /// 한 줄을 글과 링크 자리로 나눈다. 빈 글 조각은 버린다.
+  static List<String> _splitLinks(String line) {
+    final parts = <String>[];
+    var start = 0;
+    for (var i = 0; i < line.length; i++) {
+      final char = line[i];
+      if (char != _termsMark && char != _privacyMark) continue;
+      if (i > start) parts.add(line.substring(start, i));
+      parts.add(char);
+      start = i + 1;
+    }
+    if (start < line.length) parts.add(line.substring(start));
+    return parts;
   }
 }
 
@@ -379,7 +421,7 @@ class _ConsentLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       link: true,
-      label: '$label 열기',
+      label: context.l10n.authLoginOpenLink(label),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,

@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -21,22 +22,23 @@ class MatchJoinedPhotos extends StatelessWidget {
   /// 화면 가장자리까지 채울 때: 모서리·비율·이름 없이 주어진 자리를 다 채운다.
   final bool bleed;
 
-  static const _labels = ['나의 장면', '낯선 이의 장면'];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final myLabel = l10n.commonMyScene;
+    final partnerLabel = l10n.commonStrangerScene;
     if (bleed) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _Half(image: myImage, label: _labels[0], showLabel: false),
+            child: _Half(image: myImage, label: myLabel, showLabel: false),
           ),
           const SizedBox(width: 1),
           Expanded(
             child: _Half(
               image: partnerImage,
-              label: _labels[1],
+              label: partnerLabel,
               showLabel: false,
             ),
           ),
@@ -51,11 +53,11 @@ class MatchJoinedPhotos extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _Half(image: myImage, label: _labels[0]),
+              child: _Half(image: myImage, label: myLabel),
             ),
             const SizedBox(width: 1),
             Expanded(
-              child: _Half(image: partnerImage, label: _labels[1]),
+              child: _Half(image: partnerImage, label: partnerLabel),
             ),
           ],
         ),
@@ -87,13 +89,13 @@ class _Half extends StatelessWidget {
             image: image,
             fit: BoxFit.cover,
             excludeFromSemantics: true,
-            errorBuilder: (context, error, stackTrace) => const ColoredBox(
+            errorBuilder: (context, error, stackTrace) => ColoredBox(
               color: DalmColors.surfaceMuted,
               child: Center(
                 child: Icon(
                   Icons.broken_image_outlined,
                   color: DalmColors.textSecondary,
-                  semanticLabel: '사진을 불러오지 못했습니다',
+                  semanticLabel: context.l10n.commonPhotoLoadFailed,
                 ),
               ),
             ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../view_models/moment_list_view_model.dart';
 import 'moment_matched_card.dart';
@@ -67,7 +68,9 @@ class _MomentMatchedListViewState extends ConsumerState<MomentMatchedListView> {
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('다음 순간들을 불러오지 못했어요.')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.momentLoadMoreFailed)),
+        );
     }
   }
 
@@ -117,7 +120,7 @@ class _MomentMatchedListViewState extends ConsumerState<MomentMatchedListView> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    '두 장면을 누르면 매칭 상세와 엽서를 확인할 수 있어요.',
+                    context.l10n.momentMatchedListHint,
                     textAlign: TextAlign.center,
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
@@ -174,7 +177,7 @@ class _MatchedMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '발견한 순간이 없어요.',
+            context.l10n.momentMatchedListEmptyTitle,
             textAlign: TextAlign.center,
             style: DalmTypography.bodyBold.copyWith(
               color: DalmColors.textPrimary,
@@ -182,7 +185,7 @@ class _MatchedMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '닮은 순간을 찾으면\n여기에 모아 보여드릴게요.',
+            context.l10n.momentMatchedListEmptyBody,
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(
               color: DalmColors.textSecondary,
@@ -209,7 +212,7 @@ class _MatchedMomentErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '발견한 순간을 불러오지 못했어요.',
+              context.l10n.momentMatchedListLoadFailed,
               textAlign: TextAlign.center,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textPrimary,
@@ -226,7 +229,10 @@ class _MatchedMomentErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
+            FilledButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.commonRetry),
+            ),
           ],
         ),
       ),

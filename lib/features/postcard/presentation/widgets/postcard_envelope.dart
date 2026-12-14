@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -68,8 +70,8 @@ class _PostcardEnvelopeState extends State<PostcardEnvelope>
     final when = postcard.sentAt.toLocal();
     final localizations = MaterialLocalizations.of(context);
     final date = when.year == DateTime.now().year
-        ? '${when.month}월 ${when.day}일'
-        : '${when.year}년 ${when.month}월 ${when.day}일';
+        ? dalmMonthDay(when)
+        : dalmYearMonthDay(when);
     final time = localizations.formatTimeOfDay(
       TimeOfDay.fromDateTime(when),
       alwaysUse24HourFormat: true,
@@ -143,8 +145,11 @@ class _EnvelopeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final direction = received ? '받은 엽서' : '보낸 엽서';
-    final action = expanded ? '닫기' : '엽서 열기';
+    final l10n = context.l10n;
+    final direction = received
+        ? l10n.commonReceivedPostcard
+        : l10n.commonSentPostcard;
+    final action = expanded ? l10n.commonClose : l10n.postcardEnvelopeOpen;
     return Semantics(
       button: true,
       expanded: expanded,

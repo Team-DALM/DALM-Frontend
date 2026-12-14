@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:dalm/app/theme/dalm_radius.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 class LoginKakaoButton extends StatelessWidget {
   const LoginKakaoButton({
@@ -53,7 +54,7 @@ class LoginKakaoButton extends StatelessWidget {
                     height: _iconSize,
                   ),
                   const SizedBox(width: 8),
-                  const Text('카카오 로그인'),
+                  Text(context.l10n.authLoginKakaoButton),
                 ],
               ),
       ),

@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
@@ -21,13 +22,13 @@ class SafetyCategoryTabs extends StatelessWidget {
     return Row(
       children: [
         _Tab(
-          label: '숨긴 순간 $momentCount',
+          label: context.l10n.safetyHiddenTabMoments(momentCount),
           isSelected: selectedIndex == 0,
           onTap: () => onSelected(0),
         ),
         const SizedBox(width: 24),
         _Tab(
-          label: '숨긴 엽서 $postcardCount',
+          label: context.l10n.safetyHiddenTabPostcards(postcardCount),
           isSelected: selectedIndex == 1,
           onTap: () => onSelected(1),
         ),

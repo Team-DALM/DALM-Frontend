@@ -1,11 +1,13 @@
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +54,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     if (!succeeded && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('알림을 더 불러오지 못했어요.')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.notificationLoadMoreFailed)),
+        );
     }
   }
 
@@ -69,7 +73,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }
 
     if (!await read && mounted) {
-      _showErrorSnackBar('알림을 읽음 처리하지 못했어요.');
+      _showErrorSnackBar(context.l10n.notificationMarkReadFailed);
     }
   }
 
@@ -79,7 +83,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         .markAllAsRead();
 
     if (!succeeded && mounted) {
-      _showErrorSnackBar('모든 알림을 읽음 처리하지 못했어요.');
+      _showErrorSnackBar(context.l10n.notificationMarkAllReadFailed);
     }
   }
 
@@ -88,7 +92,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         .read(notificationListViewModelProvider.notifier)
         .deleteNotification(notification.id);
     if (!succeeded && mounted) {
-      _showErrorSnackBar('알림을 삭제하지 못했어요. 다시 시도해주세요.');
+      _showErrorSnackBar(context.l10n.notificationDeleteFailed);
     }
     return succeeded;
   }
@@ -114,13 +118,15 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '알림',
+        title: context.l10n.notificationTitle,
         showBackButton: true,
         leadingWidth: 44,
         // 선은 제목 줄 대신 전체 · 안 읽음 탭 아래에 긋는다.
         dividerColor: Colors.transparent,
         // 안 읽은 알림이 있을 때만 보인다. 없을 때 누를 수 없는 같은 글자를 두지 않는다.
-        actionLabel: (data?.unreadCount ?? 0) > 0 ? '모두 읽음' : null,
+        actionLabel: (data?.unreadCount ?? 0) > 0
+            ? context.l10n.notificationMarkAllRead
+            : null,
         onActionPressed: _markAllAsRead,
       ),
       body: SafeArea(
@@ -188,6 +194,7 @@ class _NotificationList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final l10n = context.l10n;
     final rowIndices = {
       for (final (index, notification) in notifications.indexed)
         ValueKey(notification.id): index,
@@ -207,7 +214,7 @@ class _NotificationList extends StatelessWidget {
           return _NotificationItem(
             key: ValueKey(notification.id),
             notification: notification,
-            timestamp: _formatTime(notification.createdAt.toLocal(), now),
+            timestamp: _formatTime(l10n, notification.createdAt.toLocal(), now),
             onPressed: () => onNotificationPressed(notification),
             onDelete: () => onNotificationDeleted(notification),
           );
@@ -217,22 +224,26 @@ class _NotificationList extends StatelessWidget {
   }
 
   /// 날짜 묶음 제목 없이 줄마다 '12분 전', '어제 11:25', '12월 10일 13:25'처럼 적는다.
-  String _formatTime(DateTime date, DateTime now) {
+  String _formatTime(AppLocalizations l10n, DateTime date, DateTime now) {
     if (DateUtils.isSameDay(date, now)) {
       final elapsed = now.difference(date);
-      if (elapsed.inMinutes < 1) return '방금 전';
-      if (elapsed.inHours < 1) return '${elapsed.inMinutes}분 전';
-      return '${elapsed.inHours}시간 전';
+      if (elapsed.inMinutes < 1) return l10n.notificationTimeJustNow;
+      if (elapsed.inHours < 1) {
+        return l10n.notificationTimeMinutesAgo(elapsed.inMinutes);
+      }
+      return l10n.notificationTimeHoursAgo(elapsed.inHours);
     }
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
     final time = '$hour:$minute';
     final yesterday = DateTime(now.year, now.month, now.day - 1);
-    if (DateUtils.isSameDay(date, yesterday)) return '어제 $time';
-    final monthDay = '${date.month}월 ${date.day}일';
-    return date.year == now.year
-        ? '$monthDay $time'
-        : '${date.year}년 $monthDay $time';
+    if (DateUtils.isSameDay(date, yesterday)) {
+      return l10n.notificationTimeYesterdayAt(time);
+    }
+    return l10n.notificationTimeDateAt(
+      date.year == now.year ? dalmMonthDay(date) : dalmYearMonthDay(date),
+      time,
+    );
   }
 }
 
@@ -413,13 +424,13 @@ class _NotificationToolbar extends StatelessWidget {
     child: Row(
       children: [
         _NotificationFilter(
-          label: '전체',
+          label: context.l10n.notificationFilterAll,
           selected: !showUnreadOnly,
           onPressed: isLoading ? null : () => onFilterChanged(false),
         ),
         const SizedBox(width: 20),
         _NotificationFilter(
-          label: '안 읽음',
+          label: context.l10n.notificationFilterUnread,
           count: unreadCount,
           selected: showUnreadOnly,
           onPressed: isLoading ? null : () => onFilterChanged(true),
@@ -517,6 +528,7 @@ class _NotificationItem extends StatelessWidget {
     final myImage = notification.myImageUrl;
     final partnerImage = notification.partnerImageUrl;
     final hasImage = myImage != null || partnerImage != null;
+    final l10n = context.l10n;
     return DecoratedBox(
       // 줄 배경이 불투명해서, 아래 줄은 배경 위에 그려야 보인다.
       position: DecorationPosition.foreground,
@@ -530,22 +542,25 @@ class _NotificationItem extends StatelessWidget {
           resizeDuration: null,
           dismissThresholds: const {DismissDirection.endToStart: 0.42},
           confirmDismiss: (_) => onDelete(),
-          background: const ColoredBox(
-            color: Color(0xFFA44636),
+          background: ColoredBox(
+            color: const Color(0xFFA44636),
             child: Padding(
-              padding: EdgeInsetsDirectional.only(end: 18),
+              padding: const EdgeInsetsDirectional.only(end: 18),
               child: Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.delete_outline_rounded,
                       color: DalmColors.textInverse,
                       size: 20,
                     ),
-                    SizedBox(width: 6),
-                    Text('삭제', style: TextStyle(color: DalmColors.textInverse)),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.notificationDelete,
+                      style: const TextStyle(color: DalmColors.textInverse),
+                    ),
                   ],
                 ),
               ),
@@ -553,7 +568,7 @@ class _NotificationItem extends StatelessWidget {
           ),
           child: Semantics(
             customSemanticsActions: {
-              const CustomSemanticsAction(label: '알림 삭제'): () {
+              CustomSemanticsAction(label: l10n.notificationDeleteAction): () {
                 onDelete();
               },
             },
@@ -577,7 +592,7 @@ class _NotificationItem extends StatelessWidget {
                                 children: [
                                   if (unread) ...[
                                     Semantics(
-                                      label: '읽지 않음',
+                                      label: l10n.notificationUnreadLabel,
                                       child: const DecoratedBox(
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
@@ -737,13 +752,16 @@ class _NotificationErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '알림을 불러오지 못했어요.',
+              context.l10n.notificationLoadFailed,
               style: DalmTypography.body.copyWith(
                 color: DalmColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
-            TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.commonRetry),
+            ),
           ],
         ),
       ),
@@ -769,14 +787,19 @@ class _EmptyNotificationView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              unreadOnly ? '새 알림을 모두 확인했어요.' : '아직 도착한 알림이 없어요.',
+              unreadOnly
+                  ? context.l10n.notificationEmptyUnread
+                  : context.l10n.notificationEmpty,
               style: DalmTypography.body.copyWith(
                 fontSize: 15,
                 color: DalmColors.textSecondary,
               ),
             ),
             if (unreadOnly)
-              TextButton(onPressed: onShowAll, child: const Text('전체 알림 보기')),
+              TextButton(
+                onPressed: onShowAll,
+                child: Text(context.l10n.notificationShowAll),
+              ),
           ],
         ),
       ),

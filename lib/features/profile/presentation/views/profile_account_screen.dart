@@ -14,6 +14,7 @@ import 'package:dalm/features/profile/presentation/widgets/account/profile_accou
 import 'package:dalm/features/profile/presentation/widgets/account/profile_login_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_identity_row.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,27 +48,29 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
 
       unawaited(ref.read(startFcmRegistrationProvider)());
       setState(() => _isLoggingOut = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('로그아웃에 실패했어요. 다시 시도해 주세요.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.profileAccountLogoutFailed)),
+      );
     }
   }
 
   Future<void> _confirmLogout() async {
+    final l10n = context.l10n;
     final confirmed = await _showConfirmationDialog(
-      title: '로그아웃할까요?',
-      message: '다시 이용하려면 로그인이 필요해요.',
-      confirmLabel: '로그아웃',
+      title: l10n.profileAccountLogoutConfirmTitle,
+      message: l10n.profileAccountLogoutConfirmMessage,
+      confirmLabel: l10n.profileAccountLogout,
     );
 
     if (confirmed) await _logout();
   }
 
   Future<void> _confirmDeleteAccount() async {
+    final l10n = context.l10n;
     final confirmed = await _showConfirmationDialog(
-      title: '정말 탈퇴할까요?',
-      message: '모든 사진·매칭·엽서가 영구적으로 삭제되며 복구할 수 없어요.',
-      confirmLabel: '회원 탈퇴',
+      title: l10n.profileAccountDeleteConfirmTitle,
+      message: l10n.profileAccountDeleteConfirmMessage,
+      confirmLabel: l10n.profileAccountDelete,
       emphasizeTitle: true,
     );
 
@@ -92,7 +95,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
       unawaited(ref.read(startFcmRegistrationProvider)());
       setState(() => _isDeletingAccount = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('회원 탈퇴에 실패했어요. 다시 시도해 주세요.')),
+        SnackBar(content: Text(context.l10n.profileAccountDeleteFailed)),
       );
     }
   }
@@ -135,7 +138,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
           DalmDialogButton(
-            label: '취소',
+            label: dialogContext.l10n.commonCancel,
             variant: DalmDialogButtonVariant.secondary,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
@@ -150,11 +153,12 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
   Widget build(BuildContext context) {
     final profileState = ref.watch(profileViewModelProvider);
     final loginProviderState = ref.watch(profileLoginProviderProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '계정',
+        title: l10n.profileAccountTitle,
         showBackButton: true,
         dividerIndent: 20,
         titleStyle: DalmTypography.bodyBold.copyWith(
@@ -173,16 +177,16 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
               joinedAt: profileState.value?.createdAt,
               isLoading: profileState.isLoading && !profileState.hasValue,
             ),
-            const ProfileSectionLabel('로그인 정보'),
+            ProfileSectionLabel(l10n.profileAccountLoginInfoSection),
             loginProviderState.when(
               data: (provider) => ProfileLoginCard(provider: provider),
               loading: () => const ProfileLoginCardSkeleton(),
               error: (error, stackTrace) => TextButton(
                 onPressed: () => ref.invalidate(profileLoginProviderProvider),
-                child: const Text('로그인 정보를 불러오지 못했어요. 다시 시도'),
+                child: Text(l10n.profileAccountLoginInfoLoadFailedRetry),
               ),
             ),
-            const ProfileSectionLabel('계정 관리'),
+            ProfileSectionLabel(l10n.profileAccountManageSection),
             ProfileAccountMenu(
               isLoggingOut: _isLoggingOut,
               isDeletingAccount: _isDeletingAccount,

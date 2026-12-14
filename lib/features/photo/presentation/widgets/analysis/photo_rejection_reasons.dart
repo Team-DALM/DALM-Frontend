@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/photo/presentation/states/photo_rejection_reason_style.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 확인하기 어려웠던 부분을 선으로 나눈 한 줄로 보여 준다.
@@ -26,7 +27,7 @@ class PhotoRejectionReasons extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '확인하기 어려웠던 부분',
+                    context.l10n.photoRejectionReasonsLabel,
                     style: DalmTypography.body.copyWith(
                       color: DalmColors.textSecondary,
                     ),
@@ -35,7 +36,7 @@ class PhotoRejectionReasons extends StatelessWidget {
                 const SizedBox(width: 16),
                 Flexible(
                   child: Text(
-                    reason.label,
+                    reason.labelFor(context.l10n),
                     textAlign: TextAlign.end,
                     style: DalmTypography.bodyBold.copyWith(
                       color: DalmColors.textPrimary,

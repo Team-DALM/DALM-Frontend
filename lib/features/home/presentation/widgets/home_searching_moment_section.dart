@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -17,6 +18,7 @@ class HomeSearchingMomentSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -24,7 +26,7 @@ class HomeSearchingMomentSection extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '평행한 순간을 찾는 중',
+                l10n.homeSearchingSectionTitle,
                 style: DalmTypography.bodyBold.copyWith(
                   color: DalmColors.textPrimary,
                 ),
@@ -32,7 +34,7 @@ class HomeSearchingMomentSection extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${moments.length}개',
+              l10n.homeSearchingSectionCount(moments.length),
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.secondaryAction,
               ),

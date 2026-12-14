@@ -1,4 +1,5 @@
 import 'package:dalm/core/network/dto/token_pair_dto.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 final class AuthLoginResultDto {
   const AuthLoginResultDto({
@@ -13,7 +14,7 @@ final class AuthLoginResultDto {
     final tokens = json['tokens'];
 
     if (tokens is! Map || json['onboarding_required'] is! bool) {
-      throw const FormatException('로그인 응답 형식이 올바르지 않습니다.');
+      throw FormatException(DalmL10n.current.authLoginInvalidResponse);
     }
 
     return AuthLoginResultDto(

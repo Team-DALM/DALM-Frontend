@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -25,7 +26,7 @@ class LoginAppleButton extends StatelessWidget {
             ).copyWith(textScaler: const TextScaler.linear(14 / (56 * 0.43))),
             child: SignInWithAppleButton(
               onPressed: isLoading ? null : onPressed,
-              text: 'Apple로 로그인',
+              text: context.l10n.authLoginAppleButton,
               height: 56,
               style: SignInWithAppleButtonStyle.black,
               borderRadius: const BorderRadius.all(Radius.circular(12)),
