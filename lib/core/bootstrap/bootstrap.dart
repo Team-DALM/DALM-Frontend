@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
 import '../../firebase_options.dart';
+import '../../l10n/app_language.dart';
 import '../../l10n/l10n.dart';
 import '../config/app_config.dart';
 
@@ -36,6 +37,8 @@ Future<void> bootstrap({required Widget app}) async {
     );
     return;
   }
+  // 첫 화면부터 나 탭에서 고른 언어로 그린다.
+  await AppLanguagePreferences.load();
   await KakaoSdk.init(nativeAppKey: AppConfig.kakaoNativeAppKey);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 

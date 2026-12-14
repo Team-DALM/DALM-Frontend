@@ -170,6 +170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSeeAll => 'See all';
 
   @override
+  String get commonSelected => 'Selected';
+
+  @override
   String get commonSentPostcard => 'Sent postcard';
 
   @override
@@ -2079,6 +2082,19 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return 'Recording since $_temp0 $year';
   }
+
+  @override
+  String get profileLanguageServerNote =>
+      'Some text from our server may still appear in Korean.';
+
+  @override
+  String get profileLanguageSystem => 'Use device language';
+
+  @override
+  String get profileLanguageSystemValue => 'Device';
+
+  @override
+  String get profileLanguageTitle => 'Language';
 
   @override
   String profileLifetimeCount(int count) {

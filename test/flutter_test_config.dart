@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dalm/l10n/app_language.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     binding.platformDispatcher.clearLocaleTestValue();
     binding.platformDispatcher.clearLocalesTestValue();
     DalmL10n.current = lookupAppLocalizations(const Locale('ko'));
+    // 언어 설정을 바꾼 테스트가 다음 테스트로 새지 않게 기기 언어로 되돌린다.
+    AppLanguagePreferences.initial = AppLanguage.system;
   });
   await testMain();
 }

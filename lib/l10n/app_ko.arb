@@ -69,6 +69,7 @@
   "commonSearching": "탐색 중",
   "commonSearchingForMoment": "닮은 순간을 찾고 있어요.",
   "commonSeeAll": "모두 보기",
+  "commonSelected": "선택됨",
   "commonSentPostcard": "보낸 엽서",
   "commonStrangerScene": "낯선 이의 장면",
   "commonToday": "오늘",
@@ -1038,6 +1039,10 @@
       }
     }
   },
+  "profileLanguageServerNote": "서버에서 오는 일부 문구는 한국어로 보일 수 있어요.",
+  "profileLanguageSystem": "기기 설정 따르기",
+  "profileLanguageSystemValue": "기기 설정",
+  "profileLanguageTitle": "언어",
   "profileLifetimeCount": "총 {count}개의 장면을 기록했어요.",
   "@profileLifetimeCount": {
     "placeholders": {

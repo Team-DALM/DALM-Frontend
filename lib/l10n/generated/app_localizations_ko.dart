@@ -153,6 +153,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonSeeAll => '모두 보기';
 
   @override
+  String get commonSelected => '선택됨';
+
+  @override
   String get commonSentPostcard => '보낸 엽서';
 
   @override
@@ -1759,6 +1762,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String profileIdentityRecordingSince(int year, String month) {
     return '$year년 $month월부터 기록 중';
   }
+
+  @override
+  String get profileLanguageServerNote => '서버에서 오는 일부 문구는 한국어로 보일 수 있어요.';
+
+  @override
+  String get profileLanguageSystem => '기기 설정 따르기';
+
+  @override
+  String get profileLanguageSystemValue => '기기 설정';
+
+  @override
+  String get profileLanguageTitle => '언어';
 
   @override
   String profileLifetimeCount(int count) {

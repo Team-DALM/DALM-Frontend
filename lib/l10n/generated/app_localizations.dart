@@ -370,6 +370,12 @@ abstract class AppLocalizations {
   /// **'모두 보기'**
   String get commonSeeAll;
 
+  /// No description provided for @commonSelected.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택됨'**
+  String get commonSelected;
+
   /// No description provided for @commonSentPostcard.
   ///
   /// In ko, this message translates to:
@@ -3259,6 +3265,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{year}년 {month}월부터 기록 중'**
   String profileIdentityRecordingSince(int year, String month);
+
+  /// No description provided for @profileLanguageServerNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버에서 오는 일부 문구는 한국어로 보일 수 있어요.'**
+  String get profileLanguageServerNote;
+
+  /// No description provided for @profileLanguageSystem.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기 설정 따르기'**
+  String get profileLanguageSystem;
+
+  /// No description provided for @profileLanguageSystemValue.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기 설정'**
+  String get profileLanguageSystemValue;
+
+  /// No description provided for @profileLanguageTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어'**
+  String get profileLanguageTitle;
 
   /// No description provided for @profileLifetimeCount.
   ///

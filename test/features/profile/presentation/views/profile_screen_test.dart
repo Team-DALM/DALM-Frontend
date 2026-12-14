@@ -8,9 +8,11 @@ import 'package:dalm/features/profile/domain/entities/profile_overview.dart';
 import 'package:dalm/features/profile/domain/repositories/profile_repository.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/profile/presentation/views/profile_screen.dart';
+import 'package:dalm/l10n/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
@@ -129,6 +131,57 @@ void main() {
       router.go(AppRoutes.profile);
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('언어 줄에서 고른 언어를 저장하고 줄에 그 언어 이름을 적는다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      _app(child: const MaterialApp(home: ProfileScreen())),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.byKey(const Key('language-settings-tile'));
+    await tester.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('profile-scroll-view')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(
+      find.descendant(of: tile, matching: find.text('기기 설정')),
+      findsOneWidget,
+    );
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    for (final name in ['기기 설정 따르기', '한국어', 'English', '日本語']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    // 지금 고른 줄(기기 설정)에만 표시가 있다.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('language-system')),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ProfileScreen)),
+    );
+    expect(container.read(appLanguageProvider), AppLanguage.en);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.byKey(const Key('language-en')), findsNothing);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString(AppLanguagePreferences.key), 'en');
   });
 
   testWidgets('시선을 읽은 달은 가장 많이 담은 장면을 카드에 적고 상세로 이동한다', (tester) async {

@@ -1,13 +1,16 @@
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/core/widgets/dalm_sheet.dart';
 import 'package:dalm/core/widgets/dalm_tab_header.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
+import 'package:dalm/features/profile/presentation/widgets/main/profile_language_sheet.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_month_carousel.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_settings_tile.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_stats.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_identity_row.dart';
+import 'package:dalm/l10n/app_language.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -110,6 +113,19 @@ class ProfileScreen extends ConsumerWidget {
                                 label: l10n.profilePrivacyTitle,
                                 onTap: () => context.push(
                                   ProfileRouteLocations.privacySettings,
+                                ),
+                              ),
+                              ProfileSettingsTile(
+                                key: const Key('language-settings-tile'),
+                                label: l10n.profileLanguageTitle,
+                                value: profileLanguageValue(
+                                  ref.watch(appLanguageProvider),
+                                  l10n,
+                                ),
+                                onTap: () => showDalmSheet<void>(
+                                  context,
+                                  useRootNavigator: true,
+                                  builder: (_) => const ProfileLanguageSheet(),
                                 ),
                               ),
                               ProfileSettingsTile(
