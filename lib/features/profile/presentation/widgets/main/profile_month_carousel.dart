@@ -13,10 +13,12 @@ class ProfileMonthCarousel extends StatelessWidget {
   const ProfileMonthCarousel({
     super.key,
     required this.months,
+    this.showPreviousIfAlone = false,
     required this.onOpen,
   });
 
   final List<String> months;
+  final bool showPreviousIfAlone;
 
   /// 시선을 읽을 수 있는 달의 카드를 눌렀을 때. 이번 달이면 null을 넘긴다.
   final ValueChanged<String?> onOpen;
@@ -26,18 +28,31 @@ class ProfileMonthCarousel extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final cardWidth = (screenWidth * 0.7).clamp(220.0, 300.0);
     final cardHeight = cardWidth * 1.26;
+    // 가입 전 달은 서버 조회 없이 빈 카드로만 표시한다.
+    final first = showPreviousIfAlone && months.length == 1
+        ? DateTime.tryParse('${months.first}-01')
+        : null;
+    final previous = first == null
+        ? null
+        : DateTime(first.year, first.month - 1);
+    final cards = [
+      ...months,
+      if (previous != null)
+        '${previous.year}-${previous.month.toString().padLeft(2, '0')}',
+    ];
     return SizedBox(
       height: cardHeight,
       child: ListView.separated(
         key: const Key('profile-month-carousel'),
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: months.length,
+        itemCount: cards.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) => SizedBox(
           width: cardWidth,
           child: _MonthCard(
-            month: months[index],
+            month: cards[index],
+            beforeSignup: index >= months.length,
             isCurrent: index == 0,
             onOpen: onOpen,
           ),
@@ -50,11 +65,13 @@ class ProfileMonthCarousel extends StatelessWidget {
 class _MonthCard extends ConsumerWidget {
   const _MonthCard({
     required this.month,
+    required this.beforeSignup,
     required this.isCurrent,
     required this.onOpen,
   });
 
   final String month;
+  final bool beforeSignup;
   final bool isCurrent;
   final ValueChanged<String?> onOpen;
 
@@ -62,17 +79,25 @@ class _MonthCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(
-      isCurrent
-          ? currentMonthMomentSummaryProvider
-          : monthMomentSummaryProvider(month),
-    );
-    final moments = ref.watch(
-      isCurrent ? currentMonthMomentsProvider : monthMomentsProvider(month),
-    );
-    final cover = moments.value?.items.firstOrNull?.imageUrl;
-    final copy = _MonthCopy.from(summary.value, isCurrent: isCurrent);
-    final canOpen = (summary.value?.analyzedPhotoCount ?? 0) >= 3;
+    final summary = beforeSignup
+        ? null
+        : ref.watch(
+            isCurrent
+                ? currentMonthMomentSummaryProvider
+                : monthMomentSummaryProvider(month),
+          );
+    final moments = beforeSignup
+        ? null
+        : ref.watch(
+            isCurrent
+                ? currentMonthMomentsProvider
+                : monthMomentsProvider(month),
+          );
+    final cover = moments?.value?.items.firstOrNull?.imageUrl;
+    final copy = beforeSignup
+        ? _MonthCopy.empty
+        : _MonthCopy.from(summary?.value, isCurrent: isCurrent);
+    final canOpen = (summary?.value?.analyzedPhotoCount ?? 0) >= 3;
 
     return Material(
       color: DalmColors.primaryAction,
@@ -126,13 +151,27 @@ class _MonthCard extends ConsumerWidget {
                       ),
                     ),
                   ],
-                  if (copy.detail != null) ...[
+                  if (copy.detail != null || canOpen) ...[
                     const SizedBox(height: 8),
-                    Text(
-                      copy.detail!,
-                      style: DalmTypography.caption.copyWith(
-                        color: DalmColors.textInverse.withValues(alpha: 0.8),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            copy.detail ?? '',
+                            style: DalmTypography.caption.copyWith(
+                              color: DalmColors.textInverse.withValues(
+                                alpha: 0.8,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (canOpen)
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 24,
+                            color: Colors.white,
+                          ),
+                      ],
                     ),
                   ],
                 ],
@@ -154,6 +193,7 @@ class _MonthCard extends ConsumerWidget {
 final class _MonthCopy {
   const _MonthCopy({this.headline, this.detail});
 
+  static const empty = _MonthCopy(headline: '남긴 장면이 없어요.');
   final String? headline;
   final String? detail;
 
@@ -181,7 +221,7 @@ final class _MonthCopy {
       );
     }
     if (summary.photoCount == 0) {
-      return const _MonthCopy(headline: '남긴 장면이 없어요.');
+      return empty;
     }
     return _MonthCopy(
       headline: '기록이 적어\n시선을 읽지 못했어요.',

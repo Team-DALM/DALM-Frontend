@@ -146,10 +146,17 @@ void main() {
     expect(find.text('8월'), findsOneWidget);
     expect(find.text('공간 장면을\n가장 자주 담았어요.'), findsOneWidget);
     expect(find.text('사진 23장 · 공간 70%'), findsOneWidget);
+    expect(find.text('7월'), findsOneWidget);
+    expect(find.text('남긴 장면이 없어요.'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(const Key('month-card-2026-07'))).onTap,
+      isNull,
+    );
     expect(find.textContaining('#'), findsNothing);
     expect(find.text('기록이 쌓이면\n나의 시선을 분석해드려요.'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('month-card-2026-08')));
+    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('INSIGHT'), findsOneWidget);
