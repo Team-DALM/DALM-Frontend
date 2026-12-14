@@ -114,6 +114,7 @@ class _PhotoUploadFailureScreenState
   @override
   Widget build(BuildContext context) {
     final recovery = _failure.recovery;
+    final retry = recovery == PhotoUploadRecovery.retry;
     final onRecover = switch (recovery) {
       PhotoUploadRecovery.retry => _retry,
       PhotoUploadRecovery.choosePhoto => () => context.go(
@@ -137,28 +138,19 @@ class _PhotoUploadFailureScreenState
           top: false,
           child: DalmFixedActions(
             body: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
+              padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
               child: Column(
                 children: [
-                  Image.asset(
-                    'assets/icons/photo_upload_failure.png',
-                    width: 76,
-                    height: 76,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    recovery == PhotoUploadRecovery.retry
-                        ? '사진 등록을 확인해 주세요'
-                        : '사진을 등록하지 못했어요',
-                    style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    _failure.message,
-                    textAlign: TextAlign.center,
-                    style: DalmTypography.body.copyWith(
-                      color: DalmColors.textSecondary,
-                    ),
+                  // 보내려던 사진을 가운데 크게 두고, 그 위에 상태를 올린다.
+                  PhotoUploadFailureImage(
+                    imagePath: widget.imagePath,
+                    width: 176,
+                    icon: retry
+                        ? Icons.sync_problem_rounded
+                        : Icons.image_not_supported_outlined,
+                    iconColor: retry
+                        ? DalmColors.statusCautionForeground
+                        : DalmColors.statusErrorForeground,
                   ),
                   if (_failure.showFileSize)
                     FutureBuilder<int>(
@@ -170,29 +162,47 @@ class _PhotoUploadFailureScreenState
                             ? '${(bytes / 1000).ceil()} KB'
                             : '${(bytes / 1000000).toStringAsFixed(1)} MB';
                         return Padding(
-                          padding: const EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.only(top: 10),
                           child: Text(
-                            '전송할 사진 용량 · $size',
-                            style: DalmTypography.bodyBold,
+                            '사진 용량 $size',
+                            style: DalmTypography.caption.copyWith(
+                              fontSize: 13,
+                              color: DalmColors.textSecondary,
+                            ),
                           ),
                         );
                       },
                     ),
-                  if (recovery == PhotoUploadRecovery.retry)
-                    Container(
-                      margin: const EdgeInsets.only(top: 16),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: DalmColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Text(
-                        '일시적인 오류라면 같은 사진으로 다시 시도할 수 있어요. 오늘 등록 여부를 먼저 확인하고, 등록되지 않았을 때만 다시 보내요.',
-                        style: DalmTypography.body,
+                  const SizedBox(height: 28),
+                  Text(
+                    retry ? '아직 보내지 못했어요' : '이 사진은 올릴 수 없어요',
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.serifHeadline,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _keepWords(_failure.message),
+                    semanticsLabel: _failure.message,
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      height: 1.6,
+                      color: DalmColors.textSecondary,
+                    ),
+                  ),
+                  if (retry) ...[
+                    const SizedBox(height: 18),
+                    // 다시 보내도 두 번 올라가지 않는다는 것만 짧게 알린다.
+                    Text(
+                      '다시 시도하면 오늘 등록됐는지부터 확인해요.',
+                      textAlign: TextAlign.center,
+                      style: DalmTypography.caption.copyWith(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: DalmColors.textDisabled,
                       ),
                     ),
-                  const SizedBox(height: 24),
-                  PhotoUploadFailureImage(imagePath: widget.imagePath),
+                  ],
                 ],
               ),
             ),
@@ -204,16 +214,11 @@ class _PhotoUploadFailureScreenState
                 fontSize: 15,
               ),
               if (recovery != PhotoUploadRecovery.home) ...[
-                const SizedBox(height: 12),
-                TextButton(
+                const SizedBox(height: 8),
+                DalmTextAction(
+                  label: '나중에',
+                  color: DalmColors.textSecondary,
                   onPressed: _isRetrying ? null : _goHome,
-                  child: Text(
-                    '나중에',
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 11,
-                      color: DalmColors.textSecondary,
-                    ),
-                  ),
                 ),
               ],
             ],
@@ -223,3 +228,16 @@ class _PhotoUploadFailureScreenState
     );
   }
 }
+
+/// 가운데 정렬 안내가 낱말 중간에서 끊기지 않게, 문장마다 줄을 바꾸고
+/// 낱말 안 글자 사이에는 줄바꿈하지 않는 공백을 넣는다.
+String _keepWords(String text) => text
+    .replaceAll('. ', '.\n')
+    .split('\n')
+    .map(
+      (line) => line
+          .split(' ')
+          .map((word) => word.characters.join('\u2060'))
+          .join(' '),
+    )
+    .join('\n');

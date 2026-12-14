@@ -47,7 +47,7 @@ void main() {
     await showSection(tester, onTap: (id) => selected = id);
     expect(tester.getSize(find.byType(HomeSearchingMomentCard)).height, 128);
     expect(tester.getSize(find.byType(Image)), const Size(88, 110));
-    expect(find.text('DEC 11  ·  DAY 2'), findsOneWidget);
+    expect(find.text('12월 11일  ·  2일째'), findsOneWidget);
     expect(find.text('6일 남음'), findsOneWidget);
     expect(
       tester

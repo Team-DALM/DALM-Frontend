@@ -86,32 +86,49 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
         body: SafeArea(
           top: false,
           child: DalmFixedActions(
+            // 안내문까지 스크롤 안에 두어 아래 버튼에 내용이 가리지 않게 한다.
             body: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 30, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PhotoRejectedImage(imagePath: widget.imagePath),
-                  const SizedBox(height: 34),
+                  Center(
+                    child: PhotoRejectedImage(imagePath: widget.imagePath),
+                  ),
+                  const SizedBox(height: 28),
                   Text(
                     validationFailed ? '사진을 확인하지 못했어요.' : '장면을 충분히 읽지 못했어요.',
-                    textAlign: TextAlign.center,
-                    style: DalmTypography.serifHeadline.copyWith(fontSize: 23),
+                    style: DalmTypography.title.copyWith(
+                      fontSize: 20,
+                      height: 1.35,
+                      color: DalmColors.textPrimary,
+                    ),
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 8),
                   Text(
                     validationFailed
                         ? '사진은 전송됐지만 검증을 마치지 못했어요. 잠시 후 오늘 화면에서 같은 사진을 다시 등록해 보세요.'
                         : widget.rejectionMessage ??
                               '사진 검증 기준을 충족하지 못했어요.\n다른 사진을 선택해 주세요.',
-                    textAlign: TextAlign.center,
                     style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      height: 1.6,
                       color: DalmColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   PhotoRejectionReasons(
                     code: widget.rejectionCode ?? 'UNKNOWN',
                   ),
+                  if (!validationFailed) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      '거절된 사진과 AI 분석 정보는 서버에 저장되지 않아요.',
+                      style: DalmTypography.caption.copyWith(
+                        color: DalmColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -121,46 +138,15 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                 onPressed: () => _deleteAndGo(
                   validationFailed ? AppRoutes.home : AppRoutes.photoUpload,
                 ),
-                fontSize: 12,
                 isLoading: _isDeleting,
               ),
               if (!validationFailed) ...[
-                const SizedBox(height: 24),
-                TextButton(
+                const SizedBox(height: 8),
+                DalmTextAction(
+                  label: '오늘은 나중에 남기기',
                   onPressed: _isDeleting
                       ? null
                       : () => _deleteAndGo(AppRoutes.home),
-                  child: Text(
-                    '오늘은 나중에 남기기',
-                    style: DalmTypography.caption.copyWith(
-                      fontSize: 11,
-                      color: DalmColors.secondaryAction,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: DalmColors.emotionalAccent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        '거절된 사진과 AI 분석 정보는 서버에 저장되지 않아요.',
-                        style: DalmTypography.caption.copyWith(
-                          fontSize: 11,
-                          color: DalmColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ],

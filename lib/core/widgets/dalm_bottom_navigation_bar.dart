@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/theme/dalm_colors.dart';
-import '../../app/theme/dalm_typography.dart';
 
 class DalmBottomNavigationBar extends StatelessWidget {
   const DalmBottomNavigationBar({
@@ -40,8 +39,8 @@ class DalmBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 하단 바는 다른 버튼과 달리 알약 모양으로 둔다.
     const radius = BorderRadius.all(Radius.circular(48));
-    final labelHeight = MediaQuery.textScalerOf(context).scale(12);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -61,7 +60,7 @@ class DalmBottomNavigationBar extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
             child: Container(
-              height: 50 + labelHeight,
+              height: 56,
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: DalmColors.navigationBackground.withValues(alpha: .82),
@@ -117,30 +116,18 @@ class DalmBottomNavigationBar extends StatelessWidget {
         button: true,
         selected: isSelected,
         label: item.label,
+        // 이름은 각 탭 화면의 제목이 알려 준다. 여기서는 화면 낭독용으로만 남긴다.
         child: InkWell(
           onTap: () => onTap(index),
           child: ExcludeSemantics(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox.square(
-                  dimension: 22,
-                  child: Center(
-                    child: SvgPicture.asset(
-                      item.assetPath,
-                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                    ),
-                  ),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 24,
+                child: SvgPicture.asset(
+                  item.assetPath,
+                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  style: DalmTypography.caption.copyWith(
-                    color: color,
-                    height: 1,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

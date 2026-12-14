@@ -25,7 +25,7 @@ class SafetyCategoryTabs extends StatelessWidget {
           isSelected: selectedIndex == 0,
           onTap: () => onSelected(0),
         ),
-        const SizedBox(width: 28),
+        const SizedBox(width: 24),
         _Tab(
           label: '숨긴 엽서 $postcardCount',
           isSelected: selectedIndex == 1,
@@ -57,9 +57,7 @@ class _Tab extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: isSelected
-                    ? DalmColors.secondaryAction
-                    : Colors.transparent,
+                color: isSelected ? DalmColors.textPrimary : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -69,9 +67,9 @@ class _Tab extends StatelessWidget {
             child: Text(
               label,
               style: DalmTypography.bodyBold.copyWith(
-                fontSize: 11,
+                fontSize: 15,
                 color: isSelected
-                    ? DalmColors.textInk
+                    ? DalmColors.textPrimary
                     : DalmColors.textSecondary,
               ),
             ),

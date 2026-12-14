@@ -60,7 +60,7 @@ class _ProfileNotificationScreenState
           ),
         ),
         data: (settings) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -73,7 +73,6 @@ class _ProfileNotificationScreenState
                     : (value) =>
                           _setSetting(NotificationSetting.dailyRecord, value),
               ),
-              const SizedBox(height: 10),
               ProfileNotificationToggleCard(
                 title: '평행한 순간 발견',
                 description: '새로운 매칭이 발견되면 알려드려요.',
@@ -82,7 +81,6 @@ class _ProfileNotificationScreenState
                     ? null
                     : (value) => _setSetting(NotificationSetting.match, value),
               ),
-              const SizedBox(height: 10),
               ProfileNotificationToggleCard(
                 title: '새 엽서 도착',
                 description: '익명 엽서가 도착하면 알려드려요.',
@@ -92,7 +90,6 @@ class _ProfileNotificationScreenState
                     : (value) =>
                           _setSetting(NotificationSetting.postcard, value),
               ),
-              const SizedBox(height: 10),
               ProfileNotificationToggleCard(
                 title: '7일 탐색 종료',
                 description: '매칭 여부와 기록 보관을 알려드려요.',

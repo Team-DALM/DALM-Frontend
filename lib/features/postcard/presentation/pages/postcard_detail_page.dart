@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
@@ -10,7 +11,9 @@ import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
+import '../../../../core/widgets/dalm_dialog.dart';
 import '../../../../core/widgets/dalm_photo_pair.dart';
+import '../../../../core/widgets/dalm_sheet.dart';
 import '../../../match/domain/entities/match_detail.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
 import '../../domain/postcard_repository.dart';
@@ -116,6 +119,55 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
     }
   }
 
+  Future<void> _showManagement(PostcardMessage message) async {
+    final report = await showDalmSheet<bool>(
+      context,
+      builder: (sheetContext) => DalmSheetFrame(
+        title: '이 엽서 관리',
+        children: [
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: DalmColors.border),
+          DalmSheetRow(
+            title: '이 엽서 신고',
+            description: '신고 사유를 고르고 접수해요.',
+            titleColor: DalmColors.destructive,
+            onTap: () => Navigator.of(sheetContext).pop(true),
+          ),
+          const SizedBox(height: 20),
+          DalmDialogButton(
+            label: '취소',
+            variant: DalmDialogButtonVariant.secondary,
+            onPressed: () => Navigator.of(sheetContext).pop(),
+          ),
+        ],
+      ),
+    );
+    if (report != true || !mounted) return;
+    await openSafetyReport(
+      context,
+      ref,
+      targetType: ReportTargetType.postcard,
+      targetId: message.postcard.id,
+      preview: message.postcard.content,
+    );
+  }
+
+  Widget _envelope(PostcardMessage message, String? postcardId) {
+    final id = message.postcard.id;
+    final expanded = _openPostcardId == id;
+    final entry = PostcardEnvelope(
+      key: ValueKey(id),
+      message: message,
+      expanded: expanded,
+      onTap: () => setState(() {
+        _openPostcardId = expanded ? null : id;
+      }),
+    );
+    return id == postcardId
+        ? KeyedSubtree(key: _notificationAnchor, child: entry)
+        : entry;
+  }
+
   @override
   Widget build(BuildContext context) {
     final postcardId = widget.postcardId;
@@ -146,13 +198,12 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                   (postcard: postcard, folder: PostcardFolder.received),
                 ]..sort(compareMessages),
               ));
+    // 알림으로 들어와도 순서는 바꾸지 않는다. 모든 엽서는 보낸 시각 기준 최신순이고,
+    // 알림 대상은 제자리에서 펼친 뒤 그 위치로 스크롤한다.
     final messages = thread?.messages.reversed.toList() ?? <PostcardMessage>[];
     if (postcardId != null) {
-      final targetIndex = messages.indexWhere(
-        (item) => item.postcard.id == postcardId,
-      );
-      if (targetIndex >= 0) {
-        messages.insert(0, messages.removeAt(targetIndex));
+      final hasTarget = messages.any((item) => item.postcard.id == postcardId);
+      if (hasTarget) {
         if (!_positionedNotification) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _showNotificationTarget();
@@ -181,9 +232,24 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
       });
     }
 
+    // 신고는 지금 펼친 받은 엽서에만 할 수 있다.
+    final reportable = messages
+        .where(
+          (item) =>
+              item.postcard.id == openId &&
+              item.folder == PostcardFolder.received,
+        )
+        .firstOrNull;
+
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(title: '주고받은 엽서', showBackButton: true),
+      appBar: DalmAppBar(
+        title: '주고받은 엽서',
+        showBackButton: true,
+        onMorePressed: reportable == null
+            ? null
+            : () => _showManagement(reportable),
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -228,7 +294,7 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                 child: const Text('엽서를 불러오지 못했어요. 다시 시도'),
                               ),
                       )
-                    : RefreshIndicator(
+                    : DalmRefresh(
                         onRefresh: () => _refresh(matchId, provider),
                         child: CustomScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -258,23 +324,11 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                                   32,
                                   10,
                                 ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.arrow_downward_rounded,
-                                      size: 14,
-                                      color: DalmColors.secondaryAction,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      postcardId == null
-                                          ? '최근 엽서부터'
-                                          : '선택한 엽서 · 아래는 최신순',
-                                      style: DalmTypography.caption.copyWith(
-                                        color: DalmColors.secondaryAction,
-                                      ),
-                                    ),
-                                  ],
+                                child: Text(
+                                  '최근 엽서부터',
+                                  style: DalmTypography.caption.copyWith(
+                                    color: DalmColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -282,55 +336,19 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                               ),
-                              sliver: SliverList.builder(
-                                itemCount: messages.length,
-                                itemBuilder: (context, index) {
-                                  final message = messages[index];
-                                  final id = message.postcard.id;
-                                  final expanded = _openPostcardId == id;
-                                  final envelope = PostcardEnvelope(
-                                    key: ValueKey(id),
-                                    message: message,
-                                    expanded: expanded,
-                                    hasPrevious: index > 0,
-                                    hasNext: index < messages.length - 1,
-                                    onTap: () => setState(() {
-                                      _openPostcardId = expanded ? null : id;
-                                    }),
-                                  );
-                                  final entry =
-                                      message.folder != PostcardFolder.received
-                                      ? envelope
-                                      : Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            envelope,
-                                            if (expanded)
-                                              TextButton(
-                                                onPressed: () =>
-                                                    openSafetyReport(
-                                                      context,
-                                                      ref,
-                                                      targetType:
-                                                          ReportTargetType
-                                                              .postcard,
-                                                      targetId: id,
-                                                      preview: message
-                                                          .postcard
-                                                          .content,
-                                                    ),
-                                                child: const Text('이 엽서 신고'),
-                                              ),
-                                          ],
-                                        );
-                                  return id == postcardId
-                                      ? KeyedSubtree(
-                                          key: _notificationAnchor,
-                                          child: entry,
-                                        )
-                                      : entry;
-                                },
+                              // 화면 밖 줄을 만들지 않는 지연 목록이면 아래쪽 알림 대상이
+                              // 아직 없어 GlobalKey가 비고 ensureVisible도 읽음 처리도
+                              // 멈춘다. 한 대화의 엽서는 모두 만들어 두어 대상이 어디에
+                              // 있든 실제 위젯에 앵커가 붙게 한다.
+                              sliver: SliverToBoxAdapter(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final message in messages)
+                                      _envelope(message, postcardId),
+                                  ],
+                                ),
                               ),
                             ),
                             SliverPadding(
@@ -437,13 +455,16 @@ class _ThreadHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                '${thread.partnerName} 님과',
-                style: DalmTypography.bodyBold,
-              ),
+              child: Text(thread.partnerName, style: DalmTypography.title),
             ),
             if (onOpenMatch != null)
-              TextButton(onPressed: onOpenMatch, child: const Text('순간 보기')),
+              TextButton(
+                onPressed: onOpenMatch,
+                style: TextButton.styleFrom(
+                  foregroundColor: DalmColors.textWarm,
+                ),
+                child: const Text('닮은 순간 보기'),
+              ),
           ],
         ),
         const SizedBox(height: 8),

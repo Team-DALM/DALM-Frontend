@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'dalm_colors.dart';
 import 'dalm_typography.dart';
 
+import 'package:dalm/app/theme/dalm_radius.dart';
+
 abstract final class DalmTheme {
   static ThemeData get light {
     final colorScheme = ColorScheme.fromSeed(
@@ -37,7 +39,7 @@ abstract final class DalmTheme {
           backgroundColor: DalmColors.primaryAction,
           foregroundColor: DalmColors.textInverse,
           textStyle: DalmTypography.button,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          shape: DalmRadius.buttonShape,
         ),
       ),
     );

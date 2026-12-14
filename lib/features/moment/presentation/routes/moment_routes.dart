@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/app/router/dalm_fade_page.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pages/moment_page.dart';
@@ -33,13 +34,18 @@ final momentShellRoutes = <RouteBase>[
     routes: [
       GoRoute(
         path: 'all/:status',
-        builder: (context, state) => _moments(
-          context,
-          initialTab:
-              momentTabs
-                  .where((s) => s.name == state.pathParameters['status'])
-                  .firstOrNull ??
-              MomentStatus.searching,
+        // 머리말이 같은 자리에 있는 화면이라 밀지 않고 제자리에서 바꾼다.
+        pageBuilder: (context, state) => DalmFadePage(
+          key: state.pageKey,
+          duration: const Duration(milliseconds: 260),
+          child: _moments(
+            context,
+            initialTab:
+                momentTabs
+                    .where((s) => s.name == state.pathParameters['status'])
+                    .firstOrNull ??
+                MomentStatus.searching,
+          ),
         ),
       ),
     ],
@@ -67,14 +73,6 @@ final momentRootRoutes = <RouteBase>[
             ? extra
             : const MomentDeletionResult(wasTodayPhoto: false),
         onReturnToMoments: () => context.go(AppRoutes.moments),
-        onNavigationTap: (index) => context.go(
-          [
-            AppRoutes.home,
-            AppRoutes.moments,
-            AppRoutes.postcards,
-            AppRoutes.profile,
-          ][index],
-        ),
       );
     },
   ),

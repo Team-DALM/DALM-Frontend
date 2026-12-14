@@ -11,6 +11,7 @@ import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 
 import '../moment_date.dart';
+import '../../../../app/theme/dalm_radius.dart';
 
 class MomentGalleryTile extends StatelessWidget {
   const MomentGalleryTile({
@@ -90,7 +91,7 @@ class MomentGalleryTile extends StatelessWidget {
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 color: Colors.black54,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: DalmRadius.small,
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(

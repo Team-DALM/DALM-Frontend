@@ -1,212 +1,161 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
-import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/core/widgets/dalm_tab_header.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
-import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
-import 'package:dalm/features/profile/domain/entities/profile_overview.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
-import 'package:dalm/features/profile/presentation/widgets/main/profile_recent_records.dart';
+import 'package:dalm/features/profile/presentation/widgets/main/profile_month_carousel.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_settings_tile.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_stats.dart';
-import 'package:dalm/features/profile/presentation/widgets/main/profile_traveler_card.dart';
-import 'package:dalm/features/profile/presentation/widgets/main/profile_vision_card.dart';
-import 'package:dalm/features/profile/presentation/widgets/main/profile_vision_pending_card.dart';
+import 'package:dalm/features/profile/presentation/widgets/shared/profile_identity_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
+  /// 달 카드로 보여 주는 최대 개월 수.
+  static const _maxMonths = 12;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileViewModelProvider);
-    final monthlyMomentsState = ref.watch(currentMonthMomentsProvider);
-    final monthlySummaryState = ref.watch(currentMonthMomentSummaryProvider);
+    final profile = profileState.value;
+    final currentMonth =
+        ref.watch(currentMonthMomentSummaryProvider).value?.month ??
+        _monthKey(_nowInKorea());
 
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(currentMonthMomentsProvider);
-            ref.invalidate(currentMonthMomentSummaryProvider);
-            await ref.read(profileViewModelProvider.notifier).refresh();
-          },
-          child: SingleChildScrollView(
-            key: const Key('profile-scroll-view'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              20,
-              16,
-              20,
-              MediaQuery.paddingOf(context).bottom + 20,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '나의 시선',
-                  style: DalmTypography.serifHeadline.copyWith(
-                    color: DalmColors.textPrimary,
-                    fontSize: 26,
-                  ),
-                ),
-                const SizedBox(height: 13),
-                profileState.when(
-                  data: (profile) => ProfileTravelerCard(
-                    nickname: profile.nickname,
-                    recordSince: _formatRecordSince(profile.createdAt),
-                    onTap: () =>
-                        context.push(ProfileRouteLocations.accountSettings),
-                  ),
-                  loading: () => ProfileTravelerCard(
-                    nickname: '',
-                    recordSince: '',
-                    isLoading: true,
-                  ),
-                  error: (error, stackTrace) => ProfileTravelerCard(
-                    nickname: '프로필을 불러오지 못했어요.',
-                    recordSince: '화면을 새로고침하여 다시 시도해 주세요.',
-                  ),
-                ),
-                const SizedBox(height: 19),
-                monthlySummaryState.when(
-                  data: (summary) => summary.analyzedPhotoCount < 3
-                      ? ProfileVisionPendingCard(
-                          monthLabel: _monthLabel(summary.month),
-                        )
-                      : ProfileVisionCard(
-                          vision: _visionFromSummary(summary),
-                          onTap: () =>
-                              context.push(ProfileRouteLocations.insight),
+    // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const DalmTabHeader(title: '마이페이지'),
+              Expanded(
+                child: DalmRefresh(
+                  onRefresh: () async {
+                    ref.invalidate(currentMonthMomentsProvider);
+                    ref.invalidate(currentMonthMomentSummaryProvider);
+                    ref.invalidate(monthMomentsProvider);
+                    ref.invalidate(monthMomentSummaryProvider);
+                    await ref.read(profileViewModelProvider.notifier).refresh();
+                  },
+                  child: SingleChildScrollView(
+                    key: const Key('profile-scroll-view'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.only(
+                      top: 8,
+                      bottom: MediaQuery.paddingOf(context).bottom + 20,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ProfileMonthCarousel(
+                          months: _months(currentMonth, profile?.createdAt),
+                          onOpen: (month) => context.push(
+                            month == null
+                                ? ProfileRouteLocations.insight
+                                : ProfileRouteLocations.insightOf(month),
+                          ),
                         ),
-                  loading: () => ProfileVisionPendingCard(
-                    monthLabel: _englishMonth(DateTime.now().month),
-                  ),
-                  error: (error, stackTrace) => ProfileVisionPendingCard(
-                    monthLabel: _englishMonth(DateTime.now().month),
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Column(
+                            children: [
+                              // 이름은 기록 수와 한 묶음으로 읽히도록 바로 위에 둔다.
+                              // 누르면 계정(로그인 정보, 로그아웃, 탈퇴)으로 간다.
+                              ProfileIdentityRow(
+                                nickname: profile?.nickname,
+                                joinedAt: profile?.createdAt,
+                                isLoading:
+                                    profileState.isLoading && profile == null,
+                                onTap: () => context.push(
+                                  ProfileRouteLocations.accountSettings,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              profileState.when(
+                                data: (profile) => ProfileStats(
+                                  photoCount: profile.photoCount,
+                                  matchCount: profile.matchCount,
+                                  receivedPostcardCount:
+                                      profile.receivedPostcardCount,
+                                ),
+                                loading: () =>
+                                    const ProfileStats(isLoading: true),
+                                error: (error, stackTrace) =>
+                                    const ProfileStats(),
+                              ),
+                              // 계정과 상관없는 설정은 화면 하나에 모으지 않고 바로 꺼내 둔다.
+                              ProfileSettingsTile(
+                                key: const Key('notification-settings-tile'),
+                                label: '알림 설정',
+                                onTap: () => context.push(
+                                  ProfileRouteLocations.notificationSettings,
+                                ),
+                              ),
+                              ProfileSettingsTile(
+                                key: const Key('privacy-settings-tile'),
+                                label: '개인정보 및 안전',
+                                onTap: () => context.push(
+                                  ProfileRouteLocations.privacySettings,
+                                ),
+                              ),
+                              ProfileSettingsTile(
+                                key: const Key('app-info-tile'),
+                                label: '앱 정보',
+                                onTap: () =>
+                                    context.push(ProfileRouteLocations.appInfo),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                profileState.when(
-                  data: (profile) => ProfileStats(
-                    photoCount: profile.photoCount,
-                    matchCount: profile.matchCount,
-                    receivedPostcardCount: profile.receivedPostcardCount,
-                  ),
-                  loading: () => const ProfileStats(isLoading: true),
-                  error: (error, stackTrace) => const ProfileStats(),
-                ),
-                const SizedBox(height: 22),
-                ProfileRecentRecords(
-                  moments: monthlyMomentsState,
-                  totalCount: monthlySummaryState.when(
-                    data: (summary) => summary.photoCount,
-                    loading: () => null,
-                    error: (error, stackTrace) => null,
-                  ),
-                  onRetry: () => ref.invalidate(currentMonthMomentsProvider),
-                  onViewAll: () => context.go(AppRoutes.moments),
-                ),
-                const SizedBox(height: 28),
-                ProfileSettingsTile(
-                  key: const Key('notification-settings-tile'),
-                  label: '알림 설정',
-                  icon: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: DalmColors.textPrimary,
-                    size: 26,
-                  ),
-                  onTap: () =>
-                      context.push(ProfileRouteLocations.notificationSettings),
-                ),
-                const SizedBox(height: 8),
-                ProfileSettingsTile(
-                  key: const Key('privacy-settings-tile'),
-                  label: '개인정보 설정',
-                  icon: Image.asset(
-                    'assets/icons/profile_privacy_settings.png',
-                    width: 24,
-                    height: 24,
-                  ),
-                  onTap: () =>
-                      context.push(ProfileRouteLocations.privacySettings),
-                ),
-                const SizedBox(height: 8),
-                ProfileSettingsTile(
-                  key: const Key('account-settings-tile'),
-                  label: '계정 설정',
-                  icon: const Icon(
-                    Icons.account_circle_outlined,
-                    color: DalmColors.textPrimary,
-                    size: 24,
-                  ),
-                  onTap: () =>
-                      context.push(ProfileRouteLocations.accountSettings),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  String _formatRecordSince(DateTime createdAt) {
-    final localDate = createdAt.toLocal();
-    return '${localDate.year}년 ${localDate.month}월부터 기록 중';
+  /// 이번 달부터 가입한 달까지 거슬러 올라가는 'YYYY-MM' 목록.
+  List<String> _months(String currentMonth, DateTime? joinedAt) {
+    final parts = currentMonth.split('-');
+    final year = int.tryParse(parts.first);
+    final month = parts.length < 2 ? null : int.tryParse(parts[1]);
+    if (year == null || month == null) return [currentMonth];
+
+    final joined = joinedAt == null ? null : _inKorea(joinedAt);
+    final months = <String>[];
+    for (var back = 0; back < _maxMonths; back++) {
+      final date = DateTime(year, month - back);
+      if (back > 0 &&
+          (joined == null ||
+              date.isBefore(DateTime(joined.year, joined.month)))) {
+        break;
+      }
+      months.add(_monthKey(date));
+    }
+    return months;
   }
 
-  String _englishMonth(int month) {
-    const months = [
-      'JANUARY',
-      'FEBRUARY',
-      'MARCH',
-      'APRIL',
-      'MAY',
-      'JUNE',
-      'JULY',
-      'AUGUST',
-      'SEPTEMBER',
-      'OCTOBER',
-      'NOVEMBER',
-      'DECEMBER',
-    ];
+  static DateTime _nowInKorea() => _inKorea(DateTime.now());
 
-    return months[month - 1];
-  }
+  static DateTime _inKorea(DateTime date) =>
+      date.toUtc().add(const Duration(hours: 9));
 
-  String _monthLabel(String month) {
-    final value = int.tryParse(month.split('-').last);
-    return value == null || value < 1 || value > 12
-        ? month.toUpperCase()
-        : _englishMonth(value);
-  }
-
-  ProfileVision _visionFromSummary(MonthlyMomentSummary summary) {
-    final features = summary.topFeatures;
-    return ProfileVision(
-      month: _monthLabel(summary.month),
-      summary: '이번 달 ${summary.analyzedPhotoCount}개의 순간에\n나만의 시선이 담겼어요.',
-      keywords: features
-          .take(4)
-          .map((feature) => feature.label)
-          .toList(growable: false),
-      metrics: features
-          .take(2)
-          .map(
-            (feature) => ProfileVisionMetric(
-              label: feature.label,
-              value: (feature.count / summary.analyzedPhotoCount * 100)
-                  .round()
-                  .clamp(0, 100)
-                  .toInt(),
-            ),
-          )
-          .toList(growable: false),
-    );
-  }
+  static String _monthKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}';
 }

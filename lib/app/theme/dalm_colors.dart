@@ -33,6 +33,19 @@ abstract final class DalmColors {
 
   static const overlay = Color(0x66000000);
 
+  // 상태 화면 맨 위 표시(DalmStatusMark).
+  static const statusCalmBackground = DalmPalette.slateBlueTint;
+  static const statusCalmForeground = DalmPalette.slateBlue;
+  static const statusCautionBackground = DalmPalette.goldTint;
+  static const statusCautionForeground = DalmPalette.goldDeep;
+  static const statusErrorBackground = DalmPalette.coralTint;
+  static const statusErrorForeground = DalmPalette.coralDeep;
+
+  // 먹색 바탕 화면(닮은 순간 상세).
+  static const darkBackground = DalmPalette.deepInk;
+  static const onDarkScene = DalmPalette.sageLight;
+  static const onDarkObject = DalmPalette.slateBlueLight;
+
   // 사진 검증 실패 사유 칩 배경
   static const rejectionBlurBackground = DalmPalette.goldSoft;
   static const rejectionDarkBackground = DalmPalette.coralSoft;

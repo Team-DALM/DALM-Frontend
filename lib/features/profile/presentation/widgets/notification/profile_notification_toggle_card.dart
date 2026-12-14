@@ -20,13 +20,13 @@ class ProfileNotificationToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(9),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 15, 14),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
             Expanded(
@@ -35,17 +35,16 @@ class ProfileNotificationToggleCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: DalmTypography.bodyBold.copyWith(
+                    style: DalmTypography.body.copyWith(
                       color: DalmColors.textPrimary,
-                      fontSize: 12,
+                      fontSize: 15,
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 4),
                   Text(
                     description,
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
-                      fontSize: 8,
                     ),
                   ),
                 ],
@@ -93,7 +92,7 @@ class _ProfileNotificationSettingsSkeletonState
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       child: AnimatedBuilder(
         animation: _opacity,
         builder: (context, child) {
@@ -102,14 +101,9 @@ class _ProfileNotificationSettingsSkeletonState
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ProfileSkeletonBar(width: 174, height: 10),
-            SizedBox(height: 28),
             _NotificationToggleCardSkeleton(),
-            SizedBox(height: 10),
             _NotificationToggleCardSkeleton(),
-            SizedBox(height: 10),
             _NotificationToggleCardSkeleton(),
-            SizedBox(height: 10),
             _NotificationToggleCardSkeleton(),
           ],
         ),
@@ -123,22 +117,21 @@ class _NotificationToggleCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    return const DecoratedBox(
       decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(9),
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
-      child: const Padding(
-        padding: EdgeInsets.fromLTRB(16, 14, 15, 14),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ProfileSkeletonBar(width: 104, height: 12),
-                  SizedBox(height: 7),
-                  ProfileSkeletonBar(width: 176, height: 8),
+                  ProfileSkeletonBar(width: 104, height: 15),
+                  SizedBox(height: 8),
+                  ProfileSkeletonBar(width: 176, height: 11),
                 ],
               ),
             ),

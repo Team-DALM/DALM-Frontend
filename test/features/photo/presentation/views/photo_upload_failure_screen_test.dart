@@ -66,15 +66,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('사진 등록'), findsOneWidget);
-    expect(find.textContaining('같은 사진으로 다시 시도할 수 있어요'), findsOneWidget);
-    expect(find.textContaining('Wi-Fi나 모바일 데이터'), findsOneWidget);
+    expect(find.text('아직 보내지 못했어요'), findsOneWidget);
+    expect(_textContaining('오늘 등록됐는지부터 확인해요'), findsOneWidget);
+    expect(_textContaining('Wi-Fi나 모바일 데이터'), findsOneWidget);
     expect(find.text('다시 시도하기'), findsOneWidget);
     expect(find.text('나중에'), findsOneWidget);
 
     final imageSize = tester.getSize(
       find.byKey(const Key('photoUploadFailureImage')),
     );
-    expect(imageSize, const Size(280, 350));
+    expect(imageSize, const Size(176, 220));
     expect(tester.takeException(), isNull);
   });
 
@@ -131,7 +132,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining(message), findsOneWidget);
+      expect(_textContaining(message), findsOneWidget);
       expect(find.text(action), findsOneWidget);
       expect(find.text('다시 시도하기'), findsNothing);
     });
@@ -182,7 +183,7 @@ void main() {
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(repository.uploadedImagePath, imageFile.path);
-    expect(find.textContaining('사진 용량이 너무 커요.'), findsOneWidget);
+    expect(_textContaining('사진 용량이 너무 커요.'), findsOneWidget);
     expect(retry, findsNothing);
 
     final choosePhoto = find.text('다른 사진 선택하기');
@@ -314,3 +315,14 @@ class _TodaySlot implements HomeRemoteDataSource {
   Future<HomeSearchingMomentListDto> getSearchingMoments() async =>
       const HomeSearchingMomentListDto(items: []);
 }
+
+/// 안내 문구는 낱말이 끊기지 않게 보이지 않는 글자와 줄바꿈을 넣어 그리므로,
+/// 그것을 걷어 낸 문장에서 찾는다.
+Finder _textContaining(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? '')
+          .replaceAll('\u2060', '')
+          .replaceAll('\n', ' ')
+          .contains(text),
+);

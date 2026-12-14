@@ -1,8 +1,10 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 
+/// 신고 상세 맨 위: 접수 번호와 상태, 지금 어떻게 됐는지 한 문장.
 class ReportDetailSummaryCard extends StatelessWidget {
   const ReportDetailSummaryCard({
     super.key,
@@ -19,54 +21,55 @@ class ReportDetailSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 116,
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(9),
-      ),
+    return SafetyRow(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            reportId,
-            style: DalmTypography.caption.copyWith(
-              fontSize: 8,
-              color: DalmColors.secondaryAction,
-            ),
-          ),
-          const SizedBox(height: 13),
-          Text(
-            title,
-            style: DalmTypography.bodyBold.copyWith(
-              fontSize: 14,
-              color: DalmColors.textInk,
-            ),
-          ),
-          const SizedBox(height: 9),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  description,
+                  reportId,
                   style: DalmTypography.caption.copyWith(
-                    fontSize: 9,
                     color: DalmColors.textSecondary,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              ReportStatusBadge(status: status),
+              // 알약 배지 대신 색 글자로만 상태를 적는다.
+              Text(
+                status.label,
+                style: DalmTypography.caption.copyWith(
+                  color: status.color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: DalmTypography.title.copyWith(
+              fontSize: 18,
+              height: 1.35,
+              color: DalmColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            description,
+            style: DalmTypography.caption.copyWith(
+              color: DalmColors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 6),
         ],
       ),
     );
   }
 }
 
+/// 무엇을 왜 신고했는지 한 줄.
 class ReportTargetCard extends StatelessWidget {
   const ReportTargetCard({
     super.key,
@@ -81,63 +84,50 @@ class ReportTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(9),
-      ),
+    return SafetyRow(
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 72,
-            height: 90,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: DalmColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
             ),
             alignment: Alignment.center,
             child: Image.asset(
               'assets/icons/report_photo_hidden.png',
-              width: 38,
-              height: 42,
+              width: 28,
+              height: 28,
             ),
           ),
-          const SizedBox(width: 22),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '신고 대상',
-                  style: DalmTypography.caption.copyWith(
-                    fontSize: 8,
-                    color: DalmColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
                   targetLabel,
-                  style: DalmTypography.bodyBold.copyWith(
-                    fontSize: 11,
-                    color: DalmColors.textInk,
+                  style: DalmTypography.body.copyWith(
+                    fontSize: 15,
+                    color: DalmColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 13),
+                const SizedBox(height: 4),
                 Text(
                   reason,
                   style: DalmTypography.caption.copyWith(
-                    fontSize: 9,
                     color: DalmColors.textSecondary,
+                    height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 11),
+                const SizedBox(height: 2),
                 Text(
                   footerText,
                   style: DalmTypography.caption.copyWith(
-                    fontSize: 8,
                     color: DalmColors.destructive,
+                    height: 1.45,
                   ),
                 ),
               ],
@@ -149,6 +139,7 @@ class ReportTargetCard extends StatelessWidget {
   }
 }
 
+/// 맨 아래 문의하기 줄.
 class ReportHelpCard extends StatelessWidget {
   const ReportHelpCard({super.key, this.onContact});
 
@@ -156,46 +147,33 @@ class ReportHelpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: DalmColors.surface,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onContact,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '추가로 불편한 점이 있나요?',
-                      style: DalmTypography.bodyBold.copyWith(
-                        fontSize: 10,
-                        color: DalmColors.textInk,
-                      ),
-                    ),
-                    const SizedBox(height: 13),
-                    Text(
-                      '문의하기',
-                      style: DalmTypography.caption.copyWith(
-                        fontSize: 9,
-                        color: DalmColors.secondaryAction,
-                      ),
-                    ),
-                  ],
+    return SafetyRow(
+      onTap: onContact,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '추가로 불편한 점이 있나요?',
+                  style: DalmTypography.body.copyWith(
+                    fontSize: 15,
+                    color: DalmColors.textPrimary,
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: DalmColors.textWarm,
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  '문의하기',
+                  style: DalmTypography.caption.copyWith(
+                    color: DalmColors.secondaryAction,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const Icon(Icons.chevron_right, size: 20, color: DalmColors.textWarm),
+        ],
       ),
     );
   }

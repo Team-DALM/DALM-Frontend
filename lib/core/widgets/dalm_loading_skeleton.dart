@@ -35,23 +35,24 @@ class DalmLoadingSkeleton extends StatelessWidget {
         _ListCard(imageWidth: 92, imageHeight: 115),
         _ListCard(imageWidth: 92, imageHeight: 115),
       ],
+      // 나의 순간 상세는 먹색 바탕이라 어두운 자리 표시를 쓴다.
       DalmLoadingLayout.momentDetail => const [
-        _Photo(.8, inset: 32),
-        DalmSkeletonBlock(76, 11),
-        DalmSkeletonBlock(234, 24),
-        DalmSkeletonBlock(181, 22),
-        DalmSkeletonBlock(double.infinity, 4),
-        _Card(height: 98),
+        _Photo(.8, dark: true),
+        DalmSkeletonBlock(150, 13, dark: true),
+        DalmSkeletonBlock(234, 28, dark: true),
+        DalmSkeletonBlock(181, 28, dark: true),
+        DalmSkeletonBlock(double.infinity, 14, dark: true),
+        DalmSkeletonBlock(double.infinity, 98, dark: true),
       ],
       DalmLoadingLayout.matchDetail => const [
         DalmSkeletonBlock(158, 12),
         DalmSkeletonBlock(206, 24),
         DalmSkeletonBlock(249, 24),
-        _PhotoPair(),
+        // 두 장을 이어 붙인 사진(4:5 두 장 = 8:5)과 닮은 정도 그래프 자리.
+        _Photo(8 / 5),
         DalmSkeletonBlock(151, 18),
-        DalmSkeletonBlock(double.infinity, 8),
-        DalmSkeletonBlock(double.infinity, 8),
-        DalmSkeletonBlock(double.infinity, 8),
+        DalmSkeletonBlock(double.infinity, 15),
+        Center(child: DalmSkeletonBlock(212, 190)),
       ],
       DalmLoadingLayout.matchReveal => const [
         _PhotoPair(dark: true),
@@ -160,19 +161,15 @@ class _Card extends StatelessWidget {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo(this.ratio, {this.inset = 0, this.dark = false});
+  const _Photo(this.ratio, {this.dark = false});
 
   final double ratio;
-  final double inset;
   final bool dark;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: inset),
-    child: AspectRatio(
-      aspectRatio: ratio,
-      child: DalmSkeletonBlock(double.infinity, 0, dark: dark),
-    ),
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: ratio,
+    child: DalmSkeletonBlock(double.infinity, 0, dark: dark),
   );
 }
 

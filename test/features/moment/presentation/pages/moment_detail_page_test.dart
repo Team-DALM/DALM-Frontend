@@ -2,7 +2,6 @@ import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 
 import 'dart:async';
 
-import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_page.dart';
@@ -15,28 +14,30 @@ import 'package:dalm/features/moment/presentation/pages/moment_detail_page.dart'
 import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_detail_view_model.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_list_view_model.dart';
+import 'package:dalm/features/moment/presentation/widgets/moment_detail_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
-  testWidgets('탐색 중 상세에 기존 사진 프레임과 일별 진행 표시를 사용한다', (tester) async {
+  testWidgets('탐색 중 상세는 어두운 바탕에 사진을 깔고 일별 진행 표시를 쓴다', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(375, 812);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     final repository = _Repository();
     await _pump(tester, repository);
-    expect(find.byType(DalmPhotoFrame), findsOneWidget);
-    expect(find.text('AUG 03 ·\n21:17'), findsOneWidget);
-    expect(find.text('SEARCHING · DAY 04'), findsOneWidget);
+    expect(find.byType(MomentDetailContent), findsOneWidget);
+    expect(find.text('8월 3일 21:17 · 탐색 중 4일째'), findsOneWidget);
     expect(find.text('비가 그친 골목의 빛을\n닮은 장면을 찾고 있어요.'), findsOneWidget);
     final progress = tester.widget<DalmProgressIndicator>(
       find.byType(DalmProgressIndicator),
     );
     expect(progress.currentDay, 4);
     expect(progress.showDayLabels, isTrue);
+    expect(progress.onDark, isTrue);
+    expect(find.text('1일째'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('구도 · 빛 · 분위기 비교 중'), 100);
     expect(find.text('최근 7일'), findsOneWidget);
     expect(find.text('사진의 촬영 정보는 상대에게 공개되지 않아요.'), findsOneWidget);
@@ -58,7 +59,7 @@ void main() {
     repository.fail = false;
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
-    expect(find.text('SEARCHING · DAY 04'), findsOneWidget);
+    expect(find.text('8월 3일 21:17 · 탐색 중 4일째'), findsOneWidget);
     expect(repository.calls.length, 2);
   });
 
@@ -69,20 +70,20 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       await _pump(tester, _Repository()..expired = true, textScale: textScale);
-      expect(find.text('SEARCH ENDED · 07 DAYS'), findsOneWidget);
+      const meta = '8월 3일 21:17 · 지나간 순간 · 7일 탐색';
+      expect(find.text(meta), findsOneWidget);
       expect(find.text('이번에는 평행한 순간을\n만나지 못했어요.'), findsOneWidget);
-      expect(find.text('AUG 03 · 21:17'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('SEARCH ENDED · 07 DAYS')).dy,
-        lessThan(tester.getTopLeft(find.byType(DalmPhotoFrame)).dy),
+        tester.getTopLeft(find.text(meta)).dy,
+        lessThan(tester.getTopLeft(find.text('이번에는 평행한 순간을\n만나지 못했어요.')).dy),
       );
-      await tester.scrollUntilVisible(find.text('나의 순간들에 자동으로 보관됐어요.'), 150);
+      await tester.scrollUntilVisible(find.text('순간들의 지나간 순간에 보관됐어요.'), 150);
       final progress = tester.widget<DalmProgressIndicator>(
         find.byType(DalmProgressIndicator),
       );
       expect(progress.isComplete, isTrue);
       expect(progress.currentDay, 7);
-      expect(find.text('DAY 7 · 종료'), findsOneWidget);
+      expect(find.text('7일째 · 종료'), findsOneWidget);
       expect(find.text('매칭되지 않음'), findsOneWidget);
       expect(find.text('그래도 이 장면은 당신의 하루로 남아 있어요.'), findsOneWidget);
       expect(find.text('구도 · 빛 · 분위기 비교 중'), findsNothing);
@@ -113,14 +114,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('photo-1')));
     await tester.pumpAndSettle();
-    expect(find.text('SEARCH ENDED · 07 DAYS'), findsOneWidget);
+    expect(find.textContaining('지나간 순간 · 7일 탐색'), findsOneWidget);
     expect(find.text('이번에는 평행한 순간을\n만나지 못했어요.'), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('photo-1')), findsOneWidget);
   });
 
-  testWidgets('순간들 헤더와 다음 페이지까지 포함한 탭 개수를 표시한다', (tester) async {
+  testWidgets('순간들은 제목 없이 다음 페이지까지 포함한 탭 개수를 표시한다', (tester) async {
     final router = GoRouter(
       initialLocation: '/moments',
       routes: [...momentShellRoutes, ...momentRootRoutes],
@@ -177,12 +178,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('browse-searching')));
     await tester.pumpAndSettle();
     expect(find.text('$year년 8월'), findsOneWidget);
-    expect(find.byType(TabBar), findsOneWidget);
+    // 들어온 구역만 보이고 다른 구역으로 가는 탭은 없다.
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.byKey(const Key('moment-browse-close')), findsOneWidget);
+    expect(find.textContaining('탐색 중'), findsOneWidget);
+    expect(find.textContaining('지나간 순간'), findsNothing);
     expect(find.textContaining('MOMENTS'), findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('moment-browse-close')));
     await tester.pumpAndSettle();
     expect(find.text('$year년 8월'), findsOneWidget);
-    expect(find.byType(TabBar), findsNothing);
+    expect(find.byKey(const Key('moment-browse-close')), findsNothing);
+    expect(find.textContaining('지나간 순간'), findsWidgets);
     await tester.tap(find.text('$year년 8월'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('전체 기간'));
@@ -193,7 +199,7 @@ void main() {
   testWidgets('사진이 없으면 찾을 수 없다는 안내를 표시한다', (tester) async {
     await _pump(tester, _Repository()..missing = true);
     expect(find.text('이 순간을 찾을 수 없어요.'), findsOneWidget);
-    expect(find.byType(DalmPhotoFrame), findsNothing);
+    expect(find.byType(MomentDetailContent), findsNothing);
   });
 
   testWidgets('로딩 중에도 뒤로가기로 이전 화면에 돌아간다', (tester) async {

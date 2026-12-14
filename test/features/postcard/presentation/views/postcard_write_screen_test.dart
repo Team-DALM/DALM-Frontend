@@ -44,7 +44,7 @@ void main() {
     expect(editor.focusNode.hasFocus, isFalse);
     expect(tester.testTextInput.isVisible, isFalse);
     expect(editor.controller.text, '엽서 본문');
-    expect(find.text('익명 엽서 쓰기'), findsOneWidget);
+    expect(find.text('엽서 쓰기'), findsOneWidget);
   });
 }
 

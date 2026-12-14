@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
@@ -14,6 +15,7 @@ import 'package:dalm/features/safety/presentation/widgets/hidden_items_info_card
 import 'package:dalm/features/safety/presentation/widgets/hidden_letter_card.dart';
 import 'package:dalm/features/safety/presentation/widgets/hidden_postcard_card.dart';
 import 'package:dalm/features/safety/presentation/widgets/safety_category_tabs.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,22 +90,19 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
+      appBar: const DalmAppBar(
         title: '숨긴 항목',
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
-        infoLabel: '관리',
       ),
       body: SafeArea(
         top: false,
-        child: RefreshIndicator(
-          color: DalmColors.secondaryAction,
-          backgroundColor: DalmColors.surface,
+        child: DalmRefresh(
           onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
               SafetyCategoryTabs(
                 selectedIndex: _selectedTab,
@@ -117,18 +116,16 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                     ? '숨긴 순간은 다른 목록에 나타나지 않으며 언제든 되돌릴 수 있어요.'
                     : '숨긴 엽서는 엽서함에서 보이지 않지만 삭제되지 않아요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.textSecondary,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 8),
+              const Divider(height: 1, color: DalmColors.border),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   2,
-                  (index) => const Padding(
-                    padding: EdgeInsets.only(bottom: 14),
-                    child: _HiddenItemSkeleton(),
-                  ),
+                  (index) => const _HiddenItemSkeleton(),
                 ),
                 error: (error, stackTrace) => [
                   _HiddenItemsError(
@@ -144,7 +141,6 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
               if ((_selectedTab == 0 && (data?.moments.isNotEmpty ?? false)) ||
                   (_selectedTab == 1 &&
                       (data?.postcards.isNotEmpty ?? false))) ...[
-                const SizedBox(height: 28),
                 if (_selectedTab == 0)
                   const HiddenItemsInfoCard()
                 else
@@ -168,16 +164,12 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
           image: AuthenticatedNetworkImageProvider(moment.imageUrl),
           hiddenAt: _formatDateTime(moment.matchedAt ?? moment.registeredAt),
           title: moment.aiTitle ?? '제목 없는 순간',
-          description: '숨긴 매칭의 사진이에요.',
         );
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: HiddenPostcardCard(
-            item: item,
-            onRestore: _restoringIds.contains(item.id)
-                ? null
-                : () => _restoreMoment(moment),
-          ),
+        return HiddenPostcardCard(
+          item: item,
+          onRestore: _restoringIds.contains(item.id)
+              ? null
+              : () => _restoreMoment(moment),
         );
       }).toList();
     }
@@ -194,14 +186,11 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         direction: entry.folder == PostcardFolder.received ? '받은 엽서' : '보낸 엽서',
         message: postcard.content,
       );
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: HiddenLetterCard(
-          item: item,
-          onRestore: _restoringIds.contains(item.id)
-              ? null
-              : () => _restorePostcard(entry),
-        ),
+      return HiddenLetterCard(
+        item: item,
+        onRestore: _restoringIds.contains(item.id)
+            ? null
+            : () => _restorePostcard(entry),
       );
     }).toList();
   }
@@ -233,7 +222,7 @@ class _HiddenItemsEmpty extends StatelessWidget {
         child: Text(
           message,
           style: DalmTypography.body.copyWith(
-            fontSize: 16,
+            fontSize: 15,
             color: DalmColors.textSecondary,
           ),
         ),
@@ -259,7 +248,6 @@ class _HiddenItemsError extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(
-              fontSize: 10,
               color: DalmColors.textSecondary,
             ),
           ),
@@ -303,32 +291,19 @@ class _HiddenItemSkeletonState extends State<_HiddenItemSkeleton>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _opacity,
-      child: Container(
-        height: 142,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: DalmColors.surface,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: const Row(
+      child: const SafetyRow(
+        child: Row(
           children: [
-            _SkeletonBlock(width: 96, height: 120, radius: 6),
-            SizedBox(width: 16),
+            _SkeletonBlock(width: 64, height: 80, radius: 8),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _SkeletonBlock(width: 72, height: 8),
-                  SizedBox(height: 12),
                   _SkeletonBlock(width: 150, height: 12),
                   SizedBox(height: 10),
-                  _SkeletonBlock(width: 132, height: 8),
-                  SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _SkeletonBlock(width: 80, height: 30, radius: 15),
-                  ),
+                  _SkeletonBlock(width: 96, height: 8),
                 ],
               ),
             ),
@@ -368,13 +343,13 @@ class _PostcardRestoreNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
       child: Text(
         '완전히 삭제하려면 엽서를 다시 표시한 뒤 삭제 메뉴를 이용해주세요.',
-        textAlign: TextAlign.center,
         style: DalmTypography.caption.copyWith(
-          fontSize: 9,
           color: DalmColors.textSecondary,
+          height: 1.45,
         ),
       ),
     );

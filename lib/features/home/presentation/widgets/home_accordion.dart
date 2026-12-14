@@ -101,7 +101,7 @@ class _HomeAccordionState extends State<HomeAccordion> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('전체 보기', style: DalmTypography.caption),
+                    Text('모두 보기', style: DalmTypography.caption),
                     Icon(Icons.chevron_right, size: 17),
                   ],
                 ),
@@ -197,7 +197,7 @@ class _Panel extends StatelessWidget {
     final title = photo.aiTitle ?? '닮은 순간을 찾고 있어요.';
     final stamp = [
       '${date.month}월 ${date.day}일',
-      if (days != null) 'DAY ${(8 - days).clamp(1, 7)}',
+      if (days != null) '${(8 - days).clamp(1, 7)}일째',
     ].join('  ·  ');
     return Semantics(
       button: true,

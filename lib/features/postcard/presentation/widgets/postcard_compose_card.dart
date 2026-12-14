@@ -24,7 +24,7 @@ class PostcardComposeCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: DalmColors.surfaceMuted,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Stack(
           children: [
@@ -49,7 +49,7 @@ class PostcardComposeCard extends StatelessWidget {
                     children: [
                       Expanded(child: _PhotoCaption('나의 장면')),
                       SizedBox(width: 50),
-                      Expanded(child: _PhotoCaption('닮은 시선')),
+                      Expanded(child: _PhotoCaption('낯선 이의 장면')),
                     ],
                   ),
                   const SizedBox(height: 17),
@@ -58,10 +58,8 @@ class PostcardComposeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        'TO. THEIR',
+                        '낯선 이에게',
                         style: DalmTypography.caption.copyWith(
-                          fontSize: 9,
-                          letterSpacing: 0.4,
                           color: DalmColors.secondaryAction,
                         ),
                       ),
@@ -74,28 +72,17 @@ class PostcardComposeCard extends StatelessWidget {
                     maxLength: maxLength,
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '상대에게 건네고 싶은 마음을 적어주세요.',
-                          style: DalmTypography.caption.copyWith(
-                            fontSize: 10,
-                            color: DalmColors.textDisabled,
-                          ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) => Text(
+                        '${value.text.length} / $maxLength',
+                        style: DalmTypography.caption.copyWith(
+                          color: DalmColors.textSecondary,
                         ),
                       ),
-                      ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: controller,
-                        builder: (context, value, _) => Text(
-                          '${value.text.length} / $maxLength',
-                          style: DalmTypography.caption.copyWith(
-                            fontSize: 9,
-                            color: DalmColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 32),
                   const _PrivacyNotice(),
@@ -161,10 +148,7 @@ class _PhotoCaption extends StatelessWidget {
     return Text(
       label,
       textAlign: TextAlign.center,
-      style: DalmTypography.caption.copyWith(
-        fontSize: 9,
-        color: DalmColors.textSecondary,
-      ),
+      style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
     );
   }
 }
@@ -196,6 +180,12 @@ class _LinedMessageField extends StatelessWidget {
               counterText: '',
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
+              // 어디에 쓰는지 알 수 있게 첫 줄에 안내를 둔다.
+              hintText: '상대에게 건네고 싶은 마음을 적어주세요.',
+              hintStyle: DalmTypography.postcardBody.copyWith(
+                color: DalmColors.textDisabled,
+                height: 1.85,
+              ),
             ),
           ),
         ],
@@ -256,7 +246,6 @@ class _PrivacyNotice extends StatelessWidget {
               Text(
                 '이름과 촬영 정보는 공개되지 않아요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: DalmColors.textInk,
                 ),
@@ -265,7 +254,6 @@ class _PrivacyNotice extends StatelessWidget {
               Text(
                 '보낸 후에는 수정하거나 취소할 수 없어요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.textSecondary,
                 ),
               ),

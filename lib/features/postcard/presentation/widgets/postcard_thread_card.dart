@@ -8,6 +8,7 @@ import '../../../../core/widgets/dalm_photo_frame.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
+import '../../../../app/theme/dalm_radius.dart';
 
 class PostcardThreadCard extends ConsumerWidget {
   const PostcardThreadCard({
@@ -42,84 +43,12 @@ class PostcardThreadCard extends ConsumerWidget {
         : mine.imageUrl;
     final second = other == null || other.deleted ? null : other.imageUrl;
     if (unread != null) {
-      return Semantics(
-        button: true,
-        child: GestureDetector(
-          onTap: onTap,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _photo(first)),
-                      if (second != null) ...[
-                        const SizedBox(width: 1),
-                        Expanded(child: _photo(second)),
-                      ],
-                    ],
-                  ),
-                ),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xBC110E0B), Color(0x74100F0D)],
-                        begin: Alignment.bottomLeft,
-                        end: Alignment.topRight,
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '새 엽서 도착 · $day',
-                        style: DalmTypography.caption.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        hasTitle
-                            ? '$name에서\n엽서가 왔어요'
-                            : '${card.sender} 님에게서\n엽서가 왔어요',
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: DalmTypography.title.copyWith(
-                          color: Colors.white,
-                          fontSize: 21,
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 30),
-                      FilledButton(
-                        onPressed: onTap,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: DalmColors.textPrimary,
-                          minimumSize: const Size(0, 42),
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                        ),
-                        child: const Text(
-                          '봉인을 뜯어 엽서 열기',
-                          style: DalmTypography.bodyBold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      return PostcardHeroCard(
+        photos: [first, ?second],
+        caption: '새 엽서 도착 · $day',
+        title: hasTitle ? '$name에서\n엽서가 왔어요' : '${card.sender} 님에게서\n엽서가 왔어요',
+        actionLabel: '봉인을 뜯어 엽서 열기',
+        onTap: onTap,
       );
     }
     return Material(
@@ -216,11 +145,250 @@ class PostcardThreadCard extends ConsumerWidget {
     );
   }
 
-  Widget _photo(String url) => url.isEmpty
-      ? const ColoredBox(color: DalmColors.textSecondary)
-      : DalmPhotoFrame(
-          image: AuthenticatedNetworkImageProvider(url),
-          borderRadius: BorderRadius.zero,
-          excludeFromSemantics: true,
-        );
+  Widget _photo(String url) => _postcardPhoto(url);
+}
+
+Widget _postcardPhoto(String url) => url.isEmpty
+    ? const ColoredBox(color: DalmColors.textSecondary)
+    : DalmPhotoFrame(
+        image: AuthenticatedNetworkImageProvider(url),
+        borderRadius: BorderRadius.zero,
+        excludeFromSemantics: true,
+      );
+
+/// 새로 도착한 엽서가 없을 때 엽서함 맨 위 자리를 지키는 카드.
+///
+/// [thread]가 있으면 가장 최근에 주고받은 장면을 어둡게 깔고,
+/// 주고받은 엽서가 하나도 없으면([empty]) 먹색 바탕에 순간들로 가는 버튼을 둔다.
+class PostcardQuietCard extends ConsumerWidget {
+  const PostcardQuietCard({
+    super.key,
+    required this.thread,
+    required this.empty,
+    required this.replyCount,
+    required this.onOpen,
+    required this.onBrowseMoments,
+  });
+
+  /// 배경으로 쓸, 가장 최근에 주고받은 엽서.
+  final PostcardThread? thread;
+
+  /// 주고받은 엽서가 하나도 없는지.
+  final bool empty;
+
+  /// 내가 답장할 차례인 엽서 수.
+  final int replyCount;
+  final ValueChanged<PostcardThread> onOpen;
+  final VoidCallback onBrowseMoments;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final thread = this.thread;
+    final detail = replyCount > 0
+        ? '답장할 차례인 엽서가 $replyCount장 있어요.'
+        : '답장이 오면 여기에서 봉인을 뜯을 수 있어요.';
+    if (empty) {
+      return PostcardHeroCard(
+        key: const Key('postcard-empty-card'),
+        title: '아직 주고받은 엽서가\n없어요',
+        detail: '닮은 순간을 발견하면 낯선 이에게 엽서를 쓸 수 있어요.',
+        actionLabel: '순간들 보러 가기',
+        onTap: onBrowseMoments,
+      );
+    }
+    if (thread == null) {
+      return PostcardHeroCard(
+        key: const Key('postcard-quiet-card'),
+        title: '새로 도착한 엽서가\n없어요',
+        detail: detail,
+      );
+    }
+    final id = thread.matchId;
+    final match = id == null
+        ? null
+        : ref.watch(matchDetailViewModelProvider(id)).value;
+    final mine = match?.myPhoto;
+    final other = match?.partnerPhoto;
+    final first = mine == null
+        ? thread.latest.postcard.thumbnailUrl
+        : mine.deleted
+        ? ''
+        : mine.imageUrl;
+    final second = other == null || other.deleted ? null : other.imageUrl;
+    return PostcardHeroCard(
+      key: const Key('postcard-quiet-card'),
+      photos: [first, ?second],
+      dimmed: true,
+      title: '새로 도착한 엽서가\n없어요',
+      detail: detail,
+      actionLabel: '지난 엽서 다시 보기',
+      onTap: () => onOpen(thread),
+    );
+  }
+}
+
+/// 엽서함 맨 위 큰 카드의 틀. 장면 위에 어두운 막을 깔고 글과 버튼을 올린다.
+class PostcardHeroCard extends StatelessWidget {
+  const PostcardHeroCard({
+    super.key,
+    this.caption,
+    required this.title,
+    this.detail,
+    this.actionLabel,
+    this.onTap,
+    this.photos = const [],
+    this.dimmed = false,
+  });
+
+  final String? caption;
+  final String title;
+  final String? detail;
+  final String? actionLabel;
+  final VoidCallback? onTap;
+
+  /// 배경에 나란히 까는 장면 주소. 비어 있으면 먹색 바탕만 쓴다.
+  final List<String> photos;
+
+  /// 새 엽서가 아닐 때 장면을 한 단계 더 어둡게 한다.
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: onTap != null,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: photos.isEmpty
+                    ? const ColoredBox(
+                        color: DalmColors.primaryAction,
+                        child: CustomPaint(painter: _EnvelopeFlapPainter()),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (index, photo) in photos.indexed) ...[
+                            if (index > 0) const SizedBox(width: 1),
+                            Expanded(child: _postcardPhoto(photo)),
+                          ],
+                        ],
+                      ),
+              ),
+              if (photos.isNotEmpty)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: dimmed
+                            ? const [Color(0xE0110E0B), Color(0xB0100F0D)]
+                            : const [Color(0xBC110E0B), Color(0x74100F0D)],
+                        begin: Alignment.bottomLeft,
+                        end: Alignment.topRight,
+                      ),
+                    ),
+                  ),
+                ),
+              ConstrainedBox(
+                // 새 엽서 카드(머리글, 두 줄 제목, 버튼)의 높이에 맞춘다.
+                constraints: const BoxConstraints(minHeight: 190),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (caption != null) ...[
+                            Text(
+                              caption!,
+                              style: DalmTypography.caption.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          Text(
+                            title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: DalmTypography.title.copyWith(
+                              color: Colors.white,
+                              fontSize: 21,
+                              height: 1.3,
+                            ),
+                          ),
+                          if (detail != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              detail!,
+                              style: DalmTypography.body.copyWith(
+                                color: Colors.white.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (actionLabel != null)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: detail == null ? 30 : 18,
+                          ),
+                          child: FilledButton(
+                            onPressed: onTap,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: DalmColors.textPrimary,
+                              minimumSize: const Size(0, 42),
+                              shape: DalmRadius.buttonShape,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
+                            ),
+                            child: Text(
+                              actionLabel!,
+                              style: DalmTypography.bodyBold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 장면이 없는 카드 바탕에 긋는 봉투 덮개 선.
+class _EnvelopeFlapPainter extends CustomPainter {
+  const _EnvelopeFlapPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final tip = Offset(size.width / 2, size.height * 0.56);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(tip.dx, tip.dy)
+        ..lineTo(size.width, 0),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EnvelopeFlapPainter oldDelegate) => false;
 }

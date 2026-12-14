@@ -24,21 +24,21 @@ class ProfilePrivacyScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 28, 22, 40),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         child: Column(
+          // 짧은 안내도 왼쪽 끝에서 시작하고 아래 줄이 화면 너비를 채우게 한다.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const ProfilePrivacyInfoCard(
               title: '사진 촬영 정보 자동 제거',
               description: '날짜·기기·위치가 포함된 EXIF를 공유 전에 제거해요.',
               helperText: '상대에게는 사진과 익명 번호만 보여요.',
             ),
-            const SizedBox(height: 20),
             const ProfilePrivacyInfoCard(
               title: '서비스 개선을 위한 데이터 활용',
               description: '개인을 식별할 수 없도록 처리한 일부 데이터가 서비스 개선에 활용될 수 있어요.',
               helperText: '자세한 내용은 개인정보 처리방침에서 확인할 수 있어요.',
             ),
-            const SizedBox(height: 22),
             ProfilePrivacyMenu(
               onHiddenPostcardsTap: () {
                 context.push(SafetyRouteLocations.hiddenPostcards);

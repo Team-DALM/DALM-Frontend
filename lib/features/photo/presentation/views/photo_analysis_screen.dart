@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
@@ -127,7 +129,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
             const imageWidth = 280.0;
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 28),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: (constraints.maxHeight - 60).clamp(
@@ -136,27 +138,30 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                   ),
                 ),
                 child: IntrinsicHeight(
+                  // 사진만 가운데 두고, 글은 다른 화면처럼 왼쪽에 맞춘다.
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PhotoAnalysisImage(
-                        width: imageWidth,
-                        imagePath: widget.imagePath,
+                      Center(
+                        child: PhotoAnalysisImage(
+                          width: imageWidth,
+                          imagePath: widget.imagePath,
+                        ),
                       ),
                       const SizedBox(height: 30),
                       Text(
                         '사진 속 빛과 구도를 읽고 있어요.',
-                        textAlign: TextAlign.center,
-                        style: DalmTypography.serifHeadline.copyWith(
+                        style: DalmTypography.title.copyWith(
                           fontSize: 18,
+                          height: 1.35,
                           color: DalmColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 9),
+                      const SizedBox(height: 8),
                       Text(
                         '잠시만 기다리면 오늘의 탐색이 시작돼요.',
-                        textAlign: TextAlign.center,
                         style: DalmTypography.caption.copyWith(
-                          fontSize: 10,
+                          fontSize: 12,
                           color: DalmColors.textSecondary,
                         ),
                       ),
@@ -168,7 +173,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                         child: Text(
                           '앱을 닫아도 등록한 사진의 분석은 계속돼요.',
                           style: DalmTypography.caption.copyWith(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: DalmColors.textSecondary,
                           ),
                         ),
@@ -209,50 +214,53 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.cloud_off_outlined,
-                  size: 48,
-                  color: DalmColors.textSecondary,
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  waiting ? '사진을 계속 분석하고 있어요.' : '사진 상태를 확인하지 못했어요.',
-                  textAlign: TextAlign.center,
-                  style: DalmTypography.serifHeadline.copyWith(fontSize: 20),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  waiting
-                      ? '오늘 화면에서 나중에 분석 결과를 확인할 수 있어요.'
-                      : '사진은 이미 접수됐어요. 다시 업로드할 필요 없이 상태만 확인해 주세요.',
-                  textAlign: TextAlign.center,
-                  style: DalmTypography.caption.copyWith(
-                    fontSize: 13,
+        // 아이콘과 글을 가운데 두고, 버튼은 아래에 꽉 채운다.
+        child: DalmFixedActions(
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 고치기 전에 쓰던 구름 아이콘을 글 위에 둔다.
+                  const Icon(
+                    Icons.cloud_off_outlined,
+                    size: 52,
                     color: DalmColors.textSecondary,
                   ),
-                ),
-                const SizedBox(height: 28),
-                FilledButton(
-                  onPressed: onRetry,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(180, 48),
-                    backgroundColor: DalmColors.primaryAction,
+                  const SizedBox(height: 20),
+                  Text(
+                    waiting ? '사진을 계속 분석하고 있어요.' : '사진 상태를 확인하지 못했어요.',
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 18,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: DalmColors.textPrimary,
+                    ),
                   ),
-                  child: const Text('다시 확인하기'),
-                ),
-                TextButton(
-                  onPressed: onHome,
-                  child: const Text('오늘 화면으로 돌아가기'),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  // 낱말 가운데서 끊기지 않게 뜻이 나뉘는 곳에서 직접 줄을 바꾼다.
+                  Text(
+                    waiting
+                        ? '오늘 화면에서 나중에\n분석 결과를 확인할 수 있어요.'
+                        : '사진은 이미 접수됐어요.\n다시 업로드할 필요 없이\n상태만 확인해 주세요.',
+                    textAlign: TextAlign.center,
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      height: 1.6,
+                      color: DalmColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+          actions: [
+            DalmButton(label: '다시 확인하기', onPressed: onRetry),
+            const SizedBox(height: 8),
+            DalmTextAction(label: '오늘 화면으로 돌아가기', onPressed: onHome),
+          ],
         ),
       ),
     );

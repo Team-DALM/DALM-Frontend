@@ -6,6 +6,7 @@ import 'package:dalm/features/safety/presentation/widgets/report_detail_cards.da
 import 'package:dalm/features/safety/presentation/widgets/report_inquiry_dialog.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_process_timeline.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,9 +58,9 @@ class _ReportDetailContent extends StatelessWidget {
     final steps = _stepsFor(report);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ReportDetailSummaryCard(
             reportId: report.displayId,
@@ -67,26 +68,17 @@ class _ReportDetailContent extends StatelessWidget {
             title: summary.title,
             description: summary.description,
           ),
-          const SizedBox(height: 18),
+          const SafetySectionLabel('신고 대상'),
           ReportTargetCard(
             targetLabel: report.targetLabel,
             reason: report.reasonLabel,
             footerText: _targetFooter(report),
           ),
-          const SizedBox(height: 30),
-          Text(
-            '처리 과정',
-            style: DalmTypography.bodyBold.copyWith(
-              fontSize: 13,
-              color: DalmColors.textInk,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: ReportProcessTimeline(steps: steps),
-          ),
-          const SizedBox(height: 28),
+          const SafetySectionLabel('처리 과정'),
+          const SizedBox(height: 14),
+          ReportProcessTimeline(steps: steps),
+          const SizedBox(height: 22),
+          const Divider(height: 1, color: DalmColors.border),
           ReportHelpCard(
             onContact:
                 onContact ??
@@ -178,7 +170,13 @@ class _ReportDetailError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, textAlign: TextAlign.center),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              color: DalmColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 12),
           TextButton(onPressed: onRetry, child: const Text('다시 시도')),
         ],
@@ -193,15 +191,26 @@ class _ReportDetailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
       children: const [
-        _SkeletonBlock(height: 116),
-        SizedBox(height: 18),
-        _SkeletonBlock(height: 114),
-        SizedBox(height: 30),
-        _SkeletonBlock(width: 72, height: 13),
-        SizedBox(height: 20),
-        _SkeletonBlock(height: 170),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _SkeletonBlock(width: 72, height: 10),
+        ),
+        SizedBox(height: 14),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _SkeletonBlock(width: 220, height: 18),
+        ),
+        SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _SkeletonBlock(width: 180, height: 10),
+        ),
+        SizedBox(height: 44),
+        _SkeletonBlock(height: 48),
+        SizedBox(height: 44),
+        _SkeletonBlock(height: 96),
       ],
     );
   }
@@ -220,7 +229,7 @@ class _SkeletonBlock extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: DalmColors.border,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(4),
       ),
     );
   }

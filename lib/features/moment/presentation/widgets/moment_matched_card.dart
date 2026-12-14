@@ -1,3 +1,4 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
@@ -130,32 +131,7 @@ class MomentMatchedCard extends StatelessWidget {
   }
 
   String _dateLabel() {
-    const months = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-    final date = (moment.matchedAt ?? moment.registeredAt).toLocal();
-    final now = DateTime.now();
-    final days = DateTime.utc(
-      now.year,
-      now.month,
-      now.day,
-    ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
-    final relative = days <= 0
-        ? 'TODAY'
-        : days == 1
-        ? '1 DAY AGO'
-        : '$days DAYS AGO';
-    return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')} · $relative';
+    final date = moment.matchedAt ?? moment.registeredAt;
+    return '${dalmMonthDay(date)} · ${dalmDaysAgo(date)}';
   }
 }

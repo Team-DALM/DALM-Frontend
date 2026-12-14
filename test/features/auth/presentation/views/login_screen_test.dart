@@ -21,8 +21,8 @@ void main() {
     expect(find.text('로그인 전에 DALM의 '), findsOneWidget);
     expect(find.text('서비스 이용약관'), findsOneWidget);
     expect(find.text('개인정보 처리방침'), findsOneWidget);
-    expect(find.text('DAY 1'), findsOneWidget);
-    expect(find.text('DAY 7'), findsOneWidget);
+    expect(find.text('1일째'), findsOneWidget);
+    expect(find.text('7일째'), findsOneWidget);
   });
 
   testWidgets('iOS에서는 카카오 버튼 위에 Apple 로그인 버튼을 표시한다', (tester) async {
@@ -64,12 +64,8 @@ void main() {
     await tester.tap(appleButton);
     await tester.pumpAndSettle();
     final continueButton = find.widgetWithText(FilledButton, '동의하고 로그인');
-    final termsConsent = find.widgetWithText(
-      CheckboxListTile,
-      '[필수] 서비스 이용약관에 동의해요',
-    );
-    final geminiConsent = find.widgetWithText(
-      CheckboxListTile,
+    final termsConsent = find.text('[필수] 서비스 이용약관에 동의해요');
+    final geminiConsent = find.text(
       '[필수] 사진을 Google Gemini로 보내 AI 제목과 매칭 설명을 만드는 데 동의해요',
     );
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);

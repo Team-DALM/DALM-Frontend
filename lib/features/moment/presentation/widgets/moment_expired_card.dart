@@ -1,3 +1,4 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
@@ -112,22 +113,5 @@ class MomentExpiredCard extends StatelessWidget {
     );
   }
 
-  String _dateLabel() {
-    const months = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-    final date = moment.registeredAt.toLocal();
-    return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')} · 7 DAYS';
-  }
+  String _dateLabel() => '${dalmMonthDay(moment.registeredAt)} · 7일 탐색';
 }

@@ -4,51 +4,70 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
-/// 등록할 사진의 4:5 비율을 미리 보여주는 빈 영역
+/// 등록할 사진의 4:5 비율을 미리 보여주는 빈 영역. 누르면 앨범이 열린다.
 class PhotoEmptyPlaceholder extends StatelessWidget {
-  const PhotoEmptyPlaceholder({super.key});
+  const PhotoEmptyPlaceholder({super.key, this.onTap, this.width = 280});
+
+  /// 빈 영역의 너비. 높이는 실제 사진처럼 4:5로 정해진다.
+  final double width;
+
+  /// 빈 영역을 눌렀을 때 실행할 동작. 없으면 누를 수 없다.
+  final VoidCallback? onTap;
+
+  static const _radius = BorderRadius.all(Radius.circular(12));
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 280,
-      child: AspectRatio(
-        aspectRatio: 4 / 5,
-        child: CustomPaint(
-          foregroundPainter: const _DashedRoundedBorderPainter(),
-          child: Material(
-            color: DalmColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _AddPhotoIcon(),
-                  SizedBox(height: 15),
-                  Text(
-                    '사진 한 장',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: DalmTypography.pretendard,
-                      fontSize: 13,
-                      height: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: DalmColors.textInk,
-                    ),
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: '앨범에서 사진 고르기',
+      child: SizedBox(
+        // 높이도 정해 둬야 화면 높이를 잴 때 화면 너비 기준으로 잘못 크게 잡지 않는다.
+        width: width,
+        height: width * 5 / 4,
+        child: AspectRatio(
+          aspectRatio: 4 / 5,
+          child: CustomPaint(
+            foregroundPainter: const _DashedRoundedBorderPainter(),
+            child: Material(
+              color: DalmColors.surfaceMuted,
+              borderRadius: _radius,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: _radius,
+                child: const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _AddPhotoIcon(),
+                      SizedBox(height: 15),
+                      Text(
+                        '사진 한 장',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: DalmTypography.pretendard,
+                          fontSize: 14,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: DalmColors.textInk,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        '4:5 세로 비율로 기록돼요.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: DalmTypography.pretendard,
+                          fontSize: 12,
+                          height: 1.3,
+                          color: DalmColors.textWarm,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 16),
-                  Text(
-                    '4:5 세로 비율로 기록돼요.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: DalmTypography.pretendard,
-                      fontSize: 10,
-                      height: 1.2,
-                      color: DalmColors.textWarm,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

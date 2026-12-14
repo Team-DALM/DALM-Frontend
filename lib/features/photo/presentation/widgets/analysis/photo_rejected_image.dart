@@ -5,6 +5,7 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:flutter/material.dart';
 
+/// 거절된 사진을 어둡게 덮고 가운데 표시와 안내 글을 얹는다.
 class PhotoRejectedImage extends StatelessWidget {
   const PhotoRejectedImage({super.key, required this.imagePath});
 
@@ -38,7 +39,7 @@ class PhotoRejectedImage extends StatelessWidget {
                 '이 사진은 업로드되지 않았어요.',
                 textAlign: TextAlign.center,
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: DalmColors.textInverse,
                 ),
               ),

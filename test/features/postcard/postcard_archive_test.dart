@@ -12,6 +12,7 @@ import 'package:dalm/features/postcard/domain/repositories/postcard_repository.d
     as compose_repository;
 import 'package:dalm/features/postcard/presentation/postcard_providers.dart';
 import 'package:dalm/features/postcard/presentation/routes/postcard_routes.dart';
+import 'package:dalm/features/postcard/presentation/widgets/postcard_envelope.dart';
 import 'package:dalm/features/safety/data/providers/safety_data_providers.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/domain/repositories/safety_repository.dart';
@@ -36,9 +37,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('새 엽서 도착'), findsNothing);
     expect(find.text('봉인을 뜯어 엽서 열기'), findsNothing);
+    // 새 엽서가 없어도 맨 위 카드 자리는 남는다.
+    expect(find.byKey(const Key('postcard-quiet-card')), findsOneWidget);
+    expect(find.text('새로 도착한 엽서가\n없어요'), findsOneWidget);
+    expect(find.text('답장할 차례인 엽서가 1장 있어요.'), findsOneWidget);
     expect(find.text('답장할 차례 1'), findsOneWidget);
     expect(find.text('답장을 기다리는 중 1'), findsOneWidget);
     expect(find.text('다른 매칭의 엽서'), findsOneWidget);
+  });
+
+  testWidgets('주고받은 엽서가 없으면 맨 위 카드에서 순간들로 보낸다', (tester) async {
+    await _openApp(
+      tester,
+      _ArchiveRepository()..empty = true,
+      _MatchRepository(),
+    );
+    expect(find.byKey(const Key('postcard-empty-card')), findsOneWidget);
+    expect(find.text('아직 주고받은 엽서가\n없어요'), findsOneWidget);
+    expect(find.byKey(const Key('postcard-quiet-card')), findsNothing);
+    await tester.tap(find.text('순간들 보러 가기'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('postcard-empty-card')), findsNothing);
+    expect(find.text('전체 기간'), findsOneWidget);
   });
 
   testWidgets('매칭당 최신 엽서 하나를 미리 보고 상세에서 전체 엽서를 읽는다', (tester) async {
@@ -104,24 +124,24 @@ void main() {
     final afterOpen = tester.widget<DalmPhotoPair>(photoPair);
     expect(afterOpen.leftImage, same(beforeOpen.leftImage));
     expect(afterOpen.rightImage, same(beforeOpen.rightImage));
-    expect(find.text('이 엽서 신고'), findsOneWidget);
+    expect(find.byTooltip('더보기'), findsOneWidget);
     final envelope = tester.getRect(
       find.descendant(of: received, matching: find.byType(InkWell)),
     );
     final letter = tester.getRect(
       find.descendant(of: received, matching: find.byType(DecoratedBox)).first,
     );
-    expect(letter.left, closeTo(envelope.left + 4, 0.01));
-    expect(letter.right, closeTo(envelope.right - 4, 0.01));
+    expect(letter.left, closeTo(envelope.left + 10, 0.01));
+    expect(letter.right, closeTo(envelope.right - 10, 0.01));
     expect(letter.height, lessThan(envelope.height));
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
       '먼저 받은 엽서',
     );
 
-    final reportButton = find.text('이 엽서 신고');
-    await tester.ensureVisible(reportButton);
-    await tester.tap(reportButton);
+    await tester.tap(find.byTooltip('더보기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('이 엽서 신고'));
     await tester.pumpAndSettle();
     expect(find.text('엽서 신고'), findsOneWidget);
     expect(find.text('불쾌하거나 부적절한 엽서'), findsOneWidget);
@@ -138,7 +158,7 @@ void main() {
       '최근에 보낸 엽서',
     );
 
-    expect(find.text('이 엽서 신고'), findsNothing);
+    expect(find.byTooltip('더보기'), findsNothing);
     await tester.tap(find.descendant(of: sent, matching: find.text('닫기')));
     await tester.pumpAndSettle();
     expect(find.byType(SelectableText), findsNothing);
@@ -152,25 +172,53 @@ void main() {
     expect(find.textContaining('새 엽서 도착'), findsOneWidget);
   });
 
-  testWidgets('긴 대화의 오래된 알림 대상은 먼저 보이고 읽음 처리한다', (tester) async {
+  testWidgets('긴 대화의 오래된 알림 대상도 최신순 제자리에서 펼쳐 보여주고 읽음 처리한다', (tester) async {
     final repository = _ArchiveRepository()..extraSentCount = 35;
     await _openApp(tester, repository, _MatchRepository());
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(_App)),
-    );
-    container
-        .read(appRouterProvider)
-        .push(PostcardRouteLocations.detail('received-old'));
+    _push(tester, PostcardRouteLocations.detail('received-old'));
     await tester.pumpAndSettle();
 
+    // 보낸 엽서 35장(12월 1일)이 더 최근이라, 11월 30일에 받은 대상은 맨 아래에 남는다.
+    _expectNewestFirst(tester, [
+      for (var index = 34; index >= 0; index--) 'sent-extra-$index',
+      'sent-latest',
+      'received-old',
+    ]);
+    // 맨 아래 대상이 실제로 만들어지고, 그 자리로 스크롤돼 눌 수 있게 보인다.
     expect(
       find.byKey(const ValueKey('received-old')).hitTestable(),
       findsOneWidget,
     );
-    expect(find.text('먼저 받은 엽서'), findsOneWidget);
+    expect(_expandedIds(tester), ['received-old']);
     expect(repository.readIds, ['received-old']);
     expect(repository.receivedCursors, [null]);
     expect(repository.conversations, ['match-one']);
+  });
+
+  testWidgets('나 → 상대 → 나 대화에서 상대 엽서 알림으로 들어와도 순서를 바꾸지 않는다', (tester) async {
+    final repository = _ArchiveRepository()
+      ..firstSent = Postcard(
+        id: 'sent-first',
+        matchId: 'match-one',
+        sender: '나',
+        receiver: '산책',
+        content: '처음 보낸 엽서',
+        isRead: true,
+        sentAt: DateTime(2026, 11, 30, 8),
+        thumbnailUrl: _ArchiveRepository.thumbnail,
+      );
+    await _openApp(tester, repository, _MatchRepository());
+    _push(tester, PostcardRouteLocations.detail('received-old'));
+    await tester.pumpAndSettle();
+
+    _expectNewestFirst(tester, ['sent-latest', 'received-old', 'sent-first']);
+    expect(find.text('최근 엽서부터'), findsOneWidget);
+    expect(_expandedIds(tester), ['received-old']);
+    expect(
+      find.byKey(const ValueKey('received-old')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(repository.readIds, ['received-old']);
   });
 
   testWidgets('엽서 신고 접수 후 상세에서 엽서함으로 돌아갈 수 있다', (tester) async {
@@ -190,9 +238,9 @@ void main() {
       find.descendant(of: received, matching: find.text('엽서 열기')),
     );
     await tester.pumpAndSettle();
-    final reportButton = find.text('이 엽서 신고');
-    await tester.ensureVisible(reportButton);
-    await tester.tap(reportButton);
+    await tester.tap(find.byTooltip('더보기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('이 엽서 신고'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('불쾌하거나 부적절한 엽서'));
@@ -313,6 +361,34 @@ Future<void> _openApp(
   await tester.pumpAndSettle();
 }
 
+void _push(WidgetTester tester, String location) {
+  ProviderScope.containerOf(tester.element(find.byType(_App)))
+      .read(appRouterProvider)
+      .push(location);
+}
+
+/// 엽서가 위에서 아래로 주어진 순서(최신순)로 놓였는지 본다.
+void _expectNewestFirst(WidgetTester tester, List<String> ids) {
+  final envelopes = tester
+      .widgetList<PostcardEnvelope>(find.byType(PostcardEnvelope))
+      .map((envelope) => envelope.message.postcard.id)
+      .toList();
+  expect(envelopes, ids);
+  final tops = [
+    for (final id in ids) tester.getTopLeft(find.byKey(ValueKey(id))).dy,
+  ];
+  for (var index = 1; index < tops.length; index++) {
+    expect(tops[index], greaterThan(tops[index - 1]), reason: ids[index]);
+  }
+}
+
+List<String> _expandedIds(WidgetTester tester) => [
+  for (final envelope in tester.widgetList<PostcardEnvelope>(
+    find.byType(PostcardEnvelope),
+  ))
+    if (envelope.expanded) envelope.message.postcard.id,
+];
+
 class _App extends ConsumerWidget {
   const _App();
 
@@ -326,8 +402,10 @@ class _ArchiveRepository implements PostcardRepository {
   final receivedCursors = <String?>[];
   final conversations = <String>[];
   bool failNextPage = false;
+  bool empty = false;
   Postcard? reply;
   int extraSentCount = 0;
+  Postcard? firstSent;
   static const thumbnail = 'https://example.com/photo.jpg';
 
   @override
@@ -336,6 +414,7 @@ class _ArchiveRepository implements PostcardRepository {
     String? cursor,
     String? matchId,
   }) async {
+    if (empty) return const PostcardPage(items: []);
     if (folder == PostcardFolder.received) {
       if (matchId != null) {
         conversations.add(matchId);
@@ -363,6 +442,7 @@ class _ArchiveRepository implements PostcardRepository {
       items: [
         ?reply,
         await detail('sent-latest'),
+        ?firstSent,
         for (var index = 0; index < extraSentCount; index++)
           Postcard(
             id: 'sent-extra-$index',

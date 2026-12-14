@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,10 @@ import '../../../moment/domain/entities/moment_summary.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
 import '../widgets/postcard_thread_card.dart';
+
+import 'package:dalm/core/widgets/dalm_refresh.dart';
+import 'package:dalm/core/widgets/dalm_entrance.dart';
+import 'package:dalm/core/widgets/dalm_tab_header.dart';
 
 // 엽서 목록에는 장면 제목과 발송 권한이 없다. 순간들 탭의 연월 필터와 독립적으로 조회한다.
 final _matchedMoments = FutureProvider.autoDispose((ref) async {
@@ -32,9 +37,13 @@ class PostcardArchivePage extends ConsumerWidget {
     super.key,
     required this.onOpen,
     required this.onOpenUnread,
+    required this.onBrowseMoments,
   });
   final ValueChanged<PostcardThread> onOpen;
   final ValueChanged<String> onOpenUnread;
+
+  /// 주고받은 엽서가 없을 때 순간들로 보낸다.
+  final VoidCallback onBrowseMoments;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +83,16 @@ class PostcardArchivePage extends ConsumerWidget {
       };
       (mine ? reply : waiting).add(thread);
     }
+    // 새 엽서가 없을 때 맨 위 카드에 깔 장면. 목록에 보이는 것 중 가장 최근 것을 쓴다.
+    PostcardThread? recent;
+    for (final thread in [...reply, ...waiting]) {
+      if (recent == null ||
+          thread.latest.postcard.sentAt.isAfter(
+            recent.latest.postcard.sentAt,
+          )) {
+        recent = thread;
+      }
+    }
     Widget section(String title, List<PostcardThread> items) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 4),
       child: Text('$title ${items.length}', style: DalmTypography.title),
@@ -84,91 +103,100 @@ class PostcardArchivePage extends ConsumerWidget {
       title: matches?[thread.matchId]?.aiTitle,
       onTap: () => onOpen(thread),
     );
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(_matchedMoments);
-            try {
-              ref.invalidate(postcardArchiveProvider);
-              await ref.read(postcardArchiveProvider.future);
-            } catch (_) {
-              // 목록에 재시도 버튼을 표시한다.
-            }
-          },
-          child: data == null && archive.isLoading
-              ? const DalmLoadingSkeleton(DalmLoadingLayout.postcardArchive)
-              : ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    18,
-                    20,
-                    MediaQuery.paddingOf(context).bottom + 22,
-                  ),
-                  children: [
-                    Text(
-                      '엽서함',
-                      style: DalmTypography.serifHeadline.copyWith(
-                        color: DalmColors.textPrimary,
-                        fontSize: 26,
-                      ),
-                    ),
-                    if (newest != null && featured != null) ...[
-                      const SizedBox(height: 18),
-                      PostcardThreadCard(
-                        key: ValueKey('new-${newest.id}'),
-                        thread: featured,
-                        unread: newest,
-                        title: matches?[featured.matchId]?.aiTitle,
-                        onTap: () => onOpenUnread(newest!.id),
-                      ),
-                    ],
-                    if (reply.isNotEmpty) ...[
-                      section('답장할 차례', reply),
-                      ...reply.map(row),
-                    ],
-                    if (waiting.isNotEmpty) ...[
-                      section('답장을 기다리는 중', waiting),
-                      ...waiting.map(row),
-                    ],
-                    if (data == null)
-                      TextButton(
-                        onPressed: () =>
-                            ref.invalidate(postcardArchiveProvider),
-                        child: const Text('다시 시도'),
-                      )
-                    else if (data.hasMore)
-                      TextButton(
-                        onPressed: data.loadingMore
-                            ? null
-                            : () => ref
-                                  .read(postcardArchiveProvider.notifier)
-                                  .loadMore(),
-                        child: Text(
-                          data.loadingMore
-                              ? '엽서를 불러오는 중…'
-                              : data.hasError
-                              ? '불러오지 못한 엽서 다시 시도'
-                              : '이전 엽서 더 보기',
-                        ),
-                      )
-                    else if (newest == null && reply.isEmpty && waiting.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 90),
-                        child: Center(
-                          child: Text(
-                            threads.isEmpty
-                                ? '아직 주고받은 엽서가 없어요.'
-                                : '진행 중인 엽서가 없어요.',
-                            style: DalmTypography.body,
+    // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const DalmTabHeader(title: '엽서함'),
+              Expanded(
+                child: DalmRefresh(
+                  onRefresh: () async {
+                    ref.invalidate(_matchedMoments);
+                    try {
+                      ref.invalidate(postcardArchiveProvider);
+                      await ref.read(postcardArchiveProvider.future);
+                    } catch (_) {
+                      // 목록에 재시도 버튼을 표시한다.
+                    }
+                  },
+                  child: DalmEntrance(
+                    // 로딩이 끝나 내용이 뜰 때 한 번 더 떠오르게 한다.
+                    key: ValueKey(data == null),
+                    child: data == null && archive.isLoading
+                        ? const DalmLoadingSkeleton(
+                            DalmLoadingLayout.postcardArchive,
+                          )
+                        : ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              20,
+                              8,
+                              20,
+                              MediaQuery.paddingOf(context).bottom + 22,
+                            ),
+                            children: [
+                              if (newest != null && featured != null) ...[
+                                PostcardThreadCard(
+                                  key: ValueKey('new-${newest.id}'),
+                                  thread: featured,
+                                  unread: newest,
+                                  title: matches?[featured.matchId]?.aiTitle,
+                                  onTap: () => onOpenUnread(newest!.id),
+                                ),
+                              ] else if (data != null &&
+                                  !(threads.isEmpty && data.hasMore))
+                                // 새 엽서가 없어도 맨 위 자리는 비워 두지 않는다.
+                                PostcardQuietCard(
+                                  thread: recent,
+                                  empty: threads.isEmpty,
+                                  replyCount: reply.length,
+                                  onOpen: onOpen,
+                                  onBrowseMoments: onBrowseMoments,
+                                ),
+                              if (reply.isNotEmpty) ...[
+                                section('답장할 차례', reply),
+                                ...reply.map(row),
+                              ],
+                              if (waiting.isNotEmpty) ...[
+                                section('답장을 기다리는 중', waiting),
+                                ...waiting.map(row),
+                              ],
+                              if (data == null)
+                                TextButton(
+                                  onPressed: () =>
+                                      ref.invalidate(postcardArchiveProvider),
+                                  child: const Text('다시 시도'),
+                                )
+                              else if (data.hasMore)
+                                TextButton(
+                                  onPressed: data.loadingMore
+                                      ? null
+                                      : () => ref
+                                            .read(
+                                              postcardArchiveProvider.notifier,
+                                            )
+                                            .loadMore(),
+                                  child: Text(
+                                    data.loadingMore
+                                        ? '엽서를 불러오는 중…'
+                                        : data.hasError
+                                        ? '불러오지 못한 엽서 다시 시도'
+                                        : '이전 엽서 더 보기',
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
+              ),
+            ],
+          ),
         ),
       ),
     );

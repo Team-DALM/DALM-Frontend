@@ -1,9 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/router/app_router.dart';
 import 'app/router/app_routes.dart';
 import 'core/bootstrap/bootstrap.dart';
+import 'core/config/app_config.dart';
+import 'core/network/dio_provider.dart';
+import 'core/network/interceptors/auth_interceptor.dart';
+import 'core/storage/token_storage_provider.dart';
 import 'features/home/data/providers/home_data_providers.dart';
 import 'features/home/domain/entities/home_overview.dart';
 import 'features/home/domain/entities/home_recent_match.dart';
@@ -18,15 +23,30 @@ import 'features/moment/data/providers/moment_data_providers.dart';
 import 'features/moment/domain/entities/moment_page.dart' as moments;
 import 'features/moment/domain/entities/moment_status.dart';
 import 'features/moment/domain/entities/moment_summary.dart';
+import 'features/moment/domain/entities/monthly_moment_summary.dart';
 import 'features/moment/domain/entities/moment_management.dart';
 import 'features/moment/domain/repositories/moment_management_repository.dart';
 import 'features/moment/domain/repositories/moment_repository.dart';
+import 'features/notification/data/providers/notification_data_providers.dart';
+import 'features/notification/domain/entities/app_notification.dart';
+import 'features/notification/domain/entities/notification_page.dart';
+import 'features/notification/domain/repositories/notification_repository.dart';
 import 'features/notification/presentation/providers/unread_notification_count_provider.dart';
 import 'features/postcard/domain/postcard_repository.dart';
 import 'features/postcard/presentation/postcard_providers.dart';
+import 'features/profile/data/providers/profile_data_providers.dart';
+import 'features/profile/domain/entities/profile_login_provider.dart';
+import 'features/profile/domain/entities/profile_overview.dart';
+import 'features/profile/domain/repositories/profile_repository.dart';
 
 // false: 오늘 사진 탐색 화면 / true: 최근 매칭 아래의 compact 탐색 화면
 const _showRecentMatch = bool.fromEnvironment('DALM_PREVIEW_RECENT_MATCH');
+
+// true: 시작 화면(로고 애니메이션)부터 연다. 기본은 순간들 화면에서 바로 시작한다.
+const _startAtSplash = bool.fromEnvironment('DALM_PREVIEW_SPLASH');
+
+// 주고받은 엽서가 없는 엽서함을 보려면 --dart-define=DALM_PREVIEW_EMPTY_POSTCARDS=true
+const _emptyPostcards = bool.fromEnvironment('DALM_PREVIEW_EMPTY_POSTCARDS');
 
 enum _TodayPreviewState { validating, rejected, searching, matched }
 
@@ -39,7 +59,9 @@ Future<void> main() async {
   await bootstrap(
     app: ProviderScope(
       overrides: [
-        appInitialLocationProvider.overrideWithValue(AppRoutes.moments),
+        appInitialLocationProvider.overrideWithValue(
+          _startAtSplash ? AppRoutes.splash : AppRoutes.moments,
+        ),
         homeRepositoryProvider.overrideWithValue(previewHome),
         unreadNotificationCountProvider.overrideWithBuild(
           (ref, notifier) async => 0,
@@ -53,9 +75,153 @@ Future<void> main() async {
           previewHome.hasViewedRecentMatch = true;
         }),
         postcardRepositoryProvider.overrideWithValue(_FakePostcardRepository()),
+        // 나 탭: 로그인 없이 달 카드와 기록 수를 확인한다.
+        profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
+        // 계정 화면의 로그인 정보도 서버 없이 보여 준다.
+        profileLoginProviderProvider.overrideWith(
+          (ref) async => ProfileLoginProvider.kakao,
+        ),
+        // 홈의 종 아이콘으로 여는 알림 화면도 샘플로 보여 준다.
+        notificationRepositoryProvider.overrideWithValue(
+          _FakeNotificationRepository(),
+        ),
+        // 숨긴 항목·차단 목록·신고 내역은 서버를 직접 부르므로 샘플 응답으로 대신한다.
+        // 로그인처럼 샘플이 없는 요청은 실제 서버로 보낸다(develop과 같다).
+        dioProvider.overrideWith((ref) {
+          final dio = Dio(
+            BaseOptions(
+              baseUrl: AppConfig.apiBaseUrl,
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 15),
+              sendTimeout: const Duration(seconds: 30),
+              headers: const {
+                Headers.acceptHeader: Headers.jsonContentType,
+                Headers.contentTypeHeader: Headers.jsonContentType,
+              },
+            ),
+          );
+          dio.interceptors
+            ..add(_PreviewSafetyInterceptor())
+            ..add(
+              AuthInterceptor(
+                dio: dio,
+                tokenStorage: ref.watch(tokenStorageProvider),
+                tokenRefresher: ref.watch(tokenRefresherProvider),
+              ),
+            );
+          ref.onDispose(() => dio.close(force: true));
+          return dio;
+        }),
+        currentMonthMomentSummaryProvider.overrideWith(
+          (ref) async => _fakeMonthSummary(_fakeMonthKey(0)),
+        ),
+        currentMonthMomentsProvider.overrideWith(
+          (ref) async => _fakeMonthMoments(_fakeMonthKey(0)),
+        ),
+        monthMomentSummaryProvider.overrideWith(
+          (ref, month) async => _fakeMonthSummary(month),
+        ),
+        monthMomentsProvider.overrideWith(
+          (ref, month) async => _fakeMonthMoments(month),
+        ),
       ],
       child: const DalmApp(),
     ),
+  );
+}
+
+/// 나 탭의 개발용 프로필. 석 달 전에 가입한 것으로 둔다.
+final class _FakeProfileRepository implements ProfileRepository {
+  @override
+  Future<ProfileOverview> getMyProfile() async {
+    final now = DateTime.now();
+    return ProfileOverview(
+      id: 'preview-profile',
+      nickname: '하린',
+      createdAt: DateTime(now.year, now.month - 3, 9),
+      photoCount: 48,
+      matchCount: 9,
+      receivedPostcardCount: 14,
+    );
+  }
+
+  @override
+  Future<void> withdrawMyAccount() async {}
+}
+
+/// 이번 달에서 [back]달 전의 'YYYY-MM'.
+String _fakeMonthKey(int back) {
+  final now = DateTime.now().toUtc().add(const Duration(hours: 9));
+  final date = DateTime(now.year, now.month - back);
+  return '${date.year}-${date.month.toString().padLeft(2, '0')}';
+}
+
+/// 달마다 다른 시선 요약. 두 달 전은 기록이 적은 달, 석 달 전은 빈 달이다.
+MonthlyMomentSummary _fakeMonthSummary(String month) {
+  if (month == _fakeMonthKey(1)) {
+    return MonthlyMomentSummary(
+      month: month,
+      photoCount: 19,
+      analyzedPhotoCount: 18,
+      registrationHours: const {18: 7, 19: 5, 8: 3},
+      featureCounts: const {
+        'mood': {'노을빛': 10, '고요한': 5},
+        'scene': {'하늘': 9},
+      },
+    );
+  }
+  if (month == _fakeMonthKey(2)) {
+    return MonthlyMomentSummary(
+      month: month,
+      photoCount: 2,
+      analyzedPhotoCount: 2,
+      registrationHours: const {13: 2},
+      featureCounts: const {
+        'scene': {'숲': 2},
+      },
+    );
+  }
+  if (month != _fakeMonthKey(0)) {
+    return MonthlyMomentSummary(
+      month: month,
+      photoCount: 0,
+      analyzedPhotoCount: 0,
+      registrationHours: const {},
+      featureCounts: const {},
+    );
+  }
+  return MonthlyMomentSummary(
+    month: month,
+    photoCount: 12,
+    analyzedPhotoCount: 12,
+    registrationHours: const {16: 5, 17: 4, 9: 3},
+    featureCounts: const {
+      'mood': {'차분한': 8, '따뜻한': 3},
+      'scene': {'골목': 6, '강가': 4},
+    },
+  );
+}
+
+/// 달 카드 배경과 기록 달력에 쓸 그 달의 사진.
+moments.MomentPage _fakeMonthMoments(String month) {
+  final images = switch (month) {
+    _ when month == _fakeMonthKey(0) => const [1060, 1011, 1018],
+    _ when month == _fakeMonthKey(1) => const [1018, 1011],
+    _ when month == _fakeMonthKey(2) => const [1011],
+    _ => const <int>[],
+  };
+  final parts = month.split('-').map(int.parse).toList();
+  return moments.MomentPage(
+    hasNext: false,
+    items: [
+      for (final (index, image) in images.indexed)
+        MomentSummary(
+          photoId: 'preview-$month-$index',
+          imageUrl: 'https://picsum.photos/id/$image/800/1000',
+          status: MomentStatus.expired,
+          registeredAt: DateTime(parts[0], parts[1], 3 + index * 4, 16),
+        ),
+    ],
   );
 }
 
@@ -200,6 +366,26 @@ final class _FakeMomentRepository implements MomentRepository {
         }).where(visible).toList(),
       );
     }
+    if (status == MomentStatus.hidden) {
+      final now = DateTime.now();
+      const titles = ['안개 낀 아침의 강가', '불 켜진 골목의 저녁'];
+      const images = [1039, 1011];
+      return moments.MomentPage(
+        hasNext: false,
+        items: List.generate(2, (index) {
+          final registeredAt = now.subtract(Duration(days: 4 + index * 3));
+          return MomentSummary(
+            photoId: 'preview-hidden-photo-$index',
+            imageUrl: 'https://picsum.photos/id/${images[index]}/400/500',
+            aiTitle: titles[index],
+            status: MomentStatus.hidden,
+            registeredAt: registeredAt,
+            matchId: 'preview-hidden-match-$index',
+            matchedAt: registeredAt.add(const Duration(hours: 5)),
+          );
+        }).where(visible).toList(),
+      );
+    }
     if (status != MomentStatus.matched) {
       return const moments.MomentPage(items: [], hasNext: false);
     }
@@ -324,6 +510,7 @@ final class _FakePostcardRepository implements PostcardRepository {
     String? cursor,
     String? matchId,
   }) async {
+    if (_emptyPostcards) return const PostcardPage(items: []);
     final ids = switch (folder) {
       PostcardFolder.received => ['received-1', 'received-2'],
       PostcardFolder.sent => ['sent-1'],
@@ -361,5 +548,230 @@ final class _FakePostcardRepository implements PostcardRepository {
       }),
       thumbnailUrl: 'https://picsum.photos/id/${sent ? 1060 : 1040}/400/500',
     );
+  }
+}
+
+/// 서버를 직접 부르는 안전 화면(숨긴 엽서, 차단 목록, 신고 내역)에 샘플을 돌려준다.
+/// 로그인 같은 그 밖의 요청은 그대로 실제 서버로 보낸다.
+final class _PreviewSafetyInterceptor extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final data = _sample(options);
+    if (data == null) {
+      handler.next(options);
+      return;
+    }
+    handler.resolve(
+      Response<Map<String, dynamic>>(
+        requestOptions: options,
+        statusCode: options.method == 'POST' ? 201 : 200,
+        data: {'data': data},
+      ),
+    );
+  }
+
+  Map<String, dynamic>? _sample(RequestOptions options) {
+    final now = DateTime.now();
+    String ago(int days) =>
+        now.subtract(Duration(days: days)).toIso8601String();
+    final path = options.path;
+
+    if (path == 'blocks') {
+      return {
+        'has_next': false,
+        'items': [
+          {
+            'blocked_at': ago(2),
+            'user': {'id': 'preview-blocked-0', 'nickname': '익명의 여행자 3417'},
+          },
+          {
+            'blocked_at': ago(19),
+            'user': {'id': 'preview-blocked-1', 'nickname': '익명의 여행자 0852'},
+          },
+        ],
+      };
+    }
+
+    final reports = [
+      {
+        'id': 'a41c-preview-0',
+        'target_type': 'PHOTO',
+        'target_id': 'preview-photo-0',
+        'reason_code': 'INAPPROPRIATE_PHOTO',
+        'status': 'RECEIVED',
+        'created_at': ago(1),
+      },
+      {
+        'id': 'b7f2-preview-1',
+        'target_type': 'POSTCARD',
+        'target_id': 'preview-postcard-1',
+        'reason_code': 'ADVERTISEMENT',
+        'status': 'RESOLVED',
+        'created_at': ago(9),
+      },
+      {
+        'id': 'c903-preview-2',
+        'target_type': 'PHOTO',
+        'target_id': 'preview-photo-2',
+        'reason_code': 'IMPERSONATION',
+        'status': 'NO_VIOLATION',
+        'created_at': ago(24),
+      },
+    ];
+    if (path == 'reports' && options.method == 'POST') {
+      // 신고 접수: 보낸 내용을 그대로 접수된 것으로 돌려준다.
+      final body = Map<String, dynamic>.from(options.data as Map);
+      return {
+        'id': 'd5e8-preview-new',
+        'target_type': body['target_type'],
+        'target_id': body['target_id'],
+        'reason_code': body['reason_code'],
+        'status': 'RECEIVED',
+        'created_at': now.toIso8601String(),
+      };
+    }
+    if (path == 'reports') return {'has_next': false, 'items': reports};
+    if (path.startsWith('reports/')) {
+      final id = Uri.decodeComponent(path.substring('reports/'.length));
+      for (final report in reports) {
+        if (report['id'] == id) return report;
+      }
+      return null;
+    }
+
+    if (options.method == 'GET' && options.queryParameters['hidden'] == true) {
+      if (path == 'postcards/received') {
+        return {
+          'has_next': false,
+          'items': [
+            {
+              'id': 'preview-hidden-postcard-0',
+              'match_id': 'preview-match-1',
+              'sender': {'nickname': '낯선 이'},
+              'receiver': {'nickname': '나'},
+              'content': '같은 시간에 같은 하늘을 보고 있었네요.',
+              'is_read': true,
+              'sent_at': ago(6),
+              'moment_thumbnail_url': 'https://picsum.photos/id/1040/400/500',
+            },
+          ],
+        };
+      }
+      if (path == 'postcards/sent') return {'has_next': false, 'items': []};
+    }
+    return null;
+  }
+}
+
+final class _FakeNotificationRepository implements NotificationRepository {
+  _FakeNotificationRepository() {
+    final now = DateTime.now();
+    AppNotification item(
+      String id,
+      String type,
+      String title,
+      String message,
+      Duration ago, {
+      bool isRead = true,
+      String? targetId,
+      String? my,
+      String? partner,
+    }) => AppNotification(
+      id: id,
+      type: type,
+      title: title,
+      message: message,
+      targetType: null,
+      targetId: targetId,
+      isRead: isRead,
+      createdAt: now.subtract(ago),
+      myImageUrl: my == null ? null : 'https://picsum.photos/id/$my/400/400',
+      partnerImageUrl: partner == null
+          ? null
+          : 'https://picsum.photos/id/$partner/400/400',
+    );
+
+    _items = [
+      item(
+        'preview-noti-0',
+        'POSTCARD_RECEIVED',
+        '새 엽서가 도착했어요',
+        '낯선 이가 닮은 순간에 엽서를 남겼어요.',
+        const Duration(minutes: 12),
+        isRead: false,
+        targetId: 'received-1',
+        my: '1060',
+        partner: '1040',
+      ),
+      item(
+        'preview-noti-1',
+        'MATCHED',
+        '닮은 순간을 발견했어요',
+        '비가 그친 골목의 빛과 닮은 장면을 찾았어요.',
+        const Duration(hours: 3),
+        isRead: false,
+        targetId: 'preview-match-0',
+        my: '1011',
+        partner: '1039',
+      ),
+      item(
+        'preview-noti-2',
+        'VALIDATION_PASSED',
+        '탐색을 시작했어요',
+        '오늘의 사진과 닮은 순간을 찾고 있어요.',
+        const Duration(days: 1, hours: 2),
+        my: '1015',
+      ),
+      item(
+        'preview-noti-3',
+        'SEARCH_EXPIRED',
+        '탐색 기간이 끝났어요',
+        '이번에는 닮은 순간을 찾지 못했어요.',
+        const Duration(days: 4),
+        my: '1043',
+      ),
+      item(
+        'preview-noti-4',
+        'SYSTEM',
+        '신고 검토가 완료됐어요',
+        '접수한 신고의 처리 결과를 확인해 보세요.',
+        const Duration(days: 9),
+      ),
+    ];
+  }
+
+  late List<AppNotification> _items;
+
+  @override
+  Future<NotificationPage> getNotifications({
+    bool unreadOnly = false,
+    int size = 20,
+    String? cursor,
+  }) async => NotificationPage(
+    items: [
+      for (final item in _items)
+        if (!unreadOnly || !item.isRead) item,
+    ],
+    unreadCount: _items.where((item) => !item.isRead).length,
+    nextCursor: null,
+    hasNext: false,
+  );
+
+  @override
+  Future<AppNotification> markAsRead(String notificationId) async {
+    final index = _items.indexWhere((item) => item.id == notificationId);
+    final read = _items[index].copyWith(isRead: true);
+    _items[index] = read;
+    return read;
+  }
+
+  @override
+  Future<void> markAllAsRead() async {
+    _items = [for (final item in _items) item.copyWith(isRead: true)];
+  }
+
+  @override
+  Future<void> deleteNotification(String notificationId) async {
+    _items.removeWhere((item) => item.id == notificationId);
   }
 }

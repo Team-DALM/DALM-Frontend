@@ -21,7 +21,7 @@ class PhotoSearchProgressCard extends StatelessWidget {
             children: [
               Text('평행한 순간 탐색 시작', style: DalmTypography.bodyBold),
               Text(
-                'DAY 1 / 7',
+                '1일째 / 7일',
                 style: DalmTypography.caption.copyWith(
                   fontSize: 9,
                   color: DalmColors.secondaryAction,
