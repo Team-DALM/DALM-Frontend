@@ -59,6 +59,7 @@ class ProfileScreen extends ConsumerWidget {
                       children: [
                         ProfileMonthCarousel(
                           months: _months(currentMonth, profile?.createdAt),
+                          showPreviousIfAlone: profile?.createdAt != null,
                           onOpen: (month) => context.push(
                             month == null
                                 ? ProfileRouteLocations.insight
