@@ -25,6 +25,9 @@ class DalmEntrance extends StatefulWidget {
 
 class _DalmEntranceState extends State<DalmEntrance>
     with SingleTickerProviderStateMixin {
+  // 진입 효과가 끝나 래퍼를 제거할 때도 하위 애니메이션 상태를 유지한다.
+  final _contentKey = GlobalKey();
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: widget.delay + DalmEntrance.duration,
@@ -55,7 +58,7 @@ class _DalmEntranceState extends State<DalmEntrance>
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return AnimatedBuilder(
       animation: _progress,
-      child: widget.child,
+      child: KeyedSubtree(key: _contentKey, child: widget.child),
       builder: (context, child) {
         // 다 나타난 뒤에는 겹(레이어)을 남기지 않는다.
         if (_progress.isCompleted) return child!;
