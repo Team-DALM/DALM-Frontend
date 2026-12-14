@@ -80,6 +80,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('화면 진입 효과가 끝나도 다각형 애니메이션을 다시 시작하지 않는다', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          matchRepositoryProvider.overrideWithValue(
+            _Repository(scores: const {'scene': .87}),
+          ),
+        ],
+        child: MaterialApp(
+          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    final animation = find.descendant(
+      of: find.byType(MatchSimilarityRadar),
+      matching: find.byType(TweenAnimationBuilder<double>),
+    );
+    final initial = tester.state(animation);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.state(animation), same(initial));
+    await tester.pumpAndSettle();
+    expect(tester.state(animation), same(initial));
+  });
+
   testWidgets('점수가 일부만 와도 닮은 이유 다섯 가지를 모두 보여 준다', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
