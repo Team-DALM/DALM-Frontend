@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 
 class ReportHistoryItem {
@@ -30,73 +31,53 @@ class ReportHistoryCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${item.reason}, ${item.status.label}',
-      child: SizedBox(
-        width: double.infinity,
-        height: 104,
-        child: Material(
-          color: DalmColors.surface,
-          borderRadius: BorderRadius.circular(9),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(9),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
+      child: SafetyRow(
+        onTap: onTap,
+        child: Row(
+          children: [
+            const _HiddenPhotoThumbnail(),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _HiddenPhotoThumbnail(),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          top: 5,
-                          left: 0,
-                          right: 24,
-                          child: Text(
-                            '${item.displayId} · ${item.receivedAt} 접수',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DalmTypography.caption.copyWith(
-                              fontSize: 8,
-                              color: DalmColors.secondaryAction,
-                            ),
-                          ),
-                        ),
-                        const Positioned(
-                          top: 3,
-                          right: 8,
-                          child: Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: DalmColors.textWarm,
-                          ),
-                        ),
-                        Positioned(
-                          top: 36,
-                          left: 0,
-                          right: 0,
-                          child: Text(
-                            item.reason,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DalmTypography.bodyBold.copyWith(
-                              fontSize: 10,
-                              color: DalmColors.textInk,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: ReportStatusBadge(status: item.status),
-                        ),
-                      ],
+                  Text(
+                    item.reason,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      color: DalmColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${item.displayId} · ${item.receivedAt} 접수',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DalmTypography.caption.copyWith(
+                      color: DalmColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(width: 12),
+            // 알약 배지 대신 색 글자로만 상태를 적는다.
+            Text(
+              item.status.label,
+              style: DalmTypography.caption.copyWith(
+                color: item.status.color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: DalmColors.textWarm,
+            ),
+          ],
         ),
       ),
     );
@@ -108,30 +89,20 @@ class _HiddenPhotoThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 신고한 사진은 숨겨져 있어 그림 대신 숨김 표시를 둔다.
     return Container(
-      width: 72,
-      height: 76,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/icons/report_photo_hidden.png',
-            width: 36,
-            height: 36,
-          ),
-          const SizedBox(height: 7),
-          Text(
-            '숨김 처리',
-            style: DalmTypography.caption.copyWith(
-              fontSize: 7,
-              color: DalmColors.textSecondary,
-            ),
-          ),
-        ],
+      alignment: Alignment.center,
+      child: Image.asset(
+        'assets/icons/report_photo_hidden.png',
+        width: 28,
+        height: 28,
+        semanticLabel: '숨김 처리',
       ),
     );
   }

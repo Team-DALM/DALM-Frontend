@@ -7,31 +7,26 @@ import '../../../../app/theme/dalm_typography.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
 
-const _receivedInk = Color(0xFFA54934);
-const _sentInk = Color(0xFF465D86);
-const _sentPaper = Color(0xFFEFE2C4);
-const _receivedFlap = Color(0xFFF2EBDB);
-const _sentFlap = Color(0xFFE3D1AA);
-const _seam = Color(0xFFD9CCB2);
-const _openingDuration = Duration(milliseconds: 420);
-const _closingDuration = Duration(milliseconds: 300);
-const _envelopeInsets = EdgeInsets.only(left: 38, right: 12);
-const _paperInsets = EdgeInsets.only(left: 42, right: 16);
+const _openingDuration = Duration(milliseconds: 360);
+const _closingDuration = Duration(milliseconds: 260);
+const _envelopeRadius = Radius.circular(6);
+// 덮개 선이 내려오는 가장 깊은 곳. 왼쪽 글씨는 늘 이 아래에서 시작한다.
+const _flapDepth = 40.0;
+const _labelTop = 12.0;
+// 꺼낸 엽서가 봉투 안쪽에서 나온 것처럼 보이도록 양옆을 조금 들인다.
+const _paperInsets = EdgeInsets.symmetric(horizontal: 10);
 
+/// 주고받은 엽서 한 장. 얇은 선으로 그린 봉투를 누르면 위로 엽서가 나온다.
 class PostcardEnvelope extends StatefulWidget {
   const PostcardEnvelope({
     super.key,
     required this.message,
     required this.expanded,
-    required this.hasPrevious,
-    required this.hasNext,
     required this.onTap,
   });
 
   final PostcardMessage message;
   final bool expanded;
-  final bool hasPrevious;
-  final bool hasNext;
   final VoidCallback onTap;
 
   @override
@@ -70,7 +65,6 @@ class _PostcardEnvelopeState extends State<PostcardEnvelope>
   Widget build(BuildContext context) {
     final postcard = widget.message.postcard;
     final received = widget.message.folder == PostcardFolder.received;
-    final ink = received ? _receivedInk : _sentInk;
     final when = postcard.sentAt.toLocal();
     final localizations = MaterialLocalizations.of(context);
     final date = when.year == DateTime.now().year
@@ -89,60 +83,44 @@ class _PostcardEnvelopeState extends State<PostcardEnvelope>
         onTap: widget.onTap,
       ),
       builder: (context, label) {
+        // 덮개 선이 먼저 펴지고, 이어서 엽서가 올라온다.
         final flap = const Interval(
           0,
-          0.46,
+          0.4,
           curve: Curves.easeInOut,
         ).transform(_opening.value);
-        final rise = const Interval(
-          0.20,
+        final open = const Interval(
+          0.25,
           1,
           curve: Curves.easeOutCubic,
         ).transform(_opening.value);
-        return CustomPaint(
-          painter: _TimelinePainter(
-            ink: ink,
-            hasPrevious: widget.hasPrevious,
-            hasNext: widget.hasNext,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (rise > 0)
-                  ExcludeSemantics(
-                    excluding: !widget.expanded,
-                    child: IgnorePointer(
-                      ignoring: !widget.expanded,
-                      child: ClipRect(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          heightFactor: rise,
-                          child: FractionalTranslation(
-                            translation: Offset(0, 0.12 * (1 - rise)),
-                            child: Padding(
-                              padding: _paperInsets,
-                              child: _LetterPaper(content: postcard.content),
-                            ),
-                          ),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (open > 0)
+                ExcludeSemantics(
+                  excluding: !widget.expanded,
+                  child: IgnorePointer(
+                    ignoring: !widget.expanded,
+                    child: ClipRect(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        heightFactor: open,
+                        child: Padding(
+                          padding: _paperInsets,
+                          child: _LetterPaper(content: postcard.content),
                         ),
                       ),
                     ),
                   ),
-                Padding(
-                  padding: _envelopeInsets,
-                  child: CustomPaint(
-                    painter: _EnvelopePainter(
-                      received: received,
-                      flap: flap,
-                      rise: rise,
-                    ),
-                    child: label,
-                  ),
                 ),
-              ],
-            ),
+              CustomPaint(
+                painter: _EnvelopePainter(received: received, flap: flap),
+                child: label,
+              ),
+            ],
           ),
         );
       },
@@ -165,7 +143,6 @@ class _EnvelopeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = received ? _receivedInk : _sentInk;
     final direction = received ? '받은 엽서' : '보낸 엽서';
     final action = expanded ? '닫기' : '엽서 열기';
     return Semantics(
@@ -178,62 +155,85 @@ class _EnvelopeLabel extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: const BorderRadius.all(_envelopeRadius),
           onTap: onTap,
           child: LayoutBuilder(
             builder: (context, constraints) {
               return ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: (constraints.maxWidth / 3.1).clamp(94.0, 150.0),
+                  minHeight: (constraints.maxWidth / 3.2).clamp(96.0, 132.0),
                 ),
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(15, 12, 13, 14),
+                    padding: const EdgeInsets.fromLTRB(16, _labelTop, 8, 6),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Expanded(
-                          flex: 3,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                direction,
-                                style: DalmTypography.bodyBold.copyWith(
-                                  color: ink,
+                          child: Padding(
+                            // 글씨를 키워도 덮개 선이 글씨를 가로지르지 않게 한다.
+                            padding: const EdgeInsets.only(
+                              top: _flapDepth + 4 - _labelTop,
+                              bottom: 8,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  direction,
+                                  style: DalmTypography.bodyBold.copyWith(
+                                    fontSize: 15,
+                                    color: DalmColors.textPrimary,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                date,
-                                style: DalmTypography.caption.copyWith(
-                                  color: DalmColors.textInk,
+                                const SizedBox(height: 4),
+                                Text(
+                                  date,
+                                  style: DalmTypography.caption.copyWith(
+                                    fontSize: 13,
+                                    color: DalmColors.textSecondary,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              CustomPaint(
-                                painter: _PostmarkPainter(ink),
-                                size: const Size(49, 28),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: CustomPaint(
+                                painter: const _PostmarkPainter(),
+                                size: const Size(44, 24),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                action,
-                                textAlign: TextAlign.end,
-                                style: DalmTypography.caption.copyWith(
-                                  color: ink,
+                            ),
+                            // 봉투 전체가 눌리지만, 글자 줄도 44 높이를 둔다.
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: 44,
+                                minWidth: 44,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                child: Align(
+                                  widthFactor: 1,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    action,
+                                    style: DalmTypography.body.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: DalmColors.textPrimary,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -262,13 +262,17 @@ class _LetterPaper extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: DalmColors.surfaceMuted,
-        border: Border.fromBorderSide(BorderSide(color: DalmColors.warmBorder)),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+        border: Border(
+          top: BorderSide(color: DalmColors.border),
+          left: BorderSide(color: DalmColors.border),
+          right: BorderSide(color: DalmColors.border),
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
           child: SizedBox(
             width: double.infinity,
             child: CustomPaint(
@@ -306,147 +310,70 @@ class _LetterRulePainter extends CustomPainter {
       lineHeight != oldDelegate.lineHeight;
 }
 
+/// 바탕색 종이에 얇은 테두리와 덮개 선만 긋는 봉투.
+///
+/// 받은 엽서는 조금 밝은 종이, 보낸 엽서는 화면 바탕과 같은 종이를 쓴다.
+/// 열리면 덮개 선이 펴진다.
 class _EnvelopePainter extends CustomPainter {
-  const _EnvelopePainter({
-    required this.received,
-    required this.flap,
-    required this.rise,
-  });
+  const _EnvelopePainter({required this.received, required this.flap});
 
   final bool received;
   final double flap;
-  final double rise;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final shape = RRect.fromRectAndRadius(rect, const Radius.circular(8));
-    final paper = received ? DalmColors.surfaceMuted : _sentPaper;
-    final fold = received ? _receivedFlap : _sentFlap;
-    final depth = math.min(size.height * 0.42, 40.0);
-    final flapTip = depth * math.cos(math.pi * flap);
-
-    canvas.drawRRect(shape, Paint()..color = paper);
-    canvas.save();
-    canvas.clipRRect(shape);
-    final seam = Paint()
-      ..color = _seam
-      ..strokeWidth = 0.8;
-    final center = Offset(size.width / 2, depth * 0.65);
-    canvas.drawLine(Offset(0, size.height), center, seam);
-    canvas.drawLine(Offset(size.width, size.height), center, seam);
-    if (flapTip >= 0) {
-      canvas.drawPath(_flapPath(size.width, flapTip), Paint()..color = fold);
-    }
-    if (received) {
-      for (var x = -12.0; x < size.width; x += 13) {
-        final stripe = Path()
-          ..moveTo(x, size.height)
-          ..relativeLineTo(8, 0)
-          ..relativeLineTo(4, -3)
-          ..relativeLineTo(-8, 0)
-          ..close();
-        canvas.drawPath(
-          stripe,
-          Paint()..color = (x / 13).round().isEven ? _receivedInk : _sentInk,
-        );
-      }
-    }
-    canvas.restore();
-
-    if (flapTip < 0 && rise < 0.8) {
-      canvas.drawPath(
-        _flapPath(size.width, flapTip),
-        Paint()..color = fold.withValues(alpha: 1 - rise / 0.8),
-      );
-    }
-    canvas.drawRRect(
-      shape.deflate(0.5),
-      Paint()
-        ..color = _seam
-        ..style = PaintingStyle.stroke,
+    final shape = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(0.5),
+      _envelopeRadius,
     );
-  }
+    canvas.drawRRect(
+      shape,
+      Paint()
+        ..color = received ? DalmColors.surfaceMuted : DalmColors.background,
+    );
 
-  Path _flapPath(double width, double tip) => Path()
-    ..moveTo(0, 0)
-    ..lineTo(width / 2, tip)
-    ..lineTo(width, 0)
-    ..close();
+    final line = Paint()
+      ..color = DalmColors.border
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final depth = math.min(size.height * 0.4, _flapDepth) * (1 - flap);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0.5, 0.5)
+        ..lineTo(size.width / 2, depth + 0.5)
+        ..lineTo(size.width - 0.5, 0.5),
+      line,
+    );
+    canvas.drawRRect(shape, line);
+  }
 
   @override
   bool shouldRepaint(_EnvelopePainter oldDelegate) =>
-      received != oldDelegate.received ||
-      flap != oldDelegate.flap ||
-      rise != oldDelegate.rise;
+      received != oldDelegate.received || flap != oldDelegate.flap;
 }
 
+/// 봉투 오른쪽 위의 옅은 소인. 테두리와 같은 색의 선만 쓴다.
 class _PostmarkPainter extends CustomPainter {
-  const _PostmarkPainter(this.ink);
-
-  final Color ink;
+  const _PostmarkPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = ink.withValues(alpha: 0.68)
+      ..color = DalmColors.warmBorder
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9;
-    final center = Offset(size.width - 13, size.height / 2);
-    canvas.drawCircle(center, 11.5, paint);
-    canvas.drawCircle(center, 9, paint);
-    for (final dy in [-3.5, 0.0, 3.5]) {
+      ..strokeWidth = 1;
+    final radius = size.height / 2 - 1;
+    final center = Offset(size.width - radius - 1, size.height / 2);
+    canvas.drawCircle(center, radius, paint);
+    for (final dy in [-3.0, 3.0]) {
       canvas.drawLine(
-        Offset(4, center.dy + dy),
-        Offset(center.dx - 13, center.dy + dy),
+        Offset(0, center.dy + dy),
+        Offset(center.dx - radius - 3, center.dy + dy),
         paint,
       );
     }
   }
 
   @override
-  bool shouldRepaint(_PostmarkPainter oldDelegate) => ink != oldDelegate.ink;
-}
-
-class _TimelinePainter extends CustomPainter {
-  const _TimelinePainter({
-    required this.ink,
-    required this.hasPrevious,
-    required this.hasNext,
-  });
-
-  final Color ink;
-  final bool hasPrevious;
-  final bool hasNext;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final markerY = size.height - 50;
-    final rule = Paint()
-      ..color = _seam
-      ..strokeWidth = 1.2;
-    final start = hasPrevious ? 0.0 : markerY;
-    final end = hasNext ? size.height : markerY;
-    for (var y = start; y < end; y += 4) {
-      canvas.drawLine(Offset(5, y), Offset(5, math.min(y + 2, end)), rule);
-    }
-    final marker = Offset(5, markerY);
-    final markerPaint = Paint()..color = ink;
-    if (!hasPrevious) {
-      canvas.drawCircle(
-        marker,
-        6,
-        Paint()
-          ..color = ink
-          ..style = PaintingStyle.stroke,
-      );
-    }
-    canvas.drawCircle(marker, 3.6, markerPaint);
-  }
-
-  @override
-  bool shouldRepaint(_TimelinePainter oldDelegate) =>
-      ink != oldDelegate.ink ||
-      hasPrevious != oldDelegate.hasPrevious ||
-      hasNext != oldDelegate.hasNext;
+  bool shouldRepaint(_PostmarkPainter oldDelegate) => false;
 }

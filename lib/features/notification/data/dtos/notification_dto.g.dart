@@ -16,4 +16,6 @@ NotificationDto _$NotificationDtoFromJson(Map<String, dynamic> json) =>
       targetId: json['target_id'] as String?,
       isRead: json['is_read'] as bool,
       createdAt: DateTime.parse(json['created_at'] as String),
+      myImageUrl: json['my_image_url'] as String?,
+      partnerImageUrl: json['partner_image_url'] as String?,
     );

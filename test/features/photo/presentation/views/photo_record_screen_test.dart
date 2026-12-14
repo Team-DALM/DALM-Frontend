@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dalm/features/photo/presentation/views/photo_record_screen.dart';
-import 'package:dalm/features/photo/presentation/widgets/analysis/photo_search_progress_card.dart';
+import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,16 +42,18 @@ void main() {
         ),
       ),
     );
-    final timelineClip = find.descendant(
-      of: find.byType(PhotoSearchProgressCard),
-      matching: find.byType(ClipRect),
+    final timelineClip = find.ancestor(
+      of: find.byType(DalmProgressIndicator),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ClipRect && widget.clipper != null,
+      ),
     );
     final trackSize = tester.getSize(timelineClip);
     double revealedWidth() =>
         tester.widget<ClipRect>(timelineClip).clipper!.getClip(trackSize).width;
 
     final start = revealedWidth();
-    expect(start, 11);
+    expect(start, 14);
     await tester.pump(const Duration(milliseconds: 120));
     expect(
       revealedWidth(),
@@ -62,9 +65,12 @@ void main() {
     expect(find.text('오늘의 기록'), findsOneWidget);
     expect(find.text('오늘의 장면을 남겼어요.'), findsOneWidget);
     expect(find.text('평행한 순간 탐색 시작'), findsOneWidget);
-    expect(find.text('DAY 1 / 7'), findsOneWidget);
+    expect(find.text('1일째 / 7일'), findsOneWidget);
     expect(find.text('오늘 화면으로 돌아가기'), findsOneWidget);
     expect(find.text('내 순간 자세히 보기'), findsOneWidget);
+    // 보조 행동은 테두리 버튼이 아니라 글씨만 보인다.
+    expect(find.widgetWithText(DalmTextAction, '내 순간 자세히 보기'), findsOneWidget);
+    expect(find.widgetWithText(DalmButton, '내 순간 자세히 보기'), findsNothing);
 
     final imageSize = tester.getSize(find.byKey(const Key('photoRecordImage')));
     expect(imageSize, const Size(200, 250));
@@ -73,18 +79,24 @@ void main() {
 
   testWidgets('동작 줄이기가 켜져 있으면 탐색 타임라인을 바로 보여준다', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: true),
-          child: Scaffold(body: PhotoSearchProgressCard()),
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: PhotoRecordScreen(
+          imagePath: imageFile.path,
+          photoId: 'test-photo-id',
+          deleteImageOnDispose: false,
         ),
       ),
     );
 
-    expect(find.text('DAY 1 / 7'), findsOneWidget);
+    expect(find.text('1일째 / 7일'), findsOneWidget);
+    expect(find.byType(DalmProgressIndicator), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(PhotoSearchProgressCard),
+      find.ancestor(
+        of: find.byType(DalmProgressIndicator),
         matching: find.byType(TweenAnimationBuilder<double>),
       ),
       findsNothing,

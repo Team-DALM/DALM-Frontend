@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../core/widgets/dalm_tab_header.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 import '../moment_date.dart';
@@ -10,6 +12,8 @@ import '../view_models/moment_list_view_model.dart';
 import '../view_models/moment_tab_count_provider.dart';
 import '../widgets/moment_gallery_tile.dart';
 import '../widgets/moment_month_sheet.dart';
+
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 
 const momentTabs = [
   MomentStatus.searching,
@@ -57,133 +61,101 @@ class MomentPage extends ConsumerWidget {
         counts[i] == null ? _labels[i] : '${_labels[i]} ${counts[i]}';
     final browse = initialTab != null;
     final bottom = MediaQuery.paddingOf(context).bottom + 20;
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(browse ? 0 : 20, 12, 16, 8),
-              child: Row(
-                children: [
-                  if (browse) const BackButton(),
-                  Expanded(
-                    child: Text(
-                      '순간들',
-                      style: DalmTypography.serifHeadline.copyWith(
-                        color: DalmColors.textPrimary,
-                        fontSize: 26,
-                      ),
+    // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 모두 보기에서도 제목 줄은 그대로 둬서 화면이 제자리에서 바뀌게 한다.
+              const DalmTabHeader(title: '순간들', trailing: MomentMonthFilter()),
+              if (!browse)
+                Expanded(
+                  child: DalmRefresh(
+                    onRefresh: () async {
+                      await Future.wait([
+                        for (final s in momentTabs)
+                          ref
+                              .read(momentListViewModelProvider(s).notifier)
+                              .refresh(),
+                      ]);
+                    },
+                    child: ListView(
+                      key: ValueKey(month),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.only(bottom: bottom),
+                      children: [
+                        for (int i = 0; i < momentTabs.length; i++) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 6, 12, 0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    label(i),
+                                    style: DalmTypography.title,
+                                  ),
+                                ),
+                                TextButton(
+                                  key: ValueKey('browse-${momentTabs[i].name}'),
+                                  onPressed: () => onBrowse(momentTabs[i]),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: DalmColors.textWarm,
+                                  ),
+                                  child: const Text('모두 보기'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _Gallery(
+                            status: momentTabs[i],
+                            preview: true,
+                            onTap: _open,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const MomentMonthFilter(),
-                ],
-              ),
-            ),
-            if (!browse)
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: () async {
-                    await Future.wait([
-                      for (final s in momentTabs)
-                        ref
-                            .read(momentListViewModelProvider(s).notifier)
-                            .refresh(),
-                    ]);
-                  },
-                  child: ListView(
-                    key: ValueKey(month),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(bottom: bottom),
+                )
+              else ...[
+                // 들어온 구역 하나만 보여 준다. 구역 이름은 첫 화면과 같은 자리에 두고,
+                // "모두 보기"가 있던 자리에 닫기를 둔다.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 12, 0),
+                  child: Row(
                     children: [
-                      for (int i = 0; i < momentTabs.length; i++) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 6, 12, 0),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  label(i),
-                                  style: DalmTypography.title,
-                                ),
-                              ),
-                              TextButton(
-                                key: ValueKey('browse-${momentTabs[i].name}'),
-                                onPressed: () => onBrowse(momentTabs[i]),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: DalmColors.textWarm,
-                                ),
-                                child: const Text('모두 보기'),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _Gallery(
-                          status: momentTabs[i],
-                          preview: true,
-                          onTap: _open,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              )
-            else
-              Expanded(
-                child: DefaultTabController(
-                  length: 3,
-                  initialIndex: momentTabs.indexOf(initialTab!),
-                  child: Column(
-                    children: [
-                      TabBar(
-                        isScrollable: true,
-                        tabAlignment: TabAlignment.start,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        labelPadding: EdgeInsets.zero,
-                        dividerColor: Colors.transparent,
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        indicator: const ShapeDecoration(
-                          color: DalmColors.primaryAction,
-                          shape: StadiumBorder(),
-                        ),
-                        indicatorPadding: const EdgeInsets.symmetric(
-                          vertical: 4,
-                        ),
-                        labelColor: Colors.white,
-                        unselectedLabelColor: DalmColors.textWarm,
-                        labelStyle: DalmTypography.bodyBold,
-                        tabs: [
-                          for (int i = 0; i < 3; i++)
-                            Tab(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 13,
-                                ),
-                                child: Text(label(i)),
-                              ),
-                            ),
-                        ],
-                      ),
                       Expanded(
-                        child: TabBarView(
-                          children: [
-                            for (final status in momentTabs)
-                              _Gallery(
-                                key: ValueKey((month, status)),
-                                status: status,
-                                preview: false,
-                                onTap: _open,
-                              ),
-                          ],
+                        child: Text(
+                          label(momentTabs.indexOf(initialTab!)),
+                          style: DalmTypography.title,
                         ),
+                      ),
+                      TextButton(
+                        key: const Key('moment-browse-close'),
+                        onPressed: () => Navigator.maybePop(context),
+                        style: TextButton.styleFrom(
+                          foregroundColor: DalmColors.textWarm,
+                        ),
+                        child: const Text('닫기'),
                       ),
                     ],
                   ),
                 ),
-              ),
-          ],
+                Expanded(
+                  child: _Gallery(
+                    key: ValueKey((month, initialTab)),
+                    status: initialTab!,
+                    preview: false,
+                    onTap: _open,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -236,7 +208,7 @@ class _Gallery extends ConsumerWidget {
         ),
       );
       if (preview) return placeholder;
-      return RefreshIndicator(
+      return DalmRefresh(
         onRefresh: ref.read(provider.notifier).refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -340,7 +312,7 @@ class _Gallery extends ConsumerWidget {
         ),
       );
     }
-    return RefreshIndicator(
+    return DalmRefresh(
       onRefresh: ref.read(provider.notifier).refresh,
       child: ListView(
         key: PageStorageKey((status, ref.watch(momentMonthProvider))),

@@ -1,9 +1,11 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_history_card.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,49 +29,36 @@ class ReportHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reportHistoryProvider);
-    final reports = state.value ?? const <ReportRecord>[];
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
+      appBar: const DalmAppBar(
         title: '신고 내역',
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
-        infoLabel: '${reports.length}건',
       ),
       body: SafeArea(
         top: false,
-        child: RefreshIndicator(
-          color: DalmColors.secondaryAction,
-          backgroundColor: DalmColors.surface,
+        child: DalmRefresh(
           onRefresh: () => _refresh(context, ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
-              Text(
-                '접수한 신고를 확인해요.',
-                style: DalmTypography.serifHeadline.copyWith(
-                  color: DalmColors.textInk,
-                ),
-              ),
-              const SizedBox(height: 8),
               Text(
                 '사진과 엽서는 신고 즉시 숨겨지고 처리 결과를 알림으로 알려드려요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.textSecondary,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 8),
+              const Divider(height: 1, color: DalmColors.border),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   3,
-                  (index) => const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: _ReportHistorySkeleton(),
-                  ),
+                  (index) => const _ReportHistorySkeleton(),
                 ),
                 error: (error, stackTrace) => [
                   _ReportHistoryError(
@@ -87,13 +76,10 @@ class ReportHistoryScreen extends ConsumerWidget {
                       reason: report.reasonLabel,
                       status: report.historyStatus,
                     );
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: ReportHistoryCard(
-                        item: item,
-                        onTap: () => context.push(
-                          SafetyRouteLocations.reportDetail(report.id),
-                        ),
+                    return ReportHistoryCard(
+                      item: item,
+                      onTap: () => context.push(
+                        SafetyRouteLocations.reportDetail(report.id),
                       ),
                     );
                   }).toList();
@@ -125,7 +111,7 @@ class _EmptyReportHistory extends StatelessWidget {
           '접수한 신고가 없어요.',
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
-            fontSize: 16,
+            fontSize: 15,
           ),
         ),
       ),
@@ -146,7 +132,13 @@ class _ReportHistoryError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(message, textAlign: TextAlign.center),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              color: DalmColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 8),
           TextButton(onPressed: onRetry, child: const Text('다시 시도')),
         ],
@@ -160,25 +152,19 @@ class _ReportHistorySkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 104,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: const Row(
+    return const SafetyRow(
+      child: Row(
         children: [
-          _SkeletonBlock(width: 72, height: 76, radius: 6),
-          SizedBox(width: 16),
+          _SkeletonBlock(width: 48, height: 48, radius: 8),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _SkeletonBlock(width: 140, height: 8),
-                SizedBox(height: 16),
-                _SkeletonBlock(width: 160, height: 10),
+                _SkeletonBlock(width: 160, height: 12),
+                SizedBox(height: 10),
+                _SkeletonBlock(width: 120, height: 8),
               ],
             ),
           ),

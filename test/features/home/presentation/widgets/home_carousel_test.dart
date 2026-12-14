@@ -159,7 +159,7 @@ void main() {
     expect(size.width, lessThan(210));
     expect(size.height, greaterThanOrEqualTo(48));
     await tester.tap(find.text('두 사진이 닮은 이유'));
-    await tester.tap(find.text('전체 보기'));
+    await tester.tap(find.text('모두 보기'));
     expect(taps, ['pair', 'pair', 'all']);
   });
 

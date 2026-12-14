@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
+import 'dalm_fade_page.dart';
 import 'dalm_navigation_shell.dart';
 import 'route_data_refresh.dart';
 
@@ -37,8 +38,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute(
         navigatorContainerBuilder: (context, shell, children) =>
             DalmTabTransition(index: shell.currentIndex, children: children),
-        builder: (context, state, navigationShell) {
-          return DalmNavigationShell(navigationShell: navigationShell);
+        // 시작 화면이나 로그인 다음에 오므로 서서히 나타난다.
+        pageBuilder: (context, state, navigationShell) {
+          return DalmFadePage(
+            key: state.pageKey,
+            child: DalmNavigationShell(navigationShell: navigationShell),
+          );
         },
         branches: [
           StatefulShellBranch(routes: homeShellRoutes),

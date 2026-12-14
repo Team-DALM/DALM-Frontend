@@ -1,7 +1,8 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_palette.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
@@ -116,8 +117,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         title: '알림',
         showBackButton: true,
         leadingWidth: 44,
+        // 선은 제목 줄 대신 전체 · 안 읽음 탭 아래에 긋는다.
+        dividerColor: Colors.transparent,
+        // 안 읽은 알림이 있을 때만 보인다. 없을 때 누를 수 없는 같은 글자를 두지 않는다.
         actionLabel: (data?.unreadCount ?? 0) > 0 ? '모두 읽음' : null,
-        infoLabel: (data?.unreadCount ?? 0) == 0 ? '모두 읽음' : null,
         onActionPressed: _markAllAsRead,
       ),
       body: SafeArea(
@@ -189,11 +192,11 @@ class _NotificationList extends StatelessWidget {
       for (final (index, notification) in notifications.indexed)
         ValueKey(notification.id): index,
     };
-    return RefreshIndicator(
+    return DalmRefresh(
       onRefresh: onRefresh,
       child: ListView.builder(
         controller: controller,
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: notifications.length + (isLoadingMore ? 1 : 0),
         findChildIndexCallback: (key) => rowIndices[key],
@@ -201,62 +204,35 @@ class _NotificationList extends StatelessWidget {
           if (index == notifications.length) return const _LoadMoreIndicator();
 
           final notification = notifications[index];
-          final createdAt = notification.createdAt.toLocal();
-          final startsDay =
-              index == 0 ||
-              !DateUtils.isSameDay(
-                notifications[index - 1].createdAt.toLocal(),
-                createdAt,
-              );
-          return Column(
+          return _NotificationItem(
             key: ValueKey(notification.id),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (startsDay)
-                Semantics(
-                  header: true,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 13, 6, 8),
-                    child: Text(
-                      _dateHeading(createdAt, now),
-                      style: DalmTypography.caption.copyWith(
-                        color: DalmColors.textWarm,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              _NotificationItem(
-                notification: notification,
-                timestamp: _formatTime(createdAt, now),
-                onPressed: () => onNotificationPressed(notification),
-                onDelete: () => onNotificationDeleted(notification),
-              ),
-            ],
+            notification: notification,
+            timestamp: _formatTime(notification.createdAt.toLocal(), now),
+            onPressed: () => onNotificationPressed(notification),
+            onDelete: () => onNotificationDeleted(notification),
           );
         },
       ),
     );
   }
 
-  String _dateHeading(DateTime date, DateTime now) {
-    if (DateUtils.isSameDay(date, now)) return '오늘';
-    final yesterday = DateTime(now.year, now.month, now.day - 1);
-    if (DateUtils.isSameDay(date, yesterday)) return '어제';
-    final monthDay = '${date.month}월 ${date.day}일';
-    return date.year == now.year ? monthDay : '${date.year}년 $monthDay';
-  }
-
+  /// 날짜 묶음 제목 없이 줄마다 '12분 전', '어제 11:25', '12월 10일 13:25'처럼 적는다.
   String _formatTime(DateTime date, DateTime now) {
-    if (!DateUtils.isSameDay(date, now)) {
-      final hour = date.hour.toString().padLeft(2, '0');
-      final minute = date.minute.toString().padLeft(2, '0');
-      return '$hour:$minute';
+    if (DateUtils.isSameDay(date, now)) {
+      final elapsed = now.difference(date);
+      if (elapsed.inMinutes < 1) return '방금 전';
+      if (elapsed.inHours < 1) return '${elapsed.inMinutes}분 전';
+      return '${elapsed.inHours}시간 전';
     }
-    final elapsed = now.difference(date);
-    if (elapsed.inMinutes < 1) return '방금 전';
-    if (elapsed.inHours < 1) return '${elapsed.inMinutes}분 전';
-    return '${elapsed.inHours}시간 전';
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    final time = '$hour:$minute';
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(date, yesterday)) return '어제 $time';
+    final monthDay = '${date.month}월 ${date.day}일';
+    return date.year == now.year
+        ? '$monthDay $time'
+        : '${date.year}년 $monthDay $time';
   }
 }
 
@@ -294,7 +270,7 @@ class _RefreshableEmptyNotificationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
+    return DalmRefresh(
       onRefresh: onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -318,13 +294,13 @@ class _NotificationSkeletonList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(top: 16),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 4,
       separatorBuilder: (context, index) => const Divider(
         height: 1,
         thickness: 1,
-        indent: 38,
+        indent: 20,
         endIndent: 20,
         color: DalmColors.border,
       ),
@@ -370,21 +346,23 @@ class _NotificationSkeletonItemState extends State<_NotificationSkeletonItem>
     return FadeTransition(
       opacity: _opacity,
       child: const Padding(
-        padding: EdgeInsets.fromLTRB(38, 18, 20, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _SkeletonBlock(width: double.infinity, height: 14),
-                ),
-                SizedBox(width: 48),
-                _SkeletonBlock(width: 38, height: 11),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SkeletonBlock(width: 48, height: 11),
+                  SizedBox(height: 8),
+                  _SkeletonBlock(width: 170, height: 15),
+                  SizedBox(height: 8),
+                  _SkeletonBlock(width: 220, height: 12),
+                ],
+              ),
             ),
-            SizedBox(height: 10),
-            _SkeletonBlock(width: 220, height: 12),
+            SizedBox(width: 14),
+            _SkeletonBlock(width: 72, height: 72),
           ],
         ),
       ),
@@ -427,8 +405,11 @@ class _NotificationToolbar extends StatelessWidget {
   final ValueChanged<bool> onFilterChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: DalmColors.border)),
+    ),
     child: Row(
       children: [
         _NotificationFilter(
@@ -436,7 +417,7 @@ class _NotificationToolbar extends StatelessWidget {
           selected: !showUnreadOnly,
           onPressed: isLoading ? null : () => onFilterChanged(false),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 20),
         _NotificationFilter(
           label: '안 읽음',
           count: unreadCount,
@@ -464,30 +445,53 @@ class _NotificationFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     selected: selected,
-    child: TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        backgroundColor: selected ? DalmColors.border : null,
-        foregroundColor: selected
-            ? DalmColors.textPrimary
-            : DalmColors.textWarm,
-        textStyle: DalmTypography.bodyBold,
-        shape: const StadiumBorder(),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label),
-          if (count > 0) ...[
-            const SizedBox(width: 5),
-            Text(
-              '$count',
-              style: const TextStyle(color: DalmColors.secondaryAction),
+    button: true,
+    enabled: onPressed != null,
+    child: InkWell(
+      onTap: onPressed,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Center(
+          widthFactor: 1,
+          // 고른 쪽만 밑줄을 긋는다(숨긴 항목 화면의 탭과 같은 모양).
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: selected ? DalmColors.textPrimary : Colors.transparent,
+                  width: 2,
+                ),
+              ),
             ),
-          ],
-        ],
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: DalmTypography.bodyBold.copyWith(
+                      fontSize: 15,
+                      color: selected
+                          ? DalmColors.textPrimary
+                          : DalmColors.textSecondary,
+                    ),
+                  ),
+                  if (count > 0) ...[
+                    const SizedBox(width: 5),
+                    Text(
+                      '$count',
+                      style: DalmTypography.bodyBold.copyWith(
+                        fontSize: 15,
+                        color: DalmColors.secondaryAction,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
@@ -495,6 +499,7 @@ class _NotificationFilter extends StatelessWidget {
 
 class _NotificationItem extends StatelessWidget {
   const _NotificationItem({
+    super.key,
     required this.notification,
     required this.timestamp,
     required this.onPressed,
@@ -509,30 +514,12 @@ class _NotificationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = !notification.isRead;
-    final (icon, iconBackground, iconColor) = switch (notification.type
-        .toUpperCase()) {
-      'POSTCARD_RECEIVED' => (
-        Icons.mail_outline_rounded,
-        DalmPalette.coralSoft,
-        const Color(0xFF8D4A37),
-      ),
-      'MATCHED' => (
-        Icons.photo_outlined,
-        DalmPalette.brandBlueSoft,
-        DalmColors.secondaryAction,
-      ),
-      'VALIDATION_PASSED' || 'PHOTO_REJECTED' || 'SEARCH_EXPIRED' => (
-        Icons.search_rounded,
-        DalmColors.border,
-        DalmColors.textWarm,
-      ),
-      _ => (
-        Icons.notifications_none_rounded,
-        DalmColors.border,
-        DalmColors.textWarm,
-      ),
-    };
+    final myImage = notification.myImageUrl;
+    final partnerImage = notification.partnerImageUrl;
+    final hasImage = myImage != null || partnerImage != null;
     return DecoratedBox(
+      // 줄 배경이 불투명해서, 아래 줄은 배경 위에 그려야 보인다.
+      position: DecorationPosition.foreground,
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
@@ -575,75 +562,75 @@ class _NotificationItem extends StatelessWidget {
               child: InkWell(
                 onTap: onPressed,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 72),
+                  // 사진이 붙은 줄은 사진(72)에 위아래 여백을 더한 높이로 맞춘다.
+                  constraints: BoxConstraints(minHeight: hasImage ? 104 : 72),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ExcludeSemantics(
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: iconBackground,
-                            foregroundColor: iconColor,
-                            child: Icon(icon, size: 18),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // 안 읽음 점은 날짜 글씨 앞에 둔다.
+                              Row(
+                                children: [
+                                  if (unread) ...[
+                                    Semantics(
+                                      label: '읽지 않음',
+                                      child: const DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: DalmColors.secondaryAction,
+                                        ),
+                                        child: SizedBox.square(dimension: 6),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      timestamp,
+                                      style: DalmTypography.caption.copyWith(
+                                        fontSize: 12,
+                                        height: 1.4,
+                                        color: DalmColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
                               Text(
                                 notification.title,
                                 style: DalmTypography.body.copyWith(
+                                  fontSize: 16,
+                                  height: 1.35,
                                   color: DalmColors.textPrimary,
                                   fontWeight: unread
                                       ? FontWeight.w700
-                                      : FontWeight.w500,
+                                      : FontWeight.w400,
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 notification.message,
-                                style: DalmTypography.caption.copyWith(
-                                  color: DalmColors.textWarm,
-                                  fontSize: 13,
+                                style: DalmTypography.body.copyWith(
+                                  fontSize: 14,
+                                  height: 1.4,
+                                  color: DalmColors.textSecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              timestamp,
-                              style: DalmTypography.caption.copyWith(
-                                color: DalmColors.textWarm,
-                                fontSize: 11,
-                              ),
-                            ),
-                            if (unread)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 7),
-                                child: Semantics(
-                                  label: '읽지 않음',
-                                  child: const DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: DalmColors.secondaryAction,
-                                    ),
-                                    child: SizedBox.square(dimension: 6),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                        if (hasImage) ...[
+                          const SizedBox(width: 14),
+                          _NotificationThumbnail(
+                            myImageUrl: myImage,
+                            partnerImageUrl: partnerImage,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -651,6 +638,85 @@ class _NotificationItem extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 줄 오른쪽에 붙이는 사진. 두 장이면 내 장면 위에 상대 장면을 겹치고,
+/// 한 장이면 72 정사각형 하나만 둔다.
+class _NotificationThumbnail extends StatelessWidget {
+  const _NotificationThumbnail({
+    required this.myImageUrl,
+    required this.partnerImageUrl,
+  });
+
+  final String? myImageUrl;
+  final String? partnerImageUrl;
+
+  static const _size = 72.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final my = myImageUrl;
+    final partner = partnerImageUrl;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: _size,
+        child: my != null && partner != null
+            ? Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    child: _Photo(url: my, size: 50, radius: 9),
+                  ),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    // 바탕색 테두리로 뒤 사진과 떼어 보이게 한다.
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: DalmColors.background,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: _Photo(url: partner, size: 50, radius: 9),
+                    ),
+                  ),
+                ],
+              )
+            : _Photo(url: (my ?? partner)!, size: _size, radius: 10),
+      ),
+    );
+  }
+}
+
+class _Photo extends StatelessWidget {
+  const _Photo({required this.url, required this.size, required this.radius});
+
+  final String url;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox.square(
+        dimension: size,
+        child: Image(
+          image: AuthenticatedNetworkImageProvider(url),
+          fit: BoxFit.cover,
+          // 불러오는 동안이나 실패하면 옅은 바탕만 둔다.
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+              frame == null && !wasSynchronouslyLoaded
+              ? const ColoredBox(color: DalmColors.surfaceMuted)
+              : child,
+          errorBuilder: (context, error, stackTrace) =>
+              const ColoredBox(color: DalmColors.surfaceMuted),
         ),
       ),
     );
@@ -702,15 +768,10 @@ class _EmptyNotificationView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.notifications_none_rounded,
-              size: 40,
-              color: DalmColors.textDisabled,
-            ),
-            const SizedBox(height: 16),
             Text(
               unreadOnly ? '새 알림을 모두 확인했어요.' : '아직 도착한 알림이 없어요.',
               style: DalmTypography.body.copyWith(
+                fontSize: 15,
                 color: DalmColors.textSecondary,
               ),
             ),

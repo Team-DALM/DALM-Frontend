@@ -1,3 +1,4 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -33,7 +34,7 @@ class HomeRecentMatchSection extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '${_relativeDate(match.matchedAt)} · MOMENT FOUND',
+                  '${dalmDaysAgo(match.matchedAt)} · 닮은 순간 발견',
                   style: DalmTypography.caption.copyWith(
                     fontSize: 10,
                     letterSpacing: 0.2,
@@ -83,7 +84,7 @@ class HomeRecentMatchSection extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            _formatDate(match.matchedAt),
+                            dalmMonthDay(match.matchedAt),
                             style: DalmTypography.caption.copyWith(
                               fontSize: 10,
                               color: DalmColors.secondaryAction,
@@ -114,50 +115,5 @@ class HomeRecentMatchSection extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _relativeDate(DateTime dateTime) {
-    final now = DateTime.now();
-    final localDate = dateTime.toLocal();
-    final today = DateTime(now.year, now.month, now.day);
-    final matchedDate = DateTime(
-      localDate.year,
-      localDate.month,
-      localDate.day,
-    );
-    final days = today.difference(matchedDate).inDays;
-
-    if (days <= 0) {
-      return 'TODAY';
-    }
-
-    if (days == 1) {
-      return '1 DAY AGO';
-    }
-
-    return '$days DAYS AGO';
-  }
-
-  String _formatDate(DateTime dateTime) {
-    const monthNames = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-
-    final localDate = dateTime.toLocal();
-    final month = monthNames[localDate.month - 1];
-    final day = localDate.day.toString().padLeft(2, '0');
-
-    return '$month $day';
   }
 }

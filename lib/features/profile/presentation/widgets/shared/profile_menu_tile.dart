@@ -2,6 +2,9 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
+/// 설정 화면의 한 줄. 나 탭의 줄과 같이 카드로 감싸지 않고 아래 줄로만 나눈다.
+///
+/// [onTap]이 없으면 정보만 보여 주는 줄이라 화살표를 그리지 않는다.
 class ProfileMenuTile extends StatelessWidget {
   const ProfileMenuTile({
     super.key,
@@ -9,6 +12,7 @@ class ProfileMenuTile extends StatelessWidget {
     this.caption,
     this.labelColor = DalmColors.textPrimary,
     this.onTap,
+    this.showChevron,
   });
 
   final String label;
@@ -16,60 +20,72 @@ class ProfileMenuTile extends StatelessWidget {
   final Color labelColor;
   final VoidCallback? onTap;
 
+  /// 화살표를 그릴지. 정하지 않으면 [onTap]이 있을 때만 그린다.
+  final bool? showChevron;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: DalmTypography.bodyBold.copyWith(
-                      color: labelColor,
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (caption != null) ...[
-                    const SizedBox(height: 7),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: DalmColors.border)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      caption!,
-                      style: DalmTypography.caption.copyWith(
-                        color: DalmColors.textSecondary,
-                        fontSize: 9,
+                      label,
+                      style: DalmTypography.body.copyWith(
+                        color: labelColor,
+                        fontSize: 15,
                       ),
                     ),
+                    if (caption != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        caption!,
+                        style: DalmTypography.caption.copyWith(
+                          color: DalmColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: DalmColors.textWarm,
-              size: 18,
-            ),
-          ],
+              if (showChevron ?? onTap != null)
+                const Icon(
+                  Icons.chevron_right,
+                  color: DalmColors.textWarm,
+                  size: 20,
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class ProfileMenuDivider extends StatelessWidget {
-  const ProfileMenuDivider({super.key});
+/// 설정 화면에서 줄 묶음 위에 적는 작은 이름.
+class ProfileSectionLabel extends StatelessWidget {
+  const ProfileSectionLabel(this.label, {super.key});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(
-      height: 1,
-      indent: 20,
-      endIndent: 20,
-      color: DalmColors.border,
+    return Padding(
+      padding: const EdgeInsets.only(top: 28, bottom: 2),
+      child: Text(
+        label,
+        style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
+      ),
     );
   }
 }

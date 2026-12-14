@@ -14,7 +14,14 @@ abstract final class NotificationMapper {
       targetId: dto.targetId,
       isRead: dto.isRead,
       createdAt: dto.createdAt,
+      myImageUrl: _nonEmpty(dto.myImageUrl),
+      partnerImageUrl: _nonEmpty(dto.partnerImageUrl),
     );
+  }
+
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   static NotificationPage toPage(NotificationListDto dto) {

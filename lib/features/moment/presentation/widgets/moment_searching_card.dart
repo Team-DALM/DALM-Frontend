@@ -1,3 +1,4 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
@@ -119,7 +120,7 @@ class _MomentInformation extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${_formatDate(moment.registeredAt)} · DAY $currentDay',
+          '${dalmMonthDay(moment.registeredAt)} · $currentDay일째',
           style: DalmTypography.caption.copyWith(
             fontSize: 10,
             height: 1.2,
@@ -159,28 +160,5 @@ class _MomentInformation extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _formatDate(DateTime dateTime) {
-    const monthNames = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-
-    final localDate = dateTime.toLocal();
-    final month = monthNames[localDate.month - 1];
-    final day = localDate.day.toString().padLeft(2, '0');
-
-    return '$month $day';
   }
 }

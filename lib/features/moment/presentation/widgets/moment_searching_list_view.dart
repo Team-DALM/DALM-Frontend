@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 
 import 'dart:async';
@@ -100,7 +101,7 @@ class _MomentSearchingListViewState
 
         final footerCount = state.isLoadingMore ? 1 : 0;
 
-        return RefreshIndicator(
+        return DalmRefresh(
           onRefresh: () {
             return ref.read(provider.notifier).refresh();
           },
@@ -148,7 +149,7 @@ class _SearchingMomentEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
+    return DalmRefresh(
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

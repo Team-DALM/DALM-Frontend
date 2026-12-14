@@ -12,6 +12,8 @@ import '../../../moment/presentation/routes/moment_routes.dart';
 import '../view_models/home_view_model.dart';
 import '../widgets/home_content.dart';
 
+import 'package:dalm/core/widgets/dalm_entrance.dart';
+
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -24,44 +26,49 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      body: homeState.when(
-        loading: () =>
-            const SafeArea(child: DalmLoadingSkeleton(DalmLoadingLayout.home)),
-        error: (error, stackTrace) => _HomeErrorView(
-          onRetry: () {
-            ref.read(homeViewModelProvider.notifier).refresh();
-          },
-        ),
-        data: (home) => HomeContent(
-          home: home,
-          hasUnread: hasUnreadNotification,
-          onNotifications: () => context.push(AppRoutes.notifications),
-          onAllMoments: () => context.go(AppRoutes.moments),
-          todayMatchViewed:
-              home.todayPhoto?.match?.viewedAt != null ||
-              viewedMatches.contains(home.todayPhoto?.match?.matchId),
-          onRefresh: () {
-            return ref.read(homeViewModelProvider.notifier).refresh();
-          },
-          onPhotoUpload: () {
-            // 오늘의 사진 등록 화면으로 이동
-            context.push(AppRoutes.photoUpload);
-          },
-          onMatchTap: (matchId) {
-            final todayMatch = home.todayPhoto?.match;
-            final viewed =
-                viewedMatches.contains(matchId) ||
-                (todayMatch?.matchId == matchId &&
-                    todayMatch?.viewedAt != null);
-            context.push(
-              viewed
-                  ? MatchRouteLocations.detail(matchId)
-                  : MatchRouteLocations.reveal(matchId),
-            );
-          },
-          onSearchingMomentTap: (photoId) {
-            context.push(MomentRouteLocations.detail(photoId));
-          },
+      body: DalmEntrance(
+        // 로딩이 끝나 내용이 뜰 때 한 번 더 떠오르게 한다.
+        key: ValueKey(homeState.hasValue),
+        child: homeState.when(
+          loading: () => const SafeArea(
+            child: DalmLoadingSkeleton(DalmLoadingLayout.home),
+          ),
+          error: (error, stackTrace) => _HomeErrorView(
+            onRetry: () {
+              ref.read(homeViewModelProvider.notifier).refresh();
+            },
+          ),
+          data: (home) => HomeContent(
+            home: home,
+            hasUnread: hasUnreadNotification,
+            onNotifications: () => context.push(AppRoutes.notifications),
+            onAllMoments: () => context.go(AppRoutes.moments),
+            todayMatchViewed:
+                home.todayPhoto?.match?.viewedAt != null ||
+                viewedMatches.contains(home.todayPhoto?.match?.matchId),
+            onRefresh: () {
+              return ref.read(homeViewModelProvider.notifier).refresh();
+            },
+            onPhotoUpload: () {
+              // 오늘의 사진 등록 화면으로 이동
+              context.push(AppRoutes.photoUpload);
+            },
+            onMatchTap: (matchId) {
+              final todayMatch = home.todayPhoto?.match;
+              final viewed =
+                  viewedMatches.contains(matchId) ||
+                  (todayMatch?.matchId == matchId &&
+                      todayMatch?.viewedAt != null);
+              context.push(
+                viewed
+                    ? MatchRouteLocations.detail(matchId)
+                    : MatchRouteLocations.reveal(matchId),
+              );
+            },
+            onSearchingMomentTap: (photoId) {
+              context.push(MomentRouteLocations.detail(photoId));
+            },
+          ),
         ),
       ),
     );

@@ -39,7 +39,7 @@ void main() {
         ),
       );
       expect(find.text(entry.value), findsOneWidget);
-      expect(find.textContaining('TODAY'), findsOneWidget);
+      expect(find.textContaining('오늘'), findsOneWidget);
       await tester.tap(find.text('평행한 순간 보기'));
       expect(tapped, isTrue);
       expect(tester.takeException(), isNull);

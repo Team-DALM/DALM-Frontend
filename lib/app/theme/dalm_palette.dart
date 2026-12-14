@@ -29,6 +29,15 @@ abstract final class DalmPalette {
   static const stoneSoft = Color(0xFFF2F0EC);
   static const warmSoft = Color(0xFFF7F1EC);
   static const inkSoft = Color(0xFFEDEEF0);
+  // 상태 표시 타일. 바탕색 위에서도 보이도록 *Soft보다 한 단계 진하다.
+  static const slateBlueTint = Color(0xFFE2E7F0);
+  static const goldTint = Color(0xFFF2E6C9);
+  static const goldDeep = Color(0xFFA5823A);
+  static const coralTint = Color(0xFFF6DED4);
+  static const coralDeep = Color(0xFFC96A50);
+  // 먹색 바탕 위에서 보이도록 밝힌 색.
+  static const sageLight = Color(0xFF8FB39A);
+  static const slateBlueLight = Color(0xFF97A6CC);
   static const kakaoYellow = Color(0xFFFEE500);
   static const kakaoText = Color(0xD9000000);
 }

@@ -151,7 +151,7 @@ Future<void> _pumpSplash(
       child: MaterialApp.router(routerConfig: router),
     ),
   );
-  await tester.pump(const Duration(seconds: 2));
+  await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
 
   addTearDown(router.dispose);

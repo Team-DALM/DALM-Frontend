@@ -2,7 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
-/// 카메라 또는 앨범을 선택하는 액션 카드
+/// 카메라 또는 앨범을 고르는 한 줄. 바탕 카드 없이 위아래 선으로 나눈다.
 class PhotoSourceActionCard extends StatelessWidget {
   const PhotoSourceActionCard({
     super.key,
@@ -26,15 +26,13 @@ class PhotoSourceActionCard extends StatelessWidget {
       enabled: onPressed != null,
       label: title,
       child: Material(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(8),
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(8),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 76),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 children: [
                   SizedBox.square(
@@ -55,18 +53,17 @@ class PhotoSourceActionCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: DalmTypography.bodyBold.copyWith(
-                            fontSize: 14,
-                            height: 1.2,
-                            color: DalmColors.textInk,
+                          style: DalmTypography.body.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: DalmColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 7),
+                        const SizedBox(height: 4),
                         Text(
                           description,
                           style: DalmTypography.caption.copyWith(
-                            fontSize: 12,
-                            height: 1.2,
+                            fontSize: 13,
                             color: DalmColors.textWarm,
                           ),
                         ),

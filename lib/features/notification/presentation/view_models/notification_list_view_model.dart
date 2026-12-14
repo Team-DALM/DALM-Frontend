@@ -143,7 +143,12 @@ final class NotificationListViewModel
         state = AsyncData(
           latest.copyWith(
             items: latest.items
-                .map((item) => item.id == updated.id ? updated : item)
+                // 읽음 처리 응답에는 사진 주소가 없어, 목록에 있던 사진은 그대로 둔다.
+                .map(
+                  (item) => item.id == updated.id
+                      ? item.copyWith(isRead: updated.isRead)
+                      : item,
+                )
                 .toList(),
           ),
         );

@@ -1,3 +1,4 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -98,8 +99,8 @@ class HomeSearchingMomentCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   [
-                    _formatDate(moment.registeredAt),
-                    if (day != null) 'DAY $day',
+                    dalmMonthDay(moment.registeredAt),
+                    if (day != null) '$day일째',
                   ].join('  ·  '),
                   style: DalmTypography.caption.copyWith(
                     fontSize: 11,
@@ -132,29 +133,6 @@ class HomeSearchingMomentCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime dateTime) {
-    const monthNames = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-
-    final localDate = dateTime.toLocal();
-    final month = monthNames[localDate.month - 1];
-    final day = localDate.day.toString().padLeft(2, '0');
-
-    return '$month $day';
   }
 }
 

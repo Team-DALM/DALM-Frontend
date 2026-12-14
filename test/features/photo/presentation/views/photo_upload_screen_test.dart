@@ -7,6 +7,7 @@ import 'package:dalm/features/photo/domain/entities/photo_camera_permission_stat
 import 'package:dalm/features/photo/domain/repositories/photo_camera_repository.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_library_repository.dart';
 import 'package:dalm/features/photo/presentation/views/photo_upload_screen.dart';
+import 'package:dalm/features/photo/presentation/widgets/upload/photo_empty_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,25 @@ void main() {
     await tester.tap(find.text('앨범에서 선택하기'));
 
     expect(cameraPressed, isTrue);
+    expect(galleryPressed, isTrue);
+  });
+
+  testWidgets('빈 사진 영역을 누르면 앨범 선택 콜백을 호출한다', (tester) async {
+    var galleryPressed = false;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: DalmTheme.light,
+          home: PhotoUploadScreen(
+            onGalleryPressed: () => galleryPressed = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('사진 한 장'));
+
     expect(galleryPressed, isTrue);
   });
 
@@ -257,6 +277,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.openSettingsCount, 1);
+  });
+
+  testWidgets('휴대폰 화면 한 장에 4:5 빈 영역, 카드 두 장, 안내가 다 들어간다', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 186, bottom: 102);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: DalmTheme.light,
+          home: const PhotoUploadScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final box = tester.getRect(find.byType(PhotoEmptyPlaceholder));
+    final note = tester.getRect(find.text('사진은 공개 피드에 게시되지 않아요.'));
+    expect(box.width / box.height, closeTo(4 / 5, .01));
+    expect(box.width, greaterThan(260));
+    expect(note.bottom, lessThanOrEqualTo(874 - 34));
   });
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
@@ -19,6 +20,8 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingWidth,
     this.dividerIndent = 0,
     this.dividerColor = DalmColors.border,
+    this.onDark = false,
+    this.backgroundColor,
   }) : assert(
          actionLabel == null || onActionPressed != null,
          'actionLabel을 사용하려면 onActionPressed도 전달해야 합니다.',
@@ -45,15 +48,25 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double dividerIndent;
   final Color dividerColor;
 
+  /// 사진이나 먹색 바탕 위에 얹을 때: 바탕 없이 흰 글씨·아이콘, 아래 선 없음.
+  final bool onDark;
+
+  /// 바탕색을 따로 정할 때만 준다. 없으면 [onDark]에 따라 투명 또는 기본 바탕.
+  final Color? backgroundColor;
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
+    final foreground = onDark ? DalmColors.textInverse : DalmColors.textPrimary;
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: DalmColors.background,
-      foregroundColor: DalmColors.textPrimary,
+      backgroundColor:
+          backgroundColor ??
+          (onDark ? Colors.transparent : DalmColors.background),
+      foregroundColor: foreground,
+      systemOverlayStyle: onDark ? SystemUiOverlayStyle.light : null,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -76,9 +89,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
 
       title: Text(
         title,
-        style:
-            titleStyle ??
-            DalmTypography.title.copyWith(color: DalmColors.textPrimary),
+        style: titleStyle ?? DalmTypography.title.copyWith(color: foreground),
       ),
 
       actions: [
@@ -114,9 +125,9 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
         else if (onMorePressed != null)
           IconButton(
             onPressed: onMorePressed,
-            icon: const Icon(
+            icon: Icon(
               Icons.more_horiz_rounded,
-              color: DalmColors.textSecondary,
+              color: onDark ? DalmColors.textInverse : DalmColors.textSecondary,
             ),
             tooltip: '더보기',
           ),
@@ -151,16 +162,18 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
       ],
 
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Divider(
-          height: 1,
-          thickness: 1,
-          indent: dividerIndent,
-          endIndent: dividerIndent,
-          color: dividerColor,
-        ),
-      ),
+      bottom: onDark
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Divider(
+                height: 1,
+                thickness: 1,
+                indent: dividerIndent,
+                endIndent: dividerIndent,
+                color: dividerColor,
+              ),
+            ),
     );
   }
 }

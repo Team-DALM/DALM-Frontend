@@ -1,11 +1,13 @@
+import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
-import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/features/match/data/providers/match_data_providers.dart';
 import 'package:dalm/features/match/domain/entities/match_detail.dart';
 import 'package:dalm/features/match/domain/repositories/match_repository.dart';
 import 'package:dalm/features/match/presentation/pages/match_detail_page.dart';
 import 'package:dalm/features/match/presentation/routes/match_routes.dart';
+import 'package:dalm/features/match/presentation/widgets/match_joined_photos.dart';
 import 'package:dalm/features/match/presentation/widgets/match_postcard_action.dart';
+import 'package:dalm/features/match/presentation/widgets/match_similarity_radar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +15,7 @@ import 'package:go_router/go_router.dart';
 
 void main() {
   const cases = {
-    PostcardPermission.canSend: '익명 엽서 보내기',
+    PostcardPermission.canSend: '엽서 쓰기',
     PostcardPermission.waitingForFirst: '상대의 첫 엽서를 기다리고 있어요',
     PostcardPermission.waitingForReply: '상대의 답장을 기다리고 있어요',
     PostcardPermission.blocked: '지금은 엽서를 보낼 수 없어요',
@@ -59,9 +61,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('MATCHED · AUG 06'), findsOneWidget);
-    expect(find.byType(DalmPhotoPair), findsOneWidget);
-    final send = find.text('익명 엽서 보내기');
+    expect(find.text('발견 · 8월 6일'), findsOneWidget);
+    expect(find.byType(MatchJoinedPhotos), findsOneWidget);
+    final send = find.text('엽서 쓰기');
     expect(send.hitTestable(), findsOneWidget);
     final buttonPosition = tester.getTopLeft(send);
     await tester.drag(
@@ -71,10 +73,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(send), buttonPosition);
     expect(find.text(_explanation), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(MatchSimilarityRadar), findsNothing);
     expect(find.textContaining('APART'), findsNothing);
     expect(find.textContaining('18:42'), findsNothing);
     expect(find.text('도착한 엽서 읽기'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('점수가 일부만 와도 닮은 이유 다섯 가지를 모두 보여 준다', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          matchRepositoryProvider.overrideWithValue(
+            _Repository(scores: const {'scene': .87, 'color': .09}),
+          ),
+        ],
+        child: MaterialApp(
+          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final label in const ['장면', '사물', '구도', '색감', '분위기']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    final radar = tester.widget<MatchSimilarityRadar>(
+      find.byType(MatchSimilarityRadar),
+    );
+    expect(radar.scores, hasLength(5));
+    expect({for (final score in radar.scores) score.color}, hasLength(5));
+    expect(
+      find.bySemanticsLabel('닮은 정도: 장면 87%, 사물 –, 구도 –, 색감 9%, 분위기 –'),
+      findsOneWidget,
+    );
+    expect(find.text('87%'), findsOneWidget);
+    expect(find.text('9%'), findsOneWidget);
+    expect(find.text('–'), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
 
@@ -109,19 +143,93 @@ void main() {
     final router = _router();
     addTearDown(router.dispose);
     await _pumpRouter(tester, router);
-    await tester.scrollUntilVisible(find.text('익명 엽서 보내기'), 150);
-    await tester.tap(find.text('익명 엽서 보내기'));
+    await tester.scrollUntilVisible(find.text('엽서 쓰기'), 150);
+    await tester.tap(find.text('엽서 쓰기'));
     await tester.pumpAndSettle();
-    expect(find.text('익명 엽서 쓰기'), findsOneWidget);
+    expect(find.text('엽서 쓰기'), findsOneWidget);
   });
 
   testWidgets('매칭 상세에는 탐색 상세 버튼이 없다', (tester) async {
     final router = _router();
     addTearDown(router.dispose);
     await _pumpRouter(tester, router);
-    expect(find.byType(DalmPhotoPair), findsOneWidget);
+    expect(find.byType(MatchJoinedPhotos), findsOneWidget);
     expect(find.text('탐색 상세'), findsNothing);
   });
+
+  testWidgets('사진이 위를 덮는 먹색 화면이고, 사용자 신고는 더보기에 있다', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          matchRepositoryProvider.overrideWithValue(
+            _Repository(withPartner: true),
+          ),
+        ],
+        child: MaterialApp(
+          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor, DalmColors.darkBackground);
+    expect(scaffold.extendBodyBehindAppBar, isTrue);
+    expect(
+      tester.widget<MatchJoinedPhotos>(find.byType(MatchJoinedPhotos)).bleed,
+      isTrue,
+    );
+    // 사진이 화면 맨 위부터 시작한다.
+    expect(tester.getTopLeft(find.byType(MatchJoinedPhotos)).dy, 0);
+    expect(find.text('사용자 신고'), findsNothing);
+
+    await tester.tap(find.byTooltip('더보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('사용자 신고'), findsOneWidget);
+  });
+
+  for (final screen in const [
+    (name: 'iPhone 17 Pro', size: Size(402, 874), top: 62.0, bottom: 34.0),
+    (name: 'iPhone SE', size: Size(375, 667), top: 20.0, bottom: 0.0),
+  ]) {
+    testWidgets('${screen.name}에서 그래프까지 스크롤 없이 한 화면에 들어온다', (tester) async {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = screen.size * 3;
+      tester.view.padding = FakeViewPadding(
+        top: screen.top * 3,
+        bottom: screen.bottom * 3,
+      );
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            matchRepositoryProvider.overrideWithValue(
+              _Repository(
+                scores: const {
+                  'scene': .87,
+                  'object': .63,
+                  'composition': .2,
+                  'color': .09,
+                  'mood': .91,
+                },
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      expect(position.maxScrollExtent, 0);
+      expect(find.byType(MatchSimilarityRadar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('조회 실패 후 재시도한다', (tester) async {
     final repository = _Repository()..fail = true;
@@ -138,7 +246,7 @@ void main() {
     repository.fail = false;
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
-    expect(find.byType(DalmPhotoPair), findsOneWidget);
+    expect(find.byType(MatchJoinedPhotos), findsOneWidget);
     expect(repository.calls, ['match-1', 'match-1']);
   });
 }
@@ -159,6 +267,9 @@ Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {
 const _explanation = '창 너머 풍경과 손에 쥔 작은 물건이 닮았어요.';
 
 final class _Repository implements MatchRepository {
+  _Repository({this.scores = const {}, this.withPartner = false});
+  final Map<String, double> scores;
+  final bool withPartner;
   final calls = <String>[];
   bool fail = false;
 
@@ -166,14 +277,29 @@ final class _Repository implements MatchRepository {
   Future<MatchDetail> getMatchDetail(String matchId) async {
     calls.add(matchId);
     if (fail) throw Exception('조회 실패');
-    return MatchDetail.preview(
+    final detail = MatchDetail.preview(
       id: matchId,
       myPhotoId: 'photo-1',
       myImageUrl: 'https://example.com/photo.jpg',
       partnerImageUrl: 'https://example.com/partner.jpg',
+      similarityScores: scores,
       explanation: _explanation,
       matchedAt: DateTime(2026, 8, 6),
       postcardPermission: PostcardPermission.canSend,
+    );
+    if (!withPartner) return detail;
+    return MatchDetail(
+      matchId: detail.matchId,
+      myPhoto: detail.myPhoto,
+      partnerPhoto: detail.partnerPhoto,
+      partner: const MatchPartner(
+        id: 'partner-1',
+        nickname: '낯선 이',
+        profileImageUrl: null,
+      ),
+      explanation: detail.explanation,
+      matchedAt: detail.matchedAt,
+      postcardPermission: detail.postcardPermission,
     );
   }
 }

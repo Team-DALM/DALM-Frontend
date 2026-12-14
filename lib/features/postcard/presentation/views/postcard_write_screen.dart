@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
@@ -9,6 +10,7 @@ import 'package:dalm/features/postcard/presentation/view_models/postcard_write_v
 import 'package:dalm/features/postcard/presentation/widgets/postcard_compose_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dalm/core/widgets/dalm_entrance.dart';
 
 class PostcardWriteScreen extends ConsumerStatefulWidget {
   const PostcardWriteScreen({super.key, required this.matchId});
@@ -68,38 +70,46 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
     final screenState = ref.watch(provider);
 
     return _buildScaffold(
-      content: screenState.when(
-        loading: () =>
-            const DalmLoadingSkeleton(DalmLoadingLayout.postcardWrite),
-        error: (error, stackTrace) => _LoadFailure(
-          message: _loadErrorMessage(error),
-          onRetry: () => ref.read(provider.notifier).retryLoad(),
-        ),
-        data: (state) => _buildPostcardContent(
-          myImage: AuthenticatedNetworkImageProvider(state.detail.myImageUrl),
-          theirImage: AuthenticatedNetworkImageProvider(
-            state.detail.partnerImageUrl,
+      content: DalmEntrance(
+        // 로딩이 끝나 내용이 뜰 때 한 번 더 떠오르게 한다.
+        key: ValueKey(screenState.hasValue),
+        child: screenState.when(
+          loading: () =>
+              const DalmLoadingSkeleton(DalmLoadingLayout.postcardWrite),
+          error: (error, stackTrace) => _LoadFailure(
+            message: _loadErrorMessage(error),
+            onRetry: () => ref.read(provider.notifier).retryLoad(),
           ),
-          isSending: state.isSending,
+          data: (state) => _buildPostcardContent(
+            myImage: AuthenticatedNetworkImageProvider(state.detail.myImageUrl),
+            theirImage: AuthenticatedNetworkImageProvider(
+              state.detail.partnerImageUrl,
+            ),
+            isSending: state.isSending,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildScaffold({required Widget content}) {
-    return Scaffold(
-      backgroundColor: DalmColors.primaryAction,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: _PostcardHeader(
-                onBackPressed: () => Navigator.maybePop(context),
+    // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: _PostcardHeader(
+                  onBackPressed: () => Navigator.maybePop(context),
+                ),
               ),
-            ),
-            Expanded(child: content),
-          ],
+              Expanded(child: content),
+            ],
+          ),
         ),
       ),
     );
@@ -125,20 +135,13 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
         ),
       ),
       actions: [
-        DalmButton(
-          label: '이 엽서 보내기',
-          onPressed: _send,
-          isLoading: isSending,
-          fontSize: 12,
-          variant: DalmButtonVariant.accent,
-        ),
-        const SizedBox(height: 19),
+        DalmButton(label: '이 엽서 보내기', onPressed: _send, isLoading: isSending),
+        const SizedBox(height: 12),
         Text(
           '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.',
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
-            fontSize: 9,
-            color: DalmColors.textDisabled,
+            color: DalmColors.textSecondary,
           ),
         ),
       ],
@@ -174,17 +177,13 @@ class _LoadFailure extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(
-                color: DalmColors.textInverse,
+                color: DalmColors.textPrimary,
               ),
             ),
             const SizedBox(height: 20),
             SizedBox(
               width: 160,
-              child: DalmButton(
-                label: '다시 시도',
-                onPressed: onRetry,
-                variant: DalmButtonVariant.accent,
-              ),
+              child: DalmButton(label: '다시 시도', onPressed: onRetry),
             ),
           ],
         ),
@@ -210,16 +209,16 @@ class _PostcardHeader extends StatelessWidget {
             constraints: const BoxConstraints.tightFor(width: 30, height: 48),
             icon: const Icon(
               Icons.chevron_left_rounded,
-              color: DalmColors.textInverse,
+              color: DalmColors.textPrimary,
             ),
             tooltip: '뒤로 가기',
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '익명 엽서 쓰기',
+              '엽서 쓰기',
               style: DalmTypography.title.copyWith(
-                color: DalmColors.textInverse,
+                color: DalmColors.textPrimary,
               ),
             ),
           ),

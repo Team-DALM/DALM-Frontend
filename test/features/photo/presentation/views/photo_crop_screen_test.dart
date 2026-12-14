@@ -59,7 +59,7 @@ void main() {
       find.byKey(const Key('photoCropViewport')),
     );
     final headerSize = tester.getSize(find.byKey(const Key('photoCropHeader')));
-    expect(headerSize.height, 80);
+    expect(headerSize.height, kToolbarHeight);
     expect(viewportSize.width, 330);
     expect(viewportSize.height, 412.5);
     expect(viewportSize.width / viewportSize.height, closeTo(4 / 5, 0.001));
