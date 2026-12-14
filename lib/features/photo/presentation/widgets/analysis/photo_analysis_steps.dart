@@ -74,7 +74,7 @@ class PhotoAnalysisSteps extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: DalmTypography.caption.copyWith(
-                      fontSize: 9,
+                      fontSize: 12,
                       color: DalmColors.textSecondary,
                     ),
                   ),

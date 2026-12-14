@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:dalm/app/theme/dalm_radius.dart';
 
 class ProfileLifetimeRecordsCard extends StatelessWidget {
   const ProfileLifetimeRecordsCard({
@@ -66,9 +67,7 @@ class ProfileLifetimeRecordsCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+              shape: DalmRadius.smallShape,
             ),
             child: Text(
               '순간들 보러가기',

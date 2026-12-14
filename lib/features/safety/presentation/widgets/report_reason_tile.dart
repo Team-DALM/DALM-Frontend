@@ -1,7 +1,9 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 
+/// 신고 사유 한 줄. 카드 없이 아래 줄로만 나눈다.
 class ReportReasonTile extends StatelessWidget {
   const ReportReasonTile({
     super.key,
@@ -20,56 +22,46 @@ class ReportReasonTile extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: label,
-      child: Material(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? DalmColors.destructive
-                        : DalmColors.surfaceMuted,
-                    shape: BoxShape.circle,
-                    border: isSelected
-                        ? null
-                        : Border.all(color: DalmColors.warmBorder),
-                  ),
-                  child: isSelected
-                      ? const Center(
-                          child: SizedBox.square(
-                            dimension: 6,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: DalmColors.textInverse,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
+      child: SafetyRow(
+        onTap: onTap,
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: isSelected ? DalmColors.primaryAction : null,
+                shape: BoxShape.circle,
+                border: isSelected
+                    ? null
+                    : Border.all(color: DalmColors.warmBorder, width: 1.5),
+              ),
+              child: isSelected
+                  ? const Center(
+                      child: SizedBox.square(
+                        dimension: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: DalmColors.textInverse,
+                            shape: BoxShape.circle,
                           ),
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: DalmTypography.bodyBold.copyWith(
-                      fontSize: 10,
-                      color: DalmColors.textInk,
-                    ),
-                  ),
-                ),
-              ],
+                        ),
+                      ),
+                    )
+                  : null,
             ),
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: DalmTypography.body.copyWith(
+                  fontSize: 15,
+                  color: DalmColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

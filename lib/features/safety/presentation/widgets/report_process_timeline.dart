@@ -48,12 +48,13 @@ class _TimelineStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 30,
+            width: 12,
             child: Column(
               children: [
+                const SizedBox(height: 4),
                 Container(
-                  width: 13,
-                  height: 13,
+                  width: 9,
+                  height: 9,
                   decoration: BoxDecoration(
                     color: step.color,
                     shape: BoxShape.circle,
@@ -66,34 +67,33 @@ class _TimelineStep extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 14),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: showConnector ? 28 : 0),
+              padding: EdgeInsets.only(bottom: showConnector ? 22 : 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     step.dateTime,
                     style: DalmTypography.caption.copyWith(
-                      fontSize: 8,
                       color: DalmColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 4),
                   Text(
                     step.title,
-                    style: DalmTypography.bodyBold.copyWith(
-                      fontSize: 11,
-                      color: DalmColors.textInk,
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      color: DalmColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 4),
                   Text(
                     step.description,
                     style: DalmTypography.caption.copyWith(
-                      fontSize: 8,
                       color: DalmColors.textSecondary,
+                      height: 1.45,
                     ),
                   ),
                 ],

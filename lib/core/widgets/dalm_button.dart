@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
+import '../../app/theme/dalm_radius.dart';
 
 /// 버튼의 역할에 맞는 색상과 테두리 스타일을 선택합니다.
 enum DalmButtonVariant {
@@ -16,6 +17,9 @@ enum DalmButtonVariant {
 
   /// 삭제·차단 등 위험 행동: 붉은 배경과 흰 글씨를 사용합니다.
   destructive,
+
+  /// 먹색 바탕 위의 주요 행동: 밝은 종이색 배경과 검은 글씨를 사용합니다.
+  light,
 }
 
 class DalmButton extends StatelessWidget {
@@ -41,7 +45,6 @@ class DalmButton extends StatelessWidget {
   final double? fontSize;
 
   static const double _height = 56;
-  static const double _borderRadius = 6;
   static const double _horizontalPadding = 20;
   static const double _loadingIndicatorSize = 20;
 
@@ -51,6 +54,7 @@ class DalmButton extends StatelessWidget {
       DalmButtonVariant.accent => DalmColors.accentAction,
       DalmButtonVariant.secondary => DalmColors.surface,
       DalmButtonVariant.destructive => DalmColors.destructive,
+      DalmButtonVariant.light => DalmColors.background,
     };
   }
 
@@ -59,7 +63,8 @@ class DalmButton extends StatelessWidget {
       DalmButtonVariant.primary ||
       DalmButtonVariant.destructive => DalmColors.textInverse,
       DalmButtonVariant.accent ||
-      DalmButtonVariant.secondary => DalmColors.textPrimary,
+      DalmButtonVariant.secondary ||
+      DalmButtonVariant.light => DalmColors.textPrimary,
     };
   }
 
@@ -97,7 +102,7 @@ class DalmButton extends StatelessWidget {
           textStyle: DalmTypography.button.copyWith(fontSize: fontSize),
           padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_borderRadius),
+            borderRadius: DalmRadius.button,
             side: _borderSide,
           ),
         ),
@@ -111,6 +116,38 @@ class DalmButton extends StatelessWidget {
                 ),
               )
             : Text(label, textAlign: TextAlign.center),
+      ),
+    );
+  }
+}
+
+/// 큰 버튼 아래에 두는 보조 행동. 테두리나 바탕 없이 글씨만 보인다.
+class DalmTextAction extends StatelessWidget {
+  const DalmTextAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = DalmColors.secondaryAction,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(88, 44),
+          foregroundColor: color,
+          textStyle: DalmTypography.body.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        child: Text(label),
       ),
     );
   }

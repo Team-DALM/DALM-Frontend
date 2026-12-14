@@ -4,50 +4,105 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
 import 'package:flutter/material.dart';
 
+/// 사진을 가장 많이 올린 시각을 넘김식 디지털 시계로 보여 준다.
+///
+/// 숫자 네 칸('16:00')을 크게 두고, 그 아래에 그 시간에 올린 장수와
+/// 아침·오후·저녁·밤 네 때의 장수를 한 줄로 적는다.
 class ProfileTimeCard extends StatelessWidget {
-  const ProfileTimeCard({super.key, required this.hour});
+  const ProfileTimeCard({super.key, required this.hours});
 
-  final int? hour;
+  /// 시(0~23)별 등록 장수.
+  final Map<int, int> hours;
+
+  static const _periods = [
+    ('아침', 6, 12),
+    ('오후', 12, 18),
+    ('저녁', 18, 24),
+    ('밤', 0, 6),
+  ];
+
+  int? get _peak {
+    final entries = hours.entries.where((e) => e.value > 0);
+    if (entries.isEmpty) return null;
+    return entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+  }
+
+  static String _two(int hour) => (hour % 24).toString().padLeft(2, '0');
 
   @override
   Widget build(BuildContext context) {
+    final peak = _peak;
+    if (peak == null) {
+      return ProfileAnalysisCard(
+        title: '자주 머문 시간',
+        child: Text(
+          '기록 없음',
+          style: DalmTypography.caption.copyWith(
+            color: DalmColors.textSecondary,
+          ),
+        ),
+      );
+    }
+    final peakCount = hours[peak]!;
+    final periods = [
+      for (final (label, from, to) in _periods)
+        (
+          label: label,
+          range: '${_two(from)}–${_two(to)}시',
+          count: [for (var h = from; h < to; h++) hours[h] ?? 0]
+              .fold(0, (a, b) => a + b),
+        ),
+    ];
+    final most = periods.reduce((a, b) => a.count >= b.count ? a : b);
     return ProfileAnalysisCard(
       title: '자주 머문 시간',
+      trailing: '주로 ${most.label}에 기록했어요',
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: const Alignment(0.55, 0),
-            child: Text(
-              hour == null
-                  ? '기록 없음'
-                  : '${hour!.toString().padLeft(2, '0')}:00–${((hour! + 1) % 24).toString().padLeft(2, '0')}:00',
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.secondaryAction,
-                fontSize: 9,
-              ),
+          Semantics(
+            container: true,
+            label: '가장 자주 기록한 시간 $peak시, $peakCount장',
+            child: ExcludeSemantics(
+              child: Center(child: _FlipClock(hour: peak)),
             ),
           ),
-          const SizedBox(height: 9),
-          _TimeRangeBar(hour: hour),
-          const SizedBox(height: 15),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '00:00',
-                style: DalmTypography.caption.copyWith(
-                  color: DalmColors.textWarm,
-                  fontSize: 9,
-                ),
-              ),
-              Text(
-                '24:00',
-                style: DalmTypography.caption.copyWith(
-                  color: DalmColors.textWarm,
-                  fontSize: 9,
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          Text(
+            '$peak시부터 ${(peak + 1) % 24}시 사이에 $peakCount장을 올렸어요.',
+            textAlign: TextAlign.center,
+            style: DalmTypography.body.copyWith(
+              fontSize: 14,
+              height: 1.4,
+              color: DalmColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Divider(height: 1, color: DalmColors.border),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, period) in periods.indexed) ...[
+                  if (index > 0)
+                    const VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      indent: 18,
+                      endIndent: 18,
+                      color: DalmColors.border,
+                    ),
+                  Expanded(
+                    child: _Period(
+                      label: period.label,
+                      range: period.range,
+                      count: period.count,
+                      highlighted: period.count == most.count && most.count > 0,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -55,51 +110,169 @@ class ProfileTimeCard extends StatelessWidget {
   }
 }
 
-class _TimeRangeBar extends StatelessWidget {
-  const _TimeRangeBar({required this.hour});
+/// 숫자마다 파스텔 금색 칸 하나, 가운데에 가는 가로줄이 지나는 넘김식 시계.
+class _FlipClock extends StatelessWidget {
+  const _FlipClock({required this.hour});
 
-  final int? hour;
+  final int hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = ProfileTimeCard._two(hour);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Digit(digits[0]),
+        const SizedBox(width: 6),
+        _Digit(digits[1]),
+        const _Colon(),
+        const _Digit('0'),
+        const SizedBox(width: 6),
+        const _Digit('0'),
+      ],
+    );
+  }
+}
+
+class _Digit extends StatelessWidget {
+  const _Digit(this.digit);
+
+  final String digit;
+
+  static const double width = 54;
+  static const double height = 72;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 14,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              color: DalmProfileColors.analysisTrack,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-          if (hour != null) ...[
-            Align(
-              alignment: Alignment((hour! / 23 * 2) - 1, 0),
-              child: FractionallySizedBox(
-                widthFactor: 0.12,
-                child: Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(3),
-                    color: DalmProfileColors.analysisGold,
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: DalmProfileColors.pastelGold,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: TweenAnimationBuilder<double>(
+                  // 처음 뜰 때 숫자가 위에서 살짝 내려앉는다.
+                  tween: Tween(begin: 0, end: 1),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, t, child) => Opacity(
+                    opacity: t,
+                    child: Transform.translate(
+                      offset: Offset(0, -10 * (1 - t)),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    digit,
+                    textScaler: TextScaler.noScaling,
+                    style: DalmTypography.title.copyWith(
+                      fontSize: 44,
+                      height: 1,
+                      letterSpacing: 0,
+                      color: DalmColors.textInk,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
             ),
+            // 넘김식 시계의 이음매.
             Align(
-              alignment: Alignment((hour! / 23 * 2) - 1, 0),
               child: Container(
-                width: 14,
-                height: 14,
-                decoration: const BoxDecoration(
-                  color: DalmProfileColors.analysisGold,
-                  shape: BoxShape.circle,
-                ),
+                height: 1.5,
+                color: DalmColors.textInverse.withValues(alpha: .55),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Colon extends StatelessWidget {
+  const _Colon();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot() => Container(
+      width: 7,
+      height: 7,
+      decoration: const BoxDecoration(
+        color: DalmProfileColors.pastelGold,
+        shape: BoxShape.circle,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [dot(), const SizedBox(height: 14), dot()],
+      ),
+    );
+  }
+}
+
+class _Period extends StatelessWidget {
+  const _Period({
+    required this.label,
+    required this.range,
+    required this.count,
+    required this.highlighted,
+  });
+
+  final String label;
+  final String range;
+  final int count;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 4),
+      child: Column(
+        children: [
+          Text(
+            '$count장',
+            textAlign: TextAlign.center,
+            style: DalmTypography.title.copyWith(
+              fontSize: 17,
+              height: 1.3,
+              color: highlighted
+                  ? DalmColors.textPrimary
+                  : DalmColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              fontSize: 13,
+              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w400,
+              color: highlighted
+                  ? DalmColors.textPrimary
+                  : DalmColors.textSecondary,
+            ),
+          ),
+          Text(
+            range,
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              fontSize: 11,
+              color: DalmColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );

@@ -12,6 +12,30 @@ import '../../../home/presentation/view_models/home_view_model.dart';
 import '../../data/providers/match_data_providers.dart';
 import '../view_models/match_detail_view_model.dart';
 
+const _headline = '하루에 닮은 순간을 찾았어요.';
+const _myLabel = '나의 장면';
+const _partnerLabel = '낯선 이의 장면';
+const _top = 24.0;
+const _captionGap = 10.0;
+const _textGap = 24.0;
+const _bottom = 24.0;
+
+double _textHeight(
+  String text,
+  TextStyle style,
+  TextScaler textScaler,
+  double maxWidth,
+) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: textScaler,
+  )..layout(maxWidth: maxWidth);
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
 class MatchRevealPage extends ConsumerStatefulWidget {
   const MatchRevealPage({
     super.key,
@@ -50,7 +74,6 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
       appBar: AppBar(
         backgroundColor: DalmColors.primaryAction,
         foregroundColor: DalmColors.textInverse,
-        title: const Text('DALM', style: DalmTypography.title),
       ),
       body: SafeArea(
         top: false,
@@ -76,41 +99,96 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
               );
             }
             return DalmFixedActions(
-              body: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 30, 24, 32),
-                children: [
-                  Center(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth
-                            .clamp(1.0, 360.0)
-                            .toDouble();
-                        final photoWidth = width * 0.65;
-                        return DalmOverlappingPhotos(
-                          firstImage: AuthenticatedNetworkImageProvider(
-                            match.myImageUrl,
+              body: LayoutBuilder(
+                builder: (context, constraints) {
+                  final contentWidth = (constraints.maxWidth - 40)
+                      .clamp(1.0, double.infinity)
+                      .toDouble();
+                  final width = contentWidth.clamp(1.0, 420.0).toDouble();
+                  final textScaler = MediaQuery.textScalerOf(context);
+                  final headlineStyle = DalmTypography.serifHeadline.copyWith(
+                    color: DalmColors.textInverse,
+                  );
+                  final captionStyle = DalmTypography.caption.copyWith(
+                    color: DalmColors.textInverse,
+                  );
+                  // 글이 실제로 차지하는 높이만 빼고 남는 높이를 사진에 준다.
+                  final headlineHeight = _textHeight(
+                    _headline,
+                    headlineStyle,
+                    textScaler,
+                    contentWidth,
+                  );
+                  final captionHeight = _textHeight(
+                    _myLabel,
+                    captionStyle,
+                    textScaler,
+                    width,
+                  );
+                  final photoArea =
+                      constraints.maxHeight -
+                      headlineHeight -
+                      captionHeight -
+                      _top -
+                      _captionGap -
+                      _textGap -
+                      _bottom;
+                  final photoWidth = (photoArea / 1.67)
+                      .clamp(width * 0.5, width * 0.8)
+                      .toDouble();
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      // 사진과 글을 한 묶음으로 아래에 붙이고 남는 높이는 위로 보낸다.
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: _top),
+                          Center(
+                            child: SizedBox(
+                              width: width,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  DalmOverlappingPhotos(
+                                    firstImage:
+                                        AuthenticatedNetworkImageProvider(
+                                          match.myImageUrl,
+                                        ),
+                                    secondImage:
+                                        AuthenticatedNetworkImageProvider(
+                                          match.partnerImageUrl,
+                                        ),
+                                    photoWidth: photoWidth,
+                                    photoHeight: photoWidth * 1.25,
+                                    horizontalOffset: width - photoWidth,
+                                    verticalOffset: photoWidth * 0.42,
+                                  ),
+                                  const SizedBox(height: _captionGap),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(_myLabel, style: captionStyle),
+                                      Text(_partnerLabel, style: captionStyle),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          secondImage: AuthenticatedNetworkImageProvider(
-                            match.partnerImageUrl,
-                          ),
-                          firstLabel: '나의 장면',
-                          secondLabel: '낯선 이의 장면',
-                          photoWidth: photoWidth,
-                          photoHeight: photoWidth * 1.25,
-                          horizontalOffset: width - photoWidth,
-                          verticalOffset: photoWidth * 0.42,
-                        );
-                      },
+                          const SizedBox(height: _textGap),
+                          Text(_headline, style: headlineStyle),
+                          const SizedBox(height: _bottom),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    '하루에 닮은 순간을 찾았어요.',
-                    style: DalmTypography.serifHeadline.copyWith(
-                      color: DalmColors.textInverse,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
               actions: [
                 DalmButton(

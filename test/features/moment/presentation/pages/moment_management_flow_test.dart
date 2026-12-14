@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_dialog.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_management.dart';
 import 'package:dalm/features/moment/domain/entities/moment_page.dart';
@@ -88,7 +88,7 @@ void main() {
     await tester.tap(find.text('계속 탐색하기'));
     await tester.pumpAndSettle();
     expect(repository.deletedIds, isEmpty);
-    expect(find.text('SEARCHING · DAY 04'), findsOneWidget);
+    expect(find.textContaining('탐색 중 4일째'), findsOneWidget);
     expect(find.byType(MomentDeleteDialog), findsNothing);
   });
 
@@ -105,7 +105,7 @@ void main() {
     await tester.tap(find.text('순간들로 돌아가기'));
     await tester.pumpAndSettle();
     expect(find.text('탐색 중인 순간이 없어요.'), findsOneWidget);
-    expect(find.text('SEARCHING · DAY 04'), findsNothing);
+    expect(find.textContaining('탐색 중 4일째'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -143,9 +143,11 @@ void main() {
     await tester.pump();
     final button = find.descendant(
       of: find.byType(MomentDeleteDialog),
-      matching: find.byType(DalmButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is DalmDialogButton && widget.isLoading,
+      ),
     );
-    expect(tester.widget<DalmButton>(button).isLoading, isTrue);
+    expect(button, findsOneWidget);
     await tester.tap(button);
     await tester.binding.handlePopRoute();
     await tester.pump();

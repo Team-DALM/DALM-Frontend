@@ -12,6 +12,7 @@ import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -82,8 +83,8 @@ void main() {
   testWidgets('DALM 앱이 스플래시 화면으로 시작된다', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: DalmApp()));
 
-    expect(find.text('서로 다른 하루가 잠시 서로를 닮았어요.'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('서로 다른 하루가\n잠시 서로를 닮았어요.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('홈 복귀와 앱 재개 시 당겨서 새로고침하지 않아도 다시 조회한다', (tester) async {
@@ -157,7 +158,12 @@ void main() {
       find.byIcon(Icons.chevron_left_rounded),
       find.text('모두 읽음'),
       find.text('완료'),
-      find.text('엽서함'),
+      // 하단 바에는 글자가 없어 아이콘 그림으로 찾는다.
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SvgPicture &&
+            widget.bytesLoader.toString().contains('nav_postcards'),
+      ),
       tab,
     ]) {
       final inkFinder = find
@@ -188,10 +194,11 @@ void main() {
       ),
     );
 
-    expect(find.text('오늘'), findsOneWidget);
-    expect(find.text('순간들'), findsOneWidget);
-    expect(find.text('엽서함'), findsOneWidget);
-    expect(find.text('나'), findsOneWidget);
+    // 이름은 글자로 보이지 않고 화면 낭독용으로만 남는다.
+    for (final label in ['오늘', '순간들', '엽서함', '나']) {
+      expect(find.text(label), findsNothing);
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+    }
   });
 }
 

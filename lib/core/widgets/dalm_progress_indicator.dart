@@ -13,6 +13,7 @@ class DalmProgressIndicator extends StatelessWidget {
   }) : _variant = _DalmProgressVariant.linear,
        showDayLabels = false,
        isComplete = false,
+       onDark = false,
        assert(totalDays > 1, 'totalDays는 2 이상이어야 합니다.'),
        assert(
          currentDay >= 1 && currentDay <= totalDays,
@@ -25,6 +26,7 @@ class DalmProgressIndicator extends StatelessWidget {
     this.totalDays = 7,
     this.showDayLabels = true,
     this.isComplete = false,
+    this.onDark = false,
   }) : _variant = _DalmProgressVariant.daily,
        assert(!isComplete || currentDay == totalDays, '종료 상태는 마지막 일차여야 합니다.'),
        assert(totalDays > 1, 'totalDays는 2 이상이어야 합니다.'),
@@ -41,6 +43,17 @@ class DalmProgressIndicator extends StatelessWidget {
 
   /// 종료된 탐색은 완료된 선과 종료 라벨을 표시한다.
   final bool isComplete;
+
+  /// 먹색 바탕 위: 남은 선과 점, 일차 글씨를 흰색 계열로 바꾼다.
+  final bool onDark;
+
+  Color get _restColor => onDark
+      ? DalmColors.textInverse.withValues(alpha: .24)
+      : DalmColors.border;
+
+  Color get _labelColor => onDark
+      ? DalmColors.textInverse.withValues(alpha: .72)
+      : DalmColors.textSecondary;
 
   static const double _trackHeight = 2;
   static const double _smallDotSize = 8;
@@ -83,16 +96,12 @@ class DalmProgressIndicator extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'DAY 1',
-                style: DalmTypography.caption.copyWith(
-                  color: DalmColors.textSecondary,
-                ),
+                '1일째',
+                style: DalmTypography.caption.copyWith(color: _labelColor),
               ),
               Text(
-                'DAY $totalDays${isComplete ? ' · 종료' : ''}',
-                style: DalmTypography.caption.copyWith(
-                  color: DalmColors.textSecondary,
-                ),
+                '$totalDays일째${isComplete ? ' · 종료' : ''}',
+                style: DalmTypography.caption.copyWith(color: _labelColor),
               ),
             ],
           ),
@@ -117,10 +126,7 @@ class DalmProgressIndicator extends StatelessWidget {
                 left: _currentDotSize / 2,
                 right: _currentDotSize / 2,
                 top: (_currentDotSize - _trackHeight) / 2,
-                child: Container(
-                  height: _trackHeight,
-                  color: DalmColors.border,
-                ),
+                child: Container(height: _trackHeight, color: _restColor),
               ),
 
               // 현재 날짜까지 진행된 Gradient 선
@@ -179,7 +185,7 @@ class DalmProgressIndicator extends StatelessWidget {
         ? DalmColors.emotionalAccent
         : isCompleted
         ? DalmColors.secondaryAction
-        : DalmColors.border;
+        : _restColor;
 
     return Positioned(
       left: left,

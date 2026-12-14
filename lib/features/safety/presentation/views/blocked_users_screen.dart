@@ -1,9 +1,11 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/safety/presentation/view_models/blocked_users_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/blocked_user_card.dart';
 import 'package:dalm/features/safety/presentation/widgets/blocked_users_info_card.dart';
+import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,46 +60,33 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
+      appBar: const DalmAppBar(
         title: '차단된 익명 사용자',
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
-        infoLabel: '${users.length}명',
       ),
       body: SafeArea(
         top: false,
-        child: RefreshIndicator(
-          color: DalmColors.secondaryAction,
-          backgroundColor: DalmColors.surface,
+        child: DalmRefresh(
           onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
-              Text(
-                '다시 만나지 않기로 한 시선',
-                style: DalmTypography.serifHeadline.copyWith(
-                  color: DalmColors.textInk,
-                  fontSize: 22,
-                ),
-              ),
-              const SizedBox(height: 11),
               Text(
                 '차단된 사용자와는 사진이 매칭되지 않고 엽서를 주고받을 수 없어요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.textSecondary,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 42),
+              const SizedBox(height: 8),
+              const Divider(height: 1, color: DalmColors.border),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   2,
-                  (index) => const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: _BlockedUserSkeleton(),
-                  ),
+                  (index) => const _BlockedUserSkeleton(),
                 ),
                 error: (error, stackTrace) => [
                   _BlockedUsersError(
@@ -113,22 +102,16 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                       name: user.nickname,
                       blockedAt: _formatDate(user.blockedAt),
                     );
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: BlockedUserCard(
-                        user: item,
-                        onUnblock: _unblockingIds.contains(user.id)
-                            ? null
-                            : () => _unblock(user),
-                      ),
+                    return BlockedUserCard(
+                      user: item,
+                      onUnblock: _unblockingIds.contains(user.id)
+                          ? null
+                          : () => _unblock(user),
                     );
                   }).toList();
                 },
               ),
-              if (users.isNotEmpty) ...[
-                const SizedBox(height: 52),
-                const BlockedUsersInfoCard(),
-              ],
+              if (users.isNotEmpty) const BlockedUsersInfoCard(),
             ],
           ),
         ),
@@ -155,7 +138,7 @@ class _EmptyBlockedUsers extends StatelessWidget {
           '차단한 사용자가 없어요.',
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
-            fontSize: 16,
+            fontSize: 15,
           ),
         ),
       ),
@@ -196,17 +179,11 @@ class _BlockedUserSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 104,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: const Row(
+    return const SafetyRow(
+      child: Row(
         children: [
-          _SkeletonBlock(width: 56, height: 56, radius: 28),
-          SizedBox(width: 16),
+          _SkeletonBlock(width: 48, height: 48, radius: 24),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

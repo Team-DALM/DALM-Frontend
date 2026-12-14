@@ -104,7 +104,6 @@ class _PhotoCard extends StatelessWidget {
               child: Text(
                 label!,
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   fontWeight: FontWeight.w400,
                   color: DalmColors.textInverse,
                 ),

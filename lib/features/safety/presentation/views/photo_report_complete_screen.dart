@@ -66,34 +66,27 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
         top: false,
         child: DalmFixedActions(
           body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(55, 42, 55, 28),
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Image.asset(
-                  'assets/icons/photo_analysis_success.png',
-                  width: 76,
-                  height: 76,
-                ),
-                const SizedBox(height: 17),
                 Text(
                   '신고가 접수됐어요.',
-                  textAlign: TextAlign.center,
-                  style: DalmTypography.serifHeadline.copyWith(
-                    fontSize: 24,
-                    color: DalmColors.textInk,
+                  style: DalmTypography.title.copyWith(
+                    fontSize: 22,
+                    height: 1.3,
+                    color: DalmColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 13),
+                const SizedBox(height: 8),
                 Text(
                   '사진은 바로 숨겨요. 운영팀이 내용을 확인할게요.',
-                  textAlign: TextAlign.center,
                   style: DalmTypography.caption.copyWith(
-                    fontSize: 10,
                     color: DalmColors.textSecondary,
+                    height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 46),
+                const SizedBox(height: 24),
                 ReportResultCard(
                   reportId: reportId,
                   processingTime: processingTime,
@@ -105,9 +98,8 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
             DalmButton(
               label: '순간들로 돌아가기',
               onPressed: () => context.go(AppRoutes.moments),
-              fontSize: 12,
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 4),
             TextButton(
               onPressed: () => BlockUserDialog.show(
                 context,
@@ -115,8 +107,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
               ),
               child: Text(
                 '이 사용자도 차단하기',
-                style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
+                style: DalmTypography.body.copyWith(
                   color: DalmColors.destructive,
                 ),
               ),

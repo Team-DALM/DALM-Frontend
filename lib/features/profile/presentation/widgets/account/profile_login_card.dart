@@ -11,17 +11,17 @@ class ProfileLoginCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(9),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
             _ProviderIcon(provider),
-            const SizedBox(width: 15),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,17 +30,16 @@ class ProfileLoginCard extends StatelessWidget {
                     provider == ProfileLoginProvider.apple
                         ? 'Apple 계정'
                         : '카카오 계정',
-                    style: DalmTypography.bodyBold.copyWith(
+                    style: DalmTypography.body.copyWith(
                       color: DalmColors.textPrimary,
-                      fontSize: 12,
+                      fontSize: 15,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Text(
-                    '연결됨 · 이메일은 공개되지 않아요.',
+                    '이메일은 공개되지 않아요.',
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
-                      fontSize: 9,
                     ),
                   ),
                 ],
@@ -48,9 +47,8 @@ class ProfileLoginCard extends StatelessWidget {
             ),
             Text(
               '연결됨',
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.emotionalAccent,
-                fontSize: 10,
+              style: DalmTypography.body.copyWith(
+                color: DalmColors.textSecondary,
               ),
             ),
           ],
@@ -92,12 +90,11 @@ class _ProfileLoginCardSkeletonState extends State<ProfileLoginCardSkeleton>
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(9),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: AnimatedBuilder(
           animation: _opacity,
           builder: (context, child) {
@@ -114,14 +111,14 @@ class _ProfileLoginCardSkeletonState extends State<ProfileLoginCardSkeleton>
                   ),
                 ),
               ),
-              SizedBox(width: 15),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ProfileSkeletonBar(width: 76, height: 12),
+                    ProfileSkeletonBar(width: 76, height: 15),
                     SizedBox(height: 8),
-                    ProfileSkeletonBar(width: 166, height: 9),
+                    ProfileSkeletonBar(width: 166, height: 11),
                   ],
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 
+/// 추가 설명 입력칸. 상자 없이 아래 줄만 둔다.
 class ReportDescriptionField extends StatelessWidget {
   const ReportDescriptionField({
     super.key,
@@ -20,32 +21,24 @@ class ReportDescriptionField extends StatelessWidget {
       minLines: 1,
       maxLines: 3,
       style: DalmTypography.body.copyWith(
-        fontSize: 10,
+        fontSize: 15,
         color: DalmColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: '추가 설명을 입력할 수 있어요. (선택)',
-        hintStyle: DalmTypography.caption.copyWith(
-          fontSize: 9,
+        hintStyle: DalmTypography.body.copyWith(
+          fontSize: 15,
           color: DalmColors.textDisabled,
         ),
         counterText: '',
-        filled: true,
-        fillColor: DalmColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 17,
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: DalmColors.border),
         ),
-        enabledBorder: _border,
-        focusedBorder: _border.copyWith(
-          borderSide: const BorderSide(color: DalmColors.warmBorder),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: DalmColors.textPrimary),
         ),
       ),
     );
   }
-
-  static final _border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide.none,
-  );
 }

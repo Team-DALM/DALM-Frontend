@@ -1,6 +1,5 @@
+import 'package:dalm/core/widgets/dalm_wordmark.dart';
 import 'package:dalm/app/router/app_routes.dart';
-import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
 
 import '../../data/onboarding_intro_preferences.dart';
@@ -79,17 +78,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 20, top: 24),
+            const Padding(
+              padding: EdgeInsets.only(left: 20, top: 24),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  'DALM',
-                  style: DalmTypography.caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: DalmColors.textPrimary,
-                  ),
-                ),
+                child: DalmWordmark(),
               ),
             ),
             Expanded(

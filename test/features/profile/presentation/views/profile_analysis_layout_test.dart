@@ -1,5 +1,4 @@
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
-import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_composition_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_scene_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +8,7 @@ void main() {
     const label = '햇살이 길게 들어오는 따뜻한 골목의 풍경';
     const features = [
       MonthlyFeatureCount(category: 'scene', label: label, count: 2),
+      MonthlyFeatureCount(category: 'mood', label: label, count: 1),
     ];
 
     await tester.pumpWidget(
@@ -21,11 +21,7 @@ void main() {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    ProfileSceneCard(features: features),
-                    ProfileCompositionCard(
-                      features: features,
-                      analyzedPhotoCount: 3,
-                    ),
+                    ProfileSceneCard(features: features, analyzedPhotoCount: 3),
                   ],
                 ),
               ),
@@ -35,9 +31,17 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    for (final text in ['2', '67%']) {
-      expect(tester.getRect(find.text(text)).right, lessThan(272));
-    }
+    // 맨 위 큰 숫자 '2장'과 아래 칸의 긴 이름·'1장'이 모두 카드 안에 있어야 한다.
+    expect(tester.getRect(find.text('2장')).right, lessThanOrEqualTo(272));
+    expect(tester.getRect(find.text('1장')).right, lessThanOrEqualTo(272));
+    expect(tester.getRect(find.text(label)).right, lessThanOrEqualTo(272));
+    expect(
+      tester
+          .getRect(find.textContaining(label, findRichText: true).first)
+          .right,
+      lessThanOrEqualTo(272),
+    );
   });
 }

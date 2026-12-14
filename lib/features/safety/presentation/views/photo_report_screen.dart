@@ -126,6 +126,11 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
           widget.targetPreview!,
           maxLines: 5,
           overflow: TextOverflow.ellipsis,
+          style: DalmTypography.body.copyWith(
+            fontSize: 15,
+            height: 1.5,
+            color: DalmColors.textPrimary,
+          ),
         ),
         isSubmitting: submitState.isSubmitting,
       );
@@ -182,44 +187,45 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
           children: [
             summary,
             if (widget.targetType == ReportTargetType.user) ...[
-              const SizedBox(height: 12),
-              const Text('신고가 접수되면 상대도 함께 차단돼요.', style: DalmTypography.body),
+              const SizedBox(height: 8),
+              Text(
+                '신고가 접수되면 상대도 함께 차단돼요.',
+                style: DalmTypography.caption.copyWith(
+                  color: DalmColors.textSecondary,
+                  height: 1.45,
+                ),
+              ),
             ],
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
             const Divider(height: 1, color: DalmColors.border),
-            const SizedBox(height: 15),
+            const SizedBox(height: 28),
             Text(
               '어떤 문제가 있었나요?',
-              style: DalmTypography.serifHeadline.copyWith(
-                color: DalmColors.textInk,
-                fontSize: 20,
+              style: DalmTypography.title.copyWith(
+                fontSize: 18,
+                height: 1.35,
+                color: DalmColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               '가장 가까운 사유 하나를 선택해주세요.',
               style: DalmTypography.caption.copyWith(
-                fontSize: 9,
                 color: DalmColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 23),
+            const SizedBox(height: 8),
             ..._reasons.map(
-              (reason) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ReportReasonTile(
-                  label: reason.label,
-                  isSelected: _selectedReason == reason,
-                  onTap: () => setState(() => _selectedReason = reason),
-                ),
+              (reason) => ReportReasonTile(
+                label: reason.label,
+                isSelected: _selectedReason == reason,
+                onTap: () => setState(() => _selectedReason = reason),
               ),
             ),
-            const SizedBox(height: 24),
             ReportDescriptionField(controller: _descriptionController),
           ],
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
       actions: [
         DalmButton(
           label: '신고 접수하기',
@@ -228,15 +234,13 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               ? null
               : () => _submit(targetId, partnerUserId),
           isLoading: isSubmitting,
-          fontSize: 13,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
         Text(
           '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
-            fontSize: 8,
-            color: DalmColors.textDisabled,
+            color: DalmColors.textSecondary,
           ),
         ),
       ],
@@ -258,17 +262,12 @@ class _PhotoReportLoadFailure extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 32,
-              color: DalmColors.textDisabled,
-            ),
-            const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(
-                color: DalmColors.textPrimary,
+                fontSize: 15,
+                color: DalmColors.textSecondary,
               ),
             ),
             const SizedBox(height: 20),
@@ -297,10 +296,11 @@ class _ReportedPhotoSummary extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 80,
+          width: 64,
           child: DalmPhotoFrame(
             image: image,
             aspectRatio: 4 / 5,
+            borderRadius: BorderRadius.circular(8),
             semanticLabel: '신고 대상 사진',
           ),
         ),
@@ -310,26 +310,26 @@ class _ReportedPhotoSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$travelerName 의 사진',
-                style: DalmTypography.bodyBold.copyWith(
-                  fontSize: 12,
-                  color: DalmColors.textInk,
+                '$travelerName의 사진',
+                style: DalmTypography.body.copyWith(
+                  fontSize: 15,
+                  color: DalmColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
               Text(
                 '신고하면 검토가 끝날 때까지 숨겨져요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.textSecondary,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 2),
               Text(
                 '상대에게 신고자 정보는 공개되지 않아요.',
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 9,
                   color: DalmColors.secondaryAction,
+                  height: 1.45,
                 ),
               ),
             ],

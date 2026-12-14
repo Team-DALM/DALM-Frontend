@@ -1,54 +1,59 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
+import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// 한 달 달력. 기록한 날은 그날 사진으로 채우고 날짜를 흰 글씨로 얹는다.
 class ProfileRecordCalendar extends ConsumerWidget {
-  const ProfileRecordCalendar({super.key, required this.month});
+  const ProfileRecordCalendar({super.key, required this.month, this.monthKey});
   final DateTime month;
+
+  /// 지난 달('YYYY-MM')을 볼 때만 넘긴다. 없으면 이번 달 기록을 쓴다.
+  final String? monthKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final records = ref.watch(currentMonthMomentsProvider);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(14),
+    final provider = monthKey == null
+        ? currentMonthMomentsProvider
+        : monthMomentsProvider(monthKey!);
+    final records = ref.watch(provider);
+    return records.when(
+      loading: () => const ProfileAnalysisCard(
+        title: '기록 달력',
+        child: LinearProgressIndicator(
+          minHeight: 2,
+          color: DalmColors.textPrimary,
+          backgroundColor: DalmColors.border,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.calendar_month_outlined,
-                size: 17,
-                color: DalmColors.emotionalAccent,
-              ),
-              SizedBox(width: 8),
-              Text('기록 달력', style: DalmTypography.bodyBold),
-            ],
+      error: (_, _) => ProfileAnalysisCard(
+        title: '기록 달력',
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => ref.invalidate(provider),
+            child: const Text('달력 다시 불러오기'),
           ),
-          const SizedBox(height: 8),
-          records.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (_, _) => TextButton(
-              onPressed: () => ref.invalidate(currentMonthMomentsProvider),
-              child: const Text('달력 다시 불러오기'),
-            ),
-            data: (page) => _days(page.items),
-          ),
-        ],
+        ),
       ),
+      data: (page) => _MonthGrid(month: month, records: page.items),
     );
   }
+}
 
-  Widget _days(List<MomentSummary> records) {
+class _MonthGrid extends StatelessWidget {
+  const _MonthGrid({required this.month, required this.records});
+
+  final DateTime month;
+  final List<MomentSummary> records;
+
+  @override
+  Widget build(BuildContext context) {
     final photos = <int, String>{};
     for (final record in records) {
       final date = record.registeredAt.toLocal();
@@ -59,87 +64,112 @@ class ProfileRecordCalendar extends ConsumerWidget {
     final today = DateTime.now();
     final days = DateTime(month.year, month.month + 1, 0).day;
     final currentMonth = today.year == month.year && today.month == month.month;
-    var streak = 0;
-    if (currentMonth) {
-      var day = photos.containsKey(today.day) ? today.day : today.day - 1;
-      while (photos.containsKey(day--)) {
-        streak++;
-      }
-    }
     final offset = DateTime(month.year, month.month).weekday % 7;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '${month.month}월 중 ${photos.length}일 기록했어요${streak > 0 ? ' · $streak일 연속' : ''}',
-          style: DalmTypography.caption,
-        ),
-        const SizedBox(height: 12),
-        Table(
-          children: [
+    return ProfileAnalysisCard(
+      title: '기록 달력',
+      trailing: '${month.month}월 중 ${photos.length}일 기록했어요',
+      child: Table(
+        children: [
+          TableRow(
+            children: [
+              for (final label in ['일', '월', '화', '수', '목', '금', '토'])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: DalmTypography.caption.copyWith(
+                        color: DalmColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          for (var start = 1 - offset; start <= days; start += 7)
             TableRow(
               children: [
-                for (final label in ['일', '월', '화', '수', '목', '금', '토'])
-                  Center(child: Text(label, style: DalmTypography.caption)),
+                for (var day = start; day < start + 7; day++)
+                  if (day < 1 || day > days)
+                    const SizedBox.shrink()
+                  else
+                    _DayCell(
+                      month: month.month,
+                      day: day,
+                      photoUrl: photos[day],
+                      recorded: photos.containsKey(day),
+                      future: currentMonth && day > today.day,
+                    ),
               ],
             ),
-            for (var start = 1 - offset; start <= days; start += 7)
-              TableRow(
-                children: [
-                  for (var day = start; day < start + 7; day++)
-                    if (day < 1 || day > days)
-                      const SizedBox.shrink()
-                    else
-                      Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ColoredBox(
-                                  color: photos.containsKey(day)
-                                      ? DalmColors.secondaryAction
-                                      : currentMonth && day > today.day
-                                      ? Colors.transparent
-                                      : DalmColors.background,
-                                ),
-                                if (photos[day] case final url?
-                                    when url.isNotEmpty)
-                                  Image(
-                                    image: AuthenticatedNetworkImageProvider(
-                                      url,
-                                    ),
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) =>
-                                        const SizedBox.shrink(),
-                                    color: Colors.black26,
-                                    colorBlendMode: BlendMode.darken,
-                                  ),
-                                Center(
-                                  child: Text(
-                                    '$day',
-                                    semanticsLabel:
-                                        '${month.month}월 $day일${photos.containsKey(day) ? ', 기록 있음' : ''}',
-                                    style: DalmTypography.caption.copyWith(
-                                      color: photos.containsKey(day)
-                                          ? Colors.white
-                                          : DalmColors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.month,
+    required this.day,
+    required this.photoUrl,
+    required this.recorded,
+    required this.future,
+  });
+
+  final int month;
+  final int day;
+  final String? photoUrl;
+  final bool recorded;
+  final bool future;
+
+  bool get hasPhoto => photoUrl?.isNotEmpty ?? false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // 사진이 없는 기록은 파스텔 청색으로 채워 기록한 날임을 보인다.
+              if (recorded)
+                const ColoredBox(color: DalmProfileColors.pastelBlue),
+              if (photoUrl case final url? when url.isNotEmpty)
+                Image(
+                  image: AuthenticatedNetworkImageProvider(url),
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  color: Colors.black26,
+                  colorBlendMode: BlendMode.darken,
+                ),
+              Center(
+                child: Text(
+                  '$day',
+                  semanticsLabel: '$month월 $day일${recorded ? ', 기록 있음' : ''}',
+                  style: DalmTypography.body.copyWith(
+                    fontSize: 15,
+                    height: 1.2,
+                    fontWeight: recorded ? FontWeight.w700 : FontWeight.w400,
+                    color: recorded
+                        ? (hasPhoto
+                              ? DalmColors.textInverse
+                              : DalmColors.textInk)
+                        : future
+                        ? DalmColors.textDisabled
+                        : DalmColors.textPrimary,
+                  ),
+                ),
               ),
-          ],
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }

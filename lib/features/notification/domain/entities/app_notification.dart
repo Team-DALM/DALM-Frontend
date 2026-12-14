@@ -8,6 +8,8 @@ final class AppNotification {
     required this.targetId,
     required this.isRead,
     required this.createdAt,
+    this.myImageUrl,
+    this.partnerImageUrl,
   });
 
   final String id;
@@ -19,6 +21,12 @@ final class AppNotification {
   final bool isRead;
   final DateTime createdAt;
 
+  /// 알림 줄 오른쪽에 붙이는 내 장면 사진. 없으면 글만 보인다.
+  final String? myImageUrl;
+
+  /// 내 장면 위에 겹쳐 붙이는 상대 장면 사진.
+  final String? partnerImageUrl;
+
   AppNotification copyWith({bool? isRead}) {
     return AppNotification(
       id: id,
@@ -29,6 +37,8 @@ final class AppNotification {
       targetId: targetId,
       isRead: isRead ?? this.isRead,
       createdAt: createdAt,
+      myImageUrl: myImageUrl,
+      partnerImageUrl: partnerImageUrl,
     );
   }
 }

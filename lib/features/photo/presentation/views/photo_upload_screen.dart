@@ -194,25 +194,21 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const DalmAppBar(
-        title: '오늘의 사진',
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-        dividerColor: DalmColors.warmBorder,
-        titleStyle: TextStyle(
-          fontFamily: DalmTypography.pretendard,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: DalmColors.textInk,
-        ),
-      ),
+      appBar: const DalmAppBar(title: '오늘의 사진', showBackButton: true),
       body: Stack(
         children: [
           SafeArea(
             top: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                // 아래 카드 두 장과 안내를 뺀 높이 안에서, 실제 사진과 같은
+                // 4:5 비율로 가장 크게 그린다. 좌우는 40씩 띄운다.
+                // 줄은 글씨가 조금 커져도 들어가게 76보다 넉넉히 잡는다.
+                const fixedHeight = 32 + 40 + 80 * 2 + 3 + 32 + 20 + 32;
+                final byHeight = (constraints.maxHeight - fixedHeight) * 4 / 5;
+                final placeholderWidth = byHeight
+                    .clamp(200.0, constraints.maxWidth - 80)
+                    .toDouble();
                 return SingleChildScrollView(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -221,16 +217,26 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                     child: IntrinsicHeight(
                       child: Column(
                         children: [
-                          const SizedBox(height: 100),
-                          const Align(
-                            alignment: Alignment(0.04, 0),
-                            child: PhotoEmptyPlaceholder(),
+                          const SizedBox(height: 32),
+                          // 빈 영역을 눌러도 앨범 카드와 같은 동작을 한다.
+                          PhotoEmptyPlaceholder(
+                            width: placeholderWidth,
+                            onTap: _isChoosingSource
+                                ? null
+                                : () => _runSourceAction(
+                                    () => _openGallery(context, ref),
+                                  ),
                           ),
-                          const SizedBox(height: 70),
+                          const Spacer(),
+                          const SizedBox(height: 40),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Column(
                               children: [
+                                const Divider(
+                                  height: 1,
+                                  color: DalmColors.border,
+                                ),
                                 PhotoSourceActionCard(
                                   icon: Icons.photo_camera_outlined,
                                   iconBackgroundColor: DalmColors.primaryAction,
@@ -242,7 +248,10 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                                           () => _openCamera(context, ref),
                                         ),
                                 ),
-                                const SizedBox(height: 12),
+                                const Divider(
+                                  height: 1,
+                                  color: DalmColors.border,
+                                ),
                                 PhotoSourceActionCard(
                                   icon: Icons.photo_outlined,
                                   iconBackgroundColor:
@@ -255,19 +264,21 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                                           () => _openGallery(context, ref),
                                         ),
                                 ),
+                                const Divider(
+                                  height: 1,
+                                  color: DalmColors.border,
+                                ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 32),
                           Text(
                             '사진은 공개 피드에 게시되지 않아요.',
                             style: DalmTypography.caption.copyWith(
-                              fontSize: 9,
-                              height: 1.2,
                               color: DalmColors.textWarm,
                             ),
                           ),
-                          const SizedBox(height: 90),
+                          const SizedBox(height: 32),
                         ],
                       ),
                     ),

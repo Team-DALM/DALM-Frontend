@@ -1,3 +1,5 @@
+import 'package:dalm/core/widgets/dalm_refresh.dart';
+import 'package:dalm/core/widgets/dalm_wordmark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -115,7 +117,7 @@ class _HomeContentState extends State<HomeContent> {
     final height = (media.size.height * .515).clamp(360.0, 580.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: empty ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
-      child: RefreshIndicator(
+      child: DalmRefresh(
         edgeOffset: media.padding.top,
         onRefresh: widget.onRefresh,
         child: ListView(
@@ -255,15 +257,7 @@ class _HeroHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          'DALM',
-          style: TextStyle(
-            color: color,
-            letterSpacing: 2.8,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+        DalmWordmark(color: color),
         IconButton(
           onPressed: onTap,
           tooltip: unread ? '읽지 않은 알림' : '알림',

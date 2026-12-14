@@ -18,40 +18,37 @@ class ProfilePrivacyInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DalmColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(9),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
+        padding: const EdgeInsets.symmetric(vertical: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: DalmTypography.bodyBold.copyWith(
+              style: DalmTypography.body.copyWith(
                 color: DalmColors.textPrimary,
-                fontSize: 12,
+                fontSize: 15,
               ),
             ),
-            const SizedBox(height: 11),
+            const SizedBox(height: 6),
             Text(
               description,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
-                fontSize: 9,
                 height: 1.45,
               ),
             ),
-            const SizedBox(height: 17),
-            const Divider(height: 1, color: DalmColors.warmBorder),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             Text(
               helperText,
               style: DalmTypography.caption.copyWith(
                 color: helperColor,
-                fontSize: 9,
+                height: 1.45,
               ),
             ),
           ],

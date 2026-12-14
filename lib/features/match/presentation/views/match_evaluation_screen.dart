@@ -193,8 +193,9 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   }) {
     return DalmFixedActions(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DalmPhotoPair(
               leftImage: myImage,
@@ -212,31 +213,29 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
                 Expanded(child: _PhotoCaption(partnerNickname)),
               ],
             ),
-            const SizedBox(height: 13),
+            const SizedBox(height: 28),
             Text(
               '두 장면이 얼마나 닮았나요?',
-              style: DalmTypography.serifHeadline.copyWith(
-                color: DalmColors.textInk,
-                fontSize: 22,
+              style: DalmTypography.title.copyWith(
+                fontSize: 18,
+                height: 1.35,
+                color: DalmColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               '평가는 다음 매칭을 더 잘 찾는 데 사용돼요.',
               style: DalmTypography.caption.copyWith(
-                fontSize: 10,
                 color: DalmColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 34),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: DalmColors.border),
             ...MatchEvaluationOption.values.map(
-              (option) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: MatchEvaluationOptionCard(
-                  option: option,
-                  isSelected: _selectedOption == option,
-                  onTap: () => setState(() => _selectedOption = option),
-                ),
+              (option) => MatchEvaluationOptionCard(
+                option: option,
+                isSelected: _selectedOption == option,
+                onTap: () => setState(() => _selectedOption = option),
               ),
             ),
           ],
@@ -246,15 +245,13 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         DalmButton(
           label: _isSubmitting ? '평가 보내는 중...' : '평가 보내기',
           onPressed: _selectedOption == null || _isSubmitting ? null : _submit,
-          fontSize: 12,
         ),
-        const SizedBox(height: 23),
+        const SizedBox(height: 12),
         Text(
           '상대방에게는 평가 내용이 공개되지 않아요.',
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
-            fontSize: 9,
-            color: DalmColors.textDisabled,
+            color: DalmColors.textSecondary,
           ),
         ),
       ],
@@ -279,17 +276,12 @@ class _MatchEvaluationLoadFailure extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 32,
-              color: DalmColors.textDisabled,
-            ),
-            const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(
-                color: DalmColors.textPrimary,
+                fontSize: 15,
+                color: DalmColors.textSecondary,
               ),
             ),
             const SizedBox(height: 20),
@@ -316,10 +308,7 @@ class _PhotoCaption extends StatelessWidget {
       textAlign: TextAlign.center,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: DalmTypography.caption.copyWith(
-        fontSize: 9,
-        color: DalmColors.textSecondary,
-      ),
+      style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
     );
   }
 }
@@ -359,10 +348,11 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       child: FadeTransition(
         opacity: _opacity,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Row(
               children: [
@@ -385,30 +375,24 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
             const Row(
               children: [
                 Expanded(
-                  child: Center(child: _SkeletonBlock(width: 52, height: 9)),
+                  child: Center(child: _SkeletonBlock(width: 52, height: 12)),
                 ),
                 SizedBox(width: 42),
                 Expanded(
-                  child: Center(child: _SkeletonBlock(width: 68, height: 9)),
+                  child: Center(child: _SkeletonBlock(width: 68, height: 12)),
                 ),
               ],
             ),
-            const SizedBox(height: 17),
-            const _SkeletonBlock(width: 230, height: 27),
-            const SizedBox(height: 10),
-            const _SkeletonBlock(width: 210, height: 10),
-            const SizedBox(height: 34),
+            const SizedBox(height: 28),
+            const _SkeletonBlock(width: 200, height: 20),
+            const SizedBox(height: 8),
+            const _SkeletonBlock(width: 220, height: 12),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: DalmColors.border),
             ...List.generate(
               MatchEvaluationOption.values.length,
-              (index) => const Padding(
-                padding: EdgeInsets.only(bottom: 10),
-                child: _EvaluationOptionSkeleton(),
-              ),
+              (index) => const _EvaluationOptionSkeleton(),
             ),
-            const SizedBox(height: 32),
-            const _SkeletonBlock(width: double.infinity, height: 48, radius: 8),
-            const SizedBox(height: 23),
-            const _SkeletonBlock(width: 190, height: 9),
           ],
         ),
       ),
@@ -422,24 +406,21 @@ class _EvaluationOptionSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 65,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: DalmColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: DalmColors.border),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
       ),
       child: const Row(
         children: [
           _SkeletonBlock(width: 20, height: 20, radius: 10),
-          SizedBox(width: 14),
+          SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _SkeletonBlock(width: 92, height: 11),
+              _SkeletonBlock(width: 92, height: 15),
               SizedBox(height: 8),
-              _SkeletonBlock(width: 174, height: 8),
+              _SkeletonBlock(width: 174, height: 12),
             ],
           ),
         ],

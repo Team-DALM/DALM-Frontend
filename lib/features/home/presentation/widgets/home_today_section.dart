@@ -8,6 +8,7 @@ import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import '../../domain/entities/home_today_photo.dart';
+import '../../../../app/theme/dalm_radius.dart';
 
 String _date(DateTime time) {
   final local = time.toLocal();
@@ -42,7 +43,7 @@ class HomeTodaySection extends StatelessWidget {
           'assets/images/home_morning.png',
           fit: BoxFit.cover,
         ),
-        date: 'TODAY  ·  ${_date(DateTime.now())}',
+        date: '오늘  ·  ${_date(DateTime.now())}',
         title: failed ? '오늘의 사진을 불러오지 못했어요.' : '오늘은 어떤 장면을\n남기고 싶나요?',
         footer: failed
             ? _Action('다시 시도', onRetry, dark: true)
@@ -51,7 +52,7 @@ class HomeTodaySection extends StatelessWidget {
             : const Text('지금은 사진을 등록할 수 없어요.'),
       );
     }
-    final date = 'TODAY  ·  ${_date(photo.registeredAt)}';
+    final date = '오늘  ·  ${_date(photo.registeredAt)}';
     final image = HomePhoto(photo.imageUrl);
     switch (photo.status) {
       case HomeTodayPhotoStatus.searching:
@@ -149,7 +150,7 @@ class PreviousPhotoSlide extends StatelessWidget {
       background: HomePhoto(photo.imageUrl),
       date: [
         _date(photo.registeredAt),
-        if (days != null) 'DAY ${(8 - days).clamp(1, 7)}',
+        if (days != null) '${(8 - days).clamp(1, 7)}일째',
       ].join('  ·  '),
       title: photo.aiTitle ?? '닮은 순간을 찾고 있어요.',
       onTap: onTap,
@@ -292,7 +293,7 @@ class _Action extends StatelessWidget {
     onPressed: onTap,
     style: FilledButton.styleFrom(
       minimumSize: Size(0, dark ? 40 : 34),
-      shape: const StadiumBorder(),
+      shape: DalmRadius.smallShape,
       tapTargetSize: MaterialTapTargetSize.padded,
       backgroundColor: dark ? DalmColors.primaryAction : Colors.black45,
       foregroundColor: Colors.white,
@@ -313,7 +314,7 @@ class _AnalyzingBadge extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: Colors.black45,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: DalmRadius.small,
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

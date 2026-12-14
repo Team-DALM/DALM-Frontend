@@ -3,6 +3,7 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
 import 'package:flutter/material.dart';
 
+/// 지금까지의 기록 수. 위아래 줄 사이에 같은 폭의 세 칸으로 나눠 가운데 맞춰 보여 준다.
 class ProfileStats extends StatelessWidget {
   const ProfileStats({
     super.key,
@@ -19,36 +20,43 @@ class ProfileStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatItem(
-            value: _formatValue(photoCount),
-            label: '기록한 장면',
-            isLoading: isLoading,
+    final items = [
+      (photoCount, '기록한 장면'),
+      (matchCount, '발견한 순간'),
+      (receivedPostcardCount, '받은 엽서'),
+    ];
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: DalmColors.border),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              for (final (index, (value, label)) in items.indexed) ...[
+                if (index > 0)
+                  const VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: DalmColors.border,
+                  ),
+                Expanded(
+                  child: _StatItem(
+                    value: value?.toString() ?? '—',
+                    label: label,
+                    isLoading: isLoading,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-        const _StatDivider(),
-        Expanded(
-          child: _StatItem(
-            value: _formatValue(matchCount),
-            label: '발견한 순간',
-            isLoading: isLoading,
-          ),
-        ),
-        const _StatDivider(),
-        Expanded(
-          child: _StatItem(
-            value: _formatValue(receivedPostcardCount),
-            label: '엽서',
-            isLoading: isLoading,
-          ),
-        ),
-      ],
+      ),
     );
   }
-
-  String _formatValue(int? value) => value?.toString() ?? '—';
 }
 
 class _StatItem extends StatelessWidget {
@@ -65,39 +73,33 @@ class _StatItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (isLoading)
-          const ProfileSkeletonBar(width: 24, height: 19)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: ProfileSkeletonBar(width: 28, height: 18),
+          )
         else
           Text(
             value,
-            style: DalmTypography.serifHeadline.copyWith(
+            textAlign: TextAlign.center,
+            style: DalmTypography.title.copyWith(
               color: DalmColors.textPrimary,
-              fontSize: 19,
-              height: 1.1,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
             ),
           ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 4),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
-            fontSize: 9,
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatDivider extends StatelessWidget {
-  const _StatDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 36,
-      child: VerticalDivider(width: 1, thickness: 1, color: DalmColors.border),
     );
   }
 }

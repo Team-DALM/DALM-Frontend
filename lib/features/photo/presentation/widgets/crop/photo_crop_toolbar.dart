@@ -68,7 +68,6 @@ class _CropToolButton extends StatelessWidget {
               Text(
                 label,
                 style: DalmTypography.caption.copyWith(
-                  fontSize: 10,
                   color: DalmColors.photoEditorTextSecondary,
                 ),
               ),
@@ -102,7 +101,7 @@ class _AspectRatioIndicator extends StatelessWidget {
             child: Text(
               '4 : 5',
               style: DalmTypography.caption.copyWith(
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: DalmColors.emotionalAccent,
               ),
@@ -112,7 +111,6 @@ class _AspectRatioIndicator extends StatelessWidget {
           Text(
             '고정 비율',
             style: DalmTypography.caption.copyWith(
-              fontSize: 10,
               color: DalmColors.photoEditorTextSecondary,
             ),
           ),

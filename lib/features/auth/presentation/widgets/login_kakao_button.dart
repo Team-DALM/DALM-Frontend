@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:dalm/app/theme/dalm_radius.dart';
 
 class LoginKakaoButton extends StatelessWidget {
   const LoginKakaoButton({
@@ -11,6 +12,9 @@ class LoginKakaoButton extends StatelessWidget {
 
   final VoidCallback onPressed;
   final bool isLoading;
+
+  /// Apple 버튼의 로고 높이(버튼 높이 56의 0.43배)와 같게 맞춘다.
+  static const _iconSize = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +31,8 @@ class LoginKakaoButton extends StatelessWidget {
           disabledForegroundColor: DalmColors.kakaoText,
           elevation: 0,
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          // DalmButton·Apple 버튼과 같은 모서리로 맞춘다.
+          shape: DalmRadius.buttonShape,
         ),
         // 로그인 중 로딩 표시
         child: isLoading
@@ -46,10 +49,10 @@ class LoginKakaoButton extends StatelessWidget {
                 children: [
                   SvgPicture.asset(
                     'assets/icons/login_kakao.svg',
-                    width: 18,
-                    height: 18,
+                    width: _iconSize,
+                    height: _iconSize,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   const Text('카카오 로그인'),
                 ],
               ),

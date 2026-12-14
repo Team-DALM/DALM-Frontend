@@ -21,6 +21,7 @@ final postcardShellRoutes = <RouteBase>[
     path: AppRoutes.postcards,
     builder: (context, state) => PostcardArchivePage(
       onOpenUnread: (id) => context.push(PostcardRouteLocations.detail(id)),
+      onBrowseMoments: () => context.go(AppRoutes.moments),
       onOpen: (thread) {
         final matchId = thread.matchId;
         context.push(

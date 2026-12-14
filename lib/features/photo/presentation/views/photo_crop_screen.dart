@@ -215,7 +215,6 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
                                     : Text(
                                         '손가락으로 확대하고 움직여 장면을 맞춰주세요.',
                                         style: DalmTypography.caption.copyWith(
-                                          fontSize: 10,
                                           color: DalmColors
                                               .photoEditorTextSecondary,
                                         ),
@@ -272,7 +271,6 @@ class _RegistrationProgress extends StatelessWidget {
             Text(
               '사진을 등록하고 있어요.',
               style: DalmTypography.caption.copyWith(
-                fontSize: 10,
                 color: DalmColors.photoEditorTextSecondary,
               ),
             ),
@@ -307,7 +305,8 @@ class _CropHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       key: const Key('photoCropHeader'),
-      height: 80,
+      // 다른 화면 앱바와 같은 높이
+      height: kToolbarHeight,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(
