@@ -56,6 +56,49 @@ const _noSearching = bool.fromEnvironment('DALM_PREVIEW_NO_SEARCHING');
 
 enum _TodayPreviewState { validating, rejected, searching, matched }
 
+/// 서버가 요청 언어(Accept-Language)로 주는 문구를 흉내 낸다. 화면 언어에 맞는 것을 고른다.
+/// 데이터를 받을 때마다 부르므로 앱 언어를 바꾸면 다시 받은 데이터부터 새 언어로 나온다.
+String _t(String ko, String en, String ja) =>
+    switch (DalmL10n.current.localeName) {
+      'en' => en,
+      'ja' => ja,
+      _ => ko,
+    };
+
+/// 시선 태그 표시 이름. 서버의 FEATURE_LABELS(DALM-Backend app/i18n.py)와 같은 값이다.
+const _featureLabelNames = {
+  '그리운': ('nostalgic', '懐かしい'),
+  '차분한': ('calm', '穏やか'),
+  '따뜻한': ('warm', '温かい'),
+  '하늘': ('sky', '空'),
+  '숲': ('forest', '森'),
+  '골목': ('alley', '路地'),
+  '강가': ('riverside', '川辺'),
+  '커피': ('coffee', 'コーヒー'),
+};
+
+/// 이달 요약의 `feature_labels`: 한국어 태그 → 화면 언어 이름.
+/// 서버처럼 번역이 없거나 한국어 화면이면 한국어 태그를 그대로 준다.
+Map<String, Map<String, String>> _featureLabels(
+  Map<String, Map<String, int>> counts,
+) => {
+  for (final MapEntry(key: category, value: tags) in counts.entries)
+    category: {
+      for (final tag in tags.keys)
+        tag: switch (_featureLabelNames[tag]) {
+          (final en, final ja) => _t(tag, en, ja),
+          null => tag,
+        },
+    },
+};
+
+/// 매칭 0번의 설명. 서버는 홈의 최근 매칭 제목에도 매칭 설명 문장을 그대로 준다.
+String _matchExplanation() => _t(
+  '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
+  'You both looked up at a sky wrapped in evening dusk.',
+  '二人とも、夕暮れに包まれた空を見上げました。',
+);
+
 const _todayPreviewState = _TodayPreviewState.rejected;
 
 Future<void> main() async {
@@ -172,10 +215,8 @@ MonthlyMomentSummary _fakeMonthSummary(String month) {
       photoCount: 19,
       analyzedPhotoCount: 18,
       registrationHours: const {18: 7, 19: 5, 8: 3},
-      featureCounts: const {
-        'mood': {'노을빛': 10, '고요한': 5},
-        'scene': {'하늘': 9},
-      },
+      featureCounts: _lastMonthFeatures,
+      featureLabels: _featureLabels(_lastMonthFeatures),
     );
   }
   if (month == _fakeMonthKey(2)) {
@@ -184,9 +225,8 @@ MonthlyMomentSummary _fakeMonthSummary(String month) {
       photoCount: 2,
       analyzedPhotoCount: 2,
       registrationHours: const {13: 2},
-      featureCounts: const {
-        'scene': {'숲': 2},
-      },
+      featureCounts: _twoMonthsAgoFeatures,
+      featureLabels: _featureLabels(_twoMonthsAgoFeatures),
     );
   }
   if (month != _fakeMonthKey(0)) {
@@ -203,27 +243,24 @@ MonthlyMomentSummary _fakeMonthSummary(String month) {
     photoCount: 12,
     analyzedPhotoCount: 12,
     registrationHours: const {16: 5, 17: 4, 9: 3},
-    featureCounts: const {
-      'mood': {'차분한': 8, '따뜻한': 3},
-      'scene': {'골목': 6, '강가': 4},
-      'objects': {'커피': 2},
-    },
+    featureCounts: _thisMonthFeatures,
     // 서버는 요청 언어로 태그 표시 이름을 준다. 언어를 바꿔 가며 볼 수 있게 흉내 낸다.
-    featureLabels: switch (DalmL10n.current.localeName) {
-      'en' => const {
-        'mood': {'차분한': 'calm', '따뜻한': 'warm'},
-        'scene': {'골목': 'alley', '강가': 'riverside'},
-        'objects': {'커피': 'coffee'},
-      },
-      'ja' => const {
-        'mood': {'차분한': '穏やか', '따뜻한': 'あたたか'},
-        'scene': {'골목': '路地', '강가': '川辺'},
-        'objects': {'커피': 'コーヒー'},
-      },
-      _ => const {},
-    },
+    featureLabels: _featureLabels(_thisMonthFeatures),
   );
 }
+
+const _thisMonthFeatures = {
+  'mood': {'차분한': 8, '따뜻한': 3},
+  'scene': {'골목': 6, '강가': 4},
+  'objects': {'커피': 2},
+};
+const _lastMonthFeatures = {
+  'mood': {'그리운': 10, '차분한': 5},
+  'scene': {'하늘': 9},
+};
+const _twoMonthsAgoFeatures = {
+  'scene': {'숲': 2},
+};
 
 /// 달 카드 배경과 기록 달력에 쓸 그 달의 사진.
 moments.MomentPage _fakeMonthMoments(String month) {
@@ -263,7 +300,7 @@ final class _FakeHomeRepository implements HomeRepository {
           HomeSearchingMoment(
             id: 'preview-searching-photo-0',
             imageUrl: 'https://picsum.photos/id/1011/800/1000',
-            aiTitle: '저녁빛이 드는 창가',
+            aiTitle: _t('저녁빛이 드는 창가', 'Evening Light at the Window', '夕日の差す窓辺'),
             registeredAt: DateTime.utc(2026, 8, 3),
             searchExpiresAt: DateTime.utc(2026, 8, 10),
             remainingDays: 4,
@@ -271,7 +308,7 @@ final class _FakeHomeRepository implements HomeRepository {
           HomeSearchingMoment(
             id: 'preview-searching-photo-1',
             imageUrl: 'https://picsum.photos/id/1039/800/1000',
-            aiTitle: '비 오는 골목의 우산',
+            aiTitle: _t('비 오는 골목의 우산', 'Umbrellas in a Rainy Alley', '雨の路地の傘'),
             registeredAt: DateTime.utc(2026, 8, 5),
             searchExpiresAt: DateTime.utc(2026, 8, 12),
             remainingDays: 6,
@@ -284,7 +321,7 @@ final class _FakeHomeRepository implements HomeRepository {
               myPhotoId: 'fake-my-photo-1',
               myImageUrl: 'https://picsum.photos/id/1060/800/1000',
               partnerImageUrl: 'https://picsum.photos/id/1040/800/1000',
-              aiTitle: '3일 전 남긴 장면이\n오늘 누군가와 이어졌어요.',
+              aiTitle: _matchExplanation(),
               matchedAt: DateTime.now().subtract(const Duration(days: 3)),
             )
           : null,
@@ -310,18 +347,18 @@ HomeTodayPhoto _fakeTodayPhoto() {
       registeredAt: now.subtract(const Duration(minutes: 2)),
       rejectionCode: 'TOO_DARK',
       // 서버는 거절 사유를 요청 언어로 준다(DALM-Backend app/i18n.py의 TOO_DARK).
-      rejectionMessage: switch (DalmL10n.current.localeName) {
-        'en' => 'The photo is too dark.',
-        'ja' => '写真が暗すぎます。',
-        _ => '사진이 너무 어둡습니다.',
-      },
+      rejectionMessage: _t(
+        '사진이 너무 어둡습니다.',
+        'The photo is too dark.',
+        '写真が暗すぎます。',
+      ),
     ),
     _TodayPreviewState.searching => HomeTodayPhoto(
       id: 'fake-today-photo-1',
       imageUrl: 'https://picsum.photos/id/1060/800/1000',
       status: HomeTodayPhotoStatus.searching,
       registeredAt: now.subtract(const Duration(hours: 2)),
-      aiTitle: '가장 가까운 장면부터 살펴보고 있어요.',
+      aiTitle: _t('물빛에 잠긴 오후', 'An Afternoon Steeped in Blue', '水色に沈む午後'),
       searchExpiresAt: now.add(const Duration(days: 7)),
       remainingDays: 7,
     ),
@@ -330,7 +367,7 @@ HomeTodayPhoto _fakeTodayPhoto() {
       imageUrl: 'https://picsum.photos/id/1060/800/1000',
       status: HomeTodayPhotoStatus.matched,
       registeredAt: now.subtract(const Duration(hours: 2)),
-      aiTitle: '오늘 남긴 장면과 닮은\n시선이 벌써 도착했어요.',
+      aiTitle: _t('호박빛 잔 하나', 'A Single Amber Glass', '琥珀色のグラス'),
       match: HomeTodayMatch(
         matchId: 'preview-match-0',
         partnerImageUrl: 'https://picsum.photos/id/1040/800/1000',
@@ -359,7 +396,11 @@ final class _FakeMomentRepository implements MomentRepository {
 
     if (status == MomentStatus.searching) {
       final now = DateTime.now();
-      const titles = ['비가 그친 골목의 빛', '창가에 머문 오후', '저녁 하늘의 색'];
+      final titles = [
+        _t('비가 그친 골목의 빛', 'Light in the Alley After Rain', '雨上がりの路地の光'),
+        _t('창가에 머문 오후', 'Afternoon Lingering by the Window', '窓辺にとどまる午後'),
+        _t('저녁 하늘의 색', 'Colors of the Evening Sky', '夕空の色'),
+      ];
       const images = [1011, 1060, 1018];
       return moments.MomentPage(
         hasNext: false,
@@ -379,7 +420,15 @@ final class _FakeMomentRepository implements MomentRepository {
     }
     if (status == MomentStatus.expired) {
       final now = DateTime.now();
-      const titles = ['저녁 하늘을 올려다본 순간', '창가에 오래 머물던 아침', '비가 그친 골목의 붉은 빛'];
+      final titles = [
+        _t('저녁 하늘을 올려다본 순간', 'Looking Up at the Evening Sky', '夕空を見上げた瞬間'),
+        _t('창가에 오래 머물던 아침', 'A Long Morning by the Window', '窓辺で過ごした朝'),
+        _t(
+          '비가 그친 골목의 붉은 빛',
+          'Red Light in the Alley After Rain',
+          '雨上がりの路地の赤い光',
+        ),
+      ];
       const images = [1018, 1060, 1011];
       return moments.MomentPage(
         hasNext: false,
@@ -398,7 +447,10 @@ final class _FakeMomentRepository implements MomentRepository {
     }
     if (status == MomentStatus.hidden) {
       final now = DateTime.now();
-      const titles = ['안개 낀 아침의 강가', '불 켜진 골목의 저녁'];
+      final titles = [
+        _t('안개 낀 아침의 강가', 'A Misty Morning Riverside', '霧の朝の川辺'),
+        _t('불 켜진 골목의 저녁', 'Evening in a Lit Alley', '灯りのともる路地の夕暮れ'),
+      ];
       const images = [1039, 1011];
       return moments.MomentPage(
         hasNext: false,
@@ -420,11 +472,15 @@ final class _FakeMomentRepository implements MomentRepository {
       return const moments.MomentPage(items: [], hasNext: false);
     }
     final now = DateTime.now();
-    const titles = [
-      '같은 방향을 바라본 두 장면',
-      '비가 그친 뒤 같은 빛을 본 순간',
-      '서로 다른 창가에 머문 햇빛',
-      '닮은 하늘 아래 남긴 하루',
+    final titles = [
+      _t('같은 방향을 바라본 두 장면', 'Two Scenes Facing the Same Way', '同じ方向を見つめた二つの場面'),
+      _t(
+        '비가 그친 뒤 같은 빛을 본 순간',
+        'The Same Light After the Rain',
+        '雨上がりに同じ光を見た瞬間',
+      ),
+      _t('서로 다른 창가에 머문 햇빛', 'Sunlight on Different Windows', '別々の窓辺の陽だまり'),
+      _t('닮은 하늘 아래 남긴 하루', 'A Day Under a Similar Sky', '似た空の下の一日'),
     ];
     const images = [1060, 1011, 1039, 1018];
     const days = [0, 3, 5, 6];
@@ -471,7 +527,7 @@ final class _FakeMatchRepository implements MatchRepository {
         'color': .09,
         'mood': .91,
       },
-      explanation: '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
+      explanation: _matchExplanation(),
       matchedAt: DateTime.now().subtract(Duration(days: index)),
       postcardPermission: PostcardPermission.values[index],
       // 엽서 번역 안내: 0번은 일본어, 1번은 영어 사용자와 매칭된 것으로 둔다.
@@ -643,11 +699,11 @@ final class _PreviewSafetyInterceptor extends Interceptor {
         'items': [
           {
             'blocked_at': ago(2),
-            'user': {'id': 'preview-blocked-0', 'nickname': '익명의 여행자 3417'},
+            'user': {'id': 'preview-blocked-0', 'nickname': '노을빛여행자27'},
           },
           {
             'blocked_at': ago(19),
-            'user': {'id': 'preview-blocked-1', 'nickname': '익명의 여행자 0852'},
+            'user': {'id': 'preview-blocked-1', 'nickname': 'Moss Poet'},
           },
         ],
       };
@@ -712,15 +768,12 @@ final class _PreviewSafetyInterceptor extends Interceptor {
               'receiver': {'nickname': '하린'},
               'content': 'We were looking at the same sky at the same time.',
               'source_language': 'en',
-              ...switch (DalmL10n.current.localeName) {
-                'en' => {'translation_status': 'NOT_NEEDED'},
-                final language => {
-                  'translation_status': 'COMPLETED',
-                  'translated_content': language == 'ja'
-                      ? '同じ時間に、同じ空を見上げていたんですね。'
-                      : '같은 시간에 같은 하늘을 보고 있었네요.',
-                },
-              },
+              'translation_status': _t('COMPLETED', 'NOT_NEEDED', 'COMPLETED'),
+              'translated_content': _t(
+                '같은 시간에 같은 하늘을 보고 있었네요.',
+                '',
+                '同じ時間に、同じ空を見上げていたんですね。',
+              ),
               'is_read': true,
               'sent_at': ago(6),
               'moment_thumbnail_url': 'https://picsum.photos/id/1040/400/500',
@@ -734,9 +787,14 @@ final class _PreviewSafetyInterceptor extends Interceptor {
   }
 }
 
+/// 알림 샘플. 제목과 본문은 서버의 알림 문구(DALM-Backend app/notifications.py의 TEMPLATES,
+/// app/i18n.py의 NOTIFICATION_TEXTS)와 같다. 부를 때마다 화면 언어로 다시 만든다.
 final class _FakeNotificationRepository implements NotificationRepository {
-  _FakeNotificationRepository() {
-    final now = DateTime.now();
+  final _createdAt = DateTime.now();
+  final _readIds = <String>{};
+  final _deletedIds = <String>{};
+
+  List<AppNotification> get _items {
     AppNotification item(
       String id,
       String type,
@@ -754,20 +812,24 @@ final class _FakeNotificationRepository implements NotificationRepository {
       message: message,
       targetType: null,
       targetId: targetId,
-      isRead: isRead,
-      createdAt: now.subtract(ago),
+      isRead: isRead || _readIds.contains(id),
+      createdAt: _createdAt.subtract(ago),
       myImageUrl: my == null ? null : 'https://picsum.photos/id/$my/400/400',
       partnerImageUrl: partner == null
           ? null
           : 'https://picsum.photos/id/$partner/400/400',
     );
 
-    _items = [
+    return [
       item(
         'preview-noti-0',
         'POSTCARD_RECEIVED',
-        '새 엽서가 도착했어요',
-        '낯선 이가 닮은 순간에 엽서를 남겼어요.',
+        _t('엽서가 도착했어요', 'A postcard arrived', 'ポストカードが届きました'),
+        _t(
+          '평행한 순간으로부터 온 메시지를 확인해보세요.',
+          'Read the message from your parallel moment.',
+          '平行な瞬間から届いたメッセージを確かめてみましょう。',
+        ),
         const Duration(minutes: 12),
         isRead: false,
         targetId: 'received-1',
@@ -777,8 +839,12 @@ final class _FakeNotificationRepository implements NotificationRepository {
       item(
         'preview-noti-1',
         'MATCHED',
-        '닮은 순간을 발견했어요',
-        '비가 그친 골목의 빛과 닮은 장면을 찾았어요.',
+        _t('닮은 순간을 발견했어요', 'We found a matching moment', '似た瞬間が見つかりました'),
+        _t(
+          '당신과 나란한 순간을 확인해보세요.',
+          'See the moment that runs alongside yours.',
+          'あなたと並んだ瞬間を確かめてみましょう。',
+        ),
         const Duration(hours: 3),
         isRead: false,
         targetId: 'preview-match-0',
@@ -788,61 +854,72 @@ final class _FakeNotificationRepository implements NotificationRepository {
       item(
         'preview-noti-2',
         'VALIDATION_PASSED',
-        '탐색을 시작했어요',
-        '오늘의 사진과 닮은 순간을 찾고 있어요.',
+        _t('탐색을 시작했어요', 'Search started', '探索を始めました'),
+        _t(
+          '오늘의 순간이 닮은 장면을 찾고 있어요.',
+          'Your moment is looking for a scene like it.',
+          '今日の瞬間が似た場面を探しています。',
+        ),
         const Duration(days: 1, hours: 2),
         my: '1015',
       ),
       item(
         'preview-noti-3',
         'SEARCH_EXPIRED',
-        '탐색 기간이 끝났어요',
-        '이번에는 닮은 순간을 찾지 못했어요.',
+        _t('탐색이 끝났어요', 'Search ended', '探索が終わりました'),
+        _t(
+          '7일간의 순간 탐색이 종료되었습니다.',
+          'The 7-day search for your moment has ended.',
+          '7日間の瞬間の探索が終了しました。',
+        ),
         const Duration(days: 4),
         my: '1043',
       ),
       item(
         'preview-noti-4',
         'SYSTEM',
-        '신고 검토가 완료됐어요',
-        '접수한 신고의 처리 결과를 확인해 보세요.',
+        _t('신고 검토가 완료됐어요', 'Report review complete', '通報の確認が完了しました'),
+        _t(
+          '신고 내역에서 처리 결과를 확인해 주세요.',
+          'Check the result in your report history.',
+          '通報履歴で処理結果を確認してください。',
+        ),
         const Duration(days: 9),
       ),
-    ];
+    ].where((item) => !_deletedIds.contains(item.id)).toList();
   }
-
-  late List<AppNotification> _items;
 
   @override
   Future<NotificationPage> getNotifications({
     bool unreadOnly = false,
     int size = 20,
     String? cursor,
-  }) async => NotificationPage(
-    items: [
-      for (final item in _items)
-        if (!unreadOnly || !item.isRead) item,
-    ],
-    unreadCount: _items.where((item) => !item.isRead).length,
-    nextCursor: null,
-    hasNext: false,
-  );
+  }) async {
+    final items = _items;
+    return NotificationPage(
+      items: [
+        for (final item in items)
+          if (!unreadOnly || !item.isRead) item,
+      ],
+      unreadCount: items.where((item) => !item.isRead).length,
+      nextCursor: null,
+      hasNext: false,
+    );
+  }
 
   @override
   Future<AppNotification> markAsRead(String notificationId) async {
-    final index = _items.indexWhere((item) => item.id == notificationId);
-    final read = _items[index].copyWith(isRead: true);
-    _items[index] = read;
-    return read;
+    _readIds.add(notificationId);
+    return _items.firstWhere((item) => item.id == notificationId);
   }
 
   @override
   Future<void> markAllAsRead() async {
-    _items = [for (final item in _items) item.copyWith(isRead: true)];
+    _readIds.addAll(_items.map((item) => item.id));
   }
 
   @override
   Future<void> deleteNotification(String notificationId) async {
-    _items.removeWhere((item) => item.id == notificationId);
+    _deletedIds.add(notificationId);
   }
 }

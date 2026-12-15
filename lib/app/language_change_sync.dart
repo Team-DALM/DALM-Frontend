@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/home/presentation/view_models/home_view_model.dart';
+import '../features/match/presentation/view_models/match_detail_view_model.dart';
 import '../features/moment/data/providers/moment_data_providers.dart';
 import '../features/moment/presentation/view_models/moment_list_view_model.dart';
 import '../features/notification/presentation/providers/fcm_registration_providers.dart';
@@ -54,7 +55,8 @@ class _LanguageChangeSyncState extends ConsumerState<LanguageChangeSync> {
 ///
 /// 서버는 요청 언어(`Accept-Language`)로 알림 문구, 거절 사유, 이달 요약,
 /// 시선 태그 이름, 사진 제목, 매칭 설명, 받은 엽서 번역을 준다. 이미 받아 둔 한국어 목록이
-/// 남지 않게, 화면 밖에서도 살아 있는 데이터를 버린다. 상세 화면처럼 떠날 때
+/// 남지 않게, 화면 밖에서도 살아 있는 데이터를 버린다. 매칭 상세는 순간 탭 카드와
+/// 엽서 카드가 계속 듣고 있어 남아 있으므로 함께 버린다. 상세 화면처럼 떠날 때
 /// 버려지는 데이터는 다시 들어갈 때 새 언어로 받는다.
 /// 푸시는 요청 헤더가 없어서 서버가 토큰마다 저장한 언어로 보내므로,
 /// 같은 토큰을 새 언어로 다시 등록한다(로그인 전이면 하지 않는다).
@@ -68,6 +70,8 @@ void refreshForLanguageChange(WidgetRef ref) {
     ..invalidate(momentListViewModelProvider)
     ..invalidate(notificationListViewModelProvider)
     ..invalidate(profileViewModelProvider)
+    // 매칭 설명은 요청 언어로 온다.
+    ..invalidate(matchDetailViewModelProvider)
     // 받은 엽서 번역은 요청 언어로 오므로 새 언어로 다시 받는다.
     ..invalidate(postcardArchiveProvider)
     ..invalidate(postcardConversationProvider)
