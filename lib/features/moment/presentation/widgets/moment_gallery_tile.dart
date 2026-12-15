@@ -27,6 +27,8 @@ class MomentGalleryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 큰 카드는 화면 폭 가까이 차므로 축소본 중 큰 것을, 작은 칸은 작은 것을 받는다.
+    final photoSize = thumbnail ? DalmImageSize.thumb : DalmImageSize.medium;
     final matched = item.status == MomentStatus.matched;
     final searching = item.status == MomentStatus.searching;
     final date = momentDate(item.registeredAt);
@@ -83,10 +85,17 @@ class MomentGalleryTile extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: _Photo(item.imageUrl)),
+                          Expanded(
+                            child: _Photo(item.imageUrl, size: photoSize),
+                          ),
                           if (matched && item.matchId != null) ...[
                             const SizedBox(width: 1),
-                            Expanded(child: _PartnerPhoto(item.matchId!)),
+                            Expanded(
+                              child: _PartnerPhoto(
+                                item.matchId!,
+                                size: photoSize,
+                              ),
+                            ),
                           ],
                         ],
                       ),
@@ -196,19 +205,21 @@ class MomentGalleryTile extends StatelessWidget {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo(this.url);
+  const _Photo(this.url, {required this.size});
   final String url;
+  final DalmImageSize size;
   @override
   Widget build(BuildContext context) => DalmPhotoFrame(
-    image: AuthenticatedNetworkImageProvider(url, size: DalmImageSize.thumb),
+    image: AuthenticatedNetworkImageProvider(url, size: size),
     borderRadius: BorderRadius.zero,
     excludeFromSemantics: true,
   );
 }
 
 class _PartnerPhoto extends ConsumerWidget {
-  const _PartnerPhoto(this.id);
+  const _PartnerPhoto(this.id, {required this.size});
   final String id;
+  final DalmImageSize size;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final photo = ref
@@ -223,6 +234,6 @@ class _PartnerPhoto extends ConsumerWidget {
         ),
       );
     }
-    return _Photo(photo.imageUrl);
+    return _Photo(photo.imageUrl, size: size);
   }
 }
