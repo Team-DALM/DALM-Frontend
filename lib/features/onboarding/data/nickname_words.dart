@@ -2,7 +2,8 @@
 ///
 /// 닉네임은 '장면 + 기록하는 이' 두 단어로 만든다. 가입한 언어로 정해져
 /// 서버에 그대로 저장되므로, 언어마다 목록을 따로 두고 서로 짝을 맞추지 않는다.
-/// 서버가 2~12자를 받으므로 어떤 조합이든 12자를 넘지 않게 단어 길이를 맞췄다.
+/// 서버는 앞뒤 공백을 뺀 2~20자(문자 수)를 받는다. 두 단어 조합은 12자 안이고,
+/// 겹칠 때 숫자를 붙여도 20자를 넘지 않는다.
 final class NicknameWords {
   const NicknameWords._({
     required this.scenes,
@@ -20,7 +21,8 @@ final class NicknameWords {
   /// 겹칠 때 붙이는 숫자 앞의 글자. 영어만 띄어 쓴다.
   final String numberSeparator;
 
-  static const maxLength = 12;
+  /// 서버가 받는 최대 글자 수.
+  static const maxLength = 20;
 
   /// 앱 언어 코드에 맞는 목록. 모르는 언어는 영어로.
   static NicknameWords of(String languageCode) => switch (languageCode) {

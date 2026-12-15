@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 void main() {
   testWidgets('나 탭에 이름, 이번 달 카드, 기록 수를 표시한다', (tester) async {
@@ -54,6 +55,39 @@ void main() {
     expect(find.text('앱 정보'), findsOneWidget);
     expect(find.text('로그아웃'), findsNothing);
   });
+
+  // 서버는 2~20자 닉네임을 받는다. 가장 좁은 화면에서도 한 줄로 줄여 보여 준다.
+  for (final (locale, nickname) in [
+    (const Locale('ko'), '노을빛골목을걷는여행자와고양이다람쥐99'),
+    (const Locale('en'), 'Midnight Lighthouse9'),
+    (const Locale('ja'), '夕焼けがにじむ路地を歩く旅人と猫の九十九'),
+  ]) {
+    testWidgets('${locale.languageCode}: 20자 닉네임도 좁은 화면에서 한 줄로 줄여 보여 준다', (
+      tester,
+    ) async {
+      expect(nickname.length, 20);
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _app(
+          nickname: nickname,
+          child: MaterialApp(
+            locale: locale,
+            supportedLocales: dalmSupportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const ProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final name = find.byKey(const Key('profile-nickname'));
+      expect(find.text(nickname), findsOneWidget);
+      expect(tester.getRect(name).right, lessThanOrEqualTo(320));
+      expect(tester.getSize(name).height, lessThan(40));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('프로필을 누르면 계정 화면으로 이동한다', (tester) async {
     final router = _router({ProfileRouteLocations.accountSettings: 'SETTINGS'});
@@ -289,11 +323,12 @@ Widget _app({
   DateTime? joinedAt,
   MonthlyMomentSummary summary = _emptySummary,
   Map<String, MonthlyMomentSummary> pastSummaries = const {},
+  String nickname = '평행한 여행자 02',
 }) {
   return ProviderScope(
     overrides: [
       profileRepositoryProvider.overrideWithValue(
-        _FakeProfileRepository(joinedAt ?? DateTime(2026, 8)),
+        _FakeProfileRepository(joinedAt ?? DateTime(2026, 8), nickname),
       ),
       currentMonthMomentsProvider.overrideWith(
         (ref) async => const MomentPage(items: [], hasNext: false),
@@ -328,15 +363,16 @@ GoRouter _router(Map<String, String> destinations) {
 }
 
 final class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository(this.joinedAt);
+  _FakeProfileRepository(this.joinedAt, this.nickname);
 
   final DateTime joinedAt;
+  final String nickname;
 
   @override
   Future<ProfileOverview> getMyProfile() async {
     return ProfileOverview(
       id: 'profile-id',
-      nickname: '평행한 여행자 02',
+      nickname: nickname,
       createdAt: joinedAt,
       photoCount: 23,
       matchCount: 6,

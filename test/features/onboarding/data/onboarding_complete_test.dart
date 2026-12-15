@@ -57,19 +57,19 @@ void main() {
     ('en', NicknameWords.english, ['Dusk Walker', 'Moon Reader']),
     ('ja', NicknameWords.japanese, ['夕焼けの旅人', '月明かりの読者']),
   ]) {
-    test('$code 닉네임 1,600개는 모두 다르고, 숫자를 붙여도 12자 안이다', () {
+    test('$code 닉네임 1,600개는 모두 다르고, 두 단어는 12자, 숫자를 붙여도 20자 안이다', () {
       final names = words.all;
       expect(names.toSet(), hasLength(1600));
       expect(names, containsAll(samples));
       for (final name in names) {
-        expect(name.length, inInclusiveRange(2, NicknameWords.maxLength));
+        expect(name.length, inInclusiveRange(2, 12));
         if (code != 'ko') {
           expect(RegExp('[가-힣]').hasMatch(name), isFalse, reason: name);
         }
       }
-      // 숫자를 붙일 수 있는 이름이 넉넉하다(영어는 띄어 쓰느라 짧은 이름만, 약 3분의 1).
+      // 서버가 20자까지 받으므로 모든 이름에 숫자를 붙일 수 있다.
       final numbered = names.map((name) => words.numbered(name, 99));
-      expect(numbered.whereType<String>().length, greaterThan(400));
+      expect(numbered.whereType<String>(), hasLength(1600));
       expect(
         numbered.whereType<String>().every(
           (name) => name.length <= NicknameWords.maxLength,
