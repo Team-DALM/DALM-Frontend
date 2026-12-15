@@ -22,6 +22,7 @@ final class MatchMapper {
       explanation: dto.explanation ?? '',
       similarityScores: dto.similarityScores,
       matchedAt: dto.matchedAt,
+      partnerLanguage: dto.partnerLanguage,
       postcardPermission: switch (dto.postcardPermission) {
         'CAN_SEND' => PostcardPermission.canSend,
         'WAITING_FOR_FIRST' => PostcardPermission.waitingForFirst,

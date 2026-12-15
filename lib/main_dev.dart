@@ -463,6 +463,8 @@ final class _FakeMatchRepository implements MatchRepository {
       explanation: '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
       matchedAt: DateTime.now().subtract(Duration(days: index)),
       postcardPermission: PostcardPermission.values[index],
+      // 엽서 번역 안내: 0번은 일본어, 1번은 영어 사용자와 매칭된 것으로 둔다.
+      partnerLanguage: const ['ja', 'en', 'ko', 'ko'][index],
     );
   }
 }
@@ -522,6 +524,8 @@ final class _FakeMomentManagementRepository
 final class _FakePostcardRepository implements PostcardRepository {
   final _readIds = <String>{'received-2'};
   final _previewTime = DateTime.now();
+  // received-2는 처음에 번역 중으로 오고, 상세를 한 번 다시 받으면 번역이 온다.
+  var _received2Checked = false;
 
   @override
   Future<PostcardPage> list(
@@ -538,7 +542,10 @@ final class _FakePostcardRepository implements PostcardRepository {
   }
 
   @override
-  Future<Postcard> detail(String id) async => _postcard(id);
+  Future<Postcard> detail(String id) async {
+    if (id == 'received-2') _received2Checked = true;
+    return _postcard(id);
+  }
 
   @override
   Future<Postcard> markRead(String id) async {
@@ -549,6 +556,21 @@ final class _FakePostcardRepository implements PostcardRepository {
   Postcard _postcard(String id) {
     final sent = id == 'sent-1';
     final older = id == 'received-2';
+    // 받은 엽서는 일본어(received-1)·영어(received-2) 사용자가 쓴 것으로 두고,
+    // 화면 언어로 된 번역을 서버처럼 붙인다.
+    final language = DalmL10n.current.localeName;
+    final source = sent ? null : (older ? 'en' : 'ja');
+    final translations = older
+        ? const {
+            'ko': '사진 속 고요한 오후가 오래 기억에 남았어요.',
+            'ja': '写真の静かな午後が、ずっと心に残りました。',
+          }
+        : const {
+            'ko': '당신이 남긴 장면 덕분에 비가 갠 골목의 빛을 다시 떠올렸어요.',
+            'en': 'Thanks to the scene you shared, I remembered the light in the alley after the rain.',
+          };
+    final needed = source != null && source != language;
+    final pending = needed && older && !_received2Checked;
     return Postcard(
       id: id,
       matchId: older ? 'preview-match-1' : 'preview-match-0',
@@ -557,8 +579,8 @@ final class _FakePostcardRepository implements PostcardRepository {
       content: sent
           ? '서로 다른 곳에서 같은 빛을 보고 있었다는 게 신기했어요.'
           : older
-          ? '사진 속 고요한 오후가 오래 기억에 남았어요.'
-          : '당신이 남긴 장면 덕분에 비가 갠 골목의 빛을 다시 떠올렸어요.',
+          ? 'The quiet afternoon in your photo stayed with me for a long time.'
+          : 'あなたが残した場面のおかげで、雨上がりの路地の光を思い出しました。',
       isRead: _readIds.contains(id),
       sentAt: _previewTime.subtract(switch (id) {
         'sent-1' => const Duration(days: 1),
@@ -566,6 +588,13 @@ final class _FakePostcardRepository implements PostcardRepository {
         _ => const Duration(hours: 1),
       }),
       thumbnailUrl: 'https://picsum.photos/id/${sent ? 1060 : 1040}/400/500',
+      sourceLanguage: source ?? 'ko',
+      translatedContent: needed && !pending ? translations[language] : null,
+      translationStatus: !needed
+          ? PostcardTranslationStatus.notNeeded
+          : pending
+          ? PostcardTranslationStatus.pending
+          : PostcardTranslationStatus.completed,
     );
   }
 }

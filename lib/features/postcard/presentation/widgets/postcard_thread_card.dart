@@ -117,7 +117,7 @@ class PostcardThreadCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      card.content,
+                      card.displayContent,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DalmTypography.caption.copyWith(

@@ -10,9 +10,11 @@ final class MatchDetailDto {
     this.similarityScores = const {},
     this.matchedAt,
     this.postcardPermission,
+    this.partnerLanguage,
   });
 
   final String? explanation;
+  final String? partnerLanguage;
   final Map<String, double> similarityScores;
   final DateTime? matchedAt;
   final String? postcardPermission;
@@ -46,6 +48,7 @@ final class MatchDetailDto {
           : const {},
       matchedAt: DateTime.tryParse(json['matched_at'] as String? ?? ''),
       postcardPermission: json['postcard_permission'] as String?,
+      partnerLanguage: json['partner_language'] as String?,
       myPhoto: MatchPhotoDto.fromJson(Map<String, dynamic>.from(myPhoto)),
       partnerPhoto: MatchPhotoDto.fromJson(
         Map<String, dynamic>.from(partnerPhoto),

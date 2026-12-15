@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dalm/features/match/data/datasources/match_remote_data_source.dart';
 import 'package:dalm/features/postcard/data/datasources/postcard_remote_data_source.dart';
+import 'package:dalm/features/postcard/data/dio_postcard_repository.dart';
+import 'package:dalm/features/postcard/domain/postcard_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,6 +36,7 @@ void main() {
             'nickname': '평범한 여행자 41',
             'profile_image_url': null,
           },
+          'partner_language': 'ja',
         },
         'error': null,
       });
@@ -47,6 +50,7 @@ void main() {
     expect(result.partnerImageUrl, '/images/partner.jpg');
     expect(result.partnerPhoto.id, 'partner-photo-1');
     expect(result.partner?.nickname, '평범한 여행자 41');
+    expect(result.partnerLanguage, 'ja');
 
     dio.close(force: true);
   });
@@ -93,6 +97,67 @@ void main() {
     expect(result.sender.profileImageUrl, isNull);
     expect(result.receiver.profileImageUrl, '/profiles/receiver.jpg');
     expect(result.readAt, isNull);
+
+    dio.close(force: true);
+  });
+
+  test('받은 엽서의 원문 언어·번역·번역 상태를 읽는다', () async {
+    Map<String, dynamic> postcard(String id, Map<String, dynamic> extra) => {
+      'id': id,
+      'match_id': 'match-1',
+      'sender': {'id': 'partner', 'nickname': '상대'},
+      'receiver': {'id': 'me', 'nickname': '나'},
+      'content': '雨上がりの路地',
+      'is_read': false,
+      'read_at': null,
+      'sent_at': '2026-12-15T06:00:00Z',
+      'moment_thumbnail_url': '/images/thumbnail.jpg',
+      ...extra,
+    };
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+      expect(options.uri.path, '/v1/postcards/received');
+      return _jsonResponse(200, {
+        'data': {
+          'has_next': false,
+          'next_cursor': null,
+          'items': [
+            postcard('done', {
+              'source_language': 'ja',
+              'translated_content': '비가 갠 골목',
+              'translation_status': 'COMPLETED',
+            }),
+            postcard('pending', {
+              'source_language': 'ja',
+              'translated_content': null,
+              'translation_status': 'PENDING',
+            }),
+            // 번역이 비어 오면 원문을 보여 준다.
+            postcard('blank', {
+              'translated_content': '  ',
+              'translation_status': 'COMPLETED',
+            }),
+            // 옛 서버: 번역 필드가 없다.
+            postcard('old', {}),
+          ],
+        },
+        'error': null,
+      });
+    });
+
+    final page = await DioPostcardRepository(dio).list(PostcardFolder.received);
+    final [done, pending, blank, old] = page.items;
+
+    expect(done.sourceLanguage, 'ja');
+    expect(done.isTranslated, isTrue);
+    expect(done.displayContent, '비가 갠 골목');
+    expect(done.content, '雨上がりの路地');
+    expect(pending.translationStatus, PostcardTranslationStatus.pending);
+    expect(pending.displayContent, '雨上がりの路地');
+    expect(blank.isTranslated, isFalse);
+    expect(blank.displayContent, '雨上がりの路地');
+    expect(old.translationStatus, PostcardTranslationStatus.notNeeded);
+    expect(old.sourceLanguage, isNull);
 
     dio.close(force: true);
   });

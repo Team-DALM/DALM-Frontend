@@ -1570,6 +1570,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardEnvelopeOpen => '엽서 열기';
 
   @override
+  String get postcardLanguageEn => '영어';
+
+  @override
+  String get postcardLanguageJa => '일본어';
+
+  @override
+  String get postcardLanguageKo => '한국어';
+
+  @override
   String get postcardListInvalidNextPage => '엽서 목록의 다음 페이지가 올바르지 않습니다.';
 
   @override
@@ -1588,6 +1597,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postcardOpenSealAction => '봉인을 뜯어 엽서 열기';
+
+  @override
+  String get postcardOriginal => '원문';
 
   @override
   String get postcardQuietAction => '지난 엽서 다시 보기';
@@ -1613,9 +1625,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardRetryFailedLoad => '불러오지 못한 엽서 다시 시도';
 
   @override
+  String get postcardShowOriginal => '원문 보기';
+
+  @override
+  String get postcardShowTranslation => '번역 보기';
+
+  @override
   String postcardThreadPartnerName(String name) {
     return '$name 님';
   }
+
+  @override
+  String get postcardTranslated => '번역됨';
+
+  @override
+  String postcardTranslatedFrom(String language) {
+    return '$language에서 번역됨';
+  }
+
+  @override
+  String get postcardTranslating => '번역하는 중이에요';
+
+  @override
+  String get postcardTranslationFailed => '번역하지 못해 원문으로 보여 드려요';
 
   @override
   String get postcardWriteErrorConflict => '이미 엽서를 보냈거나 처리 중인 요청입니다.';
@@ -1637,6 +1669,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postcardWriteSend => '이 엽서 보내기';
+
+  @override
+  String postcardWriteTranslationHint(String language) {
+    return '상대에게는 $language로 번역돼 전해져요.';
+  }
 
   @override
   String get postcardWriteTurnNotice => '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.';

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
@@ -49,10 +51,50 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
   final _notificationAnchor = GlobalKey();
   bool _positionedNotification = false;
 
+  // 번역을 기다리는 엽서를 다시 확인하는 간격. 다 쓰면(약 50초) 더 묻지 않고,
+  // 새로고침하거나 다시 들어오면 그때의 상태를 보여 준다.
+  static const _translationChecks = [2, 3, 5, 8, 13, 20];
+  final _translationTimers = <String, Timer>{};
+  final _translationAttempts = <String, int>{};
+
   @override
   void initState() {
     super.initState();
     if (widget.openOnEntry) _openPostcardId = widget.postcardId;
+  }
+
+  @override
+  void dispose() {
+    for (final timer in _translationTimers.values) {
+      timer.cancel();
+    }
+    super.dispose();
+  }
+
+  void _scheduleTranslationChecks(
+    Iterable<String> ids,
+    AsyncNotifierProvider<PostcardArchiveController, PostcardArchive> provider,
+  ) {
+    for (final id in ids) {
+      final attempt = _translationAttempts[id] ?? 0;
+      if (_translationTimers.containsKey(id) ||
+          attempt >= _translationChecks.length) {
+        continue;
+      }
+      _translationTimers[id] = Timer(
+        Duration(seconds: _translationChecks[attempt]),
+        () async {
+          _translationAttempts[id] = attempt + 1;
+          await ref.read(provider.notifier).refreshPostcards({id});
+          // 알림으로 열어 목록에 아직 없는 엽서는 단건 조회로 보여 준다.
+          if (mounted && id == widget.postcardId) {
+            ref.invalidate(postcardTargetProvider(id));
+          }
+          _translationTimers.remove(id);
+          if (mounted) setState(() {});
+        },
+      );
+    }
   }
 
   void _showNotificationTarget() {
@@ -102,6 +144,8 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
     AsyncNotifierProvider<PostcardArchiveController, PostcardArchive> provider,
   ) async {
     if (matchId != null) ref.invalidate(matchDetailViewModelProvider(matchId));
+    // 새로고침하면 번역 확인도 처음부터 다시 한다.
+    _translationAttempts.clear();
     try {
       ref.invalidate(provider);
       await ref.read(provider.future);
@@ -231,6 +275,13 @@ class _PostcardDetailPageState extends ConsumerState<PostcardDetailPage> {
         if (mounted && _openPostcardId == openId) {
           _markRead({openId}, ref.read(provider.notifier));
         }
+      });
+    }
+
+    final pendingTranslations = thread?.pendingTranslationIds.toList() ?? [];
+    if (pendingTranslations.any((id) => !_translationTimers.containsKey(id))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scheduleTranslationChecks(pendingTranslations, provider);
       });
     }
 

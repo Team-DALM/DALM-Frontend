@@ -46,15 +46,32 @@ void main() {
     expect(editor.controller.text, '엽서 본문');
     expect(find.text('엽서 쓰기'), findsOneWidget);
   });
+
+  testWidgets('상대 언어가 화면 언어와 다를 때만 번역돼 전해진다고 알린다', (tester) async {
+    await _openComposer(tester, partnerLanguage: 'ja');
+    expect(find.text('상대에게는 일본어로 번역돼 전해져요.'), findsOneWidget);
+
+    for (final language in ['ko', null]) {
+      // 이전 화면의 ProviderScope를 버리고 새 상대 언어로 다시 연다.
+      await tester.pumpWidget(const SizedBox());
+      await _openComposer(tester, partnerLanguage: language);
+      expect(find.textContaining('번역돼 전해져요'), findsNothing);
+    }
+  });
 }
 
-Future<void> _openComposer(WidgetTester tester) async {
+Future<void> _openComposer(
+  WidgetTester tester, {
+  String? partnerLanguage,
+}) async {
   await tester.binding.setSurfaceSize(const Size(420, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        matchRepositoryProvider.overrideWithValue(_PreviewMatchRepository()),
+        matchRepositoryProvider.overrideWithValue(
+          _PreviewMatchRepository(partnerLanguage),
+        ),
         postcardRepositoryProvider.overrideWith((ref) {
           fail('키보드 동작에서 엽서 발송을 요청하면 안 됩니다.');
         }),
@@ -66,6 +83,10 @@ Future<void> _openComposer(WidgetTester tester) async {
 }
 
 final class _PreviewMatchRepository implements MatchRepository {
+  _PreviewMatchRepository([this.partnerLanguage]);
+
+  final String? partnerLanguage;
+
   @override
   Future<MatchDetail> getMatchDetail(String matchId) async {
     return MatchDetail.preview(
@@ -76,6 +97,7 @@ final class _PreviewMatchRepository implements MatchRepository {
       matchedAt: DateTime.utc(2026, 12, 7),
       explanation: '',
       postcardPermission: PostcardPermission.canSend,
+      partnerLanguage: partnerLanguage,
     );
   }
 }

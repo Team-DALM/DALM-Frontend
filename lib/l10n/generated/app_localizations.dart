@@ -2918,6 +2918,24 @@ abstract class AppLocalizations {
   /// **'엽서 열기'**
   String get postcardEnvelopeOpen;
 
+  /// No description provided for @postcardLanguageEn.
+  ///
+  /// In ko, this message translates to:
+  /// **'영어'**
+  String get postcardLanguageEn;
+
+  /// No description provided for @postcardLanguageJa.
+  ///
+  /// In ko, this message translates to:
+  /// **'일본어'**
+  String get postcardLanguageJa;
+
+  /// No description provided for @postcardLanguageKo.
+  ///
+  /// In ko, this message translates to:
+  /// **'한국어'**
+  String get postcardLanguageKo;
+
   /// No description provided for @postcardListInvalidNextPage.
   ///
   /// In ko, this message translates to:
@@ -2953,6 +2971,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'봉인을 뜯어 엽서 열기'**
   String get postcardOpenSealAction;
+
+  /// No description provided for @postcardOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문'**
+  String get postcardOriginal;
 
   /// No description provided for @postcardQuietAction.
   ///
@@ -2996,11 +3020,47 @@ abstract class AppLocalizations {
   /// **'불러오지 못한 엽서 다시 시도'**
   String get postcardRetryFailedLoad;
 
+  /// No description provided for @postcardShowOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 보기'**
+  String get postcardShowOriginal;
+
+  /// No description provided for @postcardShowTranslation.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 보기'**
+  String get postcardShowTranslation;
+
   /// No description provided for @postcardThreadPartnerName.
   ///
   /// In ko, this message translates to:
   /// **'{name} 님'**
   String postcardThreadPartnerName(String name);
+
+  /// No description provided for @postcardTranslated.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역됨'**
+  String get postcardTranslated;
+
+  /// No description provided for @postcardTranslatedFrom.
+  ///
+  /// In ko, this message translates to:
+  /// **'{language}에서 번역됨'**
+  String postcardTranslatedFrom(String language);
+
+  /// No description provided for @postcardTranslating.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하는 중이에요'**
+  String get postcardTranslating;
+
+  /// No description provided for @postcardTranslationFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하지 못해 원문으로 보여 드려요'**
+  String get postcardTranslationFailed;
 
   /// No description provided for @postcardWriteErrorConflict.
   ///
@@ -3043,6 +3103,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 엽서 보내기'**
   String get postcardWriteSend;
+
+  /// No description provided for @postcardWriteTranslationHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'상대에게는 {language}로 번역돼 전해져요.'**
+  String postcardWriteTranslationHint(String language);
 
   /// No description provided for @postcardWriteTurnNotice.
   ///

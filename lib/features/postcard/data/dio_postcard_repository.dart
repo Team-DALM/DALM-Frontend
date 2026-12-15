@@ -108,6 +108,14 @@ final class DioPostcardRepository implements PostcardRepository {
       isRead: data['is_read'] as bool,
       sentAt: DateTime.parse(data['sent_at'] as String),
       thumbnailUrl: data['moment_thumbnail_url'] as String,
+      sourceLanguage: data['source_language'] as String?,
+      translatedContent: switch (data['translated_content']) {
+        final String text when text.trim().isNotEmpty => text,
+        _ => null,
+      },
+      translationStatus: PostcardTranslationStatus.parse(
+        data['translation_status'],
+      ),
     );
   }
 }

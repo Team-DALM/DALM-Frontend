@@ -913,6 +913,9 @@
   "postcardEmptyDetail": "닮은 순간을 발견하면 낯선 이에게 엽서를 쓸 수 있어요.",
   "postcardEmptyTitle": "아직 주고받은 엽서가\n없어요",
   "postcardEnvelopeOpen": "엽서 열기",
+  "postcardLanguageEn": "영어",
+  "postcardLanguageJa": "일본어",
+  "postcardLanguageKo": "한국어",
   "postcardListInvalidNextPage": "엽서 목록의 다음 페이지가 올바르지 않습니다.",
   "postcardLoadEarlier": "이전 엽서 더 보기",
   "postcardLoadingMore": "엽서를 불러오는 중…",
@@ -926,6 +929,7 @@
   },
   "postcardNewBadge": "새 엽서",
   "postcardOpenSealAction": "봉인을 뜯어 엽서 열기",
+  "postcardOriginal": "원문",
   "postcardQuietAction": "지난 엽서 다시 보기",
   "postcardQuietReplyCount": "답장할 차례인 엽서가 {count}장 있어요.",
   "@postcardQuietReplyCount": {
@@ -940,6 +944,8 @@
   "postcardResponseEmpty": "엽서 응답이 비어 있습니다.",
   "postcardResponseInvalidFormat": "엽서 응답 형식이 올바르지 않습니다.",
   "postcardRetryFailedLoad": "불러오지 못한 엽서 다시 시도",
+  "postcardShowOriginal": "원문 보기",
+  "postcardShowTranslation": "번역 보기",
   "postcardThreadPartnerName": "{name} 님",
   "@postcardThreadPartnerName": {
     "placeholders": {
@@ -948,6 +954,17 @@
       }
     }
   },
+  "postcardTranslated": "번역됨",
+  "postcardTranslatedFrom": "{language}에서 번역됨",
+  "@postcardTranslatedFrom": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "postcardTranslating": "번역하는 중이에요",
+  "postcardTranslationFailed": "번역하지 못해 원문으로 보여 드려요",
   "postcardWriteErrorConflict": "이미 엽서를 보냈거나 처리 중인 요청입니다.",
   "postcardWriteErrorContent": "엽서 내용을 확인해주세요.",
   "postcardWriteErrorForbidden": "이 매칭에는 엽서를 보낼 수 없습니다.",
@@ -955,6 +972,14 @@
   "postcardWriteErrorLength": "엽서 내용은 1자 이상 200자 이하로 입력해주세요.",
   "postcardWriteErrorMatchNotFound": "매칭 정보를 찾을 수 없습니다.",
   "postcardWriteSend": "이 엽서 보내기",
+  "postcardWriteTranslationHint": "상대에게는 {language}로 번역돼 전해져요.",
+  "@postcardWriteTranslationHint": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
   "postcardWriteTurnNotice": "엽서는 서로 한 장씩 번갈아 보낼 수 있어요.",
   "profileAccountDelete": "회원 탈퇴",
   "profileAccountDeleteCaption": "모든 사진·매칭·엽서가 영구적으로 삭제되고 복구할 수 없어요.",

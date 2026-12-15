@@ -1565,6 +1565,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardEnvelopeOpen => '開く';
 
   @override
+  String get postcardLanguageEn => '英語';
+
+  @override
+  String get postcardLanguageJa => '日本語';
+
+  @override
+  String get postcardLanguageKo => '韓国語';
+
+  @override
   String get postcardListInvalidNextPage => 'ポストカード一覧の次のページが正しくありません。';
 
   @override
@@ -1583,6 +1592,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postcardOpenSealAction => '封を切って開く';
+
+  @override
+  String get postcardOriginal => '原文';
 
   @override
   String get postcardQuietAction => 'これまでのポストカードを見る';
@@ -1608,9 +1620,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardRetryFailedLoad => 'ポストカードをもう一度読み込む';
 
   @override
+  String get postcardShowOriginal => '原文を見る';
+
+  @override
+  String get postcardShowTranslation => '翻訳を見る';
+
+  @override
   String postcardThreadPartnerName(String name) {
     return '$nameさん';
   }
+
+  @override
+  String get postcardTranslated => '翻訳';
+
+  @override
+  String postcardTranslatedFrom(String language) {
+    return '$languageから翻訳';
+  }
+
+  @override
+  String get postcardTranslating => '翻訳しています';
+
+  @override
+  String get postcardTranslationFailed => '翻訳できなかったため、原文を表示しています';
 
   @override
   String get postcardWriteErrorConflict => 'すでに送信済みか、処理中のリクエストです。';
@@ -1632,6 +1664,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postcardWriteSend => 'このポストカードを送る';
+
+  @override
+  String postcardWriteTranslationHint(String language) {
+    return '相手には$languageに翻訳して届きます。';
+  }
 
   @override
   String get postcardWriteTurnNotice => 'ポストカードは、お互いに一通ずつ交代で送れます。';

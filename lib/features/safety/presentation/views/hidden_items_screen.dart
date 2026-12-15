@@ -198,7 +198,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         direction: entry.folder == PostcardFolder.received
             ? l10n.commonReceivedPostcard
             : l10n.commonSentPostcard,
-        message: postcard.content,
+        message: postcard.displayContent,
       );
       return HiddenLetterCard(
         item: item,

@@ -7,6 +7,7 @@ import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/features/postcard/domain/entities/postcard.dart';
 import 'package:dalm/features/postcard/presentation/view_models/postcard_write_view_model.dart';
+import 'package:dalm/features/postcard/presentation/postcard_language.dart';
 import 'package:dalm/features/postcard/presentation/widgets/postcard_compose_card.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -94,6 +95,7 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
               size: DalmImageSize.medium,
             ),
             isSending: state.isSending,
+            partnerLanguage: state.detail.partnerLanguage,
           ),
         ),
       ),
@@ -127,7 +129,13 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
     required ImageProvider myImage,
     required ImageProvider theirImage,
     required bool isSending,
+    String? partnerLanguage,
   }) {
+    final l10n = context.l10n;
+    // 상대 언어가 화면 언어와 다를 때만, 번역돼 전해진다는 것을 알린다.
+    final translatedInto = partnerLanguage == l10n.localeName
+        ? null
+        : postcardLanguageName(l10n, partnerLanguage);
     return DalmFixedActions(
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
@@ -156,6 +164,17 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
             color: DalmColors.textSecondary,
           ),
         ),
+        // 본문을 쓰는 동안에도 보이도록 스크롤되지 않는 아래 영역에 둔다.
+        if (translatedInto != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.postcardWriteTranslationHint(translatedInto),
+            textAlign: TextAlign.center,
+            style: DalmTypography.caption.copyWith(
+              color: DalmColors.textSecondary,
+            ),
+          ),
+        ],
       ],
     );
   }
