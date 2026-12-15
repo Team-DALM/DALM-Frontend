@@ -165,6 +165,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               summary: _ReportedPhotoSummary(
                 image: AuthenticatedNetworkImageProvider(
                   detail.partnerPhoto.imageUrl,
+                  size: DalmImageSize.thumb,
                 ),
                 travelerName:
                     detail.partner?.nickname ?? l10n.safetyAnonymousUser,

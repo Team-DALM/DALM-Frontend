@@ -68,7 +68,10 @@ class MomentMatchedCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(7),
                     child: Image(
-                      image: AuthenticatedNetworkImageProvider(moment.imageUrl),
+                      image: AuthenticatedNetworkImageProvider(
+                        moment.imageUrl,
+                        size: DalmImageSize.thumb,
+                      ),
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const ColoredBox(

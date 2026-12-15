@@ -155,8 +155,14 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
           onRetry: () => ref.invalidate(provider),
         ),
         data: (detail) => _buildEvaluationContent(
-          myImage: AuthenticatedNetworkImageProvider(detail.myImageUrl),
-          theirImage: AuthenticatedNetworkImageProvider(detail.partnerImageUrl),
+          myImage: AuthenticatedNetworkImageProvider(
+            detail.myImageUrl,
+            size: DalmImageSize.medium,
+          ),
+          theirImage: AuthenticatedNetworkImageProvider(
+            detail.partnerImageUrl,
+            size: DalmImageSize.medium,
+          ),
           partnerNickname:
               detail.partner?.nickname ??
               context.l10n.matchEvaluationAnonymousUser,

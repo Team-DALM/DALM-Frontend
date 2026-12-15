@@ -65,7 +65,10 @@ class _Photo extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image(
-          image: AuthenticatedNetworkImageProvider(moment.imageUrl),
+          image: AuthenticatedNetworkImageProvider(
+            moment.imageUrl,
+            size: DalmImageSize.medium,
+          ),
           fit: BoxFit.cover,
           semanticLabel:
               moment.aiTitle ?? context.l10n.momentDetailPhotoSemantics,

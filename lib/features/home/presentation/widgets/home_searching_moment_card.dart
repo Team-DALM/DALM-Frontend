@@ -155,7 +155,10 @@ class _MomentImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image(
-      image: AuthenticatedNetworkImageProvider(imageUrl),
+      image: AuthenticatedNetworkImageProvider(
+        imageUrl,
+        size: DalmImageSize.thumb,
+      ),
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         return const ColoredBox(

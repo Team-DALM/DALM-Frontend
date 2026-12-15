@@ -85,9 +85,13 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen> {
             onRetry: () => ref.read(provider.notifier).retryLoad(),
           ),
           data: (state) => _buildPostcardContent(
-            myImage: AuthenticatedNetworkImageProvider(state.detail.myImageUrl),
+            myImage: AuthenticatedNetworkImageProvider(
+              state.detail.myImageUrl,
+              size: DalmImageSize.medium,
+            ),
             theirImage: AuthenticatedNetworkImageProvider(
               state.detail.partnerImageUrl,
+              size: DalmImageSize.medium,
             ),
             isSending: state.isSending,
           ),

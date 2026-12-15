@@ -723,7 +723,10 @@ class _Photo extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Image(
-          image: AuthenticatedNetworkImageProvider(url),
+          image: AuthenticatedNetworkImageProvider(
+            url,
+            size: DalmImageSize.thumb,
+          ),
           fit: BoxFit.cover,
           // 불러오는 동안이나 실패하면 옅은 바탕만 둔다.
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>

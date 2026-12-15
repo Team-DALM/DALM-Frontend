@@ -157,7 +157,10 @@ class PostcardThreadCard extends ConsumerWidget {
 Widget _postcardPhoto(String url) => url.isEmpty
     ? const ColoredBox(color: DalmColors.textSecondary)
     : DalmPhotoFrame(
-        image: AuthenticatedNetworkImageProvider(url),
+        image: AuthenticatedNetworkImageProvider(
+          url,
+          size: DalmImageSize.thumb,
+        ),
         borderRadius: BorderRadius.zero,
         excludeFromSemantics: true,
       );

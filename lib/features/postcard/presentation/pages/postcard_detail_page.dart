@@ -492,17 +492,29 @@ class _ThreadPhotos extends StatefulWidget {
 }
 
 class _ThreadPhotosState extends State<_ThreadPhotos> {
-  late var _left = AuthenticatedNetworkImageProvider(widget.leftUrl);
-  late var _right = AuthenticatedNetworkImageProvider(widget.rightUrl);
+  late var _left = AuthenticatedNetworkImageProvider(
+    widget.leftUrl,
+    size: DalmImageSize.medium,
+  );
+  late var _right = AuthenticatedNetworkImageProvider(
+    widget.rightUrl,
+    size: DalmImageSize.medium,
+  );
 
   @override
   void didUpdateWidget(covariant _ThreadPhotos oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.leftUrl != oldWidget.leftUrl) {
-      _left = AuthenticatedNetworkImageProvider(widget.leftUrl);
+      _left = AuthenticatedNetworkImageProvider(
+        widget.leftUrl,
+        size: DalmImageSize.medium,
+      );
     }
     if (widget.rightUrl != oldWidget.rightUrl) {
-      _right = AuthenticatedNetworkImageProvider(widget.rightUrl);
+      _right = AuthenticatedNetworkImageProvider(
+        widget.rightUrl,
+        size: DalmImageSize.medium,
+      );
     }
   }
 

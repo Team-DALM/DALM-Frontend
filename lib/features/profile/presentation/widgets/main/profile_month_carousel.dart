@@ -113,7 +113,10 @@ class _MonthCard extends ConsumerWidget {
           children: [
             if (cover != null)
               Image(
-                image: AuthenticatedNetworkImageProvider(cover),
+                image: AuthenticatedNetworkImageProvider(
+                  cover,
+                  size: DalmImageSize.medium,
+                ),
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),

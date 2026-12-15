@@ -149,7 +149,10 @@ class _DayCell extends StatelessWidget {
                 const ColoredBox(color: DalmProfileColors.pastelBlue),
               if (photoUrl case final url? when url.isNotEmpty)
                 Image(
-                  image: AuthenticatedNetworkImageProvider(url),
+                  image: AuthenticatedNetworkImageProvider(
+                    url,
+                    size: DalmImageSize.thumb,
+                  ),
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),

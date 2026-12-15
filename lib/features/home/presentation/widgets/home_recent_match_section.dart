@@ -77,9 +77,11 @@ class HomeRecentMatchSection extends StatelessWidget {
                       DalmPhotoPair(
                         leftImage: AuthenticatedNetworkImageProvider(
                           match.myImageUrl,
+                          size: DalmImageSize.medium,
                         ),
                         rightImage: AuthenticatedNetworkImageProvider(
                           match.partnerImageUrl,
+                          size: DalmImageSize.medium,
                         ),
                         status: DalmPhotoPairStatus.hidden,
                       ),

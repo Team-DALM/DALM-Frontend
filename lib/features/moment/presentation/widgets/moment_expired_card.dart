@@ -42,6 +42,7 @@ class MomentExpiredCard extends StatelessWidget {
                       child: Image(
                         image: AuthenticatedNetworkImageProvider(
                           moment.imageUrl,
+                          size: DalmImageSize.thumb,
                         ),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {

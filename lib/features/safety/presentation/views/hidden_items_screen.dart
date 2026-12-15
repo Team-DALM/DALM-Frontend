@@ -164,7 +164,10 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       return data.moments.map((moment) {
         final item = HiddenPostcardItem(
           id: moment.matchId!,
-          image: AuthenticatedNetworkImageProvider(moment.imageUrl),
+          image: AuthenticatedNetworkImageProvider(
+            moment.imageUrl,
+            size: DalmImageSize.thumb,
+          ),
           hiddenAt: _formatDateTime(
             l10n,
             moment.matchedAt ?? moment.registeredAt,
@@ -187,7 +190,10 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       final postcard = entry.postcard;
       final item = HiddenLetterItem(
         id: postcard.id,
-        image: AuthenticatedNetworkImageProvider(postcard.thumbnailUrl),
+        image: AuthenticatedNetworkImageProvider(
+          postcard.thumbnailUrl,
+          size: DalmImageSize.thumb,
+        ),
         hiddenAt: dalmMonthDay(postcard.sentAt),
         direction: entry.folder == PostcardFolder.received
             ? l10n.commonReceivedPostcard

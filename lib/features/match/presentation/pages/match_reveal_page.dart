@@ -160,10 +160,12 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                                     firstImage:
                                         AuthenticatedNetworkImageProvider(
                                           match.myImageUrl,
+                                          size: DalmImageSize.medium,
                                         ),
                                     secondImage:
                                         AuthenticatedNetworkImageProvider(
                                           match.partnerImageUrl,
+                                          size: DalmImageSize.medium,
                                         ),
                                     photoWidth: photoWidth,
                                     photoHeight: photoWidth * 1.25,

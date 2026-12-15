@@ -200,7 +200,7 @@ class _Photo extends StatelessWidget {
   final String url;
   @override
   Widget build(BuildContext context) => DalmPhotoFrame(
-    image: AuthenticatedNetworkImageProvider(url),
+    image: AuthenticatedNetworkImageProvider(url, size: DalmImageSize.thumb),
     borderRadius: BorderRadius.zero,
     excludeFromSemantics: true,
   );

@@ -86,7 +86,10 @@ class _MomentImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(7),
       child: Image(
-        image: AuthenticatedNetworkImageProvider(imageUrl),
+        image: AuthenticatedNetworkImageProvider(
+          imageUrl,
+          size: DalmImageSize.thumb,
+        ),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
           return const ColoredBox(

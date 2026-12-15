@@ -175,7 +175,7 @@ class HomePhoto extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: DalmColors.secondaryAction,
     child: Image(
-      image: AuthenticatedNetworkImageProvider(url),
+      image: AuthenticatedNetworkImageProvider(url, size: DalmImageSize.medium),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,

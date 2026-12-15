@@ -179,9 +179,11 @@ class _MatchDetailContent extends StatelessWidget {
                               bleed: true,
                               myImage: AuthenticatedNetworkImageProvider(
                                 detail.myImageUrl,
+                                size: DalmImageSize.medium,
                               ),
                               partnerImage: AuthenticatedNetworkImageProvider(
                                 detail.partnerImageUrl,
+                                size: DalmImageSize.medium,
                               ),
                             ),
                             // 위쪽은 상태 표시줄과 뒤로 가기가 읽히게 살짝 어둡게,

@@ -54,7 +54,10 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
         leading: SizedBox(
           width: 52,
           child: DalmPhotoFrame(
-            image: AuthenticatedNetworkImageProvider(widget.moment.imageUrl),
+            image: AuthenticatedNetworkImageProvider(
+              widget.moment.imageUrl,
+              size: DalmImageSize.thumb,
+            ),
             borderRadius: BorderRadius.circular(8),
             semanticLabel: l10n.momentDeletePhotoSemantics,
           ),
