@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -137,7 +138,9 @@ Future<List<MomentSummary>> _loadAllHiddenMoments(
     items.addAll(page.items.where((item) => item.matchId != null));
     cursor = page.hasNext ? page.nextCursor : null;
     if (cursor != null && !visitedCursors.add(cursor)) {
-      throw const FormatException('숨긴 순간 목록의 페이지가 반복됩니다.');
+      throw FormatException(
+        DalmL10n.current.safetyHiddenErrorMomentPagesRepeated,
+      );
     }
   } while (cursor != null);
 
@@ -157,7 +160,9 @@ Future<List<Postcard>> _loadAllHiddenPostcards(
     items.addAll(page.items);
     cursor = page.nextCursor;
     if (cursor != null && !visitedCursors.add(cursor)) {
-      throw const FormatException('숨긴 엽서 목록의 페이지가 반복됩니다.');
+      throw FormatException(
+        DalmL10n.current.safetyHiddenErrorPostcardPagesRepeated,
+      );
     }
   } while (cursor != null);
 

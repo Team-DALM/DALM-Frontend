@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../view_models/moment_list_view_model.dart';
 import 'moment_expired_card.dart';
@@ -67,7 +68,9 @@ class _MomentExpiredListViewState extends ConsumerState<MomentExpiredListView> {
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('다음 순간들을 불러오지 못했어요.')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.momentLoadMoreFailed)),
+        );
     }
   }
 
@@ -117,7 +120,7 @@ class _MomentExpiredListViewState extends ConsumerState<MomentExpiredListView> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    '연결되지 않은 사진도 당신의 하루로 계속 남아 있어요.',
+                    context.l10n.momentUnmatchedStillYours,
                     textAlign: TextAlign.center,
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
@@ -174,7 +177,7 @@ class _ExpiredMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '지나간 순간이 없어요.',
+            context.l10n.momentSectionPastEmpty,
             textAlign: TextAlign.center,
             style: DalmTypography.bodyBold.copyWith(
               color: DalmColors.textPrimary,
@@ -182,7 +185,7 @@ class _ExpiredMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '탐색이 끝난 사진은\n여기에 소중히 남겨둘게요.',
+            context.l10n.momentExpiredListEmptyBody,
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(
               color: DalmColors.textSecondary,
@@ -209,7 +212,7 @@ class _ExpiredMomentErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '지나간 순간을 불러오지 못했어요.',
+              context.l10n.momentExpiredListLoadFailed,
               textAlign: TextAlign.center,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textPrimary,
@@ -226,7 +229,10 @@ class _ExpiredMomentErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
+            FilledButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.commonRetry),
+            ),
           ],
         ),
       ),

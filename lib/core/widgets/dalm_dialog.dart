@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../app/theme/dalm_radius.dart';
+import '../../l10n/l10n.dart';
 
 /// 확인 창의 공통 틀.
 ///
@@ -186,7 +187,7 @@ class DalmDialogButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                   color: foreground,
                   strokeWidth: 2,
-                  semanticsLabel: '로딩 중',
+                  semanticsLabel: context.l10n.coreLoading,
                 ),
               )
             : Text(label, textAlign: TextAlign.center),

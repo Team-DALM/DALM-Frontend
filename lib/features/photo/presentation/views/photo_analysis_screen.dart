@@ -14,6 +14,7 @@ import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis_image.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis_steps.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -117,7 +118,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '장면을 읽는 중',
+        title: context.l10n.photoAnalysisTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -150,7 +151,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                       ),
                       const SizedBox(height: 30),
                       Text(
-                        '사진 속 빛과 구도를 읽고 있어요.',
+                        context.l10n.photoAnalysisHeadline,
                         style: DalmTypography.title.copyWith(
                           fontSize: 18,
                           height: 1.35,
@@ -159,7 +160,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '잠시만 기다리면 오늘의 탐색이 시작돼요.',
+                        context.l10n.photoAnalysisSubtitle,
                         style: DalmTypography.caption.copyWith(
                           fontSize: 12,
                           color: DalmColors.textSecondary,
@@ -171,7 +172,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
                       Padding(
                         padding: const EdgeInsets.only(top: 60, bottom: 18),
                         child: Text(
-                          '앱을 닫아도 등록한 사진의 분석은 계속돼요.',
+                          context.l10n.photoAnalysisContinuesNote,
                           style: DalmTypography.caption.copyWith(
                             fontSize: 12,
                             color: DalmColors.textSecondary,
@@ -204,10 +205,11 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '사진 상태 확인',
+      appBar: DalmAppBar(
+        title: l10n.photoAnalysisStatusTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -230,7 +232,9 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    waiting ? '사진을 계속 분석하고 있어요.' : '사진 상태를 확인하지 못했어요.',
+                    waiting
+                        ? l10n.photoAnalysisStatusWaitingHeadline
+                        : l10n.photoAnalysisStatusFailedHeadline,
                     textAlign: TextAlign.center,
                     style: DalmTypography.body.copyWith(
                       fontSize: 18,
@@ -243,8 +247,8 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
                   // 낱말 가운데서 끊기지 않게 뜻이 나뉘는 곳에서 직접 줄을 바꾼다.
                   Text(
                     waiting
-                        ? '오늘 화면에서 나중에\n분석 결과를 확인할 수 있어요.'
-                        : '사진은 이미 접수됐어요.\n다시 업로드할 필요 없이\n상태만 확인해 주세요.',
+                        ? l10n.photoAnalysisStatusWaitingBody
+                        : l10n.photoAnalysisStatusFailedBody,
                     textAlign: TextAlign.center,
                     style: DalmTypography.body.copyWith(
                       fontSize: 15,
@@ -257,9 +261,15 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
             ),
           ),
           actions: [
-            DalmButton(label: '다시 확인하기', onPressed: onRetry),
+            DalmButton(
+              label: l10n.photoAnalysisStatusRecheck,
+              onPressed: onRetry,
+            ),
             const SizedBox(height: 8),
-            DalmTextAction(label: '오늘 화면으로 돌아가기', onPressed: onHome),
+            DalmTextAction(
+              label: l10n.photoBackToTodayScreen,
+              onPressed: onHome,
+            ),
           ],
         ),
       ),

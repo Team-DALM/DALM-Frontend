@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -15,17 +16,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum PhotoReportReason {
-  offensivePostcard('불쾌하거나 부적절한 엽서', 'OFFENSIVE_POSTCARD'),
-  inappropriate('불쾌하거나 부적절한 사진', 'INAPPROPRIATE_PHOTO'),
-  sexualOrViolent('선정적이거나 폭력적인 내용', 'SEXUAL_OR_VIOLENT'),
-  hateOrDiscrimination('혐오 또는 차별적 내용', 'HATE_OR_DISCRIMINATION'),
-  personalInformation('개인정보 노출', 'PERSONAL_INFORMATION'),
-  advertisement('광고 또는 외부 연락처 유도', 'ADVERTISEMENT'),
-  other('기타', 'OTHER');
+  offensivePostcard('OFFENSIVE_POSTCARD'),
+  inappropriate('INAPPROPRIATE_PHOTO'),
+  sexualOrViolent('SEXUAL_OR_VIOLENT'),
+  hateOrDiscrimination('HATE_OR_DISCRIMINATION'),
+  personalInformation('PERSONAL_INFORMATION'),
+  advertisement('ADVERTISEMENT'),
+  other('OTHER');
 
-  const PhotoReportReason(this.label, this.code);
-  final String label;
+  const PhotoReportReason(this.code);
   final String code;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    PhotoReportReason.offensivePostcard =>
+      l10n.safetyReportReasonOffensivePostcard,
+    PhotoReportReason.inappropriate =>
+      l10n.safetyReportReasonInappropriatePhoto,
+    PhotoReportReason.sexualOrViolent => l10n.safetyReportReasonSexualOrViolent,
+    PhotoReportReason.hateOrDiscrimination =>
+      l10n.safetyReportReasonHateOrDiscrimination,
+    PhotoReportReason.personalInformation =>
+      l10n.safetyReportReasonPersonalInformation,
+    PhotoReportReason.advertisement => l10n.safetyReportReasonAdvertisement,
+    PhotoReportReason.other => l10n.safetyReportReasonOther,
+  };
 }
 
 typedef PhotoReportSubmitted = void Function(
@@ -115,6 +129,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final submitState = ref.watch(photoReportViewModelProvider);
     final matchId = widget.matchId;
     final Widget content;
@@ -150,8 +165,10 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               summary: _ReportedPhotoSummary(
                 image: AuthenticatedNetworkImageProvider(
                   detail.partnerPhoto.imageUrl,
+                  size: DalmImageSize.thumb,
                 ),
-                travelerName: detail.partner?.nickname ?? '익명 사용자',
+                travelerName:
+                    detail.partner?.nickname ?? l10n.safetyAnonymousUser,
               ),
               isSubmitting: submitState.isSubmitting,
             ),
@@ -163,7 +180,11 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
       child: Scaffold(
         backgroundColor: DalmColors.background,
         appBar: DalmAppBar(
-          title: '${widget.targetType.label} 신고',
+          title: switch (widget.targetType) {
+            ReportTargetType.photo => l10n.safetyReportTitlePhoto,
+            ReportTargetType.postcard => l10n.safetyReportTitlePostcard,
+            ReportTargetType.user => l10n.safetyReportTitleUser,
+          },
           showBackButton: true,
           leadingWidth: 44,
           dividerIndent: 20,
@@ -179,6 +200,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
     required Widget summary,
     required bool isSubmitting,
   }) {
+    final l10n = context.l10n;
     return DalmFixedActions(
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -189,7 +211,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             if (widget.targetType == ReportTargetType.user) ...[
               const SizedBox(height: 8),
               Text(
-                '신고가 접수되면 상대도 함께 차단돼요.',
+                l10n.commonReportAlsoBlocks,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                   height: 1.45,
@@ -200,7 +222,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             const Divider(height: 1, color: DalmColors.border),
             const SizedBox(height: 28),
             Text(
-              '어떤 문제가 있었나요?',
+              l10n.safetyReportQuestion,
               style: DalmTypography.title.copyWith(
                 fontSize: 18,
                 height: 1.35,
@@ -209,7 +231,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              '가장 가까운 사유 하나를 선택해주세요.',
+              l10n.safetyReportQuestionHint,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
               ),
@@ -217,7 +239,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             const SizedBox(height: 8),
             ..._reasons.map(
               (reason) => ReportReasonTile(
-                label: reason.label,
+                label: reason.label(l10n),
                 isSelected: _selectedReason == reason,
                 onTap: () => setState(() => _selectedReason = reason),
               ),
@@ -228,7 +250,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
       ),
       actions: [
         DalmButton(
-          label: '신고 접수하기',
+          label: l10n.safetyReportSubmit,
           variant: DalmButtonVariant.destructive,
           onPressed: _selectedReason == null
               ? null
@@ -237,7 +259,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          '허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.',
+          l10n.safetyReportFalseWarning,
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
@@ -273,7 +295,10 @@ class _PhotoReportLoadFailure extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               width: 160,
-              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+              child: DalmButton(
+                label: context.l10n.commonRetry,
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),
@@ -293,6 +318,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       children: [
         SizedBox(
@@ -301,7 +327,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
             image: image,
             aspectRatio: 4 / 5,
             borderRadius: BorderRadius.circular(8),
-            semanticLabel: '신고 대상 사진',
+            semanticLabel: l10n.safetyReportPhotoSemantic,
           ),
         ),
         const SizedBox(width: 12),
@@ -310,7 +336,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$travelerName의 사진',
+                l10n.safetyReportPhotoOwner(travelerName),
                 style: DalmTypography.body.copyWith(
                   fontSize: 15,
                   color: DalmColors.textPrimary,
@@ -318,7 +344,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '신고하면 검토가 끝날 때까지 숨겨져요.',
+                l10n.safetyReportHiddenUntilReviewed,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                   height: 1.45,
@@ -326,7 +352,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '상대에게 신고자 정보는 공개되지 않아요.',
+                l10n.safetyReportReporterPrivate,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.secondaryAction,
                   height: 1.45,

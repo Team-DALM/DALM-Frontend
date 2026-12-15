@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_sheet.dart';
+import '../../../../l10n/l10n.dart';
 import '../view_models/moment_list_view_model.dart';
 import '../moment_date.dart';
 import '../../../../app/theme/dalm_radius.dart';
@@ -13,6 +14,7 @@ class MomentMonthFilter extends ConsumerWidget {
   const MomentMonthFilter({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final month = ref.watch(momentMonthProvider);
     return InkWell(
       borderRadius: BorderRadius.circular(6),
@@ -27,7 +29,9 @@ class MomentMonthFilter extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              month == null ? '전체 기간' : momentMonthLabel(month),
+              month == null
+                  ? l10n.momentMonthAll
+                  : momentMonthLabel(l10n, month),
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textPrimary,
                 fontSize: 15,
@@ -71,9 +75,10 @@ class _SheetState extends ConsumerState<_Sheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selected = ref.watch(momentMonthProvider);
     return DalmSheetFrame(
-      title: '기간 선택',
+      title: l10n.momentMonthSheetTitle,
       onClose: () => Navigator.pop(context),
       children: [
         const SizedBox(height: 4),
@@ -83,20 +88,20 @@ class _SheetState extends ConsumerState<_Sheet> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             IconButton(
-              tooltip: '이전 연도',
+              tooltip: l10n.momentMonthPreviousYear,
               onPressed: year > 1 ? () => setState(() => year--) : null,
               icon: const Icon(Icons.chevron_left_rounded),
               color: DalmColors.textPrimary,
             ),
             Text(
-              '$year년',
+              l10n.momentMonthYear(year),
               style: DalmTypography.bodyBold.copyWith(
                 fontSize: 15,
                 color: DalmColors.textPrimary,
               ),
             ),
             IconButton(
-              tooltip: '다음 연도',
+              tooltip: l10n.momentMonthNextYear,
               onPressed: year < today.year
                   ? () => setState(() => year++)
                   : null,
@@ -127,7 +132,7 @@ class _SheetState extends ConsumerState<_Sheet> {
         const SizedBox(height: 14),
         const Divider(height: 1, color: DalmColors.border),
         DalmSheetRow(
-          title: '전체 기간',
+          title: l10n.momentMonthAll,
           onTap: () => choose(null),
           trailing: selected == null
               ? const Icon(
@@ -166,7 +171,7 @@ class _SheetState extends ConsumerState<_Sheet> {
           shape: DalmRadius.smallShape,
         ),
         child: Text(
-          '$month월',
+          context.l10n.momentMonthName('$month'),
           style: DalmTypography.body.copyWith(
             fontSize: 15,
             fontWeight: active ? FontWeight.w700 : FontWeight.w400,

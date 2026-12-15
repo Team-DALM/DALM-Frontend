@@ -1,3 +1,5 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -29,11 +31,12 @@ class ReportHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reportHistoryProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '신고 내역',
+      appBar: DalmAppBar(
+        title: l10n.safetyReportHistoryTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -47,7 +50,7 @@ class ReportHistoryScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
               Text(
-                '사진과 엽서는 신고 즉시 숨겨지고 처리 결과를 알림으로 알려드려요.',
+                l10n.safetyReportHistoryDescription,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                   height: 1.45,
@@ -71,9 +74,9 @@ class ReportHistoryScreen extends ConsumerWidget {
                   return reports.map((report) {
                     final item = ReportHistoryItem(
                       id: report.id,
-                      displayId: report.displayId,
-                      receivedAt: _formatDate(report.createdAt),
-                      reason: report.reasonLabel,
+                      displayId: report.displayId(l10n),
+                      receivedAt: dalmMonthDay(report.createdAt),
+                      reason: report.reasonLabel(l10n),
                       status: report.historyStatus,
                     );
                     return ReportHistoryCard(
@@ -93,11 +96,6 @@ class ReportHistoryScreen extends ConsumerWidget {
   }
 }
 
-String _formatDate(DateTime value) {
-  final local = value.toLocal();
-  return '${local.month}월 ${local.day}일';
-}
-
 class _EmptyReportHistory extends StatelessWidget {
   const _EmptyReportHistory();
 
@@ -108,7 +106,7 @@ class _EmptyReportHistory extends StatelessWidget {
       child: Align(
         alignment: const Alignment(0, -0.25),
         child: Text(
-          '접수한 신고가 없어요.',
+          context.l10n.safetyReportHistoryEmpty,
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
             fontSize: 15,
@@ -140,7 +138,7 @@ class _ReportHistoryError extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
     );

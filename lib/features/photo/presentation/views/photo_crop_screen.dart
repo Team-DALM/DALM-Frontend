@@ -10,6 +10,7 @@ import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dar
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_toolbar.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_viewport.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,9 +136,7 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('편집한 사진을 기기에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.'),
-        ),
+        SnackBar(content: Text(context.l10n.photoCropExportFailed)),
       );
   }
 
@@ -213,7 +212,7 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
                                 child: _isExporting
                                     ? const _RegistrationProgress()
                                     : Text(
-                                        '손가락으로 확대하고 움직여 장면을 맞춰주세요.',
+                                        context.l10n.photoCropHint,
                                         style: DalmTypography.caption.copyWith(
                                           color: DalmColors
                                               .photoEditorTextSecondary,
@@ -269,18 +268,18 @@ class _RegistrationProgress extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '사진을 등록하고 있어요.',
+              context.l10n.photoCropUploading,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.photoEditorTextSecondary,
               ),
             ),
             const SizedBox(height: 8),
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: DalmColors.emotionalAccent,
               backgroundColor: DalmColors.photoEditorDivider,
               minHeight: 3,
-              borderRadius: BorderRadius.all(Radius.circular(2)),
-              semanticsLabel: '사진 등록 진행 중',
+              borderRadius: const BorderRadius.all(Radius.circular(2)),
+              semanticsLabel: context.l10n.photoCropUploadingSemantics,
             ),
           ],
         ),
@@ -312,7 +311,7 @@ class _CropHeader extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              tooltip: '뒤로 가기',
+              tooltip: context.l10n.commonBack,
               onPressed: onBack,
               icon: const Icon(
                 Icons.arrow_back_ios_new_rounded,
@@ -321,7 +320,7 @@ class _CropHeader extends StatelessWidget {
               ),
             ),
             Text(
-              '사진 맞추기',
+              context.l10n.photoCropTitle,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textInverse,
               ),
@@ -330,7 +329,7 @@ class _CropHeader extends StatelessWidget {
             TextButton(
               onPressed: canProceed ? onNext : null,
               child: Text(
-                '다음',
+                context.l10n.photoCropNext,
                 style: DalmTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                   color: canProceed

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 import '../../../../core/network/dto/api_response_dto.dart';
 import '../../../../core/network/execute_api_call.dart';
@@ -32,7 +33,7 @@ final class DioMatchRemoteDataSource implements MatchRemoteDataSource {
       }
       final apiResponse = ApiResponseDto<MatchDetailDto>.fromJson(body, (json) {
         if (json is! Map) {
-          throw const FormatException('매칭 상세 응답의 data 형식이 올바르지 않습니다.');
+          throw FormatException(DalmL10n.current.matchDetailInvalidData);
         }
         return MatchDetailDto.fromJson(Map<String, dynamic>.from(json));
       });

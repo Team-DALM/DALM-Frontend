@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 사진을 가장 많이 올린 시각을 넘김식 디지털 시계로 보여 준다.
@@ -14,11 +15,12 @@ class ProfileTimeCard extends StatelessWidget {
   /// 시(0~23)별 등록 장수.
   final Map<int, int> hours;
 
+  /// 때 이름은 문구의 select 값(morning·afternoon·evening·night)이다.
   static const _periods = [
-    ('아침', 6, 12),
-    ('오후', 12, 18),
-    ('저녁', 18, 24),
-    ('밤', 0, 6),
+    ('morning', 6, 12),
+    ('afternoon', 12, 18),
+    ('evening', 18, 24),
+    ('night', 0, 6),
   ];
 
   int? get _peak {
@@ -31,12 +33,13 @@ class ProfileTimeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final peak = _peak;
     if (peak == null) {
       return ProfileAnalysisCard(
-        title: '자주 머문 시간',
+        title: l10n.profileTimeTitle,
         child: Text(
-          '기록 없음',
+          l10n.profileTimeEmpty,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,
           ),
@@ -45,31 +48,32 @@ class ProfileTimeCard extends StatelessWidget {
     }
     final peakCount = hours[peak]!;
     final periods = [
-      for (final (label, from, to) in _periods)
+      for (final (id, from, to) in _periods)
         (
-          label: label,
-          range: '${_two(from)}–${_two(to)}시',
+          id: id,
+          label: l10n.profileTimePeriodLabel(id),
+          range: l10n.profileTimePeriodRange(_two(from), _two(to)),
           count: [for (var h = from; h < to; h++) hours[h] ?? 0]
               .fold(0, (a, b) => a + b),
         ),
     ];
     final most = periods.reduce((a, b) => a.count >= b.count ? a : b);
     return ProfileAnalysisCard(
-      title: '자주 머문 시간',
-      trailing: '주로 ${most.label}에 기록했어요',
+      title: l10n.profileTimeTitle,
+      trailing: l10n.profileTimeMostly(most.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
             container: true,
-            label: '가장 자주 기록한 시간 $peak시, $peakCount장',
+            label: l10n.profileTimePeakSemantics(peak, peakCount),
             child: ExcludeSemantics(
               child: Center(child: _FlipClock(hour: peak)),
             ),
           ),
           const SizedBox(height: 14),
           Text(
-            '$peak시부터 ${(peak + 1) % 24}시 사이에 $peakCount장을 올렸어요.',
+            l10n.profileTimePeakSentence(peak, (peak + 1) % 24, peakCount),
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(
               fontSize: 14,
@@ -243,7 +247,7 @@ class _Period extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '$count장',
+            context.l10n.profilePhotoCountCompact(count),
             textAlign: TextAlign.center,
             style: DalmTypography.title.copyWith(
               fontSize: 17,

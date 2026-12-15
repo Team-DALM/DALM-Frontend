@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/storage/token_storage.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/services/fcm_messaging_service.dart';
 import '../../data/services/notification_permission_service.dart';
 import '../../domain/repositories/device_token_repository.dart';
@@ -15,7 +16,10 @@ final class FcmRegistrationController {
     required this._tokenStorage,
     required this._onForegroundMessage,
     required this._onNotificationOpened,
-  });
+    String Function()? languageCode,
+  }) : _languageCode = languageCode ?? _currentLanguageCode;
+
+  static String _currentLanguageCode() => DalmL10n.current.localeName;
 
   final NotificationPermissionService _permissionService;
   final FcmMessagingService _messagingService;
@@ -26,12 +30,18 @@ final class FcmRegistrationController {
   final void Function(FcmNotificationData data, bool isInitial)
   _onNotificationOpened;
 
+  /// 푸시 알림 언어. 기본은 지금 화면 언어.
+  final String Function() _languageCode;
+
   StreamSubscription<String>? _tokenRefreshSubscription;
   StreamSubscription<void>? _foregroundMessageSubscription;
   StreamSubscription<FcmNotificationData>? _notificationOpenedSubscription;
   var _didCheckInitialNotification = false;
   var _isStarting = false;
   var _stopped = false;
+
+  /// 알림 권한을 받아 토큰을 등록하기 시작했는지.
+  var _registering = false;
   Future<void> _registration = Future<void>.value();
   final _deviceTokens = <String>{};
 
@@ -49,6 +59,7 @@ final class FcmRegistrationController {
 
       if (!canReceiveNotifications || _stopped) return;
 
+      _registering = true;
       _listenForTokenRefresh();
       _listenForForegroundMessages();
       _listenForNotificationOpened();
@@ -58,6 +69,17 @@ final class FcmRegistrationController {
       // FCM 등록 실패가 로그인과 앱 진입을 막지 않도록 한다.
     } finally {
       _isStarting = false;
+    }
+  }
+
+  /// 화면 언어가 바뀌면 같은 토큰을 새 언어로 다시 등록해
+  /// 다음 푸시부터 그 언어로 오게 한다.
+  Future<void> onLanguageChanged() async {
+    if (!_registering || _stopped) return;
+    try {
+      await _registerCurrentToken();
+    } on Object {
+      // 다음 로그인 복원이나 토큰 갱신 때 다시 등록된다.
     }
   }
 
@@ -85,6 +107,7 @@ final class FcmRegistrationController {
     await _deviceTokenRepository.registerDeviceToken(
       token: token,
       platform: platform,
+      locale: _languageCode(),
     );
   }
 

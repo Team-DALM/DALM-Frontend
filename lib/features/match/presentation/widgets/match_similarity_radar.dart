@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -57,13 +58,16 @@ class MatchSimilarityRadar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = [for (final s in scores) '${s.label} ${percent(s.score)}']
-        .join(', ');
+    final l10n = context.l10n;
+    final summary = [
+      for (final s in scores)
+        l10n.matchSimilaritySemanticsItem(s.label, percent(s.score)),
+    ].join(', ');
     final labelHeight = _labelHeight(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       container: true,
-      label: '닮은 정도: $summary',
+      label: l10n.matchSimilaritySemanticsLabel(summary),
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {

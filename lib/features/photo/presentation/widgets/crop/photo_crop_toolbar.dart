@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 사진 크롭 화면의 초기화, 4:5 비율, 회전 도구
@@ -15,20 +16,21 @@ class PhotoCropToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _CropToolButton(
           icon: Icons.history,
-          label: '초기화',
-          tooltip: '사진 위치 초기화',
+          label: l10n.photoCropReset,
+          tooltip: l10n.photoCropResetTooltip,
           onPressed: onReset,
         ),
         const _AspectRatioIndicator(),
         _CropToolButton(
           icon: Icons.crop_rotate,
-          label: '회전',
-          tooltip: '사진 90도 회전',
+          label: l10n.photoCropRotate,
+          tooltip: l10n.photoCropRotateTooltip,
           onPressed: onRotate,
         ),
       ],
@@ -109,7 +111,7 @@ class _AspectRatioIndicator extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           Text(
-            '고정 비율',
+            context.l10n.photoCropFixedRatio,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.photoEditorTextSecondary,
             ),

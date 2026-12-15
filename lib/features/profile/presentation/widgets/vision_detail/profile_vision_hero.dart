@@ -28,7 +28,10 @@ class ProfileVisionHero extends StatelessWidget {
           if (coverUrl case final url? when url.isNotEmpty)
             Positioned.fill(
               child: Image(
-                image: AuthenticatedNetworkImageProvider(url),
+                image: AuthenticatedNetworkImageProvider(
+                  url,
+                  size: DalmImageSize.medium,
+                ),
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),

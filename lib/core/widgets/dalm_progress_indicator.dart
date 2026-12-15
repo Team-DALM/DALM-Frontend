@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
+import '../../l10n/l10n.dart';
 
 enum _DalmProgressVariant { linear, daily }
 
@@ -76,7 +77,7 @@ class DalmProgressIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (_variant) {
       _DalmProgressVariant.linear => _buildLinear(),
-      _DalmProgressVariant.daily => _buildDaily(),
+      _DalmProgressVariant.daily => _buildDaily(context),
     };
   }
 
@@ -84,7 +85,8 @@ class DalmProgressIndicator extends StatelessWidget {
     return _buildTrack(showDailyDots: false);
   }
 
-  Widget _buildDaily() {
+  Widget _buildDaily(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -96,11 +98,13 @@ class DalmProgressIndicator extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '1일째',
+                l10n.coreProgressDayLabel(1),
                 style: DalmTypography.caption.copyWith(color: _labelColor),
               ),
               Text(
-                '$totalDays일째${isComplete ? ' · 종료' : ''}',
+                isComplete
+                    ? l10n.coreProgressDayLabelEnded(totalDays)
+                    : l10n.coreProgressDayLabel(totalDays),
                 style: DalmTypography.caption.copyWith(color: _labelColor),
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 지금까지의 기록 수. 위아래 줄 사이에 같은 폭의 세 칸으로 나눠 가운데 맞춰 보여 준다.
@@ -20,10 +21,11 @@ class ProfileStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final items = [
-      (photoCount, '기록한 장면'),
-      (matchCount, '발견한 순간'),
-      (receivedPostcardCount, '받은 엽서'),
+      (photoCount, l10n.profileStatsRecordedScenes),
+      (matchCount, l10n.profileStatsFoundMoments),
+      (receivedPostcardCount, l10n.profileStatsReceivedPostcards),
     ];
     return DecoratedBox(
       decoration: const BoxDecoration(

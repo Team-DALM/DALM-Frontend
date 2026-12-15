@@ -1,4 +1,5 @@
 import 'package:dalm/core/widgets/dalm_dialog.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 영구 거절된 카메라 권한의 설정 이동 다이얼로그
@@ -25,16 +26,17 @@ class CameraSettingsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DalmDialogFrame(
-      title: '설정에서 카메라를 허용해 주세요',
-      message: '카메라 권한이 꺼져 있어요. 앱 설정에서 카메라 권한을 켜면 촬영할 수 있어요.',
+      title: l10n.photoCameraSettingsTitle,
+      message: l10n.photoCameraSettingsMessage,
       actions: [
         DalmDialogButton(
-          label: '설정 열기',
+          label: l10n.photoCameraSettingsOpen,
           onPressed: () => _closeThen(context, onOpenSettings),
         ),
         DalmDialogButton(
-          label: '취소',
+          label: l10n.commonCancel,
           variant: DalmDialogButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),

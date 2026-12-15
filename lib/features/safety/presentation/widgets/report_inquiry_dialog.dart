@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
@@ -24,25 +25,32 @@ class ReportInquiryDialog extends StatelessWidget {
     required this.rootContext,
   });
 
+  /// 접수 번호. 앞에 "신고 "가 붙어 와도 된다.
   final String reportId;
   final BuildContext rootContext;
+
+  // 번호 앞에 붙어 오는 "신고 "는 이름과 겹쳐서 뺀다.
+  String get _reportNumber => reportId.replaceFirst(RegExp(r'^신고\s+'), '');
 
   Future<void> _copyEmail(BuildContext context, {String? message}) async {
     await Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
     if (!context.mounted) return;
 
+    final l10n = context.l10n;
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(rootContext)
-        .showSnackBar(SnackBar(content: Text(message ?? '문의 이메일 주소를 복사했어요.')));
+    ScaffoldMessenger.of(rootContext).showSnackBar(
+      SnackBar(content: Text(message ?? l10n.safetyInquiryEmailCopied)),
+    );
   }
 
   Future<void> _openEmailApp(BuildContext context) async {
+    final l10n = context.l10n;
     final uri = Uri(
       scheme: 'mailto',
       path: AppConfig.supportEmail,
       queryParameters: {
-        'subject': '[DALM 문의] 신고 내역 관련 문의',
-        'body': '신고 번호: $reportId\n\n문의 내용을 작성해주세요.',
+        'subject': l10n.safetyInquiryEmailSubject,
+        'body': l10n.safetyInquiryEmailBody(_reportNumber),
       },
     );
 
@@ -56,11 +64,12 @@ class ReportInquiryDialog extends StatelessWidget {
     }
 
     if (!context.mounted) return;
-    await _copyEmail(context, message: '이메일 앱을 열 수 없어 문의 주소를 복사했어요.');
+    await _copyEmail(context, message: l10n.safetyInquiryEmailAppUnavailable);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Dialog(
       backgroundColor: DalmColors.background,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -75,7 +84,7 @@ class ReportInquiryDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '추가로 불편한 점이 있나요?',
+                    l10n.safetyReportHelpTitle,
                     style: DalmTypography.title.copyWith(
                       fontSize: 18,
                       height: 1.35,
@@ -88,12 +97,12 @@ class ReportInquiryDialog extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.close, size: 20),
                   color: DalmColors.textWarm,
-                  tooltip: '닫기',
+                  tooltip: l10n.commonClose,
                 ),
               ],
             ),
             Text(
-              '신고 처리와 관련해 궁금한 점이 있다면 문의해주세요.',
+              l10n.safetyInquiryDescription,
               style: DalmTypography.caption.copyWith(
                 height: 1.45,
                 color: DalmColors.textSecondary,
@@ -101,11 +110,13 @@ class ReportInquiryDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Divider(height: 1, color: DalmColors.border),
-            _InquiryRow(label: '문의 이메일', value: AppConfig.supportEmail),
-            // 번호 앞에 붙어 오는 "신고 "는 이름과 겹쳐서 뺀다.
             _InquiryRow(
-              label: '신고 번호',
-              value: reportId.replaceFirst(RegExp(r'^신고\s+'), ''),
+              label: l10n.safetyInquiryEmailLabel,
+              value: AppConfig.supportEmail,
+            ),
+            _InquiryRow(
+              label: l10n.safetyInquiryReportNumberLabel,
+              value: _reportNumber,
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -117,7 +128,10 @@ class ReportInquiryDialog extends StatelessWidget {
                   foregroundColor: DalmColors.textInverse,
                   shape: DalmRadius.buttonShape,
                 ),
-                child: const Text('이메일 앱 열기', style: DalmTypography.button),
+                child: Text(
+                  l10n.safetyInquiryOpenEmailApp,
+                  style: DalmTypography.button,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -130,7 +144,10 @@ class ReportInquiryDialog extends StatelessWidget {
                   side: const BorderSide(color: DalmColors.warmBorder),
                   shape: DalmRadius.buttonShape,
                 ),
-                child: const Text('이메일 복사', style: DalmTypography.button),
+                child: Text(
+                  l10n.safetyInquiryCopyEmail,
+                  style: DalmTypography.button,
+                ),
               ),
             ),
           ],

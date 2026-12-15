@@ -1,4 +1,5 @@
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePrivacyMenu extends StatelessWidget {
@@ -15,21 +16,22 @@ class ProfilePrivacyMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         ProfileMenuTile(
-          label: '숨긴 엽서',
-          caption: '다시 표시하거나 완전히 삭제할 수 있어요.',
+          label: l10n.profilePrivacyMenuHiddenPostcards,
+          caption: l10n.profilePrivacyMenuHiddenPostcardsCaption,
           onTap: onHiddenPostcardsTap,
         ),
         ProfileMenuTile(
-          label: '차단된 익명 사용자',
-          caption: '차단 목록을 확인하고 해제할 수 있어요.',
+          label: l10n.profilePrivacyMenuBlockedUsers,
+          caption: l10n.profilePrivacyMenuBlockedUsersCaption,
           onTap: onBlockedUsersTap,
         ),
         ProfileMenuTile(
-          label: '신고 내역',
-          caption: '처리 상태와 결과를 확인할 수 있어요.',
+          label: l10n.profilePrivacyMenuReports,
+          caption: l10n.profilePrivacyMenuReportsCaption,
           onTap: onReportsTap,
         ),
       ],

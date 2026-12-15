@@ -1,4 +1,5 @@
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_analysis_repository.dart';
 
 final class FakePhotoAnalysisRepository implements PhotoAnalysisRepository {
@@ -38,8 +39,13 @@ final class FakePhotoAnalysisRepository implements PhotoAnalysisRepository {
       rejectionCode: result == PhotoAnalysisStatus.rejected
           ? 'TOO_BLURRY'
           : null,
+      // 서버는 거절 사유를 요청 언어로 준다(DALM-Backend app/i18n.py의 TOO_BLURRY).
       rejectionMessage: result == PhotoAnalysisStatus.rejected
-          ? '사진이 너무 흐려 장면을 확인하기 어려워요.'
+          ? switch (DalmL10n.current.localeName) {
+              'en' => 'The photo is too blurry.',
+              'ja' => '写真がぼやけすぎています。',
+              _ => '사진이 너무 흐립니다.',
+            }
           : null,
     );
   }

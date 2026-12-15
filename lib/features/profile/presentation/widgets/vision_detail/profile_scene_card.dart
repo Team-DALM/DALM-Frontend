@@ -3,6 +3,7 @@ import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 그 달 사진에서 읽힌 특징을 보여 준다(그래프 시안 6).
@@ -29,13 +30,18 @@ class ProfileSceneCard extends StatelessWidget {
     DalmProfileColors.pastelLavender,
   ];
 
-  static const _categories = {
-    'scene': '장면',
-    'object_action': '사물',
-    'composition': '구도',
-    'color': '색감',
-    'mood': '분위기',
-  };
+  /// 서버가 주는 특징 갈래 이름을 화면 언어로 바꾼다. 모르는 갈래는 적지 않는다.
+  ///
+  /// 이달 요약의 갈래는 `scene`, `objects`, `mood` 셋이다. 매칭의 닮은 점
+  /// 5가지(`object_action`, `composition`, `color` 등)와는 다른 목록이다.
+  static String? _categoryLabel(String category, AppLocalizations l10n) {
+    return switch (category) {
+      'scene' => l10n.profileSceneCategoryScene,
+      'objects' => l10n.profileSceneCategoryObject,
+      'mood' => l10n.profileSceneCategoryMood,
+      _ => null,
+    };
+  }
 
   double _share(int count) {
     final total = analyzedPhotoCount > 0
@@ -49,15 +55,18 @@ class ProfileSceneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = features.firstOrNull;
     final rest = features.skip(1).take(4).toList(growable: false);
+    final l10n = context.l10n;
     return ProfileAnalysisCard(
-      title: '가장 많이 담은 장면',
-      trailing: analyzedPhotoCount > 0 ? '분석한 사진 $analyzedPhotoCount장' : null,
+      title: l10n.profileSceneTitle,
+      trailing: analyzedPhotoCount > 0
+          ? l10n.profileSceneAnalyzedCount(analyzedPhotoCount)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (top == null)
             Text(
-              '분석된 이미지 특징이 아직 없어요.',
+              l10n.profileSceneEmpty,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
               ),
@@ -65,7 +74,7 @@ class ProfileSceneCard extends StatelessWidget {
           else ...[
             _Lead(
               feature: top,
-              category: _categories[top.category],
+              category: _categoryLabel(top.category, l10n),
               share: _share(top.count),
             ),
             if (rest.isNotEmpty) ...[
@@ -86,7 +95,7 @@ class ProfileSceneCard extends StatelessWidget {
           ],
           const SizedBox(height: 20),
           Text(
-            '매칭에 쓰인 이미지 특징을 달마다 모은 결과예요.',
+            l10n.profileSceneFootnote,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.textSecondary,
             ),
@@ -145,20 +154,41 @@ class _Lead extends StatelessWidget {
   final String? category;
   final double share;
 
+  /// 문구에서 굵게 칠할 자리를 찾으려고 넣는 표시(객체 치환 문자).
+  static const _slot = '\u{FFFC}';
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final percent = (share * 100).round();
+    // 특징 이름만 굵게 칠하려고, 이름 자리에 표시를 넣어 받은 문장을 앞뒤로 나눈다.
+    final sentence = category == null
+        ? l10n.profileSceneLead(_slot)
+        : l10n.profileSceneLeadWithCategory(_slot, category!);
+    final slotAt = sentence.indexOf(_slot);
+    final before = sentence.substring(0, slotAt);
+    final after = sentence.substring(slotAt + _slot.length);
+    // 큰 숫자 옆에 단위를 작게 붙인다.
+    final number = '${feature.count}';
+    final counted = l10n.profilePhotoCount(feature.count);
+    final numberAt = counted.indexOf(number);
+    final unitBefore = counted.substring(0, numberAt);
+    final unitAfter = counted.substring(numberAt + number.length);
+    const unitStyle = TextStyle(fontSize: 20, letterSpacing: 0);
     return Semantics(
       container: true,
-      label:
-          '가장 많이 담은 특징은 ${feature.label}, ${feature.count}장, 분석한 사진의 $percent%',
+      label: l10n.profileSceneLeadSemantics(
+        feature.label,
+        feature.count,
+        percent,
+      ),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text.rich(
               TextSpan(
-                text: '가장 많이 담은 특징은 ',
+                text: before,
                 children: [
                   TextSpan(
                     text: feature.label,
@@ -167,7 +197,7 @@ class _Lead extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (category != null) TextSpan(text: ' · $category'),
+                  if (after.isNotEmpty) TextSpan(text: after),
                 ],
               ),
               style: DalmTypography.body.copyWith(
@@ -183,17 +213,17 @@ class _Lead extends StatelessWidget {
               children: [
                 Text.rich(
                   TextSpan(
-                    text: '${feature.count}',
                     style: const TextStyle(
                       fontSize: 42,
                       height: 1.1,
                       letterSpacing: -1,
                     ),
-                    children: const [
-                      TextSpan(
-                        text: '장',
-                        style: TextStyle(fontSize: 20, letterSpacing: 0),
-                      ),
+                    children: [
+                      if (unitBefore.isNotEmpty)
+                        TextSpan(text: unitBefore, style: unitStyle),
+                      TextSpan(text: number),
+                      if (unitAfter.isNotEmpty)
+                        TextSpan(text: unitAfter, style: unitStyle),
                     ],
                   ),
                   style: DalmTypography.title.copyWith(
@@ -203,7 +233,7 @@ class _Lead extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    '분석한 사진의 $percent%',
+                    l10n.profileSceneShare(percent),
                     style: DalmTypography.caption.copyWith(
                       fontSize: 13,
                       color: DalmColors.textSecondary,
@@ -267,6 +297,7 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final style = DalmTypography.body.copyWith(
       fontSize: 14,
       height: 1.4,
@@ -274,7 +305,10 @@ class _Cell extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: '${item.feature.label} ${item.feature.count}장',
+      label: l10n.profileSceneCellSemantics(
+        item.feature.label,
+        item.feature.count,
+      ),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -285,7 +319,7 @@ class _Cell extends StatelessWidget {
                 Expanded(child: Text(item.feature.label, style: style)),
                 const SizedBox(width: 8),
                 Text(
-                  '${item.feature.count}장',
+                  l10n.profilePhotoCountCompact(item.feature.count),
                   style: style.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],

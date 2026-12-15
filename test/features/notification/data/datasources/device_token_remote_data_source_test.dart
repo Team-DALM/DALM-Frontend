@@ -8,7 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Android FCM 토큰을 등록하고 204 응답을 파싱하지 않는다', () async {
+  test('Android FCM 토큰을 푸시 언어와 함께 등록하고 204 응답을 파싱하지 않는다', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
     addTearDown(() => dio.close(force: true));
     dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
@@ -17,6 +17,7 @@ void main() {
       expect(options.data, {
         'token': 'fcm-registration-token',
         'platform': 'ANDROID',
+        'locale': 'ja',
       });
 
       return ResponseBody.fromString('', 204);
@@ -26,6 +27,7 @@ void main() {
     final request = DeviceTokenRequestDto.fromDomain(
       token: 'fcm-registration-token',
       platform: DevicePlatform.android,
+      locale: 'ja',
     );
 
     await dataSource.registerDeviceToken(request);

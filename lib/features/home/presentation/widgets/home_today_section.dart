@@ -1,19 +1,16 @@
 import 'dart:ui' as ui;
 
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../core/formatters/dalm_date.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import '../../domain/entities/home_today_photo.dart';
 import '../../../../app/theme/dalm_radius.dart';
-
-String _date(DateTime time) {
-  final local = time.toLocal();
-  return '${local.month}월 ${local.day}일';
-}
 
 class HomeTodaySection extends StatelessWidget {
   const HomeTodaySection({
@@ -34,6 +31,7 @@ class HomeTodaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final photo = home.todayPhoto;
     if (photo == null) {
       final failed = home.failedSections.contains(HomeSection.today);
@@ -43,30 +41,30 @@ class HomeTodaySection extends StatelessWidget {
           'assets/images/home_morning.png',
           fit: BoxFit.cover,
         ),
-        date: '오늘  ·  ${_date(DateTime.now())}',
-        title: failed ? '오늘의 사진을 불러오지 못했어요.' : '오늘은 어떤 장면을\n남기고 싶나요?',
+        date: l10n.homeTodayStamp(dalmMonthDay(DateTime.now())),
+        title: failed ? l10n.homeTodayLoadFailed : l10n.homeTodayPrompt,
         footer: failed
-            ? _Action('다시 시도', onRetry, dark: true)
+            ? _Action(l10n.commonRetry, onRetry, dark: true)
             : home.canRegister
-            ? _Action('오늘 사진 올리기', onUpload, dark: true, upload: true)
-            : const Text('지금은 사진을 등록할 수 없어요.'),
+            ? _Action(l10n.homeTodayUpload, onUpload, dark: true, upload: true)
+            : Text(l10n.homeTodayCannotRegister),
       );
     }
-    final date = '오늘  ·  ${_date(photo.registeredAt)}';
+    final date = l10n.homeTodayStamp(dalmMonthDay(photo.registeredAt));
     final image = HomePhoto(photo.imageUrl);
     switch (photo.status) {
       case HomeTodayPhotoStatus.searching:
         return _Slide(
           background: image,
           date: date,
-          title: photo.aiTitle ?? '오늘의 장면을 남겼어요',
+          title: photo.aiTitle ?? l10n.homeTodaySearchingTitle,
           onTap: () => onDetail(photo.id),
         );
       case HomeTodayPhotoStatus.validating:
         return _Slide(
           background: image,
           date: date,
-          title: '오늘의 장면을 살펴보고 있어요',
+          title: l10n.homeTodayValidatingTitle,
           footer: const _AnalyzingBadge(),
         );
       case HomeTodayPhotoStatus.rejected:
@@ -74,16 +72,23 @@ class HomeTodaySection extends StatelessWidget {
         return _Slide(
           background: image,
           date: date,
-          title: retry ? '사진을 확인하지 못했어요' : '이 장면은 남기기 어려워요',
+          title: retry
+              ? l10n.commonPhotoCheckFailed
+              : l10n.homeTodayRejectedTitle,
           footer: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 photo.rejectionMessage ??
-                    (retry ? '잠시 후 다시 등록해 주세요.' : '다른 사진을 선택해 주세요.'),
+                    (retry
+                        ? l10n.homeTodayRetryLater
+                        : l10n.homeTodayChooseAnother),
               ),
               const SizedBox(height: 10),
-              _Action(retry ? '사진 다시 등록하기' : '다른 사진 선택하기', onUpload),
+              _Action(
+                retry ? l10n.homeTodayReupload : l10n.commonChooseAnotherPhoto,
+                onUpload,
+              ),
             ],
           ),
         );
@@ -93,7 +98,7 @@ class HomeTodaySection extends StatelessWidget {
         final partner = HomePhoto(match.partnerImageUrl);
         return _Slide(
           date: date,
-          title: '닮은 순간을 발견했어요',
+          title: l10n.homeTodayMatchedTitle,
           onTap: open,
           background: Stack(
             alignment: Alignment.center,
@@ -128,7 +133,10 @@ class HomeTodaySection extends StatelessWidget {
               ),
             ],
           ),
-          footer: _Action(viewed ? '두 사진이 닮은 이유' : '닮은 순간 열기', open),
+          footer: _Action(
+            viewed ? l10n.homeTodayWhySimilar : l10n.homeOpenSimilarMoment,
+            open,
+          ),
         );
     }
   }
@@ -145,14 +153,15 @@ class PreviousPhotoSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final days = photo.remainingDays;
+    final date = dalmMonthDay(photo.registeredAt);
     return _Slide(
       background: HomePhoto(photo.imageUrl),
-      date: [
-        _date(photo.registeredAt),
-        if (days != null) '${(8 - days).clamp(1, 7)}일째',
-      ].join('  ·  '),
-      title: photo.aiTitle ?? '닮은 순간을 찾고 있어요.',
+      date: days == null
+          ? date
+          : l10n.homeMomentStamp(date, (8 - days).clamp(1, 7)),
+      title: photo.aiTitle ?? l10n.commonSearchingForMoment,
       onTap: onTap,
     );
   }
@@ -166,7 +175,7 @@ class HomePhoto extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: DalmColors.secondaryAction,
     child: Image(
-      image: AuthenticatedNetworkImageProvider(url),
+      image: AuthenticatedNetworkImageProvider(url, size: DalmImageSize.medium),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
@@ -331,7 +340,7 @@ class _AnalyzingBadge extends StatelessWidget {
           const SizedBox(width: 7),
           Flexible(
             child: Text(
-              '사진 분석 중',
+              context.l10n.homeTodayAnalyzing,
               style: DalmTypography.bodyBold.copyWith(
                 color: Colors.white,
                 fontSize: 13,

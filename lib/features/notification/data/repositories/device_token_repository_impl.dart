@@ -16,9 +16,14 @@ final class DeviceTokenRepositoryImpl implements DeviceTokenRepository {
   Future<void> registerDeviceToken({
     required String token,
     required DevicePlatform platform,
+    required String locale,
   }) {
     return _remoteDataSource.registerDeviceToken(
-      DeviceTokenRequestDto.fromDomain(token: token, platform: platform),
+      DeviceTokenRequestDto.fromDomain(
+        token: token,
+        platform: platform,
+        locale: locale,
+      ),
     );
   }
 }

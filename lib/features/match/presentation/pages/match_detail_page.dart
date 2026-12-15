@@ -5,6 +5,7 @@ import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,7 +55,10 @@ class MatchDetailPage extends ConsumerWidget {
     }
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(title: '닮은 순간', showBackButton: true),
+      appBar: DalmAppBar(
+        title: context.l10n.matchDetailTitle,
+        showBackButton: true,
+      ),
       body: SafeArea(
         top: false,
         child: DalmEntrance(
@@ -63,11 +67,11 @@ class MatchDetailPage extends ConsumerWidget {
             loading: () =>
                 const DalmLoadingSkeleton(DalmLoadingLayout.matchDetail),
             error: (error, stackTrace) => _ErrorContent(
-              message: '닮은 순간을 불러오지 못했어요.',
+              message: context.l10n.matchDetailLoadFailed,
               onRetry: () => ref.invalidate(provider),
             ),
             data: (_) => _ErrorContent(
-              message: '매칭 상세 정보를 아직 확인할 수 없어요.',
+              message: context.l10n.matchDetailUnavailable,
               onRetry: () => ref.invalidate(provider),
             ),
           ),
@@ -92,23 +96,28 @@ class _MatchDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final canSend = detail.postcardPermission == PostcardPermission.canSend;
     // 닮은 이유는 늘 같은 다섯 가지를 같은 순서와 색으로 보여 준다.
     // 서버가 점수를 하나도 주지 않으면 지어내지 않고 줄 자체를 뺀다.
     final scores = detail.similarityScores.isEmpty
         ? const <MatchSimilarityScore>[]
         : [
-            for (final (key, label, color) in const [
-              ('scene', '장면', DalmColors.onDarkScene),
-              ('object_action', '사물', DalmColors.onDarkObject),
-              ('composition', '구도', DalmColors.background),
-              ('color', '색감', DalmColors.destructive),
-              ('mood', '분위기', DalmColors.emotionalAccent),
+            for (final (key, label, color) in [
+              ('scene', l10n.matchSimilarityScene, DalmColors.onDarkScene),
+              (
+                'object_action',
+                l10n.matchSimilarityObjects,
+                DalmColors.onDarkObject,
+              ),
+              ('composition', l10n.commonComposition, DalmColors.background),
+              ('color', l10n.matchSimilarityColor, DalmColors.destructive),
+              ('mood', l10n.matchSimilarityMood, DalmColors.emotionalAccent),
             ])
               (label: label, color: color, score: detail.similarityScores[key]),
           ];
     final explanation = detail.explanation.trim().isEmpty
-        ? '매칭 이유를 아직 확인할 수 없어요.'
+        ? l10n.matchDetailExplanationUnavailable
         : detail.explanation;
 
     return Scaffold(
@@ -123,13 +132,13 @@ class _MatchDetailContent extends StatelessWidget {
             : () => showDalmSheet<void>(
                 context,
                 builder: (sheetContext) => DalmSheetFrame(
-                  title: '이 닮은 순간',
+                  title: l10n.matchDetailSheetTitle,
                   children: [
                     const SizedBox(height: 14),
                     const Divider(height: 1, color: DalmColors.border),
                     DalmSheetRow(
-                      title: '사용자 신고',
-                      description: '신고가 접수되면 상대도 함께 차단돼요.',
+                      title: l10n.matchReportUser,
+                      description: l10n.commonReportAlsoBlocks,
                       titleColor: DalmColors.destructive,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -170,9 +179,11 @@ class _MatchDetailContent extends StatelessWidget {
                               bleed: true,
                               myImage: AuthenticatedNetworkImageProvider(
                                 detail.myImageUrl,
+                                size: DalmImageSize.medium,
                               ),
                               partnerImage: AuthenticatedNetworkImageProvider(
                                 detail.partnerImageUrl,
+                                size: DalmImageSize.medium,
                               ),
                             ),
                             // 위쪽은 상태 표시줄과 뒤로 가기가 읽히게 살짝 어둡게,
@@ -224,7 +235,12 @@ class _MatchDetailContent extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    _metadata(),
+                                    l10n.matchDetailFoundOn(
+                                      dalmMonthDay(
+                                        detail.matchedAt ??
+                                            detail.myPhoto.registeredAt,
+                                      ),
+                                    ),
                                     // 나의 순간 상세 머리글과 같은 글꼴.
                                     style: DalmTypography.caption.copyWith(
                                       fontSize: 13,
@@ -236,7 +252,7 @@ class _MatchDetailContent extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    '서로 다른 곳에서,\n비슷한 순간을 보았어요',
+                                    l10n.matchDetailHeadline,
                                     style: DalmTypography.title.copyWith(
                                       fontSize: 24,
                                       height: 1.35,
@@ -342,9 +358,6 @@ class _MatchDetailContent extends StatelessWidget {
     final photo = math.max(height - below - radar(radius), 240.0);
     return (photo: math.min(photo, height * .62), radius: radius);
   }
-
-  String _metadata() =>
-      '발견 · ${dalmMonthDay(detail.matchedAt ?? detail.myPhoto.registeredAt)}';
 }
 
 class _ErrorContent extends StatelessWidget {
@@ -371,7 +384,10 @@ class _ErrorContent extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               width: 160,
-              child: DalmButton(label: '다시 시도', onPressed: onRetry),
+              child: DalmButton(
+                label: context.l10n.commonRetry,
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../l10n/l10n.dart';
 import '../network/dto/api_error_dto.dart';
 
 enum NetworkExceptionType {
@@ -30,39 +31,40 @@ final class NetworkException implements Exception {
   final String? requestId;
 
   factory NetworkException.fromDioException(DioException exception) {
+    final l10n = DalmL10n.current;
     return switch (exception.type) {
-      DioExceptionType.connectionTimeout => const NetworkException(
+      DioExceptionType.connectionTimeout => NetworkException(
         type: NetworkExceptionType.connectionTimeout,
-        message: '서버 연결 시간이 초과되었습니다.',
+        message: l10n.coreNetworkConnectionTimeout,
       ),
-      DioExceptionType.sendTimeout => const NetworkException(
+      DioExceptionType.sendTimeout => NetworkException(
         type: NetworkExceptionType.sendTimeout,
-        message: '요청 전송 시간이 초과되었습니다.',
+        message: l10n.coreNetworkSendTimeout,
       ),
-      DioExceptionType.transformTimeout => const NetworkException(
+      DioExceptionType.transformTimeout => NetworkException(
         type: NetworkExceptionType.transformTimeout,
-        message: '응답 데이터 처리 시간이 초과되었습니다.',
+        message: l10n.coreNetworkTransformTimeout,
       ),
-      DioExceptionType.receiveTimeout => const NetworkException(
+      DioExceptionType.receiveTimeout => NetworkException(
         type: NetworkExceptionType.receiveTimeout,
-        message: '서버 응답 시간이 초과되었습니다.',
+        message: l10n.coreNetworkReceiveTimeout,
       ),
-      DioExceptionType.connectionError => const NetworkException(
+      DioExceptionType.connectionError => NetworkException(
         type: NetworkExceptionType.connection,
-        message: '네트워크 연결을 확인해주세요.',
+        message: l10n.coreNetworkConnectionError,
       ),
-      DioExceptionType.badCertificate => const NetworkException(
+      DioExceptionType.badCertificate => NetworkException(
         type: NetworkExceptionType.badCertificate,
-        message: '서버의 보안 인증서를 확인할 수 없습니다.',
+        message: l10n.coreNetworkBadCertificate,
       ),
-      DioExceptionType.cancel => const NetworkException(
+      DioExceptionType.cancel => NetworkException(
         type: NetworkExceptionType.cancelled,
-        message: '요청이 취소되었습니다.',
+        message: l10n.coreNetworkCancelled,
       ),
       DioExceptionType.badResponse => _fromBadResponse(exception),
-      DioExceptionType.unknown => const NetworkException(
+      DioExceptionType.unknown => NetworkException(
         type: NetworkExceptionType.unknown,
-        message: '알 수 없는 오류가 발생했습니다.',
+        message: l10n.coreNetworkUnknownError,
       ),
     };
   }
@@ -73,7 +75,7 @@ final class NetworkException implements Exception {
 
     return NetworkException(
       type: NetworkExceptionType.badResponse,
-      message: errorDto?.message ?? '서버 요청에 실패했습니다.',
+      message: errorDto?.message ?? DalmL10n.current.coreNetworkRequestFailed,
       statusCode: response?.statusCode,
       code: errorDto?.code,
       requestId: errorDto?.requestId,

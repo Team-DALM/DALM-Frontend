@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/dalm_intro_wordmark.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -103,6 +104,7 @@ class _SplashContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final l10n = context.l10n;
     return ColoredBox(
       color: DalmColors.background,
       child: TweenAnimationBuilder<double>(
@@ -137,7 +139,7 @@ class _SplashContent extends StatelessWidget {
                         const SizedBox(height: 14),
                         // 로고보다 넓어지지 않게 두 줄로 나눈다.
                         Text(
-                          '서로 다른 하루가\n잠시 서로를 닮았어요.',
+                          l10n.onboardingSplashCaption,
                           textAlign: TextAlign.center,
                           style: DalmTypography.serifBody.copyWith(
                             fontSize: 14,
@@ -157,8 +159,8 @@ class _SplashContent extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 24),
                     child: Opacity(
                       opacity: caption,
-                      child: const Text(
-                        '사진 한 장에서 시작되는 우연',
+                      child: Text(
+                        l10n.onboardingSplashTagline,
                         style: DalmTypography.caption,
                       ),
                     ),

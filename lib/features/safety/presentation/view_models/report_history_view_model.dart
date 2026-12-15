@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,28 +27,29 @@ final class ReportRecord {
   final DateTime createdAt;
   final String? detail;
 
-  String get displayId {
-    final segment = id.split('-').first.toUpperCase();
-    return '신고 $segment';
-  }
+  /// 접수 번호로 쓰는 짧은 식별자.
+  String get shortId => id.split('-').first.toUpperCase();
 
-  String get reasonLabel => switch (reasonCode) {
-    'OFFENSIVE_POSTCARD' => '불쾌하거나 부적절한 엽서',
-    'INAPPROPRIATE_PHOTO' => '불쾌하거나 부적절한 사진',
-    'SEXUAL_OR_VIOLENT' => '선정적이거나 폭력적인 내용',
-    'HATE_OR_DISCRIMINATION' => '혐오 또는 차별적 내용',
-    'PERSONAL_INFORMATION' => '개인정보 노출',
-    'ADVERTISEMENT' => '광고 또는 외부 연락처 유도',
-    'IMPERSONATION' => '타인의 사진 도용',
-    'OTHER' => '기타',
-    _ => '신고 사유 확인 중',
+  String displayId(AppLocalizations l10n) =>
+      l10n.safetyReportDisplayId(shortId);
+
+  String reasonLabel(AppLocalizations l10n) => switch (reasonCode) {
+    'OFFENSIVE_POSTCARD' => l10n.safetyReportReasonOffensivePostcard,
+    'INAPPROPRIATE_PHOTO' => l10n.safetyReportReasonInappropriatePhoto,
+    'SEXUAL_OR_VIOLENT' => l10n.safetyReportReasonSexualOrViolent,
+    'HATE_OR_DISCRIMINATION' => l10n.safetyReportReasonHateOrDiscrimination,
+    'PERSONAL_INFORMATION' => l10n.safetyReportReasonPersonalInformation,
+    'ADVERTISEMENT' => l10n.safetyReportReasonAdvertisement,
+    'IMPERSONATION' => l10n.safetyReportReasonImpersonation,
+    'OTHER' => l10n.safetyReportReasonOther,
+    _ => l10n.safetyReportReasonUnknown,
   };
 
-  String get targetLabel => switch (targetType) {
-    'PHOTO' => '신고한 사진',
-    'POSTCARD' => '신고한 엽서',
-    'USER' => '신고한 사용자',
-    _ => '신고 대상',
+  String targetLabel(AppLocalizations l10n) => switch (targetType) {
+    'PHOTO' => l10n.safetyReportTargetPhoto,
+    'POSTCARD' => l10n.safetyReportTargetPostcard,
+    'USER' => l10n.safetyReportTargetUser,
+    _ => l10n.safetyReportTargetUnknown,
   };
 
   ReportHistoryStatus get historyStatus => switch (status) {
@@ -113,13 +115,14 @@ final class ReportHistoryViewModel extends AsyncNotifier<List<ReportRecord>> {
   }
 
   static String messageFor(Object error) {
+    final l10n = DalmL10n.current;
     if (error is! NetworkException) {
-      return '신고 내역을 처리하는 중 오류가 발생했습니다.';
+      return l10n.safetyReportHistoryErrorGeneric;
     }
     return switch (error.statusCode) {
-      400 || 422 => '신고 정보를 확인해주세요.',
-      403 => '신고 내역을 확인할 권한이 없습니다.',
-      404 => '신고 내역을 찾을 수 없습니다.',
+      400 || 422 => l10n.safetyReportHistoryErrorCheckInfo,
+      403 => l10n.safetyReportHistoryErrorForbidden,
+      404 => l10n.safetyReportHistoryErrorNotFound,
       _ => error.message,
     };
   }

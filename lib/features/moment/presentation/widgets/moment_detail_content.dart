@@ -4,6 +4,7 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 
@@ -64,16 +65,20 @@ class _Photo extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image(
-          image: AuthenticatedNetworkImageProvider(moment.imageUrl),
+          image: AuthenticatedNetworkImageProvider(
+            moment.imageUrl,
+            size: DalmImageSize.medium,
+          ),
           fit: BoxFit.cover,
-          semanticLabel: moment.aiTitle ?? '내가 남긴 사진',
+          semanticLabel:
+              moment.aiTitle ?? context.l10n.momentDetailPhotoSemantics,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: DalmColors.textInverse.withValues(alpha: .08),
             child: Center(
               child: Icon(
                 Icons.broken_image_outlined,
                 color: MomentDetailContent._soft,
-                semanticLabel: '사진을 불러오지 못했습니다',
+                semanticLabel: context.l10n.commonPhotoLoadFailed,
               ),
             ),
           ),
@@ -118,24 +123,30 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = moment.status;
     final currentDay = (7 - (moment.remainingDays ?? 0) + 1).clamp(1, 7);
-    final state = switch (status) {
-      MomentStatus.searching => '탐색 중 $currentDay일째',
-      MomentStatus.matched => '발견',
-      MomentStatus.expired || MomentStatus.hidden => '지나간 순간 · 7일 탐색',
+    final dateTime = _dateTime(l10n, moment.registeredAt);
+    final meta = switch (status) {
+      MomentStatus.searching => l10n.momentDetailMetaSearching(
+        dateTime,
+        currentDay,
+      ),
+      MomentStatus.matched => l10n.momentDetailMetaFound(dateTime),
+      MomentStatus.expired ||
+      MomentStatus.hidden => l10n.momentDetailMetaPast(dateTime),
     };
     final headline = switch (status) {
-      MomentStatus.searching => _searchingHeadline(moment.aiTitle),
-      MomentStatus.expired => '이번에는 평행한 순간을\n만나지 못했어요.',
+      MomentStatus.searching => _searchingHeadline(l10n, moment.aiTitle),
+      MomentStatus.expired => l10n.momentDetailExpiredHeadline,
       MomentStatus.matched ||
-      MomentStatus.hidden => moment.aiTitle ?? '기억에 남겨둔 순간',
+      MomentStatus.hidden => moment.aiTitle ?? l10n.momentKeptFallbackTitle,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${_dateTime(moment.registeredAt)} · $state',
+          meta,
           style: DalmTypography.caption.copyWith(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -155,19 +166,22 @@ class _Body extends StatelessWidget {
         ...switch (status) {
           MomentStatus.searching => [
             Semantics(
-              label: '7일 탐색 중 $currentDay일 차',
+              label: l10n.momentDetailProgressSemantics(currentDay),
               child: DalmProgressIndicator.daily(
                 currentDay: currentDay,
                 onDark: true,
               ),
             ),
             const SizedBox(height: 24),
-            const _Rows([('탐색 기간', '최근 7일'), ('탐색 상태', '구도 · 빛 · 분위기 비교 중')]),
-            const _Note('사진의 촬영 정보는 상대에게 공개되지 않아요.'),
+            _Rows([
+              (l10n.momentDetailRowPeriod, l10n.momentDetailRowPeriodRecent),
+              (l10n.momentDetailRowStatus, l10n.momentDetailRowStatusComparing),
+            ]),
+            _Note(l10n.momentDetailPrivacyNote),
           ],
           MomentStatus.matched => [
             Text(
-              '당신이 남긴 사진이 닮은 장면과 이어졌어요.',
+              l10n.momentDetailMatchedBody,
               style: DalmTypography.body.copyWith(
                 fontSize: 14,
                 height: 1.5,
@@ -175,23 +189,26 @@ class _Body extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const _Rows([('탐색 기간', '매칭 완료'), ('탐색 상태', '닮은 장면 발견')]),
-            const _Note('사진의 촬영 정보는 상대에게 공개되지 않아요.'),
+            _Rows([
+              (l10n.momentDetailRowPeriod, l10n.momentDetailRowPeriodMatched),
+              (l10n.momentDetailRowStatus, l10n.momentDetailRowStatusFound),
+            ]),
+            _Note(l10n.momentDetailPrivacyNote),
           ],
           MomentStatus.hidden => [
             Text(
-              '연결되지 않은 사진도 당신의 하루로 계속 남아 있어요.',
+              l10n.momentUnmatchedStillYours,
               style: DalmTypography.body.copyWith(
                 fontSize: 14,
                 height: 1.5,
                 color: MomentDetailContent._soft,
               ),
             ),
-            const _Note('사진의 촬영 정보는 상대에게 공개되지 않아요.', top: 24),
+            _Note(l10n.momentDetailPrivacyNote, top: 24),
           ],
           MomentStatus.expired => [
             Semantics(
-              label: '7일 탐색 종료, 매칭되지 않음',
+              label: l10n.momentDetailExpiredProgressSemantics,
               child: const DalmProgressIndicator.daily(
                 currentDay: 7,
                 isComplete: true,
@@ -199,36 +216,49 @@ class _Body extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const _Rows([('탐색 결과', '매칭되지 않음')]),
+            _Rows([
+              (l10n.momentDetailRowResult, l10n.momentDetailRowResultUnmatched),
+            ]),
             const SizedBox(height: 16),
             Text(
-              '그래도 이 장면은 당신의 하루로 남아 있어요.',
+              l10n.momentDetailExpiredStillYours,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textInverse,
               ),
             ),
-            const _Note('순간들의 지나간 순간에 보관됐어요.', top: 8),
+            _Note(l10n.momentDetailExpiredArchivedNote, top: 8),
           ],
         },
       ],
     );
   }
 
-  static String _dateTime(DateTime date) {
+  static String _dateTime(AppLocalizations l10n, DateTime date) {
     final local = date.toLocal();
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.month}월 ${local.day}일 $hour:$minute';
+    return l10n.momentDetailDateTime(
+      '${local.month}',
+      local.day,
+      '$hour:$minute',
+    );
   }
 
-  static String _searchingHeadline(String? aiTitle) {
+  static String _searchingHeadline(AppLocalizations l10n, String? aiTitle) {
     final title = aiTitle?.trim();
-    if (title == null || title.isEmpty) return '당신이 남긴 순간과\n닮은 장면을 찾고 있어요.';
+    if (title == null || title.isEmpty) {
+      return l10n.momentDetailSearchingHeadline;
+    }
+    // 서버가 준 제목이 이미 한국어 문장으로 끝나면 그대로 보여 준다.
     if (title.endsWith('요.') || title.endsWith('요')) return title;
+    // 한국어에서는 제목 끝 글자의 받침에 따라 조사(을/를)가 달라진다.
+    // 다른 언어는 두 문구가 같다.
     final last = title.runes.last;
     final hasFinalConsonant =
         last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 != 0;
-    return '$title${hasFinalConsonant ? '을' : '를'}\n닮은 장면을 찾고 있어요.';
+    return hasFinalConsonant
+        ? l10n.momentDetailSearchingHeadlineTitledEul(title)
+        : l10n.momentDetailSearchingHeadlineTitledReul(title);
   }
 }
 

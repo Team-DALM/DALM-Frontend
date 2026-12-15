@@ -10,9 +10,13 @@ final class MatchDetail {
     this.similarityScores = const {},
     this.matchedAt,
     this.postcardPermission = PostcardPermission.blocked,
+    this.partnerLanguage,
   });
 
   final String explanation;
+
+  /// 상대가 최근에 쓴 기기의 언어(`ko`·`en`·`ja`). 보낸 엽서가 이 언어로 번역돼 전해진다.
+  final String? partnerLanguage;
   final Map<String, double> similarityScores;
   final DateTime? matchedAt;
   String get id => matchId;
@@ -28,6 +32,7 @@ final class MatchDetail {
     required String explanation,
     Map<String, double> similarityScores = const {},
     required PostcardPermission postcardPermission,
+    String? partnerLanguage,
   }) : this(
          matchId: id,
          myPhoto: MatchPhoto(
@@ -47,6 +52,7 @@ final class MatchDetail {
          explanation: explanation,
          similarityScores: similarityScores,
          postcardPermission: postcardPermission,
+         partnerLanguage: partnerLanguage,
        );
 
   final String matchId;

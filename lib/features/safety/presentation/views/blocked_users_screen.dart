@@ -1,3 +1,5 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -60,8 +62,8 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '차단된 익명 사용자',
+      appBar: DalmAppBar(
+        title: context.l10n.safetyBlockedUsersTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -75,7 +77,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
               Text(
-                '차단된 사용자와는 사진이 매칭되지 않고 엽서를 주고받을 수 없어요.',
+                context.l10n.safetyBlockedUsersDescription,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                   height: 1.45,
@@ -100,7 +102,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                     final item = BlockedUserItem(
                       id: user.id,
                       name: user.nickname,
-                      blockedAt: _formatDate(user.blockedAt),
+                      blockedAt: dalmMonthDay(user.blockedAt),
                     );
                     return BlockedUserCard(
                       user: item,
@@ -120,11 +122,6 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   }
 }
 
-String _formatDate(DateTime value) {
-  final local = value.toLocal();
-  return '${local.month}월 ${local.day}일';
-}
-
 class _EmptyBlockedUsers extends StatelessWidget {
   const _EmptyBlockedUsers();
 
@@ -135,7 +132,7 @@ class _EmptyBlockedUsers extends StatelessWidget {
       child: Align(
         alignment: const Alignment(0, -0.25),
         child: Text(
-          '차단한 사용자가 없어요.',
+          context.l10n.safetyBlockedUsersEmpty,
           style: DalmTypography.body.copyWith(
             color: DalmColors.textSecondary,
             fontSize: 15,
@@ -167,7 +164,7 @@ class _BlockedUsersError extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
     );

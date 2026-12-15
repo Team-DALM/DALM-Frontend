@@ -1,3 +1,5 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
@@ -23,8 +25,8 @@ class ReportDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '신고 내역 상세',
+      appBar: DalmAppBar(
+        title: context.l10n.safetyReportDetailTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -53,9 +55,10 @@ class _ReportDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = report.historyStatus;
-    final summary = _summaryFor(report);
-    final steps = _stepsFor(report);
+    final summary = _summaryFor(l10n, report);
+    final steps = _stepsFor(l10n, report);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -63,18 +66,18 @@ class _ReportDetailContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ReportDetailSummaryCard(
-            reportId: report.displayId,
+            reportId: report.displayId(l10n),
             status: status,
             title: summary.title,
             description: summary.description,
           ),
-          const SafetySectionLabel('신고 대상'),
+          SafetySectionLabel(l10n.safetyReportDetailTargetSection),
           ReportTargetCard(
-            targetLabel: report.targetLabel,
-            reason: report.reasonLabel,
-            footerText: _targetFooter(report),
+            targetLabel: report.targetLabel(l10n),
+            reason: report.reasonLabel(l10n),
+            footerText: _targetFooter(l10n, report),
           ),
-          const SafetySectionLabel('처리 과정'),
+          SafetySectionLabel(l10n.safetyReportDetailProcessSection),
           const SizedBox(height: 14),
           ReportProcessTimeline(steps: steps),
           const SizedBox(height: 22),
@@ -82,10 +85,8 @@ class _ReportDetailContent extends StatelessWidget {
           ReportHelpCard(
             onContact:
                 onContact ??
-                () => showReportInquiryDialog(
-                  context,
-                  reportId: report.displayId,
-                ),
+                () =>
+                    showReportInquiryDialog(context, reportId: report.shortId),
           ),
         ],
       ),
@@ -93,39 +94,47 @@ class _ReportDetailContent extends StatelessWidget {
   }
 }
 
-({String title, String description}) _summaryFor(ReportRecord report) {
+({String title, String description}) _summaryFor(
+  AppLocalizations l10n,
+  ReportRecord report,
+) {
   return switch (report.historyStatus) {
     ReportHistoryStatus.resolved => (
-      title: '${report.targetLabel}에 조치가 완료됐어요.',
-      description: '운영 정책을 위반한 대상으로 확인했어요.',
+      title: switch (report.targetType) {
+        'PHOTO' => l10n.safetyReportDetailResolvedTitlePhoto,
+        'POSTCARD' => l10n.safetyReportDetailResolvedTitlePostcard,
+        'USER' => l10n.safetyReportDetailResolvedTitleUser,
+        _ => l10n.safetyReportDetailResolvedTitleUnknown,
+      },
+      description: l10n.safetyReportDetailResolvedDescription,
     ),
     ReportHistoryStatus.noViolation => (
-      title: '신고 검토가 완료됐어요.',
-      description: '운영 정책 위반 사항을 확인하지 못했어요.',
+      title: l10n.safetyReportDetailNoViolationTitle,
+      description: l10n.safetyReportDetailNoViolationDescription,
     ),
     ReportHistoryStatus.reviewing => (
-      title: '신고 내용을 확인하고 있어요.',
-      description: '운영팀에서 신고 내용을 검토하고 있어요.',
+      title: l10n.safetyReportDetailReviewingTitle,
+      description: l10n.safetyReportDetailReviewingDescription,
     ),
   };
 }
 
-String _targetFooter(ReportRecord report) {
+String _targetFooter(AppLocalizations l10n, ReportRecord report) {
   final detail = report.detail?.trim();
   if (detail != null && detail.isNotEmpty) return detail;
   return switch (report.targetType) {
-    'PHOTO' || 'POSTCARD' => '신고 후 내 목록에서 숨김 처리됐어요.',
-    'USER' => '신고와 함께 상대를 차단했어요.',
-    _ => '접수된 신고 대상을 확인하고 있어요.',
+    'PHOTO' || 'POSTCARD' => l10n.safetyReportDetailFooterHidden,
+    'USER' => l10n.safetyReportDetailFooterBlocked,
+    _ => l10n.safetyReportDetailFooterChecking,
   };
 }
 
-List<ReportProcessStep> _stepsFor(ReportRecord report) {
+List<ReportProcessStep> _stepsFor(AppLocalizations l10n, ReportRecord report) {
   final steps = <ReportProcessStep>[
     ReportProcessStep(
-      dateTime: _formatDateTime(report.createdAt),
-      title: '신고 접수',
-      description: '신고 내용을 접수했어요.',
+      dateTime: _formatDateTime(l10n, report.createdAt),
+      title: l10n.safetyReportDetailStepReceivedTitle,
+      description: l10n.safetyReportDetailStepReceivedDescription,
       color: DalmColors.secondaryAction,
     ),
   ];
@@ -133,12 +142,15 @@ List<ReportProcessStep> _stepsFor(ReportRecord report) {
     final status = report.historyStatus;
     steps.add(
       ReportProcessStep(
-        dateTime: '현재 상태',
-        title: status.label,
+        dateTime: l10n.safetyReportDetailStepCurrent,
+        title: status.label(l10n),
         description: switch (status) {
-          ReportHistoryStatus.resolved => '신고 대상에 필요한 조치를 완료했어요.',
-          ReportHistoryStatus.noViolation => '운영 정책 위반 사항을 확인하지 못했어요.',
-          ReportHistoryStatus.reviewing => '운영팀에서 신고 내용을 검토하고 있어요.',
+          ReportHistoryStatus.resolved =>
+            l10n.safetyReportDetailStepResolvedDescription,
+          ReportHistoryStatus.noViolation =>
+            l10n.safetyReportDetailNoViolationDescription,
+          ReportHistoryStatus.reviewing =>
+            l10n.safetyReportDetailReviewingDescription,
         },
         color: switch (status) {
           ReportHistoryStatus.resolved => DalmColors.success,
@@ -151,11 +163,11 @@ List<ReportProcessStep> _stepsFor(ReportRecord report) {
   return steps;
 }
 
-String _formatDateTime(DateTime value) {
+String _formatDateTime(AppLocalizations l10n, DateTime value) {
   final local = value.toLocal();
   final hour = local.hour.toString().padLeft(2, '0');
   final minute = local.minute.toString().padLeft(2, '0');
-  return '${local.month}월 ${local.day}일 · $hour:$minute';
+  return l10n.safetyDateTime(dalmMonthDay(local), '$hour:$minute');
 }
 
 class _ReportDetailError extends StatelessWidget {
@@ -178,7 +190,7 @@ class _ReportDetailError extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
     );

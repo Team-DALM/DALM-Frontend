@@ -5,6 +5,7 @@ import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.
 import 'package:dalm/features/safety/presentation/routes/photo_report_complete_route_args.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_complete_screen.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_screen.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pages/match_detail_page.dart';
@@ -41,7 +42,7 @@ final matchRootRoutes = <RouteBase>[
     builder: (context, state) {
       final id = state.uri.queryParameters['matchId'];
       if (id == null || id.isEmpty) {
-        return const AppPlaceholderPage(title: '매칭을 찾지 못했어요.');
+        return AppPlaceholderPage(title: context.l10n.matchNotFound);
       }
       return MatchRevealPage(
         matchId: id,

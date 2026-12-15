@@ -10,6 +10,7 @@ import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,10 +43,11 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '오늘의 기록',
+      appBar: DalmAppBar(
+        title: l10n.commonTodaysRecord,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -59,7 +61,7 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '오늘의 장면을 남겼어요.',
+                  l10n.photoRecordHeadline,
                   style: DalmTypography.title.copyWith(
                     fontSize: 20,
                     height: 1.35,
@@ -68,7 +70,7 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '이제 닮은 시선이 도착할 때까지 천천히 기다려요.',
+                  l10n.photoRecordSubtitle,
                   style: DalmTypography.body.copyWith(
                     color: DalmColors.textSecondary,
                   ),
@@ -81,7 +83,7 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
                     child: DalmPhotoFrame(
                       image: FileImage(File(widget.imagePath)),
                       borderRadius: BorderRadius.circular(6),
-                      semanticLabel: '오늘 기록으로 남긴 장면',
+                      semanticLabel: l10n.photoRecordImageSemantics,
                     ),
                   ),
                 ),
@@ -92,12 +94,12 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
           ),
           actions: [
             DalmButton(
-              label: '오늘 화면으로 돌아가기',
+              label: l10n.photoBackToTodayScreen,
               onPressed: () => context.go(AppRoutes.home),
             ),
             const SizedBox(height: 8),
             DalmTextAction(
-              label: '내 순간 자세히 보기',
+              label: l10n.photoRecordViewMyMoment,
               onPressed: () => context.go(AppRoutes.moments),
             ),
           ],
@@ -107,12 +109,17 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
   }
 }
 
+/// 탐색 기간과, 사진을 남긴 날이 그중 며칠째인지.
+const _searchDays = 7;
+const _searchDay = 1;
+
 /// 카드 없이 선으로 나눈 탐색 시작 안내입니다.
 class _SearchStartSection extends StatelessWidget {
   const _SearchStartSection();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final secondaryCaption = DalmTypography.caption.copyWith(
       color: DalmColors.textSecondary,
     );
@@ -125,10 +132,16 @@ class _SearchStartSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('평행한 순간 탐색 시작', style: DalmTypography.bodyBold),
+              child: Text(
+                l10n.photoSearchStartTitle,
+                style: DalmTypography.bodyBold,
+              ),
             ),
             const SizedBox(width: 16),
-            Text('1일째 / 7일', style: secondaryCaption),
+            Text(
+              l10n.photoSearchDayProgress(_searchDay, _searchDays),
+              style: secondaryCaption,
+            ),
           ],
         ),
         const SizedBox(height: 20),
@@ -137,14 +150,17 @@ class _SearchStartSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('오늘', style: secondaryCaption),
-            Text('7일 후', style: secondaryCaption),
+            Text(l10n.commonToday, style: secondaryCaption),
+            Text(
+              l10n.photoSearchDaysLater(_searchDays),
+              style: secondaryCaption,
+            ),
           ],
         ),
         const SizedBox(height: 16),
         const Divider(height: 1, color: DalmColors.border),
         const SizedBox(height: 16),
-        Text('업로드 사진이 7일 이내의 사진들과 비교돼요.', style: secondaryCaption),
+        Text(l10n.photoSearchCompareNote(_searchDays), style: secondaryCaption),
       ],
     );
   }
@@ -159,8 +175,11 @@ class _SearchTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final track = Semantics(
-      label: '7일 탐색 중 1일 차',
-      child: DalmProgressIndicator.daily(currentDay: 1, showDayLabels: false),
+      label: context.l10n.photoSearchTimelineSemantics(_searchDays, _searchDay),
+      child: DalmProgressIndicator.daily(
+        currentDay: _searchDay,
+        showDayLabels: false,
+      ),
     );
 
     if (MediaQuery.disableAnimationsOf(context)) return track;

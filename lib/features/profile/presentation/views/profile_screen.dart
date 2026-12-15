@@ -1,13 +1,17 @@
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/core/widgets/dalm_sheet.dart';
 import 'package:dalm/core/widgets/dalm_tab_header.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
+import 'package:dalm/features/profile/presentation/widgets/main/profile_language_sheet.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_month_carousel.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_settings_tile.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_stats.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_identity_row.dart';
+import 'package:dalm/l10n/app_language.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +30,7 @@ class ProfileScreen extends ConsumerWidget {
     final currentMonth =
         ref.watch(currentMonthMomentSummaryProvider).value?.month ??
         _monthKey(_nowInKorea());
+    final l10n = context.l10n;
 
     // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -37,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const DalmTabHeader(title: '마이페이지'),
+              DalmTabHeader(title: l10n.profileTabTitle),
               Expanded(
                 child: DalmRefresh(
                   onRefresh: () async {
@@ -98,21 +103,34 @@ class ProfileScreen extends ConsumerWidget {
                               // 계정과 상관없는 설정은 화면 하나에 모으지 않고 바로 꺼내 둔다.
                               ProfileSettingsTile(
                                 key: const Key('notification-settings-tile'),
-                                label: '알림 설정',
+                                label: l10n.profileNotificationTitle,
                                 onTap: () => context.push(
                                   ProfileRouteLocations.notificationSettings,
                                 ),
                               ),
                               ProfileSettingsTile(
                                 key: const Key('privacy-settings-tile'),
-                                label: '개인정보 및 안전',
+                                label: l10n.profilePrivacyTitle,
                                 onTap: () => context.push(
                                   ProfileRouteLocations.privacySettings,
                                 ),
                               ),
                               ProfileSettingsTile(
+                                key: const Key('language-settings-tile'),
+                                label: l10n.profileLanguageTitle,
+                                value: profileLanguageValue(
+                                  ref.watch(appLanguageProvider),
+                                  l10n,
+                                ),
+                                onTap: () => showDalmSheet<void>(
+                                  context,
+                                  useRootNavigator: true,
+                                  builder: (_) => const ProfileLanguageSheet(),
+                                ),
+                              ),
+                              ProfileSettingsTile(
                                 key: const Key('app-info-tile'),
-                                label: '앱 정보',
+                                label: l10n.profileAppInfoTitle,
                                 onTap: () =>
                                     context.push(ProfileRouteLocations.appInfo),
                               ),

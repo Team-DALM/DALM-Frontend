@@ -10,6 +10,7 @@ import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_vision_hero.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_vision_stats.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_weekday_card.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,13 +66,17 @@ class _ProfileVisionDetailScreenState
     final summaryState = ref.watch(provider);
     // 내용이 뜨면 사진 위에 흰 앱 바를 얹고, 불러오는 동안은 보통 앱 바를 쓴다.
     final overPhoto = summaryState.hasValue && !_pastHero;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
       extendBodyBehindAppBar: summaryState.hasValue,
       appBar: DalmAppBar(
         title: summaryState.maybeWhen(
-          data: (summary) => '${_monthNumber(summary.month)}월의 시선',
-          orElse: () => month == null ? '이번 달의 시선' : '지난 시선',
+          data: (summary) =>
+              l10n.profileVisionTitleMonth('${_monthNumber(summary.month)}'),
+          orElse: () => month == null
+              ? l10n.profileVisionTitleThisMonth
+              : l10n.profileVisionTitlePast,
         ),
         showBackButton: true,
         onDark: overPhoto,
@@ -88,7 +93,7 @@ class _ProfileVisionDetailScreenState
           error: (error, stackTrace) => Center(
             child: TextButton(
               onPressed: () => ref.invalidate(provider),
-              child: const Text('월별 시선 요약을 불러오지 못했어요. 다시 시도'),
+              child: Text(l10n.profileVisionLoadFailedRetry),
             ),
           ),
           data: (summary) => NotificationListener<ScrollNotification>(
@@ -125,7 +130,8 @@ class _SummaryContent extends ConsumerWidget {
     final year = (parts.isEmpty ? null : int.tryParse(parts.first)) ?? now.year;
     final month =
         (parts.length < 2 ? null : int.tryParse(parts[1])) ?? now.month;
-    final monthName = monthKey == null ? '이번 달' : '$month월';
+    final l10n = context.l10n;
+    final analyzed = summary.analyzedPhotoCount;
     final records = ref
         .watch(
           monthKey == null
@@ -146,12 +152,21 @@ class _SummaryContent extends ConsumerWidget {
             key: heroKey,
             // 나 탭 달 카드와 같은 사진(그 달 첫 기록).
             coverUrl: records?.firstOrNull?.imageUrl,
-            meta: '$year년 $month월 · 사진 ${summary.photoCount}장',
-            headline: summary.analyzedPhotoCount < 3
+            meta: l10n.profileVisionHeroMeta(
+              year,
+              '$month',
+              summary.photoCount,
+            ),
+            headline: analyzed < 3
                 ? (monthKey == null
-                      ? '이번 달의 기록을\n아직 분석하고 있어요.'
-                      : '$monthName에는 기록이 적어\n시선을 읽지 못했어요.')
-                : '$monthName ${summary.analyzedPhotoCount}개의 순간에\n나만의 시선이 담겼어요.',
+                      ? l10n.profileVisionHeadlineAnalyzing
+                      : l10n.profileVisionHeadlineTooFewPast('$month'))
+                : (monthKey == null
+                      ? l10n.profileVisionHeadlineThisMonth(analyzed)
+                      : l10n.profileVisionHeadlinePastMonth(
+                          '$month',
+                          analyzed,
+                        )),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

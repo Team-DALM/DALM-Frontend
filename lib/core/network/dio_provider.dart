@@ -5,6 +5,7 @@ import '../config/app_config.dart';
 import '../storage/token_storage_provider.dart';
 import 'auth/token_refresher.dart';
 import 'interceptors/auth_interceptor.dart';
+import 'interceptors/language_interceptor.dart';
 
 BaseOptions _createBaseOptions() {
   return BaseOptions(
@@ -21,7 +22,8 @@ BaseOptions _createBaseOptions() {
 
 final refreshDioProvider = Provider<Dio>((ref) {
   ref.watch(accountSessionProvider);
-  final dio = Dio(_createBaseOptions());
+  final dio = Dio(_createBaseOptions())
+    ..interceptors.add(LanguageInterceptor());
 
   ref.onDispose(() => dio.close(force: true));
 
@@ -41,6 +43,7 @@ final dioProvider = Provider<Dio>((ref) {
 
   final dio = Dio(_createBaseOptions());
 
+  dio.interceptors.add(LanguageInterceptor());
   dio.interceptors.add(
     AuthInterceptor(
       dio: dio,

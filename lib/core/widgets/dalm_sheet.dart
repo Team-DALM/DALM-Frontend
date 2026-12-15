@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
+import '../../l10n/l10n.dart';
 
 /// 아래에서 올라오는 창을 같은 모양으로 연다.
 ///
@@ -87,7 +88,7 @@ class DalmSheetFrame extends StatelessWidget {
                 children: [
                   Expanded(child: titleText),
                   IconButton(
-                    tooltip: '닫기',
+                    tooltip: context.l10n.commonClose,
                     onPressed: onClose,
                     icon: const Icon(Icons.close_rounded, size: 22),
                     color: DalmColors.textPrimary,

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../view_models/moment_list_view_model.dart';
 import 'moment_searching_card.dart';
@@ -68,7 +69,9 @@ class _MomentSearchingListViewState
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('다음 순간들을 불러오지 못했어요.')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.momentLoadMoreFailed)),
+        );
     }
   }
 
@@ -163,7 +166,7 @@ class _SearchingMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '탐색 중인 순간이 없어요.',
+            context.l10n.momentSectionSearchingEmpty,
             textAlign: TextAlign.center,
             style: DalmTypography.bodyBold.copyWith(
               color: DalmColors.textPrimary,
@@ -171,7 +174,7 @@ class _SearchingMomentEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '오늘의 사진을 남기면\n닮은 순간을 찾아볼게요.',
+            context.l10n.momentSearchingListEmptyBody,
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(
               color: DalmColors.textSecondary,
@@ -201,7 +204,7 @@ class _SearchingMomentErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '탐색 중인 순간을 불러오지 못했어요.',
+              context.l10n.momentSearchingListLoadFailed,
               textAlign: TextAlign.center,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textPrimary,
@@ -218,7 +221,10 @@ class _SearchingMomentErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
+            FilledButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.commonRetry),
+            ),
           ],
         ),
       ),

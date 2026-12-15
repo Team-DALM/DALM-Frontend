@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/dto/api_response_dto.dart';
@@ -63,13 +64,13 @@ final class DioHomeRemoteDataSource implements HomeRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
 
       final apiResponse = ApiResponseDto<T>.fromJson(responseBody, (json) {
         if (json is! Map) {
-          throw const FormatException('서버 응답의 data 형식이 올바르지 않습니다.');
+          throw FormatException(DalmL10n.current.commonInvalidServerData);
         }
 
         return fromJson(Map<String, dynamic>.from(json));
@@ -82,7 +83,8 @@ final class DioHomeRemoteDataSource implements HomeRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '홈 데이터를 불러오지 못했습니다.',
+          message:
+              apiResponse.error?.message ?? DalmL10n.current.homeDataLoadFailed,
         );
       }
 

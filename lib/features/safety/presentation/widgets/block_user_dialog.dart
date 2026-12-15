@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/core/widgets/dalm_dialog.dart';
 import 'package:flutter/material.dart';
@@ -25,27 +26,26 @@ class BlockUserDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DalmDialogFrame(
-      title: '상대방을 차단할까요?',
-      message:
-          '차단하면 서로의 사진이 다시 매칭되지 않으며 '
-          '주고받은 엽서는 내 화면에서 숨겨져요.',
+      title: l10n.safetyBlockDialogTitle,
+      message: l10n.safetyBlockDialogMessage,
       actions: [
         DalmDialogButton(
-          label: '차단하기',
+          label: l10n.safetyBlockDialogConfirm,
           variant: DalmDialogButtonVariant.destructive,
           onPressed: () => _block(context),
         ),
         DalmDialogButton(
-          label: '취소',
+          label: l10n.commonCancel,
           variant: DalmDialogButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
-      children: const [
+      children: [
         DalmDialogNotes([
-          '상대방은 차단 여부를 알 수 없어요.',
-          '나 › 개인정보 및 안전 › 차단된 익명 사용자에서 해제할 수 있어요.',
+          l10n.safetyBlockDialogNoteUnknown,
+          l10n.safetyBlockDialogNoteUnblock,
         ]),
       ],
     );

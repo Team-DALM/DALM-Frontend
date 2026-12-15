@@ -86,6 +86,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('주고받은 엽서'), findsOneWidget);
+    // 엽서 쓰기 화면과 같은 크기다(postcard_write_screen_test).
+    final photoFrames = find.descendant(
+      of: find.byType(DalmPhotoPair),
+      matching: find.byType(AspectRatio),
+    );
+    for (final frame in [photoFrames.first, photoFrames.last]) {
+      expect(tester.getSize(frame).width, closeTo(155, 0.01));
+      expect(tester.getSize(frame).height, closeTo(155 * 4 / 3, 0.01));
+    }
     expect(repository.readIds, isEmpty);
     final received = find.byKey(const ValueKey('received-old'));
     final sent = find.byKey(const ValueKey('sent-latest'));
@@ -261,6 +270,70 @@ void main() {
     expect(find.text('엽서함'), findsWidgets);
   });
 
+  testWidgets('번역을 기다리는 받은 엽서는 몇 초 뒤 번역문을 먼저 보여 주고 원문과 바꿔 본다', (tester) async {
+    final repository = _ArchiveRepository()..translateReceivedOld = true;
+    await _openApp(tester, repository, _MatchRepository());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(_App)),
+    );
+    container
+        .read(appRouterProvider)
+        .push(PostcardRouteLocations.detail('received-old'));
+    await tester.pumpAndSettle();
+
+    String letter() =>
+        tester.widget<SelectableText>(find.byType(SelectableText)).data!;
+    // 번역 중에는 원문을 보여 준다.
+    expect(letter(), '先に届いたポストカード');
+    expect(find.text('번역하는 중이에요'), findsOneWidget);
+    expect(find.text('원문 보기'), findsNothing);
+
+    repository.translationReady = true;
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(letter(), '먼저 받은 엽서');
+    expect(find.text('일본어에서 번역됨'), findsOneWidget);
+    expect(find.text('번역하는 중이에요'), findsNothing);
+
+    await tester.tap(find.text('원문 보기'));
+    await tester.pump();
+    expect(letter(), '先に届いたポストカード');
+    expect(find.text('원문'), findsOneWidget);
+    await tester.tap(find.text('번역 보기'));
+    await tester.pump();
+    expect(letter(), '먼저 받은 엽서');
+
+    // 보낸 엽서에는 번역 줄이 없다.
+    final sentEnvelope = find.descendant(
+      of: find.byKey(const ValueKey('sent-latest')),
+      matching: find.text('엽서 열기'),
+    );
+    await tester.ensureVisible(sentEnvelope);
+    await tester.pumpAndSettle();
+    await tester.tap(sentEnvelope);
+    await tester.pumpAndSettle();
+    expect(find.text('일본어에서 번역됨'), findsNothing);
+    expect(find.text('원문 보기'), findsNothing);
+  });
+
+  testWidgets('번역하지 못한 엽서는 원문과 함께 알리고 바꿔 보기를 두지 않는다', (tester) async {
+    final repository = _ArchiveRepository()
+      ..translateReceivedOld = true
+      ..translationFailed = true;
+    await _openApp(tester, repository, _MatchRepository());
+    ProviderScope.containerOf(tester.element(find.byType(_App)))
+        .read(appRouterProvider)
+        .push(PostcardRouteLocations.detail('received-old'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '先に届いたポストカード',
+    );
+    expect(find.text('번역하지 못해 원문으로 보여 드려요'), findsOneWidget);
+    expect(find.text('원문 보기'), findsNothing);
+  });
+
   testWidgets('알림의 엽서 ID에서 같은 매칭 상세를 열고 내 차례에만 답장한다', (tester) async {
     final repository = _ArchiveRepository();
     final match = _MatchRepository()..permission = PostcardPermission.canSend;
@@ -406,6 +479,10 @@ class _ArchiveRepository implements PostcardRepository {
   Postcard? reply;
   int extraSentCount = 0;
   Postcard? firstSent;
+  // received-old를 일본어 사용자가 쓴 엽서로 두고 번역 상태를 바꿔 본다.
+  bool translateReceivedOld = false;
+  bool translationReady = false;
+  bool translationFailed = false;
   static const thumbnail = 'https://example.com/photo.jpg';
 
   @override
@@ -466,15 +543,25 @@ class _ArchiveRepository implements PostcardRepository {
       'sent-latest' => ('match-one', '나', '산책', '최근에 보낸 엽서', 11),
       _ => throw StateError('Unknown postcard ID'),
     };
+    final translated = translateReceivedOld && id == 'received-old';
     return Postcard(
       id: id,
       matchId: matchId,
       sender: sender,
       receiver: receiver,
-      content: message,
+      content: translated ? '先に届いたポストカード' : message,
       isRead: readIds.contains(id),
       sentAt: DateTime(2026, 11, 30, hour),
       thumbnailUrl: thumbnail,
+      sourceLanguage: translated ? 'ja' : null,
+      translatedContent: translated && translationReady ? message : null,
+      translationStatus: !translated
+          ? PostcardTranslationStatus.notNeeded
+          : translationFailed
+          ? PostcardTranslationStatus.failed
+          : translationReady
+          ? PostcardTranslationStatus.completed
+          : PostcardTranslationStatus.pending,
     );
   }
 

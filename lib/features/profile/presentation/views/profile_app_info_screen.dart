@@ -3,40 +3,43 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// 앱 버전 번호('1.2.0' 또는 '1.2.0 (34)'). 화면 언어에 맞는 머리말은 화면에서 붙인다.
 final profileAppVersionProvider = FutureProvider<String>((ref) async {
   final packageInfo = await PackageInfo.fromPlatform();
   final buildNumber = packageInfo.buildNumber.trim();
 
   return buildNumber.isEmpty
-      ? '버전 ${packageInfo.version}'
-      : '버전 ${packageInfo.version} ($buildNumber)';
+      ? packageInfo.version
+      : '${packageInfo.version} ($buildNumber)';
 });
 
 /// 앱 버전과 약관. 계정과 상관없는 정보라 계정 화면과 따로 둔다.
 class ProfileAppInfoScreen extends ConsumerWidget {
   const ProfileAppInfoScreen({super.key});
 
-  Future<void> _open(BuildContext context, Uri uri, String name) async {
+  Future<void> _open(BuildContext context, Uri uri, String failure) async {
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
     if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text('$name 열지 못했어요.')));
+      messenger.showSnackBar(SnackBar(content: Text(failure)));
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appVersion = ref.watch(profileAppVersionProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
       appBar: DalmAppBar(
-        title: '앱 정보',
+        title: l10n.profileAppInfoTitle,
         showBackButton: true,
         dividerIndent: 20,
         titleStyle: DalmTypography.bodyBold.copyWith(
@@ -49,23 +52,30 @@ class ProfileAppInfoScreen extends ConsumerWidget {
         child: Column(
           children: [
             ProfileMenuTile(
-              label: '앱 버전',
+              label: l10n.profileAppInfoVersionLabel,
               caption: appVersion.when(
-                data: (version) => version,
-                loading: () => '버전 확인 중...',
-                error: (error, stackTrace) => '버전을 확인하지 못했어요.',
+                data: (version) => l10n.profileAppInfoVersion(version),
+                loading: () => l10n.profileAppInfoVersionLoading,
+                error: (error, stackTrace) => l10n.profileAppInfoVersionFailed,
               ),
             ),
             ProfileMenuTile(
               key: const Key('terms-tile'),
-              label: '이용약관',
-              onTap: () => _open(context, AppConfig.termsOfServiceUri, '이용약관을'),
+              label: l10n.profileAppInfoTerms,
+              onTap: () => _open(
+                context,
+                AppConfig.termsOfServiceUri,
+                l10n.profileAppInfoTermsOpenFailed,
+              ),
             ),
             ProfileMenuTile(
               key: const Key('privacy-policy-tile'),
-              label: '개인정보 처리방침',
-              onTap: () =>
-                  _open(context, AppConfig.privacyPolicyUri, '개인정보 처리방침을'),
+              label: l10n.commonPrivacyPolicy,
+              onTap: () => _open(
+                context,
+                AppConfig.privacyPolicyUri,
+                l10n.profileAppInfoPrivacyPolicyOpenFailed,
+              ),
             ),
           ],
         ),

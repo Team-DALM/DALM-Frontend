@@ -1,14 +1,17 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
 
 enum ReportHistoryStatus {
-  resolved('조치 완료'),
-  reviewing('검토 중'),
-  noViolation('위반 없음');
+  resolved,
+  reviewing,
+  noViolation;
 
-  const ReportHistoryStatus(this.label);
-
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    ReportHistoryStatus.resolved => l10n.safetyReportStatusResolved,
+    ReportHistoryStatus.reviewing => l10n.safetyReportStatusReviewing,
+    ReportHistoryStatus.noViolation => l10n.safetyReportStatusNoViolation,
+  };
 
   /// 상태를 나타내는 글자색.
   Color get color => switch (this) {

@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/onboarding_page_layout.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class OnboardingThirdPage extends StatelessWidget {
@@ -14,12 +15,13 @@ class OnboardingThirdPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const OnboardingPageLayout(
+    final l10n = context.l10n;
+    return OnboardingPageLayout(
       showDayProgress: false,
       visualHeight: _postcardHeight,
-      title: '닮은 순간에, 엽서 한 장.',
-      description: '실시간 채팅 대신 단 한 번의 마음을\n익명의 엽서로 조용히 건넬 수 있어요.',
-      visual: Padding(
+      title: l10n.onboardingThirdTitle,
+      description: l10n.onboardingThirdDescription,
+      visual: const Padding(
         padding: EdgeInsets.symmetric(horizontal: 32),
         child: _Postcard(),
       ),
@@ -79,7 +81,7 @@ class _PostcardMessage extends StatelessWidget {
           const Divider(height: 1, color: Color(0xFFD8D2C8)),
           const SizedBox(height: 24),
           Text(
-            '오늘 당신의 장면 너머에\n제 하루도 조금 다르게 보였어요.',
+            context.l10n.onboardingThirdPostcardSample,
             style: DalmTypography.serifBody.copyWith(
               fontSize: 15,
               color: DalmColors.textPrimary,

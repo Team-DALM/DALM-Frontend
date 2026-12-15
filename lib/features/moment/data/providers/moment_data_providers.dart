@@ -49,6 +49,7 @@ final currentMonthMomentSummaryProvider = FutureProvider<MonthlyMomentSummary>((
     analyzedPhotoCount: dto.analyzedPhotoCount,
     registrationHours: dto.registrationHours,
     featureCounts: dto.featureCounts,
+    featureLabels: dto.featureLabels,
   );
 });
 
@@ -75,5 +76,6 @@ final monthMomentSummaryProvider =
         analyzedPhotoCount: dto.analyzedPhotoCount,
         registrationHours: dto.registrationHours,
         featureCounts: dto.featureCounts,
+        featureLabels: dto.featureLabels,
       );
     });

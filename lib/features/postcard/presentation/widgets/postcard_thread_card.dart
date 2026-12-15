@@ -1,3 +1,5 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,8 +32,8 @@ class PostcardThreadCard extends ConsumerWidget {
         ? null
         : ref.watch(matchDetailViewModelProvider(id)).value;
     final card = unread ?? thread.latest.postcard;
-    final date = card.sentAt.toLocal();
-    final day = '${date.month}월 ${date.day}일';
+    final l10n = context.l10n;
+    final day = dalmMonthDay(card.sentAt);
     final name = title?.trim();
     final hasTitle = name != null && name.isNotEmpty;
     final mine = match?.myPhoto;
@@ -45,9 +47,11 @@ class PostcardThreadCard extends ConsumerWidget {
     if (unread != null) {
       return PostcardHeroCard(
         photos: [first, ?second],
-        caption: '새 엽서 도착 · $day',
-        title: hasTitle ? '$name에서\n엽서가 왔어요' : '${card.sender} 님에게서\n엽서가 왔어요',
-        actionLabel: '봉인을 뜯어 엽서 열기',
+        caption: l10n.postcardNewArrivalCaption(day),
+        title: hasTitle
+            ? l10n.postcardArrivedFromScene(name)
+            : l10n.postcardArrivedFromSender(card.sender),
+        actionLabel: l10n.postcardOpenSealAction,
         onTap: onTap,
       );
     }
@@ -104,14 +108,16 @@ class PostcardThreadCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasTitle ? name : '${thread.partnerName} 님',
+                      hasTitle
+                          ? name
+                          : l10n.postcardThreadPartnerName(thread.partnerName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DalmTypography.bodyBold,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      card.content,
+                      card.displayContent,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DalmTypography.caption.copyWith(
@@ -123,13 +129,13 @@ class PostcardThreadCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               if (thread.unreadIds.isNotEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(right: 5),
+                Padding(
+                  padding: const EdgeInsets.only(right: 5),
                   child: Icon(
                     Icons.circle,
                     size: 7,
                     color: DalmColors.accentAction,
-                    semanticLabel: '새 엽서',
+                    semanticLabel: l10n.postcardNewBadge,
                   ),
                 ),
               Text(
@@ -151,7 +157,10 @@ class PostcardThreadCard extends ConsumerWidget {
 Widget _postcardPhoto(String url) => url.isEmpty
     ? const ColoredBox(color: DalmColors.textSecondary)
     : DalmPhotoFrame(
-        image: AuthenticatedNetworkImageProvider(url),
+        image: AuthenticatedNetworkImageProvider(
+          url,
+          size: DalmImageSize.thumb,
+        ),
         borderRadius: BorderRadius.zero,
         excludeFromSemantics: true,
       );
@@ -184,22 +193,23 @@ class PostcardQuietCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thread = this.thread;
+    final l10n = context.l10n;
     final detail = replyCount > 0
-        ? '답장할 차례인 엽서가 $replyCount장 있어요.'
-        : '답장이 오면 여기에서 봉인을 뜯을 수 있어요.';
+        ? l10n.postcardQuietReplyCount(replyCount)
+        : l10n.postcardQuietWaitingDetail;
     if (empty) {
       return PostcardHeroCard(
         key: const Key('postcard-empty-card'),
-        title: '아직 주고받은 엽서가\n없어요',
-        detail: '닮은 순간을 발견하면 낯선 이에게 엽서를 쓸 수 있어요.',
-        actionLabel: '순간들 보러 가기',
+        title: l10n.postcardEmptyTitle,
+        detail: l10n.postcardEmptyDetail,
+        actionLabel: l10n.postcardEmptyAction,
         onTap: onBrowseMoments,
       );
     }
     if (thread == null) {
       return PostcardHeroCard(
         key: const Key('postcard-quiet-card'),
-        title: '새로 도착한 엽서가\n없어요',
+        title: l10n.postcardQuietTitle,
         detail: detail,
       );
     }
@@ -219,9 +229,9 @@ class PostcardQuietCard extends ConsumerWidget {
       key: const Key('postcard-quiet-card'),
       photos: [first, ?second],
       dimmed: true,
-      title: '새로 도착한 엽서가\n없어요',
+      title: l10n.postcardQuietTitle,
       detail: detail,
-      actionLabel: '지난 엽서 다시 보기',
+      actionLabel: l10n.postcardQuietAction,
       onTap: () => onOpen(thread),
     );
   }

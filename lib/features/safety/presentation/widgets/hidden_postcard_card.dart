@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
@@ -68,7 +69,10 @@ class HiddenPostcardCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          SafetyOutlineButton(label: '다시 표시', onPressed: onRestore),
+          SafetyOutlineButton(
+            label: context.l10n.safetyHiddenRestore,
+            onPressed: onRestore,
+          ),
         ],
       ),
     );

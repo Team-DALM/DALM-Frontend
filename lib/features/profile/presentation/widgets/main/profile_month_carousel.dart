@@ -3,6 +3,7 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -94,9 +95,10 @@ class _MonthCard extends ConsumerWidget {
                 : monthMomentsProvider(month),
           );
     final cover = moments?.value?.items.firstOrNull?.imageUrl;
+    final l10n = context.l10n;
     final copy = beforeSignup
-        ? _MonthCopy.empty
-        : _MonthCopy.from(summary?.value, isCurrent: isCurrent);
+        ? _MonthCopy.empty(l10n)
+        : _MonthCopy.from(summary?.value, l10n, isCurrent: isCurrent);
     final canOpen = (summary?.value?.analyzedPhotoCount ?? 0) >= 3;
 
     return Material(
@@ -111,7 +113,10 @@ class _MonthCard extends ConsumerWidget {
           children: [
             if (cover != null)
               Image(
-                image: AuthenticatedNetworkImageProvider(cover),
+                image: AuthenticatedNetworkImageProvider(
+                  cover,
+                  size: DalmImageSize.medium,
+                ),
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
@@ -133,7 +138,7 @@ class _MonthCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _monthLabel(month),
+                    _monthLabel(month, l10n),
                     style: DalmTypography.bodyBold.copyWith(
                       color: DalmColors.textInverse,
                       fontSize: 13,
@@ -183,9 +188,11 @@ class _MonthCard extends ConsumerWidget {
     );
   }
 
-  static String _monthLabel(String month) {
+  static String _monthLabel(String month, AppLocalizations l10n) {
     final value = int.tryParse(month.split('-').last);
-    return value == null || value < 1 || value > 12 ? month : '$value월';
+    return value == null || value < 1 || value > 12
+        ? month
+        : l10n.profileMonthName('$value');
   }
 }
 
@@ -193,12 +200,16 @@ class _MonthCard extends ConsumerWidget {
 final class _MonthCopy {
   const _MonthCopy({this.headline, this.detail});
 
-  static const empty = _MonthCopy(headline: '남긴 장면이 없어요.');
+  /// 남긴 장면이 없는 달. 가입 전 달도 이 문구로 보여 준다.
+  factory _MonthCopy.empty(AppLocalizations l10n) =>
+      _MonthCopy(headline: l10n.profileMonthCardEmptyHeadline);
+
   final String? headline;
   final String? detail;
 
   factory _MonthCopy.from(
-    MonthlyMomentSummary? summary, {
+    MonthlyMomentSummary? summary,
+    AppLocalizations l10n, {
     required bool isCurrent,
   }) {
     // 불러오는 중이거나 실패했으면 달 이름만 보여 준다.
@@ -210,22 +221,26 @@ final class _MonthCopy {
           .round()
           .clamp(0, 100);
       return _MonthCopy(
-        headline: '${top.label} 장면을\n가장 자주 담았어요.',
-        detail: '사진 ${summary.photoCount}장 · ${top.label} $share%',
+        headline: l10n.profileMonthCardTopHeadline(top.label),
+        detail: l10n.profileMonthCardTopDetail(
+          summary.photoCount,
+          top.label,
+          share,
+        ),
       );
     }
     if (isCurrent) {
-      return const _MonthCopy(
-        headline: '기록이 쌓이면\n나의 시선을 분석해드려요.',
-        detail: '이번 달 사진이 3장 모이면 볼 수 있어요.',
+      return _MonthCopy(
+        headline: l10n.profileMonthCardPendingHeadline,
+        detail: l10n.profileMonthCardPendingDetail,
       );
     }
     if (summary.photoCount == 0) {
-      return empty;
+      return _MonthCopy.empty(l10n);
     }
     return _MonthCopy(
-      headline: '기록이 적어\n시선을 읽지 못했어요.',
-      detail: '사진 ${summary.photoCount}장',
+      headline: l10n.profileMonthCardTooFewHeadline,
+      detail: l10n.profileMonthCardPhotoCount(summary.photoCount),
     );
   }
 }

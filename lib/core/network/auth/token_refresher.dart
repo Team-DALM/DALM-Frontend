@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../storage/token_storage.dart';
 import '../dto/api_response_dto.dart';
 import '../dto/token_pair_dto.dart';
@@ -32,7 +33,7 @@ final class TokenRefresher {
     final refreshToken = await _tokenStorage.readRefreshToken();
 
     if (refreshToken == null || refreshToken.isEmpty) {
-      throw StateError('저장된 Refresh Token이 없습니다.');
+      throw StateError(DalmL10n.current.coreAuthRefreshTokenMissing);
     }
 
     final response = await _dio.post<Map<String, dynamic>>(
@@ -47,7 +48,7 @@ final class TokenRefresher {
         requestOptions: response.requestOptions,
         response: response,
         type: DioExceptionType.badResponse,
-        message: '토큰 재발급 응답이 비어 있습니다.',
+        message: DalmL10n.current.coreAuthTokenRefreshEmptyResponse,
       );
     }
 
@@ -55,7 +56,7 @@ final class TokenRefresher {
       json,
     ) {
       if (json is! Map) {
-        throw const FormatException('토큰 재발급 응답의 data 형식이 올바르지 않습니다.');
+        throw FormatException(DalmL10n.current.coreAuthTokenRefreshInvalidData);
       }
 
       return TokenPairDto.fromJson(Map<String, dynamic>.from(json));
@@ -68,7 +69,9 @@ final class TokenRefresher {
         requestOptions: response.requestOptions,
         response: response,
         type: DioExceptionType.badResponse,
-        message: apiResponse.error?.message ?? '토큰 재발급에 실패했습니다.',
+        message:
+            apiResponse.error?.message ??
+            DalmL10n.current.coreAuthTokenRefreshFailed,
       );
     }
 

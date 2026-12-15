@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
+import '../../moment/data/providers/moment_data_providers.dart';
+import '../../moment/domain/entities/moment_status.dart';
 import '../data/dio_postcard_repository.dart';
 import '../domain/postcard_repository.dart';
 
@@ -20,6 +22,16 @@ final class PostcardThread {
   String get partnerName => latest.folder == PostcardFolder.received
       ? latest.postcard.sender
       : latest.postcard.receiver;
+
+  /// 번역을 기다리는 받은 엽서.
+  Iterable<String> get pendingTranslationIds => messages
+      .where(
+        (message) =>
+            message.folder == PostcardFolder.received &&
+            message.postcard.translationStatus ==
+                PostcardTranslationStatus.pending,
+      )
+      .map((message) => message.postcard.id);
 
   Iterable<String> get unreadIds => messages
       .where(
@@ -41,6 +53,23 @@ final postcardArchiveProvider =
       PostcardArchiveController,
       PostcardArchive
     >(PostcardArchiveController.new, retry: (_, _) => null);
+
+/// 매칭 ID별 순간. 엽서 목록에는 장면 제목과 발송 권한이 없어 따로 받는다.
+/// 순간들 탭의 연월 필터와 독립적으로 조회한다.
+final postcardMatchedMomentsProvider = FutureProvider.autoDispose((ref) async {
+  ref.watch(
+    postcardArchiveProvider.select(
+      (s) => s.value?.threads.firstOrNull?.latest.postcard.id,
+    ),
+  );
+  final page = await ref
+      .watch(momentRepositoryProvider)
+      .getMoments(status: MomentStatus.matched, size: 50);
+  return {
+    for (final item in page.items)
+      if (item.matchId != null) item.matchId!: item,
+  };
+}, retry: (_, _) => null);
 
 final postcardConversationProvider = AsyncNotifierProvider.autoDispose
     .family<PostcardArchiveController, PostcardArchive, String>(
@@ -107,12 +136,12 @@ final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
 
   final String? matchId;
   int _generation = 0;
-  final _readUpdates = <String, Postcard>{};
+  final _updates = <String, Postcard>{};
 
   @override
   Future<PostcardArchive> build() async {
     _generation++;
-    _readUpdates.clear();
+    _updates.clear();
     final repository = ref.watch(postcardRepositoryProvider);
     return PostcardArchive(
       await _fetchPages(repository, {
@@ -131,7 +160,7 @@ final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
       current._folders,
     );
     if (!ref.mounted || generation != _generation) return;
-    state = AsyncData(PostcardArchive(_applyReadUpdates(pages)));
+    state = AsyncData(PostcardArchive(_applyUpdates(pages)));
   }
 
   Future<Map<PostcardFolder, _FolderPage>> _fetchPages(
@@ -203,27 +232,48 @@ final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
       }),
     );
     if (!ref.mounted || generation != _generation) return failed;
-    _recordReads(updated);
+    _recordUpdates(updated);
     if (matchId != null && ref.exists(postcardArchiveProvider)) {
-      ref.read(postcardArchiveProvider.notifier)._recordReads(updated);
+      ref.read(postcardArchiveProvider.notifier)._recordUpdates(updated);
     }
     return failed;
   }
 
-  void _recordReads(Map<String, Postcard> updated) {
-    _readUpdates.addAll(updated);
+  /// 엽서 몇 장만 다시 받아 바꿔 끼운다. 번역을 기다리는 엽서에 쓴다. 실패한 장은 그대로 둔다.
+  Future<void> refreshPostcards(Set<String> ids) async {
+    final repository = ref.read(postcardRepositoryProvider);
+    final generation = _generation;
+    final updated = <String, Postcard>{};
+    await Future.wait(
+      ids.map((id) async {
+        try {
+          updated[id] = await repository.detail(id);
+        } on Object {
+          // 다음 확인 때 다시 받는다.
+        }
+      }),
+    );
+    if (!ref.mounted || generation != _generation) return;
+    _recordUpdates(updated);
+    if (matchId != null && ref.exists(postcardArchiveProvider)) {
+      ref.read(postcardArchiveProvider.notifier)._recordUpdates(updated);
+    }
+  }
+
+  void _recordUpdates(Map<String, Postcard> updated) {
+    _updates.addAll(updated);
     final current = state.asData?.value;
     if (current != null && updated.isNotEmpty) {
       state = AsyncData(
         PostcardArchive(
-          _applyReadUpdates(current._folders),
+          _applyUpdates(current._folders),
           loadingMore: current.loadingMore,
         ),
       );
     }
   }
 
-  Map<PostcardFolder, _FolderPage> _applyReadUpdates(
+  Map<PostcardFolder, _FolderPage> _applyUpdates(
     Map<PostcardFolder, _FolderPage> folders,
   ) => folders.map(
     (folder, page) => MapEntry(
@@ -231,7 +281,7 @@ final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
       _FolderPage(
         messages: page.messages.map(
           (id, message) => MapEntry(id, (
-            postcard: _readUpdates[id] ?? message.postcard,
+            postcard: _updates[id] ?? message.postcard,
             folder: folder,
           )),
         ),

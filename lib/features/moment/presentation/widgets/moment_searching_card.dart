@@ -5,6 +5,7 @@ import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 
@@ -33,12 +34,14 @@ class MomentSearchingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
       button: true,
-      label:
-          '${moment.aiTitle ?? '탐색 중인 사진'}, '
-          '$_currentDay일 차, '
-          '$_remainingDays일 남음',
+      label: l10n.momentSearchingCardSemantics(
+        moment.aiTitle ?? l10n.momentSearchingCardFallbackTitle,
+        _currentDay,
+        _remainingDays,
+      ),
       child: Material(
         color: DalmColors.surface,
         borderRadius: BorderRadius.circular(_borderRadius),
@@ -83,7 +86,10 @@ class _MomentImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(7),
       child: Image(
-        image: AuthenticatedNetworkImageProvider(imageUrl),
+        image: AuthenticatedNetworkImageProvider(
+          imageUrl,
+          size: DalmImageSize.thumb,
+        ),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
           return const ColoredBox(
@@ -115,12 +121,13 @@ class _MomentInformation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${dalmMonthDay(moment.registeredAt)} · $currentDay일째',
+          l10n.momentDateWithDay(dalmMonthDay(moment.registeredAt), currentDay),
           style: DalmTypography.caption.copyWith(
             fontSize: 10,
             height: 1.2,
@@ -130,7 +137,7 @@ class _MomentInformation extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          moment.aiTitle ?? '닮은 순간을 찾고 있어요.',
+          moment.aiTitle ?? l10n.commonSearchingForMoment,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: DalmTypography.bodyBold.copyWith(
@@ -144,7 +151,7 @@ class _MomentInformation extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '$remainingDays일 남음',
+                l10n.commonDaysLeft(remainingDays),
                 style: DalmTypography.bodyBold.copyWith(
                   fontSize: 12,
                   color: DalmColors.destructive,

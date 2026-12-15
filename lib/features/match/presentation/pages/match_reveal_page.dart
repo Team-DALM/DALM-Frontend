@@ -1,5 +1,6 @@
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,9 +13,6 @@ import '../../../home/presentation/view_models/home_view_model.dart';
 import '../../data/providers/match_data_providers.dart';
 import '../view_models/match_detail_view_model.dart';
 
-const _headline = '하루에 닮은 순간을 찾았어요.';
-const _myLabel = '나의 장면';
-const _partnerLabel = '낯선 이의 장면';
 const _top = 24.0;
 const _captionGap = 10.0;
 const _textGap = 24.0;
@@ -69,6 +67,10 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
   Widget build(BuildContext context) {
     final provider = matchDetailViewModelProvider(widget.matchId);
     final detail = ref.watch(provider);
+    final l10n = context.l10n;
+    final headline = l10n.matchRevealHeadline;
+    final myLabel = l10n.commonMyScene;
+    final partnerLabel = l10n.commonStrangerScene;
     return Scaffold(
       backgroundColor: DalmColors.primaryAction,
       appBar: AppBar(
@@ -83,18 +85,18 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
           error: (_, _) => Center(
             child: TextButton(
               onPressed: () => ref.invalidate(provider),
-              child: const Text(
-                '다시 시도',
-                style: TextStyle(color: DalmColors.textInverse),
+              child: Text(
+                l10n.commonRetry,
+                style: const TextStyle(color: DalmColors.textInverse),
               ),
             ),
           ),
           data: (match) {
             if (match == null) {
-              return const Center(
+              return Center(
                 child: Text(
-                  '매칭을 찾지 못했어요.',
-                  style: TextStyle(color: DalmColors.textInverse),
+                  l10n.matchNotFound,
+                  style: const TextStyle(color: DalmColors.textInverse),
                 ),
               );
             }
@@ -114,13 +116,13 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                   );
                   // 글이 실제로 차지하는 높이만 빼고 남는 높이를 사진에 준다.
                   final headlineHeight = _textHeight(
-                    _headline,
+                    headline,
                     headlineStyle,
                     textScaler,
                     contentWidth,
                   );
                   final captionHeight = _textHeight(
-                    _myLabel,
+                    myLabel,
                     captionStyle,
                     textScaler,
                     width,
@@ -158,10 +160,12 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                                     firstImage:
                                         AuthenticatedNetworkImageProvider(
                                           match.myImageUrl,
+                                          size: DalmImageSize.medium,
                                         ),
                                     secondImage:
                                         AuthenticatedNetworkImageProvider(
                                           match.partnerImageUrl,
+                                          size: DalmImageSize.medium,
                                         ),
                                     photoWidth: photoWidth,
                                     photoHeight: photoWidth * 1.25,
@@ -173,8 +177,8 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(_myLabel, style: captionStyle),
-                                      Text(_partnerLabel, style: captionStyle),
+                                      Text(myLabel, style: captionStyle),
+                                      Text(partnerLabel, style: captionStyle),
                                     ],
                                   ),
                                 ],
@@ -182,7 +186,7 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                             ),
                           ),
                           const SizedBox(height: _textGap),
-                          Text(_headline, style: headlineStyle),
+                          Text(headline, style: headlineStyle),
                           const SizedBox(height: _bottom),
                         ],
                       ),
@@ -192,7 +196,7 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
               ),
               actions: [
                 DalmButton(
-                  label: '두 장면이 닮은 이유 보기',
+                  label: l10n.matchRevealOpen,
                   onPressed: _open,
                   isLoading: _opening,
                   variant: DalmButtonVariant.accent,

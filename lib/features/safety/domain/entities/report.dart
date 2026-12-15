@@ -1,12 +1,11 @@
 enum ReportTargetType {
-  photo('PHOTO', '사진'),
-  postcard('POSTCARD', '엽서'),
-  user('USER', '사용자');
+  photo('PHOTO'),
+  postcard('POSTCARD'),
+  user('USER');
 
-  const ReportTargetType(this.apiValue, this.label);
+  const ReportTargetType(this.apiValue);
 
   final String apiValue;
-  final String label;
 }
 
 final class Report {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../app/theme/dalm_radius.dart';
+import '../../l10n/l10n.dart';
 
 /// 버튼의 역할에 맞는 색상과 테두리 스타일을 선택합니다.
 enum DalmButtonVariant {
@@ -112,7 +113,7 @@ class DalmButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                   color: _foregroundColor,
                   strokeWidth: 2,
-                  semanticsLabel: '로딩 중',
+                  semanticsLabel: context.l10n.coreLoading,
                 ),
               )
             : Text(label, textAlign: TextAlign.center),

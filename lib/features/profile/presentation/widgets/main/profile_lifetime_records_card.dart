@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:dalm/app/theme/dalm_radius.dart';
+import 'package:dalm/l10n/l10n.dart';
 
 class ProfileLifetimeRecordsCard extends StatelessWidget {
   const ProfileLifetimeRecordsCard({
@@ -15,9 +16,10 @@ class ProfileLifetimeRecordsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final countText = photoCount == null
-        ? '기록을 불러오고 있어요.'
-        : '총 $photoCount개의 장면을 기록했어요.';
+        ? l10n.profileLifetimeLoading
+        : l10n.profileLifetimeCount(photoCount!);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 15, 13, 15),
@@ -40,7 +42,7 @@ class ProfileLifetimeRecordsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '지금까지의 기록',
+                  l10n.profileLifetimeTitle,
                   style: DalmTypography.bodyBold.copyWith(
                     color: DalmColors.textPrimary,
                     fontSize: 13,
@@ -70,7 +72,7 @@ class ProfileLifetimeRecordsCard extends StatelessWidget {
               shape: DalmRadius.smallShape,
             ),
             child: Text(
-              '순간들 보러가기',
+              l10n.profileLifetimeViewMoments,
               style: DalmTypography.caption.copyWith(fontSize: 10),
             ),
           ),

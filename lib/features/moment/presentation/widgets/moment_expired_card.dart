@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
 import '../../domain/entities/moment_summary.dart';
 
@@ -16,9 +17,12 @@ class MomentExpiredCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
       button: true,
-      label: '${moment.aiTitle ?? '지나간 순간'}, 7일 탐색 종료, 장면 다시 보기',
+      label: l10n.momentExpiredCardSemantics(
+        moment.aiTitle ?? l10n.momentExpiredCardFallbackTitle,
+      ),
       child: Material(
         color: DalmColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -38,6 +42,7 @@ class MomentExpiredCard extends StatelessWidget {
                       child: Image(
                         image: AuthenticatedNetworkImageProvider(
                           moment.imageUrl,
+                          size: DalmImageSize.thumb,
                         ),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
@@ -62,7 +67,9 @@ class MomentExpiredCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _dateLabel(),
+                            l10n.momentExpiredCardDateLabel(
+                              dalmMonthDay(moment.registeredAt),
+                            ),
                             style: DalmTypography.caption.copyWith(
                               fontSize: 10,
                               color: DalmColors.secondaryAction,
@@ -70,12 +77,12 @@ class MomentExpiredCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            moment.aiTitle ?? '기억에 남겨둔 순간',
+                            moment.aiTitle ?? l10n.momentKeptFallbackTitle,
                             style: DalmTypography.bodyBold,
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '7일 탐색이 종료됐어요.',
+                            l10n.momentExpiredCardEnded,
                             style: DalmTypography.caption.copyWith(
                               color: DalmColors.textSecondary,
                             ),
@@ -87,7 +94,7 @@ class MomentExpiredCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '장면 다시 보기',
+                                  l10n.momentExpiredCardViewAgain,
                                   style: DalmTypography.caption.copyWith(
                                     color: DalmColors.secondaryAction,
                                   ),
@@ -112,6 +119,4 @@ class MomentExpiredCard extends StatelessWidget {
       ),
     );
   }
-
-  String _dateLabel() => '${dalmMonthDay(moment.registeredAt)} · 7일 탐색';
 }

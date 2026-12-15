@@ -1,3 +1,5 @@
+import 'package:dalm/l10n/l10n.dart';
+
 import '../../domain/entities/match_detail.dart';
 import '../dtos/match_detail_dto.dart';
 
@@ -20,13 +22,14 @@ final class MatchMapper {
       explanation: dto.explanation ?? '',
       similarityScores: dto.similarityScores,
       matchedAt: dto.matchedAt,
+      partnerLanguage: dto.partnerLanguage,
       postcardPermission: switch (dto.postcardPermission) {
         'CAN_SEND' => PostcardPermission.canSend,
         'WAITING_FOR_FIRST' => PostcardPermission.waitingForFirst,
         'WAITING_FOR_REPLY' => PostcardPermission.waitingForReply,
         'BLOCKED' || null => PostcardPermission.blocked,
-        _ => throw FormatException(
-          '지원하지 않는 엽서 발송 상태입니다: ${dto.postcardPermission}',
+        final String value => throw FormatException(
+          DalmL10n.current.matchUnsupportedPostcardPermission(value),
         ),
       },
     );

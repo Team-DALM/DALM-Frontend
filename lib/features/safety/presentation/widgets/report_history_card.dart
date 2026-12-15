@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
@@ -28,9 +29,11 @@ class ReportHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final statusLabel = item.status.label(l10n);
     return Semantics(
       button: true,
-      label: '${item.reason}, ${item.status.label}',
+      label: l10n.safetyReportHistoryCardSemantic(item.reason, statusLabel),
       child: SafetyRow(
         onTap: onTap,
         child: Row(
@@ -52,7 +55,10 @@ class ReportHistoryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${item.displayId} · ${item.receivedAt} 접수',
+                    l10n.safetyReportHistoryMeta(
+                      item.displayId,
+                      item.receivedAt,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DalmTypography.caption.copyWith(
@@ -65,7 +71,7 @@ class ReportHistoryCard extends StatelessWidget {
             const SizedBox(width: 12),
             // 알약 배지 대신 색 글자로만 상태를 적는다.
             Text(
-              item.status.label,
+              statusLabel,
               style: DalmTypography.caption.copyWith(
                 color: item.status.color,
                 fontWeight: FontWeight.w600,
@@ -102,7 +108,7 @@ class _HiddenPhotoThumbnail extends StatelessWidget {
         'assets/icons/report_photo_hidden.png',
         width: 28,
         height: 28,
-        semanticLabel: '숨김 처리',
+        semanticLabel: context.l10n.safetyReportHistoryHiddenLabel,
       ),
     );
   }

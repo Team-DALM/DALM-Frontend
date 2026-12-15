@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/domain/entities/profile_login_provider.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ProfileLoginCard extends StatelessWidget {
@@ -11,6 +12,7 @@ class ProfileLoginCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -28,8 +30,8 @@ class ProfileLoginCard extends StatelessWidget {
                 children: [
                   Text(
                     provider == ProfileLoginProvider.apple
-                        ? 'Apple 계정'
-                        : '카카오 계정',
+                        ? l10n.profileLoginAppleAccount
+                        : l10n.profileLoginKakaoAccount,
                     style: DalmTypography.body.copyWith(
                       color: DalmColors.textPrimary,
                       fontSize: 15,
@@ -37,7 +39,7 @@ class ProfileLoginCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '이메일은 공개되지 않아요.',
+                    l10n.profileLoginEmailPrivate,
                     style: DalmTypography.caption.copyWith(
                       color: DalmColors.textSecondary,
                     ),
@@ -46,7 +48,7 @@ class ProfileLoginCard extends StatelessWidget {
               ),
             ),
             Text(
-              '연결됨',
+              l10n.profileLoginConnected,
               style: DalmTypography.body.copyWith(
                 color: DalmColors.textSecondary,
               ),

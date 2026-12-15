@@ -1,3 +1,5 @@
+import 'package:dalm/l10n/l10n.dart';
+
 final class MatchDetailDto {
   const MatchDetailDto({
     required this.matchId,
@@ -8,9 +10,11 @@ final class MatchDetailDto {
     this.similarityScores = const {},
     this.matchedAt,
     this.postcardPermission,
+    this.partnerLanguage,
   });
 
   final String? explanation;
+  final String? partnerLanguage;
   final Map<String, double> similarityScores;
   final DateTime? matchedAt;
   final String? postcardPermission;
@@ -29,7 +33,7 @@ final class MatchDetailDto {
     final scores = json['similarity_scores'];
 
     if (myPhoto is! Map || partnerPhoto is! Map) {
-      throw const FormatException('매칭 사진 정보가 올바르지 않습니다.');
+      throw FormatException(DalmL10n.current.matchPhotoInfoInvalid);
     }
 
     return MatchDetailDto(
@@ -44,6 +48,7 @@ final class MatchDetailDto {
           : const {},
       matchedAt: DateTime.tryParse(json['matched_at'] as String? ?? ''),
       postcardPermission: json['postcard_permission'] as String?,
+      partnerLanguage: json['partner_language'] as String?,
       myPhoto: MatchPhotoDto.fromJson(Map<String, dynamic>.from(myPhoto)),
       partnerPhoto: MatchPhotoDto.fromJson(
         Map<String, dynamic>.from(partnerPhoto),

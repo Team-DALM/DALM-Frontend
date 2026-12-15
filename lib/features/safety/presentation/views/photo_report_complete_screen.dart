@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
@@ -16,19 +17,23 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
     super.key,
     required this.reportId,
     required this.partnerUserId,
-    this.processingTime = '최대 24시간',
+    this.processingTime,
   });
 
   final String reportId;
   final String? partnerUserId;
-  final String processingTime;
+
+  /// 비워 두면 기본 안내("최대 24시간")를 화면 언어로 보여 준다.
+  final String? processingTime;
 
   Future<void> _blockUser(BuildContext context, WidgetRef ref) async {
     final userId = partnerUserId;
     if (userId == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('차단할 사용자 정보를 찾을 수 없어요.')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.safetyReportCompleteNoUser)),
+        );
       return;
     }
 
@@ -44,7 +49,8 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
     }
 
     final message =
-        ref.read(blockUserViewModelProvider).errorMessage ?? '사용자를 차단하지 못했어요.';
+        ref.read(blockUserViewModelProvider).errorMessage ??
+        context.l10n.safetyReportCompleteBlockFailed;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -53,11 +59,12 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(blockUserViewModelProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '신고 완료',
+      appBar: DalmAppBar(
+        title: l10n.safetyReportCompleteTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -71,7 +78,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '신고가 접수됐어요.',
+                  l10n.safetyReportCompleteHeadline,
                   style: DalmTypography.title.copyWith(
                     fontSize: 22,
                     height: 1.3,
@@ -80,7 +87,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '사진은 바로 숨겨요. 운영팀이 내용을 확인할게요.',
+                  l10n.safetyReportCompleteDescription,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.textSecondary,
                     height: 1.45,
@@ -96,7 +103,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
           ),
           actions: [
             DalmButton(
-              label: '순간들로 돌아가기',
+              label: l10n.commonBackToMoments,
               onPressed: () => context.go(AppRoutes.moments),
             ),
             const SizedBox(height: 4),
@@ -106,7 +113,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
                 onBlock: () => _blockUser(context, ref),
               ),
               child: Text(
-                '이 사용자도 차단하기',
+                l10n.safetyReportCompleteBlockToo,
                 style: DalmTypography.body.copyWith(
                   color: DalmColors.destructive,
                 ),

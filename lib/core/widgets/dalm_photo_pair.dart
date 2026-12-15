@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
+import '../../l10n/l10n.dart';
 
 enum DalmPhotoPairStatus { searching, hidden, revealed }
 
@@ -13,7 +14,7 @@ class DalmPhotoPair extends StatelessWidget {
     required this.leftImage,
     required this.status,
     this.rightImage,
-    this.hiddenLabel = '아직 가려진\n낯선 사람의 장면',
+    this.hiddenLabel,
     this.imageAspectRatio = _defaultImageAspectRatio,
     this.gap = _defaultGap,
     this.connectorWidth = _defaultConnectorWidth,
@@ -25,7 +26,9 @@ class DalmPhotoPair extends StatelessWidget {
   final ImageProvider leftImage;
   final ImageProvider? rightImage;
   final DalmPhotoPairStatus status;
-  final String hiddenLabel;
+
+  /// 가려진 사진 위에 얹는 글. 주지 않으면 화면 언어의 기본 문구를 쓴다.
+  final String? hiddenLabel;
   final double imageAspectRatio;
   final double gap;
   final double connectorWidth;
@@ -48,7 +51,7 @@ class DalmPhotoPair extends StatelessWidget {
           children: [
             Expanded(child: _buildFrame(_buildImage(leftImage))),
             SizedBox(width: gap),
-            Expanded(child: _buildFrame(_buildRightContent())),
+            Expanded(child: _buildFrame(_buildRightContent(context))),
           ],
         ),
         _buildConnector(),
@@ -97,23 +100,23 @@ class DalmPhotoPair extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => const ColoredBox(
+      errorBuilder: (context, error, stackTrace) => ColoredBox(
         color: DalmColors.surfaceMuted,
         child: Center(
           child: Icon(
             Icons.broken_image_outlined,
             color: DalmColors.textSecondary,
-            semanticLabel: '사진을 불러오지 못했습니다',
+            semanticLabel: context.l10n.commonPhotoLoadFailed,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildRightContent() {
+  Widget _buildRightContent(BuildContext context) {
     return switch (status) {
       DalmPhotoPairStatus.searching => _buildSearchingPlaceholder(),
-      DalmPhotoPairStatus.hidden => _buildHiddenImage(rightImage!),
+      DalmPhotoPairStatus.hidden => _buildHiddenImage(context, rightImage!),
       DalmPhotoPairStatus.revealed => _buildImage(rightImage!),
     };
   }
@@ -127,7 +130,7 @@ class DalmPhotoPair extends StatelessWidget {
     );
   }
 
-  Widget _buildHiddenImage(ImageProvider image) {
+  Widget _buildHiddenImage(BuildContext context, ImageProvider image) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -138,7 +141,7 @@ class DalmPhotoPair extends StatelessWidget {
         ColoredBox(color: DalmColors.surface.withValues(alpha: 0.72)),
         Center(
           child: Text(
-            hiddenLabel,
+            hiddenLabel ?? context.l10n.corePhotoPairHiddenLabel,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.textSecondary,

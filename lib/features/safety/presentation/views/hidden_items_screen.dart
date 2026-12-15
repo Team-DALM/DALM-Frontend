@@ -1,3 +1,5 @@
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -90,8 +92,8 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: const DalmAppBar(
-        title: '숨긴 항목',
+      appBar: DalmAppBar(
+        title: context.l10n.safetyHiddenItemsTitle,
         showBackButton: true,
         leadingWidth: 44,
         dividerIndent: 20,
@@ -113,8 +115,8 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
               const SizedBox(height: 4),
               Text(
                 _selectedTab == 0
-                    ? '숨긴 순간은 다른 목록에 나타나지 않으며 언제든 되돌릴 수 있어요.'
-                    : '숨긴 엽서는 엽서함에서 보이지 않지만 삭제되지 않아요.',
+                    ? context.l10n.safetyHiddenMomentsDescription
+                    : context.l10n.safetyHiddenPostcardsDescription,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                   height: 1.45,
@@ -154,16 +156,23 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   }
 
   List<Widget> _buildCards(HiddenItemsData data) {
+    final l10n = context.l10n;
     if (_selectedTab == 0) {
       if (data.moments.isEmpty) {
-        return const [_HiddenItemsEmpty(message: '숨긴 순간이 없어요.')];
+        return [_HiddenItemsEmpty(message: l10n.safetyHiddenMomentsEmpty)];
       }
       return data.moments.map((moment) {
         final item = HiddenPostcardItem(
           id: moment.matchId!,
-          image: AuthenticatedNetworkImageProvider(moment.imageUrl),
-          hiddenAt: _formatDateTime(moment.matchedAt ?? moment.registeredAt),
-          title: moment.aiTitle ?? '제목 없는 순간',
+          image: AuthenticatedNetworkImageProvider(
+            moment.imageUrl,
+            size: DalmImageSize.thumb,
+          ),
+          hiddenAt: _formatDateTime(
+            l10n,
+            moment.matchedAt ?? moment.registeredAt,
+          ),
+          title: moment.aiTitle ?? l10n.safetyHiddenMomentUntitled,
         );
         return HiddenPostcardCard(
           item: item,
@@ -175,16 +184,21 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
     }
 
     if (data.postcards.isEmpty) {
-      return const [_HiddenItemsEmpty(message: '숨긴 엽서가 없어요.')];
+      return [_HiddenItemsEmpty(message: l10n.safetyHiddenPostcardsEmpty)];
     }
     return data.postcards.map((entry) {
       final postcard = entry.postcard;
       final item = HiddenLetterItem(
         id: postcard.id,
-        image: AuthenticatedNetworkImageProvider(postcard.thumbnailUrl),
-        hiddenAt: _formatDate(postcard.sentAt),
-        direction: entry.folder == PostcardFolder.received ? '받은 엽서' : '보낸 엽서',
-        message: postcard.content,
+        image: AuthenticatedNetworkImageProvider(
+          postcard.thumbnailUrl,
+          size: DalmImageSize.thumb,
+        ),
+        hiddenAt: dalmMonthDay(postcard.sentAt),
+        direction: entry.folder == PostcardFolder.received
+            ? l10n.commonReceivedPostcard
+            : l10n.commonSentPostcard,
+        message: postcard.displayContent,
       );
       return HiddenLetterCard(
         item: item,
@@ -196,16 +210,11 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   }
 }
 
-String _formatDate(DateTime value) {
-  final local = value.toLocal();
-  return '${local.month}월 ${local.day}일';
-}
-
-String _formatDateTime(DateTime value) {
+String _formatDateTime(AppLocalizations l10n, DateTime value) {
   final local = value.toLocal();
   final hour = local.hour.toString().padLeft(2, '0');
   final minute = local.minute.toString().padLeft(2, '0');
-  return '${_formatDate(local)} · $hour:$minute';
+  return l10n.safetyDateTime(dalmMonthDay(local), '$hour:$minute');
 }
 
 class _HiddenItemsEmpty extends StatelessWidget {
@@ -252,7 +261,7 @@ class _HiddenItemsError extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
     );
@@ -346,7 +355,7 @@ class _PostcardRestoreNotice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Text(
-        '완전히 삭제하려면 엽서를 다시 표시한 뒤 삭제 메뉴를 이용해주세요.',
+        context.l10n.safetyHiddenPostcardDeleteNotice,
         style: DalmTypography.caption.copyWith(
           color: DalmColors.textSecondary,
           height: 1.45,

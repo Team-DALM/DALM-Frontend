@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,7 @@ class ReportDescriptionField extends StatelessWidget {
         color: DalmColors.textPrimary,
       ),
       decoration: InputDecoration(
-        hintText: '추가 설명을 입력할 수 있어요. (선택)',
+        hintText: context.l10n.safetyReportDescriptionHint,
         hintStyle: DalmTypography.body.copyWith(
           fontSize: 15,
           color: DalmColors.textDisabled,

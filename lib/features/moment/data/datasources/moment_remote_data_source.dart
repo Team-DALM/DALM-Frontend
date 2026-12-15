@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/dto/api_response_dto.dart';
 import '../../../../core/network/execute_api_call.dart';
+import '../../../../l10n/l10n.dart';
 import '../dtos/moment_page_dto.dart';
 import '../dtos/monthly_moment_summary_dto.dart';
 
@@ -49,7 +50,7 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
 
@@ -57,7 +58,7 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
         json,
       ) {
         if (json is! Map) {
-          throw const FormatException('순간 목록 응답의 data 형식이 올바르지 않습니다.');
+          throw FormatException(DalmL10n.current.momentListInvalidData);
         }
 
         return MomentPageDto.fromJson(Map<String, dynamic>.from(json));
@@ -70,7 +71,9 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '순간 목록을 불러오지 못했습니다.',
+          message:
+              apiResponse.error?.message ??
+              DalmL10n.current.momentListLoadFailed,
         );
       }
 
@@ -91,14 +94,16 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: '서버 응답이 비어 있습니다.',
+          message: DalmL10n.current.commonEmptyServerResponse,
         );
       }
       final apiResponse = ApiResponseDto<MonthlyMomentSummaryDto>.fromJson(
         responseBody,
         (json) {
           if (json is! Map) {
-            throw const FormatException('월별 시선 요약 응답 형식이 올바르지 않습니다.');
+            throw FormatException(
+              DalmL10n.current.momentMonthlySummaryInvalidData,
+            );
           }
           return MonthlyMomentSummaryDto.fromJson(
             Map<String, dynamic>.from(json),
@@ -111,7 +116,9 @@ final class DioMomentRemoteDataSource implements MomentRemoteDataSource {
           requestOptions: response.requestOptions,
           response: response,
           type: DioExceptionType.badResponse,
-          message: apiResponse.error?.message ?? '월별 시선 요약을 불러오지 못했습니다.',
+          message:
+              apiResponse.error?.message ??
+              DalmL10n.current.momentMonthlySummaryLoadFailed,
         );
       }
       return data;

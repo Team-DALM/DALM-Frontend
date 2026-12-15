@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 그 달 기록을 세 칸으로 요약한다: 기록한 날, 가장 길게 이어서 기록한 날,
@@ -33,10 +34,20 @@ class ProfileVisionStats extends StatelessWidget {
       if (run > longest) longest = run;
     }
     final loaded = records != null;
+    final l10n = context.l10n;
     final items = [
-      (loaded ? '${days.length}일' : '—', '기록한 날'),
-      (loaded ? '$longest일' : '—', '가장 긴 연속'),
-      (loaded ? '$matched개' : '—', '발견한 순간'),
+      (
+        loaded ? l10n.profileVisionStatsRecordedDaysValue(days.length) : '—',
+        l10n.profileVisionStatsRecordedDaysLabel,
+      ),
+      (
+        loaded ? l10n.profileVisionStatsStreakValue(longest) : '—',
+        l10n.profileVisionStatsStreakLabel,
+      ),
+      (
+        loaded ? l10n.profileVisionStatsFoundValue(matched) : '—',
+        l10n.profileStatsFoundMoments,
+      ),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 22),

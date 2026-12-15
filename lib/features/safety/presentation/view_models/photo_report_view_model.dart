@@ -1,3 +1,4 @@
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/network_exception.dart';
@@ -30,8 +31,8 @@ final class PhotoReportViewModel extends Notifier<PhotoReportSubmitState> {
 
     final trimmedDetail = detail.trim();
     if (trimmedDetail.length > 1000) {
-      state = const PhotoReportSubmitState(
-        errorMessage: '추가 설명은 1,000자 이하로 입력해주세요.',
+      state = PhotoReportSubmitState(
+        errorMessage: DalmL10n.current.safetyReportErrorDetailTooLong,
       );
       return null;
     }
@@ -59,15 +60,16 @@ final class PhotoReportViewModel extends Notifier<PhotoReportSubmitState> {
   }
 
   String _messageFor(Object error) {
+    final l10n = DalmL10n.current;
     if (error is! NetworkException) {
-      return '신고를 접수하는 중 오류가 발생했습니다. 다시 시도해주세요.';
+      return l10n.safetyReportErrorGeneric;
     }
 
     return switch (error.statusCode) {
-      400 || 422 => '신고 내용을 확인해주세요.',
-      403 => '이 대상을 신고할 수 없어요.',
-      404 => '신고 대상을 찾을 수 없어요.',
-      409 => '이미 접수된 신고입니다.',
+      400 || 422 => l10n.safetyReportErrorCheckContent,
+      403 => l10n.safetyReportErrorNotAllowed,
+      404 => l10n.safetyReportErrorNotFound,
+      409 => l10n.safetyReportErrorDuplicate,
       _ => error.message,
     };
   }

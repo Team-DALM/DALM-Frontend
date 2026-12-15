@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../domain/postcard_repository.dart';
+import '../postcard_language.dart';
 import '../postcard_providers.dart';
 
 const _openingDuration = Duration(milliseconds: 360);
@@ -68,8 +71,8 @@ class _PostcardEnvelopeState extends State<PostcardEnvelope>
     final when = postcard.sentAt.toLocal();
     final localizations = MaterialLocalizations.of(context);
     final date = when.year == DateTime.now().year
-        ? '${when.month}월 ${when.day}일'
-        : '${when.year}년 ${when.month}월 ${when.day}일';
+        ? dalmMonthDay(when)
+        : dalmYearMonthDay(when);
     final time = localizations.formatTimeOfDay(
       TimeOfDay.fromDateTime(when),
       alwaysUse24HourFormat: true,
@@ -110,7 +113,7 @@ class _PostcardEnvelopeState extends State<PostcardEnvelope>
                         heightFactor: open,
                         child: Padding(
                           padding: _paperInsets,
-                          child: _LetterPaper(content: postcard.content),
+                          child: _LetterPaper(postcard: postcard),
                         ),
                       ),
                     ),
@@ -143,8 +146,11 @@ class _EnvelopeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final direction = received ? '받은 엽서' : '보낸 엽서';
-    final action = expanded ? '닫기' : '엽서 열기';
+    final l10n = context.l10n;
+    final direction = received
+        ? l10n.commonReceivedPostcard
+        : l10n.commonSentPostcard;
+    final action = expanded ? l10n.commonClose : l10n.postcardEnvelopeOpen;
     return Semantics(
       button: true,
       expanded: expanded,
@@ -248,17 +254,31 @@ class _EnvelopeLabel extends StatelessWidget {
   }
 }
 
-class _LetterPaper extends StatelessWidget {
-  const _LetterPaper({required this.content});
+/// 꺼낸 엽서 종이. 번역이 있으면 번역을 먼저 보여 주고, 아래 한 줄에서 원문과 바꿔 본다.
+class _LetterPaper extends StatefulWidget {
+  const _LetterPaper({required this.postcard});
 
-  final String content;
+  final Postcard postcard;
+
+  @override
+  State<_LetterPaper> createState() => _LetterPaperState();
+}
+
+class _LetterPaperState extends State<_LetterPaper> {
+  bool _showOriginal = false;
 
   @override
   Widget build(BuildContext context) {
+    final postcard = widget.postcard;
+    final translated = postcard.isTranslated;
+    final content = translated && !_showOriginal
+        ? postcard.translatedContent!
+        : postcard.content;
     final style = DalmTypography.postcardBody.copyWith(
       color: DalmColors.textInk,
       height: 1.48,
     );
+    final footer = _footer(context, postcard);
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: DalmColors.surfaceMuted,
@@ -272,21 +292,98 @@ class _LetterPaper extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
-          child: SizedBox(
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _LetterRulePainter(
-                MediaQuery.textScalerOf(context).scale(style.fontSize!) *
-                    style.height!,
+          padding: EdgeInsets.fromLTRB(14, 12, 14, footer == null ? 16 : 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomPaint(
+                painter: _LetterRulePainter(
+                  MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+                      style.height!,
+                ),
+                child: SelectableText(content, style: style),
               ),
-              child: SelectableText(content, style: style),
-            ),
+              ?footer,
+            ],
           ),
         ),
       ),
     );
   }
+
+  /// 번역 상태 한 줄. 번역이 필요 없는 엽서(보낸 엽서, 같은 언어)에는 없다.
+  Widget? _footer(BuildContext context, Postcard postcard) {
+    final l10n = context.l10n;
+    final style = DalmTypography.caption.copyWith(
+      color: DalmColors.textSecondary,
+    );
+    final String note;
+    String? action;
+    switch (postcard.translationStatus) {
+      case PostcardTranslationStatus.notNeeded:
+        return null;
+      case PostcardTranslationStatus.pending:
+        note = l10n.postcardTranslating;
+      case PostcardTranslationStatus.failed:
+        note = l10n.postcardTranslationFailed;
+      case PostcardTranslationStatus.completed:
+        if (!postcard.isTranslated) return null;
+        final language = postcardLanguageName(l10n, postcard.sourceLanguage);
+        note = _showOriginal
+            ? l10n.postcardOriginal
+            : language == null
+            ? l10n.postcardTranslated
+            : l10n.postcardTranslatedFrom(language);
+        action = _showOriginal
+            ? l10n.postcardShowTranslation
+            : l10n.postcardShowOriginal;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ConstrainedBox(
+        // 바꿔 보기 글자는 작아도 누르는 자리는 44 높이를 둔다.
+        constraints: const BoxConstraints(minHeight: 44),
+        // 상태는 왼쪽, 바꿔 보기는 오른쪽 끝에 둔다. 글씨를 키우면 왼쪽 글만 줄을 바꾼다.
+        child: Row(
+          children: [
+            Expanded(child: Text(note, style: style)),
+            if (action != null) ...[
+              const SizedBox(width: 12),
+              Semantics(
+                button: true,
+                excludeSemantics: true,
+                label: action,
+                onTap: _toggle,
+                child: InkWell(
+                  onTap: _toggle,
+                  borderRadius: BorderRadius.circular(4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: 44,
+                      minWidth: 44,
+                    ),
+                    child: Align(
+                      widthFactor: 1,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        action,
+                        style: style.copyWith(
+                          color: DalmColors.textWarm,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _toggle() => setState(() => _showOriginal = !_showOriginal);
 }
 
 class _LetterRulePainter extends CustomPainter {
