@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dalm/app/language_change_sync.dart';
 import 'package:dalm/core/storage/token_storage.dart';
 import 'package:dalm/features/notification/data/services/fcm_messaging_service.dart';
 import 'package:dalm/features/notification/data/services/notification_permission_service.dart';
@@ -8,7 +9,7 @@ import 'package:dalm/features/notification/domain/repositories/device_token_repo
 import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
 import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:dalm/features/notification/presentation/view_models/fcm_registration_controller.dart';
-import 'package:dalm/features/notification/presentation/widgets/push_language_sync.dart';
+
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,7 +113,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) {
           DalmL10n.current = context.l10n;
-          return PushLanguageSync(child: child!);
+          return LanguageChangeSync(child: child!);
         },
         home: const SizedBox(),
       ),
