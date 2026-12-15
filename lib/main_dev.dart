@@ -585,8 +585,10 @@ final class _FakePostcardRepository implements PostcardRepository {
     return Postcard(
       id: id,
       matchId: older ? 'preview-match-1' : 'preview-match-0',
-      sender: sent ? '나' : '낯선 이',
-      receiver: sent ? '낯선 이' : '나',
+      // 닉네임은 가입한 언어로 정해져 번역되지 않는다. 상대 닉네임도 그 사람 언어로 둔다
+      // (매칭 0번은 일본어, 1번은 영어 사용자).
+      sender: sent ? '하린' : (older ? 'Dusk Wren' : '夕焼けの旅人'),
+      receiver: sent ? '夕焼けの旅人' : '하린',
       content: sent
           ? '서로 다른 곳에서 같은 빛을 보고 있었다는 게 신기했어요.'
           : older
@@ -706,9 +708,19 @@ final class _PreviewSafetyInterceptor extends Interceptor {
             {
               'id': 'preview-hidden-postcard-0',
               'match_id': 'preview-match-1',
-              'sender': {'nickname': '낯선 이'},
-              'receiver': {'nickname': '나'},
-              'content': '같은 시간에 같은 하늘을 보고 있었네요.',
+              'sender': {'nickname': 'Dusk Wren'},
+              'receiver': {'nickname': '하린'},
+              'content': 'We were looking at the same sky at the same time.',
+              'source_language': 'en',
+              ...switch (DalmL10n.current.localeName) {
+                'en' => {'translation_status': 'NOT_NEEDED'},
+                final language => {
+                  'translation_status': 'COMPLETED',
+                  'translated_content': language == 'ja'
+                      ? '同じ時間に、同じ空を見上げていたんですね。'
+                      : '같은 시간에 같은 하늘을 보고 있었네요.',
+                },
+              },
               'is_read': true,
               'sent_at': ago(6),
               'moment_thumbnail_url': 'https://picsum.photos/id/1040/400/500',
