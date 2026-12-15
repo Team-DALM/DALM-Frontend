@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
@@ -67,14 +70,15 @@ String _t(String ko, String en, String ja) =>
 
 /// 시선 태그 표시 이름. 서버의 FEATURE_LABELS(DALM-Backend app/i18n.py)와 같은 값이다.
 const _featureLabelNames = {
+  '낭만적인': ('romantic', 'ロマンチック'),
+  '즐거운': ('cheerful', '楽しい'),
   '그리운': ('nostalgic', '懐かしい'),
   '차분한': ('calm', '穏やか'),
-  '따뜻한': ('warm', '温かい'),
+  '밤': ('night', '夜'),
   '하늘': ('sky', '空'),
   '숲': ('forest', '森'),
-  '골목': ('alley', '路地'),
-  '강가': ('riverside', '川辺'),
-  '커피': ('coffee', 'コーヒー'),
+  '꽃': ('flower', '花'),
+  '건물': ('building', '建物'),
 };
 
 /// 이달 요약의 `feature_labels`: 한국어 태그 → 화면 언어 이름.
@@ -92,16 +96,160 @@ Map<String, Map<String, String>> _featureLabels(
     },
 };
 
-/// 매칭 0번의 설명. 서버는 홈의 최근 매칭 제목에도 매칭 설명 문장을 그대로 준다.
-String _matchExplanation() => _t(
-  '저녁 어스름이 감싼 하늘을 두 사람 모두 바라봤어요.',
-  'You both looked up at a sky wrapped in evening dusk.',
-  '二人とも、夕暮れに包まれた空を見上げました。',
-);
+/// 샘플 사진을 내주는 앱 안 로컬 서버 주소. [main]에서 정한다.
+late final String _photoBase;
+
+/// `assets/preview/`의 샘플 사진을 앱 안의 로컬 주소로 내준다.
+///
+/// 앱은 사진을 주소로만 받으므로(서버 사진과 같은 길), 개발용 사진도 주소가 있어야 한다.
+/// 외부 사진 서비스 대신 앱에 넣어 둔 사진을 쓰면 인터넷 없이도 늘 같은 화면이 나온다.
+Future<void> _startPreviewPhotoServer() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  _photoBase = 'http://${server.address.address}:${server.port}';
+  server.listen((request) async {
+    final response = request.response;
+    try {
+      final name = request.uri.pathSegments.last;
+      final data = await rootBundle.load('assets/preview/$name');
+      response
+        ..headers.contentType = ContentType('image', 'jpeg')
+        ..add(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    } catch (_) {
+      response.statusCode = HttpStatus.notFound;
+    }
+    await response.close();
+  });
+}
+
+/// 개발용 샘플 사진과, 서버가 주는 사진 제목(ai_title)의 언어별 문구.
+enum _Photo {
+  fireworksRooftop(
+    'fireworks_rooftop',
+    '지붕 위로 번진 불꽃',
+    'Fireworks Over the Roof',
+    '屋根の上の花火',
+  ),
+  palacePondNight(
+    'palace_pond_night',
+    '불빛에 잠긴 연못가 누각',
+    'Pavilion by the Pond',
+    '池辺に灯る楼閣',
+  ),
+  twinWaterfalls(
+    'twin_waterfalls',
+    '숲속의 두 갈래 폭포',
+    'Twin Forest Falls',
+    '森の二筋の滝',
+  ),
+  castleSunset('castle_sunset', '노을 앞에 선 성', 'Castle at Sunset', '夕焼けのお城'),
+  castleFireworks(
+    'castle_fireworks',
+    '성 위로 쏟아진 불꽃',
+    'Fireworks Over the Castle',
+    'お城に降る花火',
+  ),
+  violetTowerNight(
+    'violet_tower_night',
+    '보랏빛으로 빛나는 탑',
+    'Tower in Violet Light',
+    '紫に灯る塔',
+  ),
+  palmResort('palm_resort', '야자수 아래 흐린 오후', 'Cloudy Palms', 'ヤシの木と曇り空'),
+  hilltopSunset(
+    'hilltop_sunset',
+    '오름에서 본 분홍빛 노을',
+    'Pink Sunset from the Hill',
+    '丘から見た桃色の夕焼け',
+  ),
+  stoneWallGarden(
+    'stone_wall_garden',
+    '돌담 틈의 작은 정원',
+    'Stone Wall Garden',
+    '石垣の小さな庭',
+  ),
+  silverGrass(
+    'silver_grass',
+    '바람에 눕는 억새',
+    'Silver Grass in the Wind',
+    '風になびくススキ',
+  );
+
+  const _Photo(this.file, this.ko, this.en, this.ja);
+
+  final String file;
+  final String ko;
+  final String en;
+  final String ja;
+
+  String get url => '$_photoBase/$file.jpg';
+  String get title => _t(ko, en, ja);
+}
+
+/// 매칭 네 개. 닮은 장면끼리 짝을 지었다.
+/// 0번은 일본어, 1번은 영어 사용자와 매칭돼 엽서 번역을 볼 수 있다.
+/// 0·1번은 상대 엽서를 받아 내가 답장할 차례다.
+final _previewMatches = [
+  (
+    my: _Photo.fireworksRooftop,
+    partner: _Photo.castleFireworks,
+    partnerLanguage: 'ja',
+    permission: PostcardPermission.canSend,
+    postcardStatus: MomentPostcardStatus.received,
+  ),
+  (
+    my: _Photo.hilltopSunset,
+    partner: _Photo.castleSunset,
+    partnerLanguage: 'en',
+    permission: PostcardPermission.canSend,
+    postcardStatus: MomentPostcardStatus.receivedRead,
+  ),
+  (
+    my: _Photo.palacePondNight,
+    partner: _Photo.violetTowerNight,
+    partnerLanguage: 'ko',
+    permission: PostcardPermission.waitingForReply,
+    postcardStatus: MomentPostcardStatus.sent,
+  ),
+  (
+    my: _Photo.silverGrass,
+    partner: _Photo.palmResort,
+    partnerLanguage: 'ko',
+    permission: PostcardPermission.blocked,
+    postcardStatus: MomentPostcardStatus.blocked,
+  ),
+];
+
+/// 매칭 설명. 서버는 홈의 최근 매칭 제목에도 매칭 설명 문장을 그대로 준다.
+String _matchExplanation(int index) => switch (index) {
+  0 => _t(
+    '두 사람 모두 밤하늘에 번지는 불꽃을 올려다봤어요.',
+    'You both looked up at fireworks spreading across the night sky.',
+    '二人とも、夜空に広がる花火を見上げました。',
+  ),
+  1 => _t(
+    '하루가 저무는 분홍빛 하늘을 두 사람이 함께 담았어요.',
+    'You both captured a pink sky as the day came to an end.',
+    '一日の終わりの桃色の空を、二人とも写しました。',
+  ),
+  2 => _t(
+    '어둠 속에서 불빛으로 빛나는 건축물을 바라봤어요.',
+    'You both found a building glowing with light in the dark.',
+    '暗闇に灯りで浮かぶ建物を、二人とも見つめました。',
+  ),
+  _ => _t(
+    '바람이 지나가는 흐린 하늘 아래에 서 있었어요.',
+    'You both stood under a cloudy sky as the wind passed by.',
+    '風が通り抜ける曇り空の下に、二人とも立っていました。',
+  ),
+};
+
+/// 내 닉네임. 닉네임은 가입한 언어로 정해지므로, 화면 언어로 가입한 사람처럼 둔다.
+String _myNickname() => _t('하린', 'Dawn Reader', '朝霧の写真家');
 
 const _todayPreviewState = _TodayPreviewState.rejected;
 
 Future<void> main() async {
+  await _startPreviewPhotoServer();
   final previewMoments = _FakeMomentRepository();
   final previewHome = _FakeHomeRepository();
 
@@ -188,7 +336,7 @@ final class _FakeProfileRepository implements ProfileRepository {
     final now = DateTime.now();
     return ProfileOverview(
       id: 'preview-profile',
-      nickname: '하린',
+      nickname: _myNickname(),
       createdAt: DateTime(now.year, now.month - 3, 9),
       photoCount: 48,
       matchCount: 9,
@@ -250,9 +398,9 @@ MonthlyMomentSummary _fakeMonthSummary(String month) {
 }
 
 const _thisMonthFeatures = {
-  'mood': {'차분한': 8, '따뜻한': 3},
-  'scene': {'골목': 6, '강가': 4},
-  'objects': {'커피': 2},
+  'mood': {'낭만적인': 8, '즐거운': 3},
+  'scene': {'밤': 6, '하늘': 4},
+  'objects': {'건물': 3, '꽃': 2},
 };
 const _lastMonthFeatures = {
   'mood': {'그리운': 10, '차분한': 5},
@@ -265,10 +413,17 @@ const _twoMonthsAgoFeatures = {
 /// 달 카드 배경과 기록 달력에 쓸 그 달의 사진.
 moments.MomentPage _fakeMonthMoments(String month) {
   final images = switch (month) {
-    _ when month == _fakeMonthKey(0) => const [1060, 1011, 1018],
-    _ when month == _fakeMonthKey(1) => const [1018, 1011],
-    _ when month == _fakeMonthKey(2) => const [1011],
-    _ => const <int>[],
+    _ when month == _fakeMonthKey(0) => const [
+      _Photo.fireworksRooftop,
+      _Photo.palacePondNight,
+      _Photo.stoneWallGarden,
+    ],
+    _ when month == _fakeMonthKey(1) => const [
+      _Photo.hilltopSunset,
+      _Photo.silverGrass,
+    ],
+    _ when month == _fakeMonthKey(2) => const [_Photo.twinWaterfalls],
+    _ => const <_Photo>[],
   };
   final parts = month.split('-').map(int.parse).toList();
   return moments.MomentPage(
@@ -277,7 +432,7 @@ moments.MomentPage _fakeMonthMoments(String month) {
       for (final (index, image) in images.indexed)
         MomentSummary(
           photoId: 'preview-$month-$index',
-          imageUrl: 'https://picsum.photos/id/$image/800/1000',
+          imageUrl: image.url,
           status: MomentStatus.expired,
           registeredAt: DateTime(parts[0], parts[1], 3 + index * 4, 16),
         ),
@@ -299,16 +454,16 @@ final class _FakeHomeRepository implements HomeRepository {
         if (!_noSearching) ...[
           HomeSearchingMoment(
             id: 'preview-searching-photo-0',
-            imageUrl: 'https://picsum.photos/id/1011/800/1000',
-            aiTitle: _t('저녁빛이 드는 창가', 'Evening Light at the Window', '夕日の差す窓辺'),
+            imageUrl: _Photo.stoneWallGarden.url,
+            aiTitle: _Photo.stoneWallGarden.title,
             registeredAt: DateTime.utc(2026, 8, 3),
             searchExpiresAt: DateTime.utc(2026, 8, 10),
             remainingDays: 4,
           ),
           HomeSearchingMoment(
             id: 'preview-searching-photo-1',
-            imageUrl: 'https://picsum.photos/id/1039/800/1000',
-            aiTitle: _t('비 오는 골목의 우산', 'Umbrellas in a Rainy Alley', '雨の路地の傘'),
+            imageUrl: _Photo.twinWaterfalls.url,
+            aiTitle: _Photo.twinWaterfalls.title,
             registeredAt: DateTime.utc(2026, 8, 5),
             searchExpiresAt: DateTime.utc(2026, 8, 12),
             remainingDays: 6,
@@ -319,9 +474,9 @@ final class _FakeHomeRepository implements HomeRepository {
           ? HomeRecentMatch(
               matchId: 'preview-match-0',
               myPhotoId: 'fake-my-photo-1',
-              myImageUrl: 'https://picsum.photos/id/1060/800/1000',
-              partnerImageUrl: 'https://picsum.photos/id/1040/800/1000',
-              aiTitle: _matchExplanation(),
+              myImageUrl: _previewMatches[0].my.url,
+              partnerImageUrl: _previewMatches[0].partner.url,
+              aiTitle: _matchExplanation(0),
               matchedAt: DateTime.now().subtract(const Duration(days: 3)),
             )
           : null,
@@ -336,13 +491,14 @@ HomeTodayPhoto _fakeTodayPhoto() {
   return switch (_todayPreviewState) {
     _TodayPreviewState.validating => HomeTodayPhoto(
       id: 'fake-today-photo-1',
-      imageUrl: 'https://picsum.photos/id/1060/800/1000',
+      imageUrl: _Photo.fireworksRooftop.url,
       status: HomeTodayPhotoStatus.validating,
       registeredAt: now.subtract(const Duration(minutes: 1)),
     ),
     _TodayPreviewState.rejected => HomeTodayPhoto(
       id: 'fake-today-photo-1',
-      imageUrl: 'https://picsum.photos/id/1060/800/1000',
+      // 어두운 밤 사진이라 거절된 것으로 둔다.
+      imageUrl: _Photo.violetTowerNight.url,
       status: HomeTodayPhotoStatus.rejected,
       registeredAt: now.subtract(const Duration(minutes: 2)),
       rejectionCode: 'TOO_DARK',
@@ -355,22 +511,22 @@ HomeTodayPhoto _fakeTodayPhoto() {
     ),
     _TodayPreviewState.searching => HomeTodayPhoto(
       id: 'fake-today-photo-1',
-      imageUrl: 'https://picsum.photos/id/1060/800/1000',
+      imageUrl: _Photo.fireworksRooftop.url,
       status: HomeTodayPhotoStatus.searching,
       registeredAt: now.subtract(const Duration(hours: 2)),
-      aiTitle: _t('물빛에 잠긴 오후', 'An Afternoon Steeped in Blue', '水色に沈む午後'),
+      aiTitle: _Photo.fireworksRooftop.title,
       searchExpiresAt: now.add(const Duration(days: 7)),
       remainingDays: 7,
     ),
     _TodayPreviewState.matched => HomeTodayPhoto(
       id: 'fake-today-photo-1',
-      imageUrl: 'https://picsum.photos/id/1060/800/1000',
+      imageUrl: _Photo.fireworksRooftop.url,
       status: HomeTodayPhotoStatus.matched,
       registeredAt: now.subtract(const Duration(hours: 2)),
-      aiTitle: _t('호박빛 잔 하나', 'A Single Amber Glass', '琥珀色のグラス'),
+      aiTitle: _Photo.fireworksRooftop.title,
       match: HomeTodayMatch(
         matchId: 'preview-match-0',
-        partnerImageUrl: 'https://picsum.photos/id/1040/800/1000',
+        partnerImageUrl: _Photo.castleFireworks.url,
         matchedAt: now,
       ),
     ),
@@ -396,20 +552,15 @@ final class _FakeMomentRepository implements MomentRepository {
 
     if (status == MomentStatus.searching) {
       final now = DateTime.now();
-      final titles = [
-        _t('비가 그친 골목의 빛', 'Light in the Alley After Rain', '雨上がりの路地の光'),
-        _t('창가에 머문 오후', 'Afternoon Lingering by the Window', '窓辺にとどまる午後'),
-        _t('저녁 하늘의 색', 'Colors of the Evening Sky', '夕空の色'),
-      ];
-      const images = [1011, 1060, 1018];
+      const photos = [_Photo.stoneWallGarden, _Photo.twinWaterfalls];
       return moments.MomentPage(
         hasNext: false,
-        items: List.generate(3, (index) {
+        items: List.generate(photos.length, (index) {
           final registeredAt = now.subtract(Duration(days: 3 - index));
           return MomentSummary(
             photoId: 'preview-searching-photo-$index',
-            imageUrl: 'https://picsum.photos/id/${images[index]}/800/1000',
-            aiTitle: titles[index],
+            imageUrl: photos[index].url,
+            aiTitle: photos[index].title,
             status: MomentStatus.searching,
             registeredAt: registeredAt,
             searchExpiresAt: registeredAt.add(const Duration(days: 7)),
@@ -420,24 +571,19 @@ final class _FakeMomentRepository implements MomentRepository {
     }
     if (status == MomentStatus.expired) {
       final now = DateTime.now();
-      final titles = [
-        _t('저녁 하늘을 올려다본 순간', 'Looking Up at the Evening Sky', '夕空を見上げた瞬間'),
-        _t('창가에 오래 머물던 아침', 'A Long Morning by the Window', '窓辺で過ごした朝'),
-        _t(
-          '비가 그친 골목의 붉은 빛',
-          'Red Light in the Alley After Rain',
-          '雨上がりの路地の赤い光',
-        ),
+      const photos = [
+        _Photo.palmResort,
+        _Photo.violetTowerNight,
+        _Photo.castleSunset,
       ];
-      const images = [1018, 1060, 1011];
       return moments.MomentPage(
         hasNext: false,
-        items: List.generate(3, (index) {
+        items: List.generate(photos.length, (index) {
           final registeredAt = now.subtract(Duration(days: 8 + index * 2));
           return MomentSummary(
             photoId: 'preview-expired-photo-$index',
-            imageUrl: 'https://picsum.photos/id/${images[index]}/400/600',
-            aiTitle: titles[index],
+            imageUrl: photos[index].url,
+            aiTitle: photos[index].title,
             status: MomentStatus.expired,
             registeredAt: registeredAt,
             searchExpiresAt: registeredAt.add(const Duration(days: 7)),
@@ -447,19 +593,15 @@ final class _FakeMomentRepository implements MomentRepository {
     }
     if (status == MomentStatus.hidden) {
       final now = DateTime.now();
-      final titles = [
-        _t('안개 낀 아침의 강가', 'A Misty Morning Riverside', '霧の朝の川辺'),
-        _t('불 켜진 골목의 저녁', 'Evening in a Lit Alley', '灯りのともる路地の夕暮れ'),
-      ];
-      const images = [1039, 1011];
+      const photos = [_Photo.castleFireworks, _Photo.twinWaterfalls];
       return moments.MomentPage(
         hasNext: false,
-        items: List.generate(2, (index) {
+        items: List.generate(photos.length, (index) {
           final registeredAt = now.subtract(Duration(days: 4 + index * 3));
           return MomentSummary(
             photoId: 'preview-hidden-photo-$index',
-            imageUrl: 'https://picsum.photos/id/${images[index]}/400/500',
-            aiTitle: titles[index],
+            imageUrl: photos[index].url,
+            aiTitle: photos[index].title,
             status: MomentStatus.hidden,
             registeredAt: registeredAt,
             matchId: 'preview-hidden-match-$index',
@@ -472,54 +614,40 @@ final class _FakeMomentRepository implements MomentRepository {
       return const moments.MomentPage(items: [], hasNext: false);
     }
     final now = DateTime.now();
-    final titles = [
-      _t('같은 방향을 바라본 두 장면', 'Two Scenes Facing the Same Way', '同じ方向を見つめた二つの場面'),
-      _t(
-        '비가 그친 뒤 같은 빛을 본 순간',
-        'The Same Light After the Rain',
-        '雨上がりに同じ光を見た瞬間',
-      ),
-      _t('서로 다른 창가에 머문 햇빛', 'Sunlight on Different Windows', '別々の窓辺の陽だまり'),
-      _t('닮은 하늘 아래 남긴 하루', 'A Day Under a Similar Sky', '似た空の下の一日'),
-    ];
-    const images = [1060, 1011, 1039, 1018];
     const days = [0, 3, 5, 6];
     return moments.MomentPage(
       hasNext: false,
-      items: List.generate(
-        titles.length,
-        (index) => MomentSummary(
-          photoId: 'preview-photo-$index',
-          matchId: 'preview-match-$index',
-          imageUrl: 'https://picsum.photos/id/${images[index]}/400/600',
-          aiTitle: titles[index],
-          status: MomentStatus.matched,
-          registeredAt: now.subtract(Duration(days: days[index] + 1)),
-          matchedAt: now.subtract(Duration(days: days[index])),
-          postcardStatus: switch (index) {
-            0 => MomentPostcardStatus.notSent,
-            1 => MomentPostcardStatus.waiting,
-            2 => MomentPostcardStatus.sent,
-            _ => null,
-          },
-        ),
-      ).where(visible).toList(),
+      items: [
+        for (final (index, match) in _previewMatches.indexed)
+          MomentSummary(
+            photoId: 'preview-photo-$index',
+            matchId: 'preview-match-$index',
+            imageUrl: match.my.url,
+            aiTitle: match.my.title,
+            status: MomentStatus.matched,
+            registeredAt: now.subtract(Duration(days: days[index] + 1)),
+            matchedAt: now.subtract(Duration(days: days[index])),
+            postcardStatus: match.postcardStatus,
+          ),
+      ].where(visible).toList(),
     );
   }
 }
 
-/// 상세 API의 네 가지 발송 권한을 확인하는 개발용 데이터.
+/// 매칭 상세. 발송 권한은 답장할 차례(0·1번), 답장 기다림(2번), 차단(3번)을 보여 준다.
 final class _FakeMatchRepository implements MatchRepository {
   @override
   Future<MatchDetail> getMatchDetail(String matchId) async {
     final index = int.tryParse(matchId.replaceFirst('preview-match-', ''));
-    if (index == null || index < 0 || index > 3) throw StateError('매칭 없음');
+    if (index == null || index < 0 || index >= _previewMatches.length) {
+      throw StateError('매칭 없음');
+    }
+    final match = _previewMatches[index];
     return MatchDetail.preview(
       id: matchId,
       myPhotoId: 'preview-photo-$index',
-      myImageUrl:
-          'https://picsum.photos/id/${[1060, 1011, 1039, 1018][index]}/800/1200',
-      partnerImageUrl: 'https://picsum.photos/id/1040/800/1200',
+      myImageUrl: match.my.url,
+      partnerImageUrl: match.partner.url,
       similarityScores: const {
         'scene': .87,
         'object_action': .63,
@@ -527,11 +655,10 @@ final class _FakeMatchRepository implements MatchRepository {
         'color': .09,
         'mood': .91,
       },
-      explanation: _matchExplanation(),
+      explanation: _matchExplanation(index),
       matchedAt: DateTime.now().subtract(Duration(days: index)),
-      postcardPermission: PostcardPermission.values[index],
-      // 엽서 번역 안내: 0번은 일본어, 1번은 영어 사용자와 매칭된 것으로 둔다.
-      partnerLanguage: const ['ja', 'en', 'ko', 'ko'][index],
+      postcardPermission: match.permission,
+      partnerLanguage: match.partnerLanguage,
     );
   }
 }
@@ -591,8 +718,9 @@ final class _FakeMomentManagementRepository
 final class _FakePostcardRepository implements PostcardRepository {
   final _readIds = <String>{'received-2'};
   final _previewTime = DateTime.now();
-  // received-2는 처음에 번역 중으로 오고, 상세를 한 번 다시 받으면 번역이 온다.
-  var _received2Checked = false;
+  // 번역이 필요한 받은 엽서는 처음에 번역 중으로 오고, 상세를 세 번 다시 받으면
+  // (약 10초 뒤, 실제 AI 처리 시간쯤) 번역이 온다.
+  final _detailChecks = <String, int>{};
 
   @override
   Future<PostcardPage> list(
@@ -610,7 +738,7 @@ final class _FakePostcardRepository implements PostcardRepository {
 
   @override
   Future<Postcard> detail(String id) async {
-    if (id == 'received-2') _received2Checked = true;
+    _detailChecks.update(id, (count) => count + 1, ifAbsent: () => 1);
     return _postcard(id);
   }
 
@@ -623,42 +751,49 @@ final class _FakePostcardRepository implements PostcardRepository {
   Postcard _postcard(String id) {
     final sent = id == 'sent-1';
     final older = id == 'received-2';
-    // 받은 엽서는 일본어(received-1)·영어(received-2) 사용자가 쓴 것으로 두고,
-    // 화면 언어로 된 번역을 서버처럼 붙인다.
+    // 매칭 0번(불꽃): 내가 먼저 보내고(sent-1) 일본어 사용자가 답장했다(received-1).
+    // 매칭 1번(노을): 영어 사용자가 먼저 보냈다(received-2).
+    // 받은 엽서에는 화면 언어로 된 번역을 서버처럼 붙인다. 내 엽서는 화면 언어로 쓴 것으로 둔다.
     final language = DalmL10n.current.localeName;
-    final source = sent ? null : (older ? 'en' : 'ja');
-    final translations = older
-        ? const {
-            'ko': '사진 속 고요한 오후가 오래 기억에 남았어요.',
-            'ja': '写真の静かな午後が、ずっと心に残りました。',
-          }
-        : const {
-            'ko': '당신이 남긴 장면 덕분에 비가 갠 골목의 빛을 다시 떠올렸어요.',
-            'en': 'Thanks to the scene you shared, I remembered the light in the alley after the rain.',
-          };
-    final needed = source != null && source != language;
-    final pending = needed && older && !_received2Checked;
+    final source = sent ? language : (older ? 'en' : 'ja');
+    final texts = switch (id) {
+      'sent-1' => {
+        'ko':
+            '사진 속 성 위로 쏟아지는 불꽃을 보고 깜짝 놀랐어요. 그날 밤 저도 동네 지붕 위로 터지는 불꽃을 보고 있었거든요.',
+        'en': 'I was amazed by the fireworks over the castle in your photo. That night, I was watching fireworks over a rooftop in my neighborhood too.',
+        'ja': '写真のお城に降る花火に驚きました。その夜、わたしも近所の屋根の上に上がる花火を見ていたんです。',
+      },
+      'received-2' => {
+        'en': 'Your pink sunset from the hill reminded me of an evening when the sky behind the castle turned the same color. Thank you for sharing it.',
+        'ko': '언덕에서 본 분홍빛 노을을 보니, 성 뒤 하늘이 같은 색으로 물들던 저녁이 떠올랐어요. 나눠 줘서 고마워요.',
+        'ja': '丘から見た桃色の夕焼けを見て、お城の向こうの空が同じ色に染まった夕方を思い出しました。共有してくれてありがとう。',
+      },
+      _ => {
+        'ja': 'お城の花火を気に入ってもらえてうれしいです。同じ夜に、遠く離れた場所で同じように花火を見上げていたなんて、不思議ですね。',
+        'ko': '성 위의 불꽃을 좋아해 줘서 기뻐요. 같은 밤, 멀리 떨어진 곳에서 똑같이 불꽃을 올려다보고 있었다니 신기하네요.',
+        'en': "I'm glad you liked the fireworks over the castle. It's amazing that we were both looking up at fireworks on the same night, so far apart.",
+      },
+    };
+    final needed = source != language;
+    final pending = needed && (_detailChecks[id] ?? 0) < 3;
+    final match = _previewMatches[older ? 1 : 0];
+    // 닉네임은 가입한 언어로 정해져 번역되지 않는다. 상대 닉네임도 그 사람 언어로 둔다.
+    final partner = older ? 'Dusk Wren' : '夕焼けの旅人';
     return Postcard(
       id: id,
       matchId: older ? 'preview-match-1' : 'preview-match-0',
-      // 닉네임은 가입한 언어로 정해져 번역되지 않는다. 상대 닉네임도 그 사람 언어로 둔다
-      // (매칭 0번은 일본어, 1번은 영어 사용자).
-      sender: sent ? '하린' : (older ? 'Dusk Wren' : '夕焼けの旅人'),
-      receiver: sent ? '夕焼けの旅人' : '하린',
-      content: sent
-          ? '서로 다른 곳에서 같은 빛을 보고 있었다는 게 신기했어요.'
-          : older
-          ? 'The quiet afternoon in your photo stayed with me for a long time.'
-          : 'あなたが残した場面のおかげで、雨上がりの路地の光を思い出しました。',
+      sender: sent ? _myNickname() : partner,
+      receiver: sent ? partner : _myNickname(),
+      content: texts[source]!,
       isRead: _readIds.contains(id),
       sentAt: _previewTime.subtract(switch (id) {
         'sent-1' => const Duration(days: 1),
         'received-2' => const Duration(days: 2),
         _ => const Duration(hours: 1),
       }),
-      thumbnailUrl: 'https://picsum.photos/id/${sent ? 1060 : 1040}/400/500',
-      sourceLanguage: source ?? 'ko',
-      translatedContent: needed && !pending ? translations[language] : null,
+      thumbnailUrl: (sent ? match.my : match.partner).url,
+      sourceLanguage: source,
+      translatedContent: needed && !pending ? texts[language] : null,
       translationStatus: !needed
           ? PostcardTranslationStatus.notNeeded
           : pending
@@ -765,7 +900,7 @@ final class _PreviewSafetyInterceptor extends Interceptor {
               'id': 'preview-hidden-postcard-0',
               'match_id': 'preview-match-1',
               'sender': {'nickname': 'Dusk Wren'},
-              'receiver': {'nickname': '하린'},
+              'receiver': {'nickname': _myNickname()},
               'content': 'We were looking at the same sky at the same time.',
               'source_language': 'en',
               'translation_status': _t('COMPLETED', 'NOT_NEEDED', 'COMPLETED'),
@@ -776,7 +911,7 @@ final class _PreviewSafetyInterceptor extends Interceptor {
               ),
               'is_read': true,
               'sent_at': ago(6),
-              'moment_thumbnail_url': 'https://picsum.photos/id/1040/400/500',
+              'moment_thumbnail_url': _Photo.castleSunset.url,
             },
           ],
         };
@@ -803,8 +938,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
       Duration ago, {
       bool isRead = true,
       String? targetId,
-      String? my,
-      String? partner,
+      _Photo? my,
+      _Photo? partner,
     }) => AppNotification(
       id: id,
       type: type,
@@ -814,10 +949,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
       targetId: targetId,
       isRead: isRead || _readIds.contains(id),
       createdAt: _createdAt.subtract(ago),
-      myImageUrl: my == null ? null : 'https://picsum.photos/id/$my/400/400',
-      partnerImageUrl: partner == null
-          ? null
-          : 'https://picsum.photos/id/$partner/400/400',
+      myImageUrl: my?.url,
+      partnerImageUrl: partner?.url,
     );
 
     return [
@@ -833,8 +966,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
         const Duration(minutes: 12),
         isRead: false,
         targetId: 'received-1',
-        my: '1060',
-        partner: '1040',
+        my: _Photo.fireworksRooftop,
+        partner: _Photo.castleFireworks,
       ),
       item(
         'preview-noti-1',
@@ -848,8 +981,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
         const Duration(hours: 3),
         isRead: false,
         targetId: 'preview-match-0',
-        my: '1011',
-        partner: '1039',
+        my: _Photo.hilltopSunset,
+        partner: _Photo.castleSunset,
       ),
       item(
         'preview-noti-2',
@@ -861,7 +994,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
           '今日の瞬間が似た場面を探しています。',
         ),
         const Duration(days: 1, hours: 2),
-        my: '1015',
+        my: _Photo.stoneWallGarden,
       ),
       item(
         'preview-noti-3',
@@ -873,7 +1006,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
           '7日間の瞬間の探索が終了しました。',
         ),
         const Duration(days: 4),
-        my: '1043',
+        my: _Photo.palmResort,
       ),
       item(
         'preview-noti-4',
