@@ -85,8 +85,6 @@ flutter:
     - .env
     - assets/icons/
     - assets/images/
-    # 개발용 빌드(lib/main_dev.dart)의 샘플 사진.
-    - assets/preview/
     - assets/logos/
     - assets/fonts/LICENSE-Pretendard.txt
     - assets/fonts/LICENSE-MaruBuri.txt

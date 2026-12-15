@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
@@ -13,6 +13,7 @@ import 'core/network/dio_provider.dart';
 import 'core/network/interceptors/auth_interceptor.dart';
 import 'core/network/interceptors/language_interceptor.dart';
 import 'core/storage/token_storage_provider.dart';
+import 'dev/preview_photos.dart';
 import 'features/home/data/providers/home_data_providers.dart';
 import 'features/home/domain/entities/home_overview.dart';
 import 'features/home/domain/entities/home_recent_match.dart';
@@ -99,23 +100,26 @@ Map<String, Map<String, String>> _featureLabels(
 /// 샘플 사진을 내주는 앱 안 로컬 서버 주소. [main]에서 정한다.
 late final String _photoBase;
 
-/// `assets/preview/`의 샘플 사진을 앱 안의 로컬 주소로 내준다.
+/// 샘플 사진(`tool/preview_photos/`)을 앱 안의 로컬 주소로 내준다.
 ///
 /// 앱은 사진을 주소로만 받으므로(서버 사진과 같은 길), 개발용 사진도 주소가 있어야 한다.
-/// 외부 사진 서비스 대신 앱에 넣어 둔 사진을 쓰면 인터넷 없이도 늘 같은 화면이 나온다.
+/// 외부 사진 서비스 대신 넣어 둔 사진을 쓰면 인터넷 없이도 늘 같은 화면이 나온다.
+/// 사진은 assets가 아니라 Dart 코드([previewPhotoBase64])로 들고 있어서,
+/// 이 파일을 불러오지 않는 출시 빌드(`lib/main.dart`)에는 들어가지 않는다.
 Future<void> _startPreviewPhotoServer() async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   _photoBase = 'http://${server.address.address}:${server.port}';
+  final decoded = <String, List<int>>{};
   server.listen((request) async {
     final response = request.response;
-    try {
-      final name = request.uri.pathSegments.last;
-      final data = await rootBundle.load('assets/preview/$name');
+    final name = request.uri.pathSegments.last.replaceAll('.jpg', '');
+    final encoded = previewPhotoBase64[name];
+    if (encoded == null) {
+      response.statusCode = HttpStatus.notFound;
+    } else {
       response
         ..headers.contentType = ContentType('image', 'jpeg')
-        ..add(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
-    } catch (_) {
-      response.statusCode = HttpStatus.notFound;
+        ..add(decoded.putIfAbsent(name, () => base64Decode(encoded)));
     }
     await response.close();
   });
