@@ -50,6 +50,10 @@ const _startAtSplash = bool.fromEnvironment('DALM_PREVIEW_SPLASH');
 // 주고받은 엽서가 없는 엽서함을 보려면 --dart-define=DALM_PREVIEW_EMPTY_POSTCARDS=true
 const _emptyPostcards = bool.fromEnvironment('DALM_PREVIEW_EMPTY_POSTCARDS');
 
+// 오늘 사진만 있고 탐색 중인 다른 순간이 없는 홈을 보려면
+// --dart-define=DALM_PREVIEW_NO_SEARCHING=true
+const _noSearching = bool.fromEnvironment('DALM_PREVIEW_NO_SEARCHING');
+
 enum _TodayPreviewState { validating, rejected, searching, matched }
 
 const _todayPreviewState = _TodayPreviewState.rejected;
@@ -255,22 +259,24 @@ final class _FakeHomeRepository implements HomeRepository {
       canRegister: _todayPreviewState == _TodayPreviewState.rejected,
       todayPhoto: _fakeTodayPhoto(),
       searchingMoments: [
-        HomeSearchingMoment(
-          id: 'preview-searching-photo-0',
-          imageUrl: 'https://picsum.photos/id/1011/800/1000',
-          aiTitle: '저녁빛이 드는 창가',
-          registeredAt: DateTime.utc(2026, 8, 3),
-          searchExpiresAt: DateTime.utc(2026, 8, 10),
-          remainingDays: 4,
-        ),
-        HomeSearchingMoment(
-          id: 'preview-searching-photo-1',
-          imageUrl: 'https://picsum.photos/id/1039/800/1000',
-          aiTitle: '비 오는 골목의 우산',
-          registeredAt: DateTime.utc(2026, 8, 5),
-          searchExpiresAt: DateTime.utc(2026, 8, 12),
-          remainingDays: 6,
-        ),
+        if (!_noSearching) ...[
+          HomeSearchingMoment(
+            id: 'preview-searching-photo-0',
+            imageUrl: 'https://picsum.photos/id/1011/800/1000',
+            aiTitle: '저녁빛이 드는 창가',
+            registeredAt: DateTime.utc(2026, 8, 3),
+            searchExpiresAt: DateTime.utc(2026, 8, 10),
+            remainingDays: 4,
+          ),
+          HomeSearchingMoment(
+            id: 'preview-searching-photo-1',
+            imageUrl: 'https://picsum.photos/id/1039/800/1000',
+            aiTitle: '비 오는 골목의 우산',
+            registeredAt: DateTime.utc(2026, 8, 5),
+            searchExpiresAt: DateTime.utc(2026, 8, 12),
+            remainingDays: 6,
+          ),
+        ],
       ],
       recentMatch: _showRecentMatch && !hasViewedRecentMatch
           ? HomeRecentMatch(
@@ -303,7 +309,12 @@ HomeTodayPhoto _fakeTodayPhoto() {
       status: HomeTodayPhotoStatus.rejected,
       registeredAt: now.subtract(const Duration(minutes: 2)),
       rejectionCode: 'TOO_DARK',
-      rejectionMessage: '사진이 너무 어두워 장면을 확인하기 어려워요.',
+      // 서버는 거절 사유를 요청 언어로 준다(DALM-Backend app/i18n.py의 TOO_DARK).
+      rejectionMessage: switch (DalmL10n.current.localeName) {
+        'en' => 'The photo is too dark.',
+        'ja' => '写真が暗すぎます。',
+        _ => '사진이 너무 어둡습니다.',
+      },
     ),
     _TodayPreviewState.searching => HomeTodayPhoto(
       id: 'fake-today-photo-1',

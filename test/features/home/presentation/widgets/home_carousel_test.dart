@@ -99,6 +99,27 @@ void main() {
     expect(taps, ['today']);
   });
 
+  testWidgets('오늘 사진 아래에 보여 줄 것이 없으면 오늘 사진이 화면을 채운다', (tester) async {
+    final today = HomeTodayPhoto(
+      id: 'today',
+      imageUrl: 'https://example.com/today',
+      status: HomeTodayPhotoStatus.rejected,
+      registeredAt: DateTime.now(),
+      rejectionCode: 'TOO_DARK',
+    );
+    double heroHeight() => tester.getSize(find.byType(PageView)).height;
+
+    // 탐색 중인 다른 순간도, 최근 매칭도 없다: 아래 여백(22)만 남기고 채운다.
+    await show(tester, count: 0, uploaded: today);
+    expect(heroHeight(), 844 - 22);
+    expect(find.text('탐색 중인 순간'), findsNothing);
+
+    // 아래에 탐색 중인 순간이 있으면 평소 높이로 돌아간다.
+    await show(tester, count: 2, uploaded: today);
+    expect(heroHeight(), closeTo(844 * .515, .01));
+    expect(find.text('탐색 중인 순간'), findsOneWidget);
+  });
+
   testWidgets('남은 일수가 없을 때도 아코디언에 탐색 문구를 표시하지 않는다', (tester) async {
     await show(tester, count: 2, hasRemainingDays: false);
     expect(find.text('탐색 중인 순간'), findsOneWidget);

@@ -343,13 +343,12 @@ class _LetterPaperState extends State<_LetterPaper> {
       child: ConstrainedBox(
         // 바꿔 보기 글자는 작아도 누르는 자리는 44 높이를 둔다.
         constraints: const BoxConstraints(minHeight: 44),
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 6,
+        // 상태는 왼쪽, 바꿔 보기는 오른쪽 끝에 둔다. 글씨를 키우면 왼쪽 글만 줄을 바꾼다.
+        child: Row(
           children: [
-            Text(note, style: style),
+            Expanded(child: Text(note, style: style)),
             if (action != null) ...[
-              Text('·', style: style),
+              const SizedBox(width: 12),
               Semantics(
                 button: true,
                 excludeSemantics: true,
@@ -365,6 +364,7 @@ class _LetterPaperState extends State<_LetterPaper> {
                     ),
                     child: Align(
                       widthFactor: 1,
+                      alignment: Alignment.centerRight,
                       child: Text(
                         action,
                         style: style.copyWith(

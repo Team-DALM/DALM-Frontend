@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_wordmark.dart';
 import 'package:dalm/l10n/l10n.dart';
@@ -116,133 +118,159 @@ class _HomeContentState extends State<HomeContent> {
     final recent = home.recentMatch;
     final empty = _page == 0 && home.todayPhoto == null;
     final media = MediaQuery.of(context);
-    final height = (media.size.height * .515).clamp(360.0, 580.0);
+    final failed = home.failedSections;
+    final showSearching =
+        failed.contains(HomeSection.searching) || _photos.isNotEmpty;
+    final showRecent =
+        failed.contains(HomeSection.recentMatch) ||
+        (recent != null && recent.matchId != home.todayPhoto?.match?.matchId);
+    final showEmpty =
+        !showRecent &&
+        _photos.isEmpty &&
+        failed.isEmpty &&
+        home.todayPhoto == null;
+    // 오늘 사진 아래에 보여 줄 것이 없으면(탐색 중인 다른 순간도, 최근 매칭도 없음)
+    // 아래가 통째로 비지 않게 오늘 사진이 하단 메뉴 위까지 화면을 채운다.
+    final alone = !showSearching && !showRecent && !showEmpty;
+    final bottomInset = media.padding.bottom + 22;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: empty ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: DalmRefresh(
         edgeOffset: media.padding.top,
         onRefresh: widget.onRefresh,
-        child: ListView(
-          controller: _scroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: media.padding.bottom + 22),
-          children: [
-            SizedBox(
-              height: height,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  PageView.builder(
-                    controller: _pages,
-                    itemCount: _photos.length + 1,
-                    onPageChanged: _onPage,
-                    itemBuilder: (context, page) {
-                      if (page == 0) {
-                        return HomeTodaySection(
-                          home: home,
-                          viewed: widget.todayMatchViewed,
-                          onRetry: widget.onRefresh,
-                          onUpload: widget.onPhotoUpload,
-                          onMatch: widget.onMatchTap,
-                          onDetail: widget.onSearchingMomentTap,
-                        );
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final regular = (media.size.height * .515).clamp(360.0, 580.0);
+            final height = alone
+                ? math.max(regular, constraints.maxHeight - bottomInset)
+                : regular;
+            return ListView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: bottomInset),
+              children: [
+                SizedBox(
+                  height: height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      PageView.builder(
+                        controller: _pages,
+                        itemCount: _photos.length + 1,
+                        onPageChanged: _onPage,
+                        itemBuilder: (context, page) {
+                          if (page == 0) {
+                            return HomeTodaySection(
+                              home: home,
+                              viewed: widget.todayMatchViewed,
+                              onRetry: widget.onRefresh,
+                              onUpload: widget.onPhotoUpload,
+                              onMatch: widget.onMatchTap,
+                              onDetail: widget.onSearchingMomentTap,
+                            );
+                          }
+                          final photo = _photos[page - 1];
+                          return PreviousPhotoSlide(
+                            key: ValueKey(photo.id),
+                            photo: photo,
+                            onTap: () => widget.onSearchingMomentTap(photo.id),
+                          );
+                        },
+                      ),
+                      Positioned(
+                        top: media.padding.top + 6,
+                        left: 22,
+                        right: 16,
+                        child: _HeroHeader(
+                          dark: empty,
+                          unread: widget.hasUnread,
+                          onTap: widget.onNotifications,
+                        ),
+                      ),
+                      if (_photos.isNotEmpty)
+                        Positioned(
+                          bottom: 16,
+                          left: 0,
+                          right: 0,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i <= _photos.length; i++)
+                                AnimatedContainer(
+                                  duration: Duration(
+                                    milliseconds: media.disableAnimations
+                                        ? 0
+                                        : 220,
+                                  ),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  width: i == _page ? 19 : 5,
+                                  height: 5,
+                                  decoration: BoxDecoration(
+                                    color: (empty ? Colors.black : Colors.white)
+                                        .withValues(
+                                          alpha: i == _page ? .96 : .4,
+                                        ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (home.failedSections.contains(HomeSection.searching))
+                  _SectionRetry(
+                    label: l10n.homeSearchingMomentsTitle,
+                    onRetry: widget.onRefresh,
+                  )
+                else if (_photos.length == 1)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                    child: HomeSearchingMomentSection(
+                      moments: _photos,
+                      onMomentTap: (_) => _open(0),
+                    ),
+                  )
+                else if (_photos.isNotEmpty)
+                  HomeAccordion(
+                    photos: _photos,
+                    selected: _selected,
+                    compact: _page != 0,
+                    onAll: widget.onAllMoments,
+                    onTap: (index) {
+                      if (_page == 0 && index != _selected) {
+                        setState(() => _selected = index);
+                      } else {
+                        _open(index);
                       }
-                      final photo = _photos[page - 1];
-                      return PreviousPhotoSlide(
-                        key: ValueKey(photo.id),
-                        photo: photo,
-                        onTap: () => widget.onSearchingMomentTap(photo.id),
-                      );
                     },
                   ),
-                  Positioned(
-                    top: media.padding.top + 6,
-                    left: 22,
-                    right: 16,
-                    child: _HeroHeader(
-                      dark: empty,
-                      unread: widget.hasUnread,
-                      onTap: widget.onNotifications,
+                if (home.failedSections.contains(HomeSection.recentMatch))
+                  _SectionRetry(
+                    label: l10n.homeRecentMatchSectionLabel,
+                    onRetry: widget.onRefresh,
+                  )
+                else if (recent != null &&
+                    recent.matchId != home.todayPhoto?.match?.matchId)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                    child: HomeRecentMatchSection(
+                      match: recent,
+                      unviewedMatchCount: home.unviewedMatchCount,
+                      onTap: () => widget.onMatchTap(recent.matchId),
                     ),
+                  )
+                else if (showEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(22),
+                    child: HomeEmptySearchingSection(),
                   ),
-                  if (_photos.isNotEmpty)
-                    Positioned(
-                      bottom: 16,
-                      left: 0,
-                      right: 0,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var i = 0; i <= _photos.length; i++)
-                            AnimatedContainer(
-                              duration: Duration(
-                                milliseconds: media.disableAnimations ? 0 : 220,
-                              ),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              width: i == _page ? 19 : 5,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: (empty ? Colors.black : Colors.white)
-                                    .withValues(alpha: i == _page ? .96 : .4),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (home.failedSections.contains(HomeSection.searching))
-              _SectionRetry(
-                label: l10n.homeSearchingMomentsTitle,
-                onRetry: widget.onRefresh,
-              )
-            else if (_photos.length == 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-                child: HomeSearchingMomentSection(
-                  moments: _photos,
-                  onMomentTap: (_) => _open(0),
-                ),
-              )
-            else if (_photos.isNotEmpty)
-              HomeAccordion(
-                photos: _photos,
-                selected: _selected,
-                compact: _page != 0,
-                onAll: widget.onAllMoments,
-                onTap: (index) {
-                  if (_page == 0 && index != _selected) {
-                    setState(() => _selected = index);
-                  } else {
-                    _open(index);
-                  }
-                },
-              ),
-            if (home.failedSections.contains(HomeSection.recentMatch))
-              _SectionRetry(
-                label: l10n.homeRecentMatchSectionLabel,
-                onRetry: widget.onRefresh,
-              )
-            else if (recent != null &&
-                recent.matchId != home.todayPhoto?.match?.matchId)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                child: HomeRecentMatchSection(
-                  match: recent,
-                  unviewedMatchCount: home.unviewedMatchCount,
-                  onTap: () => widget.onMatchTap(recent.matchId),
-                ),
-              )
-            else if (_photos.isEmpty &&
-                home.failedSections.isEmpty &&
-                home.todayPhoto == null)
-              const Padding(
-                padding: EdgeInsets.all(22),
-                child: HomeEmptySearchingSection(),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
