@@ -7,8 +7,13 @@ void main() {
   testWidgets('좁은 카드에서도 긴 특징 이름과 점수가 영역 안에 표시된다', (tester) async {
     const label = '햇살이 길게 들어오는 따뜻한 골목의 풍경';
     const features = [
-      MonthlyFeatureCount(category: 'scene', label: label, count: 2),
-      MonthlyFeatureCount(category: 'mood', label: label, count: 1),
+      MonthlyFeatureCount(
+        category: 'scene',
+        tag: label,
+        label: label,
+        count: 2,
+      ),
+      MonthlyFeatureCount(category: 'mood', tag: label, label: label, count: 1),
     ];
 
     await tester.pumpWidget(

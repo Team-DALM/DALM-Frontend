@@ -31,12 +31,13 @@ class ProfileSceneCard extends StatelessWidget {
   ];
 
   /// 서버가 주는 특징 갈래 이름을 화면 언어로 바꾼다. 모르는 갈래는 적지 않는다.
+  ///
+  /// 이달 요약의 갈래는 `scene`, `objects`, `mood` 셋이다. 매칭의 닮은 점
+  /// 5가지(`object_action`, `composition`, `color` 등)와는 다른 목록이다.
   static String? _categoryLabel(String category, AppLocalizations l10n) {
     return switch (category) {
       'scene' => l10n.profileSceneCategoryScene,
-      'object_action' => l10n.profileSceneCategoryObject,
-      'composition' => l10n.commonComposition,
-      'color' => l10n.profileSceneCategoryColor,
+      'objects' => l10n.profileSceneCategoryObject,
       'mood' => l10n.profileSceneCategoryMood,
       _ => null,
     };

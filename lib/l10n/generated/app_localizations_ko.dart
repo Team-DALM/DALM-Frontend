@@ -1937,9 +1937,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get profileSceneCategoryColor => '색감';
-
-  @override
   String get profileSceneCategoryMood => '분위기';
 
   @override

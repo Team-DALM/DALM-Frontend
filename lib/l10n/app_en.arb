@@ -578,7 +578,6 @@
   "profilePrivacyMenuReportsCaption": "Check the status and outcome of your reports.",
   "profilePrivacyTitle": "Privacy and safety",
   "profileSceneAnalyzedCount": "{count, plural, one{{count} photo analyzed} other{{count} photos analyzed}}",
-  "profileSceneCategoryColor": "Color",
   "profileSceneCategoryMood": "Mood",
   "profileSceneCategoryObject": "Objects",
   "profileSceneCategoryScene": "Scene",

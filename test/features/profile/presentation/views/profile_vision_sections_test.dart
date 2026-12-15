@@ -114,12 +114,22 @@ void main() {
 
   testWidgets('가장 많은 특징을 앞세우고 다음 네 가지를 아래 칸에 둔다', (tester) async {
     const features = [
-      MonthlyFeatureCount(category: 'mood', label: '차분한', count: 8),
-      MonthlyFeatureCount(category: 'scene', label: '골목', count: 6),
-      MonthlyFeatureCount(category: 'scene', label: '강가', count: 4),
-      MonthlyFeatureCount(category: 'mood', label: '따뜻한', count: 3),
-      MonthlyFeatureCount(category: 'color', label: '노을빛', count: 2),
-      MonthlyFeatureCount(category: 'color', label: '푸른빛', count: 1),
+      MonthlyFeatureCount(category: 'mood', tag: '차분한', label: '차분한', count: 8),
+      MonthlyFeatureCount(category: 'scene', tag: '골목', label: '골목', count: 6),
+      MonthlyFeatureCount(category: 'scene', tag: '강가', label: '강가', count: 4),
+      MonthlyFeatureCount(category: 'mood', tag: '따뜻한', label: '따뜻한', count: 3),
+      MonthlyFeatureCount(
+        category: 'objects',
+        tag: '노을빛',
+        label: '노을빛',
+        count: 2,
+      ),
+      MonthlyFeatureCount(
+        category: 'objects',
+        tag: '푸른빛',
+        label: '푸른빛',
+        count: 1,
+      ),
     ];
     await _pump(
       tester,
@@ -137,6 +147,28 @@ void main() {
     }
     // 여섯 번째부터는 보이지 않는다.
     expect(find.text('푸른빛'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('사물 갈래(objects)도 갈래 이름을 붙여 보여 준다', (tester) async {
+    const features = [
+      MonthlyFeatureCount(
+        category: 'objects',
+        tag: '커피',
+        label: '커피',
+        count: 3,
+      ),
+    ];
+    await _pump(
+      tester,
+      const ProfileSceneCard(features: features, analyzedPhotoCount: 3),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('가장 많이 담은 특징은 커피 · 사물', findRichText: true),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

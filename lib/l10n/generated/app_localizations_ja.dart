@@ -1820,7 +1820,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String profileMonthCardTopHeadline(String label) {
-    return '$labelの場面を\nいちばん多く写しました。';
+    return '「$label」の場面を\nいちばん多く写しました。';
   }
 
   @override
@@ -1930,9 +1930,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String profileSceneAnalyzedCount(int count) {
     return '分析した写真 $count枚';
   }
-
-  @override
-  String get profileSceneCategoryColor => '色合い';
 
   @override
   String get profileSceneCategoryMood => '雰囲気';

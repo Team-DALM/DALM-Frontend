@@ -3572,12 +3572,6 @@ abstract class AppLocalizations {
   /// **'분석한 사진 {count}장'**
   String profileSceneAnalyzedCount(int count);
 
-  /// No description provided for @profileSceneCategoryColor.
-  ///
-  /// In ko, this message translates to:
-  /// **'색감'**
-  String get profileSceneCategoryColor;
-
   /// No description provided for @profileSceneCategoryMood.
   ///
   /// In ko, this message translates to:

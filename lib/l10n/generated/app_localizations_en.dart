@@ -2315,9 +2315,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileSceneCategoryColor => 'Color';
-
-  @override
   String get profileSceneCategoryMood => 'Mood';
 
   @override

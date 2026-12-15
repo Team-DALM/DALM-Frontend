@@ -39,6 +39,7 @@ import 'features/profile/data/providers/profile_data_providers.dart';
 import 'features/profile/domain/entities/profile_login_provider.dart';
 import 'features/profile/domain/entities/profile_overview.dart';
 import 'features/profile/domain/repositories/profile_repository.dart';
+import 'l10n/l10n.dart';
 
 // false: 오늘 사진 탐색 화면 / true: 최근 매칭 아래의 compact 탐색 화면
 const _showRecentMatch = bool.fromEnvironment('DALM_PREVIEW_RECENT_MATCH');
@@ -201,6 +202,21 @@ MonthlyMomentSummary _fakeMonthSummary(String month) {
     featureCounts: const {
       'mood': {'차분한': 8, '따뜻한': 3},
       'scene': {'골목': 6, '강가': 4},
+      'objects': {'커피': 2},
+    },
+    // 서버는 요청 언어로 태그 표시 이름을 준다. 언어를 바꿔 가며 볼 수 있게 흉내 낸다.
+    featureLabels: switch (DalmL10n.current.localeName) {
+      'en' => const {
+        'mood': {'차분한': 'calm', '따뜻한': 'warm'},
+        'scene': {'골목': 'alley', '강가': 'riverside'},
+        'objects': {'커피': 'coffee'},
+      },
+      'ja' => const {
+        'mood': {'차분한': '穏やか', '따뜻한': 'あたたか'},
+        'scene': {'골목': '路地', '강가': '川辺'},
+        'objects': {'커피': 'コーヒー'},
+      },
+      _ => const {},
     },
   );
 }
