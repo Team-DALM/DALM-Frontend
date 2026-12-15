@@ -168,7 +168,7 @@ enum _Photo {
   stoneWallGarden(
     'stone_wall_garden',
     '돌담 틈의 작은 정원',
-    'Stone Wall Garden',
+    'A Little Garden in the Stone Wall',
     '石垣の小さな庭',
   ),
   silverGrass(

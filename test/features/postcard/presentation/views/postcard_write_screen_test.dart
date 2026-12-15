@@ -27,6 +27,21 @@ void main() {
     }
   });
 
+  testWidgets('사진은 주고받은 엽서 화면과 같은 크기로 보인다', (tester) async {
+    // 17 Pro 폭. 주고받은 엽서 화면도 같은 폭에서 같은 크기다(postcard_archive_test).
+    await _openComposer(tester, surface: const Size(402, 874));
+
+    final frames = find.descendant(
+      of: find.byType(DalmPhotoPair),
+      matching: find.byType(AspectRatio),
+    );
+    expect(frames, findsNWidgets(2));
+    for (final frame in [frames.first, frames.last]) {
+      expect(tester.getSize(frame).width, closeTo(155, 0.01));
+      expect(tester.getSize(frame).height, closeTo(155 * 4 / 3, 0.01));
+    }
+  });
+
   testWidgets('키보드 완료는 입력 내용을 유지하고 키보드만 닫는다', (tester) async {
     await _openComposer(tester);
 
@@ -63,8 +78,9 @@ void main() {
 Future<void> _openComposer(
   WidgetTester tester, {
   String? partnerLanguage,
+  Size surface = const Size(420, 900),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(420, 900));
+  await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(

@@ -67,7 +67,9 @@ class DalmLoadingSkeleton extends StatelessWidget {
         _ListCard(imageWidth: 62, imageHeight: 77),
       ],
       DalmLoadingLayout.postcardThread => const [
-        _PhotoPair(maxWidth: 300),
+        // 다 불러온 뒤 사진이 튀지 않게 주고받은 엽서의 사진과 크기를 맞춘다
+        // (postcard_photo_pair.dart: 양옆 22, 최대 폭 360, 3:4, 사이 8).
+        _PhotoPair(inset: 22, maxWidth: 360, ratio: 3 / 4, gap: 8),
         DalmSkeletonBlock(113, 15),
         DalmSkeletonBlock(91, 12),
         _Envelope(),
@@ -175,21 +177,33 @@ class _Photo extends StatelessWidget {
 }
 
 class _PhotoPair extends StatelessWidget {
-  const _PhotoPair({this.maxWidth = 380, this.dark = false});
+  const _PhotoPair({
+    this.maxWidth = 380,
+    this.dark = false,
+    this.inset = 0,
+    this.ratio = .72,
+    this.gap = 12,
+  });
 
   final double maxWidth;
   final bool dark;
+  final double inset;
+  final double ratio;
+  final double gap;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: Row(
-        children: [
-          Expanded(child: _Photo(.72, dark: dark)),
-          const SizedBox(width: 12),
-          Expanded(child: _Photo(.72, dark: dark)),
-        ],
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: inset),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Row(
+          children: [
+            Expanded(child: _Photo(ratio, dark: dark)),
+            SizedBox(width: gap),
+            Expanded(child: _Photo(ratio, dark: dark)),
+          ],
+        ),
       ),
     ),
   );

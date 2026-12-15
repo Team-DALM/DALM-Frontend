@@ -15,13 +15,13 @@ import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
 import '../../../../core/widgets/dalm_dialog.dart';
-import '../../../../core/widgets/dalm_photo_pair.dart';
 import '../../../../core/widgets/dalm_sheet.dart';
 import '../../../match/domain/entities/match_detail.dart';
 import '../../../match/presentation/view_models/match_detail_view_model.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
 import '../widgets/postcard_envelope.dart';
+import '../widgets/postcard_photo_pair.dart';
 
 class PostcardDetailPage extends ConsumerStatefulWidget {
   const PostcardDetailPage({
@@ -499,13 +499,12 @@ class _ThreadHeader extends StatelessWidget {
         if (detail != null &&
             !detail.myPhoto.deleted &&
             !detail.partnerPhoto.deleted) ...[
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 300),
-              child: _ThreadPhotos(
-                leftUrl: detail.myImageUrl,
-                rightUrl: detail.partnerImageUrl,
-              ),
+          // 엽서 쓰기 카드와 같은 여백을 둬서 사진 크기를 맞춘다.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: postcardPhotoInset),
+            child: _ThreadPhotos(
+              leftUrl: detail.myImageUrl,
+              rightUrl: detail.partnerImageUrl,
             ),
           ),
           const SizedBox(height: 24),
@@ -570,9 +569,6 @@ class _ThreadPhotosState extends State<_ThreadPhotos> {
   }
 
   @override
-  Widget build(BuildContext context) => DalmPhotoPair(
-    leftImage: _left,
-    rightImage: _right,
-    status: DalmPhotoPairStatus.revealed,
-  );
+  Widget build(BuildContext context) =>
+      PostcardPhotoPair(leftImage: _left, rightImage: _right);
 }

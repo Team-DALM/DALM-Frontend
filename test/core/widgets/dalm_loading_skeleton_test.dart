@@ -20,4 +20,30 @@ void main() {
     }
     semantics.dispose();
   });
+
+  testWidgets('주고받은 엽서 스켈레톤의 사진은 다 불러온 화면과 같은 크기다', (tester) async {
+    // 17 Pro 폭. 다 불러온 화면의 사진도 155×207이다(postcard_archive_test).
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: DalmLoadingSkeleton(DalmLoadingLayout.postcardThread),
+        ),
+      ),
+    );
+    final photos = find.byType(AspectRatio);
+    for (final photo in [photos.at(0), photos.at(1)]) {
+      expect(tester.getSize(photo).width, closeTo(155, 0.01));
+      expect(tester.getSize(photo).height, closeTo(155 * 4 / 3, 0.01));
+    }
+    expect(
+      tester.getTopLeft(photos.at(0)).dx,
+      closeTo(20 + 22, 0.01),
+      reason: '화면 가장자리 20 + 사진 양옆 22',
+    );
+  });
 }

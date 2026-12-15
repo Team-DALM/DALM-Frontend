@@ -86,6 +86,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('주고받은 엽서'), findsOneWidget);
+    // 엽서 쓰기 화면과 같은 크기다(postcard_write_screen_test).
+    final photoFrames = find.descendant(
+      of: find.byType(DalmPhotoPair),
+      matching: find.byType(AspectRatio),
+    );
+    for (final frame in [photoFrames.first, photoFrames.last]) {
+      expect(tester.getSize(frame).width, closeTo(155, 0.01));
+      expect(tester.getSize(frame).height, closeTo(155 * 4 / 3, 0.01));
+    }
     expect(repository.readIds, isEmpty);
     final received = find.byKey(const ValueKey('received-old'));
     final sent = find.byKey(const ValueKey('sent-latest'));

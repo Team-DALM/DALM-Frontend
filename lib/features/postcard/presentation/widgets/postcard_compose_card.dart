@@ -1,8 +1,9 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
-import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+
+import 'postcard_photo_pair.dart';
 
 class PostcardComposeCard extends StatelessWidget {
   const PostcardComposeCard({
@@ -34,25 +35,20 @@ class PostcardComposeCard extends StatelessWidget {
               child: IgnorePointer(child: _CardDashedEdgeLines()),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 32, 22, 18),
+              padding: const EdgeInsets.fromLTRB(
+                postcardPhotoInset,
+                32,
+                postcardPhotoInset,
+                18,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DalmPhotoPair(
+                  // 주고받은 엽서 화면과 같은 크기로 보여 준다.
+                  PostcardPhotoPair(
                     leftImage: myImage,
                     rightImage: theirImage,
-                    status: DalmPhotoPairStatus.revealed,
-                    imageAspectRatio: 4 / 5,
-                    gap: 50,
-                    connectorWidth: 50,
-                  ),
-                  const SizedBox(height: 9),
-                  Row(
-                    children: [
-                      Expanded(child: _PhotoCaption(l10n.commonMyScene)),
-                      const SizedBox(width: 50),
-                      Expanded(child: _PhotoCaption(l10n.commonStrangerScene)),
-                    ],
+                    captions: (l10n.commonMyScene, l10n.commonStrangerScene),
                   ),
                   const SizedBox(height: 17),
                   Row(
@@ -138,27 +134,6 @@ class _CardDashedEdgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CardDashedEdgePainter oldDelegate) => false;
-}
-
-class _PhotoCaption extends StatelessWidget {
-  const _PhotoCaption(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    // 영어·일본어는 사진 반쪽 폭보다 조금 길어 두 줄로 꺾이므로,
-    // 한 줄로 두고 넘칠 때만 살짝 줄인다. 한국어는 그대로다.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        label,
-        maxLines: 1,
-        textAlign: TextAlign.center,
-        style: DalmTypography.caption.copyWith(color: DalmColors.textSecondary),
-      ),
-    );
-  }
 }
 
 class _LinedMessageField extends StatelessWidget {
