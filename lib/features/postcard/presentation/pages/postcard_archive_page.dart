@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_loading_skeleton.dart';
-import '../../../moment/data/providers/moment_data_providers.dart';
-import '../../../moment/domain/entities/moment_status.dart';
 import '../../../moment/domain/entities/moment_summary.dart';
 import '../../domain/postcard_repository.dart';
 import '../postcard_providers.dart';
@@ -16,22 +14,6 @@ import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_entrance.dart';
 import 'package:dalm/core/widgets/dalm_tab_header.dart';
 import 'package:dalm/l10n/l10n.dart';
-
-// 엽서 목록에는 장면 제목과 발송 권한이 없다. 순간들 탭의 연월 필터와 독립적으로 조회한다.
-final _matchedMoments = FutureProvider.autoDispose((ref) async {
-  ref.watch(
-    postcardArchiveProvider.select(
-      (s) => s.value?.threads.firstOrNull?.latest.postcard.id,
-    ),
-  );
-  final page = await ref
-      .watch(momentRepositoryProvider)
-      .getMoments(status: MomentStatus.matched, size: 50);
-  return {
-    for (final item in page.items)
-      if (item.matchId != null) item.matchId!: item,
-  };
-}, retry: (_, _) => null);
 
 class PostcardArchivePage extends ConsumerWidget {
   const PostcardArchivePage({
@@ -51,7 +33,9 @@ class PostcardArchivePage extends ConsumerWidget {
     final archive = ref.watch(postcardArchiveProvider);
     final data = archive.value;
     final threads = data?.threads ?? const <PostcardThread>[];
-    final matches = threads.isEmpty ? null : ref.watch(_matchedMoments).value;
+    final matches = threads.isEmpty
+        ? null
+        : ref.watch(postcardMatchedMomentsProvider).value;
     final reply = <PostcardThread>[];
     final waiting = <PostcardThread>[];
     PostcardThread? featured;
@@ -119,7 +103,7 @@ class PostcardArchivePage extends ConsumerWidget {
               Expanded(
                 child: DalmRefresh(
                   onRefresh: () async {
-                    ref.invalidate(_matchedMoments);
+                    ref.invalidate(postcardMatchedMomentsProvider);
                     try {
                       ref.invalidate(postcardArchiveProvider);
                       await ref.read(postcardArchiveProvider.future);

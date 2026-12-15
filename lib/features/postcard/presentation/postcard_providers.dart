@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
+import '../../moment/data/providers/moment_data_providers.dart';
+import '../../moment/domain/entities/moment_status.dart';
 import '../data/dio_postcard_repository.dart';
 import '../domain/postcard_repository.dart';
 
@@ -51,6 +53,23 @@ final postcardArchiveProvider =
       PostcardArchiveController,
       PostcardArchive
     >(PostcardArchiveController.new, retry: (_, _) => null);
+
+/// 매칭 ID별 순간. 엽서 목록에는 장면 제목과 발송 권한이 없어 따로 받는다.
+/// 순간들 탭의 연월 필터와 독립적으로 조회한다.
+final postcardMatchedMomentsProvider = FutureProvider.autoDispose((ref) async {
+  ref.watch(
+    postcardArchiveProvider.select(
+      (s) => s.value?.threads.firstOrNull?.latest.postcard.id,
+    ),
+  );
+  final page = await ref
+      .watch(momentRepositoryProvider)
+      .getMoments(status: MomentStatus.matched, size: 50);
+  return {
+    for (final item in page.items)
+      if (item.matchId != null) item.matchId!: item,
+  };
+}, retry: (_, _) => null);
 
 final postcardConversationProvider = AsyncNotifierProvider.autoDispose
     .family<PostcardArchiveController, PostcardArchive, String>(

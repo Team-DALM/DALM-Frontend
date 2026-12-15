@@ -75,7 +75,9 @@ void refreshForLanguageChange(WidgetRef ref) {
     // 받은 엽서 번역은 요청 언어로 오므로 새 언어로 다시 받는다.
     ..invalidate(postcardArchiveProvider)
     ..invalidate(postcardConversationProvider)
-    ..invalidate(postcardTargetProvider);
+    ..invalidate(postcardTargetProvider)
+    // 엽서함 목록의 사진 제목. 최신 엽서가 그대로면 스스로 다시 받지 않는다.
+    ..invalidate(postcardMatchedMomentsProvider);
   if (ref.exists(fcmRegistrationControllerProvider)) {
     unawaited(ref.read(fcmRegistrationControllerProvider).onLanguageChanged());
   }
