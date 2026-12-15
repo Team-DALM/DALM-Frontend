@@ -6,7 +6,12 @@ import 'package:dalm/features/notification/data/services/notification_permission
 import 'package:dalm/features/notification/domain/entities/device_platform.dart';
 import 'package:dalm/features/notification/domain/repositories/device_token_repository.dart';
 import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
+import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:dalm/features/notification/presentation/view_models/fcm_registration_controller.dart';
+import 'package:dalm/features/notification/presentation/widgets/push_language_sync.dart';
+import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -36,6 +41,99 @@ void main() {
       DevicePlatform.android,
       DevicePlatform.android,
     ]);
+  });
+
+  test('푸시 언어를 함께 보내고, 언어가 바뀌면 같은 토큰을 새 언어로 다시 등록한다', () async {
+    var language = 'ko';
+    final repository = _FakeDeviceTokenRepository();
+    final controller = FcmRegistrationController(
+      permissionService: _FakeNotificationPermissionService(),
+      messagingService: _FakeFcmMessagingService(),
+      deviceTokenRepository: repository,
+      notificationRepository: _FakeNotificationRepository(),
+      tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
+      onForegroundMessage: () {},
+      onNotificationOpened: (_, _) {},
+      languageCode: () => language,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.startAfterAuthentication();
+    language = 'ja';
+    await controller.onLanguageChanged();
+
+    expect(repository.tokens, ['current-token', 'current-token']);
+    expect(repository.locales, ['ko', 'ja']);
+  });
+
+  test('푸시 등록을 시작하기 전에는 언어가 바뀌어도 등록하지 않는다', () async {
+    final repository = _FakeDeviceTokenRepository();
+    final controller = FcmRegistrationController(
+      permissionService: _FakeNotificationPermissionService(),
+      messagingService: _FakeFcmMessagingService(),
+      deviceTokenRepository: repository,
+      notificationRepository: _FakeNotificationRepository(),
+      tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
+      onForegroundMessage: () {},
+      onNotificationOpened: (_, _) {},
+      languageCode: () => 'en',
+    );
+    addTearDown(controller.dispose);
+
+    await controller.onLanguageChanged();
+
+    expect(repository.tokens, isEmpty);
+  });
+
+  testWidgets('화면 언어가 바뀌면 푸시 토큰을 그 언어로 다시 등록한다', (tester) async {
+    final repository = _FakeDeviceTokenRepository();
+    final container = ProviderContainer(
+      overrides: [
+        fcmRegistrationControllerProvider.overrideWithValue(
+          FcmRegistrationController(
+            permissionService: _FakeNotificationPermissionService(),
+            messagingService: _FakeFcmMessagingService(),
+            deviceTokenRepository: repository,
+            notificationRepository: _FakeNotificationRepository(),
+            tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
+            onForegroundMessage: () {},
+            onNotificationOpened: (_, _) {},
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    Widget app(Locale locale) => UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: locale,
+        supportedLocales: dalmSupportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) {
+          DalmL10n.current = context.l10n;
+          return PushLanguageSync(child: child!);
+        },
+        home: const SizedBox(),
+      ),
+    );
+
+    await tester.pumpWidget(app(const Locale('ko')));
+    await container
+        .read(fcmRegistrationControllerProvider)
+        .startAfterAuthentication();
+    expect(repository.locales, ['ko']);
+
+    // 같은 언어로 다시 그려도 등록하지 않는다.
+    await tester.pumpWidget(app(const Locale('ko')));
+    await tester.pump();
+    expect(repository.locales, ['ko']);
+
+    await tester.pumpWidget(app(const Locale('en')));
+    await tester.pump();
+    await tester.pump();
+    expect(repository.tokens, ['current-token', 'current-token']);
+    expect(repository.locales, ['ko', 'en']);
   });
 
   test('로그아웃 상태에서는 FCM 토큰을 등록하지 않는다', () async {
@@ -127,14 +225,17 @@ final class _FakeDeviceTokenRepository implements DeviceTokenRepository {
   Future<void> unregisterDeviceToken(String token) async =>
       removedTokens.add(token);
   final platforms = <DevicePlatform>[];
+  final locales = <String>[];
 
   @override
   Future<void> registerDeviceToken({
     required String token,
     required DevicePlatform platform,
+    required String locale,
   }) async {
     tokens.add(token);
     platforms.add(platform);
+    locales.add(locale);
   }
 }
 

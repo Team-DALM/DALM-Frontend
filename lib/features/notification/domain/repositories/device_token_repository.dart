@@ -6,5 +6,6 @@ abstract interface class DeviceTokenRepository {
   Future<void> registerDeviceToken({
     required String token,
     required DevicePlatform platform,
+    required String locale,
   });
 }

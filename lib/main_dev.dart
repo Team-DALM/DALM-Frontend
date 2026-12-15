@@ -8,6 +8,7 @@ import 'core/bootstrap/bootstrap.dart';
 import 'core/config/app_config.dart';
 import 'core/network/dio_provider.dart';
 import 'core/network/interceptors/auth_interceptor.dart';
+import 'core/network/interceptors/language_interceptor.dart';
 import 'core/storage/token_storage_provider.dart';
 import 'features/home/data/providers/home_data_providers.dart';
 import 'features/home/domain/entities/home_overview.dart';
@@ -102,6 +103,8 @@ Future<void> main() async {
           );
           dio.interceptors
             ..add(_PreviewSafetyInterceptor())
+            // 실제 빌드처럼 화면 언어를 서버에 알린다.
+            ..add(LanguageInterceptor())
             ..add(
               AuthInterceptor(
                 dio: dio,
