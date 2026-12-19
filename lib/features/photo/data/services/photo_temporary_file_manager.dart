@@ -5,10 +5,10 @@ import 'dart:typed_data';
 ///
 /// 갤러리 원본이나 image picker가 반환한 파일은 이 관리자가 삭제하지 않습니다.
 abstract final class PhotoTemporaryFileManager {
-  static Future<String> createPng(Uint8List bytes) async {
+  static Future<String> createJpeg(Uint8List bytes) async {
     final file = File(
       '${Directory.systemTemp.path}${Platform.pathSeparator}'
-      'dalm_photo_${DateTime.now().microsecondsSinceEpoch}.png',
+      'dalm_photo_${DateTime.now().microsecondsSinceEpoch}.jpg',
     );
     await file.writeAsBytes(bytes, flush: true);
     return file.path;
@@ -30,6 +30,7 @@ abstract final class PhotoTemporaryFileManager {
     final fileName = path.startsWith(tempPrefix)
         ? path.substring(tempPrefix.length)
         : '';
-    return fileName.startsWith('dalm_photo_') && fileName.endsWith('.png');
+    return fileName.startsWith('dalm_photo_') &&
+        (fileName.endsWith('.jpg') || fileName.endsWith('.png'));
   }
 }

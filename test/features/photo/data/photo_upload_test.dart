@@ -12,6 +12,48 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('크롭한 JPEG 사진을 image/jpeg로 전송하고 업로드 전송 제한 시간을 늘린다', () async {
+    final tempDirectory = await Directory.systemTemp.createTemp(
+      'dalm_photo_upload_test_',
+    );
+    addTearDown(() => tempDirectory.delete(recursive: true));
+    final image = File(
+      '${tempDirectory.path}${Platform.pathSeparator}crop.jpg',
+    );
+    await image.writeAsBytes([1, 2, 3]);
+
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: 'https://example.com/v1/',
+        sendTimeout: const Duration(seconds: 30),
+      ),
+    );
+    addTearDown(() => dio.close(force: true));
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+      expect(options.sendTimeout, photoUploadSendTimeout);
+      expect(options.sendTimeout, const Duration(seconds: 120));
+
+      final formData = options.data as FormData;
+      expect(formData.files.single.key, 'image');
+      expect(formData.files.single.value.filename, 'crop.jpg');
+      expect(formData.files.single.value.contentType?.mimeType, 'image/jpeg');
+
+      return _jsonResponse(202, {
+        'data': {
+          'photo_id': '9e5cd816-69af-4db8-a626-4a723c33fa77',
+          'status': 'VALIDATING',
+          'registered_at': '2026-10-10T03:20:00Z',
+        },
+        'error': null,
+      });
+    });
+
+    final result = await DioPhotoRemoteDataSource(dio).uploadPhoto(image.path);
+
+    expect(result.status, PhotoUploadStatus.validating);
+    expect(dio.options.sendTimeout, const Duration(seconds: 30));
+  });
+
   test('4:5 사진을 multipart image 필드로 전송한다', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
       'dalm_photo_upload_test_',

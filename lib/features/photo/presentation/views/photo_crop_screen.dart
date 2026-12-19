@@ -4,6 +4,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
+import 'package:dalm/features/photo/data/services/photo_jpeg_encoder.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
 import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
@@ -111,7 +112,7 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
   }
 
   Future<String> _exportCroppedPhoto() async {
-    // 화면에 보이는 크롭 영역을 PNG 파일로 저장
+    // 화면에 보이는 크롭 영역을 JPEG 파일로 저장
     await WidgetsBinding.instance.endOfFrame;
     final boundary =
         _cropBoundaryKey.currentContext?.findRenderObject()
@@ -121,12 +122,17 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
     // 330 x 412.5 영역을 1320 x 1650의 정확한 4:5 비율로 출력
     final image = await boundary.toImage(pixelRatio: 4);
     try {
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final byteData = await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
       if (byteData == null) throw StateError('Crop image encoding failed.');
 
-      return await PhotoTemporaryFileManager.createPng(
-        byteData.buffer.asUint8List(),
+      final jpegBytes = await PhotoJpegEncoder.encode(
+        rgbaBytes: byteData.buffer.asUint8List(),
+        width: image.width,
+        height: image.height,
       );
+      return await PhotoTemporaryFileManager.createJpeg(jpegBytes);
     } finally {
       image.dispose();
     }
