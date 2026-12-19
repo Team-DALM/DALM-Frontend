@@ -30,7 +30,7 @@ void main() {
     expect(states.last.progress, 1);
   });
 
-  test('서버 단계에 맞춰 검증 중에는 앞 두 칸, 특징 추출 중에는 뒤 두 칸을 채우고 추출이 끝나면 마친다', () async {
+  test('검증 중에는 앞 두 칸을 채우고, 검증을 통과하면 특징 추출을 기다리지 않고 마친다', () async {
     final source = _FakePhotoAnalysisRemoteDataSource(
       [
         PhotoUploadStatus.validating,
@@ -47,11 +47,6 @@ void main() {
           embeddingStatus: 'PROCESSING',
           progressPercent: 50,
         ),
-        PhotoAnalysisProgressDto(
-          validationStatus: 'PASSED',
-          embeddingStatus: 'COMPLETED',
-          progressPercent: 100,
-        ),
       ],
     );
     final states = await PhotoAnalysisRepositoryImpl(
@@ -63,33 +58,63 @@ void main() {
 
     expect(states.map((s) => s.status), [
       PhotoAnalysisStatus.validating,
-      PhotoAnalysisStatus.validating,
       PhotoAnalysisStatus.searching,
     ]);
-    expect(states.map((s) => s.activeStep), [1, 3, 3]);
-    // 사진이 탐색 상태가 되어도 특징 추출이 끝날 때까지 기다린다.
-    expect(source.requestCount, 3);
+    expect(states.map((s) => s.activeStep), [1, 3]);
+    // 탐색 상태가 되면 특징 추출 단계를 조회하지 않고 바로 마친다.
+    expect(source.requestCount, 2);
+    expect(source.progressRequestCount, 1);
   });
 
-  test('특징 추출이 오래 밀리면 기다리지 않고 탐색 시작으로 마친다', () async {
-    final source = _FakePhotoAnalysisRemoteDataSource(
-      [PhotoUploadStatus.searching, PhotoUploadStatus.searching],
-      progress: const [
-        PhotoAnalysisProgressDto(
-          validationStatus: 'PASSED',
-          embeddingStatus: 'PENDING',
-          progressPercent: 50,
-        ),
-      ],
+  test('사진 푸시가 오면 폴링 주기를 기다리지 않고 바로 다시 조회한다', () async {
+    final signals = StreamController<String>.broadcast();
+    addTearDown(signals.close);
+    final source = _FakePhotoAnalysisRemoteDataSource([
+      PhotoUploadStatus.validating,
+      PhotoUploadStatus.searching,
+    ]);
+    final repository = PhotoAnalysisRepositoryImpl(
+      source,
+      pollInterval: const Duration(minutes: 1),
+      stageDuration: Duration.zero,
+      statusSignals: signals.stream,
     );
+
+    final states = <PhotoAnalysisProgress>[];
+    final done = repository.watchProgress('photo-id').forEach(states.add);
+    await pumpEventQueue();
+    expect(states.single.status, PhotoAnalysisStatus.validating);
+
+    // 다른 사진의 푸시는 무시한다.
+    signals.add('other-photo-id');
+    await pumpEventQueue();
+    expect(source.requestCount, 1);
+
+    signals.add('photo-id');
+    await done.timeout(const Duration(seconds: 1));
+
+    expect(source.requestCount, 2);
+    expect(states.last.status, PhotoAnalysisStatus.searching);
+  });
+
+  test('조회 중에 온 사진 푸시도 놓치지 않고 바로 다시 조회한다', () async {
+    final signals = StreamController<String>.broadcast(sync: true);
+    addTearDown(signals.close);
+    final source = _FakePhotoAnalysisRemoteDataSource(
+      [PhotoUploadStatus.validating, PhotoUploadStatus.searching],
+      onGetPhoto: (count) {
+        if (count == 1) signals.add('photo-id');
+      },
+    );
+
     final states = await PhotoAnalysisRepositoryImpl(
       source,
-      pollInterval: const Duration(milliseconds: 20),
-      extractionWaitLimit: const Duration(milliseconds: 10),
-    ).watchProgress('photo-id').toList();
+      pollInterval: const Duration(minutes: 1),
+      stageDuration: Duration.zero,
+      statusSignals: signals.stream,
+    ).watchProgress('photo-id').toList().timeout(const Duration(seconds: 1));
 
     expect(states.last.status, PhotoAnalysisStatus.searching);
-    expect(states.last.isComplete, isTrue);
     expect(source.requestCount, 2);
   });
 
@@ -203,9 +228,13 @@ final class _FakePhotoAnalysisRemoteDataSource
     this._statuses, {
     this.missing = false,
     this.progress,
+    this.onGetPhoto,
   });
 
   final bool missing;
+
+  /// 사진 조회가 몇 번째인지(1부터) 알려 준다.
+  final void Function(int count)? onGetPhoto;
 
   /// 조회마다 돌려줄 서버 단계. null이면 옛 서버처럼 조회가 실패한다.
   final List<PhotoAnalysisProgressDto>? progress;
@@ -244,6 +273,7 @@ final class _FakePhotoAnalysisRemoteDataSource
     }
     final status = _statuses[requestCount];
     requestCount++;
+    onGetPhoto?.call(requestCount);
     return PhotoDetailDto(status: status);
   }
 }
