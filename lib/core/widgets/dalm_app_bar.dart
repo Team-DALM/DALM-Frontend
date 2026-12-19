@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_routes.dart';
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../l10n/l10n.dart';
@@ -55,6 +57,17 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// 바탕색을 따로 정할 때만 준다. 없으면 [onDark]에 따라 투명 또는 기본 바탕.
   final Color? backgroundColor;
 
+  /// 돌아갈 화면이 없으면(알림 등으로 바로 연 화면) 홈으로 보낸다.
+  /// 그래야 뒤로가기 아이콘이 아무 반응 없이 멈추지 않는다.
+  static void _goBack(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.maybePop();
+      return;
+    }
+    GoRouter.maybeOf(context)?.go(AppRoutes.home);
+  }
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
@@ -75,11 +88,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
 
       leading: showBackButton
           ? IconButton(
-              onPressed:
-                  onBackPressed ??
-                  () {
-                    Navigator.of(context).maybePop();
-                  },
+              onPressed: onBackPressed ?? () => _goBack(context),
               icon: const Icon(Icons.chevron_left_rounded),
               tooltip: context.l10n.commonBack,
             )

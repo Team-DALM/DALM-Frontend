@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/storage/token_storage_provider.dart';
 import '../../data/providers/notification_data_providers.dart';
+import '../routes/notification_navigation.dart';
 import '../routes/notification_target_location.dart';
 import 'unread_notification_count_provider.dart';
 import '../view_models/fcm_registration_controller.dart';
@@ -54,7 +55,7 @@ final fcmRegistrationControllerProvider = Provider<FcmRegistrationController>((
       if (isInitial) {
         ref.read(pendingNotificationLocationProvider.notifier).set(location);
       } else {
-        ref.read(appRouterProvider).go(location);
+        openNotificationLocation(ref.read(appRouterProvider), location);
       }
     },
   );
