@@ -10,6 +10,10 @@ import '../../../notification/presentation/providers/unread_notification_count_p
 import '../../../match/presentation/routes/match_routes.dart';
 import '../../../match/data/providers/match_data_providers.dart';
 import '../../../moment/presentation/routes/moment_routes.dart';
+import '../../../photo/presentation/routes/photo_flow_coordinator.dart';
+import '../../../photo/presentation/states/photo_upload_task_state.dart';
+import '../../../photo/presentation/view_models/photo_upload_task_view_model.dart';
+import '../states/home_today_pending_upload.dart';
 import '../view_models/home_view_model.dart';
 import '../widgets/home_content.dart';
 
@@ -24,6 +28,8 @@ class HomePage extends ConsumerWidget {
     final homeState = ref.watch(homeViewModelProvider);
     final unreadCount = ref.watch(unreadNotificationCountProvider).value;
     final hasUnreadNotification = (unreadCount ?? 0) > 0;
+    final uploadTask = ref.watch(photoUploadTaskProvider);
+    final pendingUpload = _pendingUpload(uploadTask);
 
     return Scaffold(
       backgroundColor: DalmColors.background,
@@ -69,11 +75,42 @@ class HomePage extends ConsumerWidget {
             onSearchingMomentTap: (photoId) {
               context.push(MomentRouteLocations.detail(photoId));
             },
+            pendingUpload: pendingUpload,
+            onPendingUploadTap: () {
+              if (uploadTask.phase == PhotoUploadTaskPhase.failed) {
+                // 같은 사진으로 실패 화면에서 다시 시도한다.
+                PhotoFlowCoordinator.openUploadFailureFromHome(
+                  context,
+                  imagePath: uploadTask.imagePath!,
+                  failure: uploadTask.failure!,
+                );
+                ref.read(photoUploadTaskProvider.notifier).clear();
+              } else {
+                PhotoFlowCoordinator.openUploading(context);
+              }
+            },
           ),
         ),
       ),
     );
   }
+}
+
+HomeTodayPendingUpload? _pendingUpload(PhotoUploadTaskState task) {
+  final imagePath = task.imagePath;
+  if (imagePath == null) return null;
+  final status = switch (task.phase) {
+    PhotoUploadTaskPhase.uploading => HomeTodayPendingUploadStatus.uploading,
+    PhotoUploadTaskPhase.retrying => HomeTodayPendingUploadStatus.retrying,
+    PhotoUploadTaskPhase.failed => HomeTodayPendingUploadStatus.failed,
+    PhotoUploadTaskPhase.idle || PhotoUploadTaskPhase.succeeded => null,
+  };
+  if (status == null) return null;
+  return HomeTodayPendingUpload(
+    imagePath: imagePath,
+    status: status,
+    percent: task.sentPercent,
+  );
 }
 
 class _HomeErrorView extends StatelessWidget {

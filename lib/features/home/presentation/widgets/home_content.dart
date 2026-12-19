@@ -6,6 +6,7 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../states/home_today_pending_upload.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import 'home_accordion.dart';
@@ -26,6 +27,8 @@ class HomeContent extends StatefulWidget {
     required this.onPhotoUpload,
     required this.onMatchTap,
     required this.onSearchingMomentTap,
+    this.pendingUpload,
+    this.onPendingUploadTap,
   });
 
   final HomeOverview home;
@@ -35,6 +38,10 @@ class HomeContent extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final bool todayMatchViewed;
   final VoidCallback onPhotoUpload;
+
+  /// 기기에서 아직 올리는 중이거나 보내지 못한 오늘의 사진.
+  final HomeTodayPendingUpload? pendingUpload;
+  final VoidCallback? onPendingUploadTap;
   final ValueChanged<String> onMatchTap;
   final ValueChanged<String> onSearchingMomentTap;
 
@@ -165,6 +172,8 @@ class _HomeContentState extends State<HomeContent> {
                               viewed: widget.todayMatchViewed,
                               onRetry: widget.onRefresh,
                               onUpload: widget.onPhotoUpload,
+                              pendingUpload: widget.pendingUpload,
+                              onPendingUploadTap: widget.onPendingUploadTap,
                               onMatch: widget.onMatchTap,
                               onDetail: widget.onSearchingMomentTap,
                             );

@@ -465,6 +465,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTodayUpload => 'Upload today\'s photo';
 
   @override
+  String get homeTodayUploadFailedTitle => 'Couldn\'t send your photo';
+
+  @override
+  String get homeTodayUploadRetrying => 'Connection unstable, sending again';
+
+  @override
+  String homeTodayUploading(int percent) {
+    return 'Uploading $percent%';
+  }
+
+  @override
+  String get homeTodayUploadingTitle => 'Uploading today\'s scene';
+
+  @override
   String get homeTodayValidatingTitle => 'Looking over today\'s scene';
 
   @override
@@ -1295,6 +1309,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoAnalysisImageSemantics => 'Today\'s scene, being analyzed';
 
   @override
+  String get photoAnalysisSlowNotice =>
+      'This is taking a little longer than usual. You can wait on Home.';
+
+  @override
   String get photoAnalysisStatusFailedBody =>
       'Your photo has already been received.\nThere\'s no need to upload it again.\nJust check its status.';
 
@@ -1326,11 +1344,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoAnalysisStepScene => 'Scene';
 
   @override
+  String get photoAnalysisStepUpload => 'Upload';
+
+  @override
   String get photoAnalysisSubtitle =>
       'Today\'s search will begin in just a moment.';
 
   @override
   String get photoAnalysisTitle => 'Reading the scene';
+
+  @override
+  String photoAnalysisUploadPercentSemantics(int percent) {
+    return 'Uploading photo, $percent percent';
+  }
+
+  @override
+  String photoAnalysisUploadRetrying(int attempt, int total) {
+    return 'The connection is unstable. Sending again ($attempt/$total)';
+  }
+
+  @override
+  String get photoAnalysisUploadingHeadline => 'Uploading your photo.';
+
+  @override
+  String get photoAnalysisUploadingSubtitle =>
+      'We\'ll start reading the scene as soon as it\'s up.';
+
+  @override
+  String get photoAnalysisWaitOnHome => 'Wait on Home';
 
   @override
   String get photoBackToTodayScreen => 'Back to Today';

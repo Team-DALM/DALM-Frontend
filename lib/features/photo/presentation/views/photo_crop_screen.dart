@@ -1,14 +1,12 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
-import 'package:dalm/core/error/network_exception.dart';
-import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/photo/data/services/photo_jpeg_encoder.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
-import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
-import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
+import 'package:dalm/features/photo/presentation/view_models/photo_upload_task_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_toolbar.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_viewport.dart';
 import 'package:dalm/l10n/l10n.dart';
@@ -74,41 +72,13 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
         return;
       }
 
-      try {
-        final result = await ref
-            .read(photoUploadViewModelProvider)
-            .uploadPhoto(outputPath);
-
-        if (!mounted) {
-          await _deleteTemporaryFile(outputPath);
-          return;
-        }
-
-        ref.invalidate(homeViewModelProvider);
-        PhotoFlowCoordinator.openAnalysis(
-          context,
-          imagePath: outputPath,
-          uploadResult: result,
-        );
-      } on Object catch (error, stackTrace) {
-        _logUploadFailure(error, stackTrace);
-        if (!mounted) {
-          await _deleteTemporaryFile(outputPath);
-          return;
-        }
-        PhotoFlowCoordinator.openUploadFailure(
-          context,
-          imagePath: outputPath,
-          failure: PhotoUploadFailure.fromError(error),
-        );
-      }
+      // 여기서 기다리지 않고 바로 분석 화면으로 간다. 업로드는 화면 밖에서
+      // 이어지므로 홈으로 나가도 계속된다.
+      unawaited(ref.read(photoUploadTaskProvider.notifier).start(outputPath));
+      PhotoFlowCoordinator.openUploading(context);
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
-  }
-
-  Future<void> _deleteTemporaryFile(String path) async {
-    await PhotoTemporaryFileManager.deleteOwnedFile(path);
   }
 
   Future<String> _exportCroppedPhoto() async {
@@ -144,22 +114,6 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
       ..showSnackBar(
         SnackBar(content: Text(context.l10n.photoCropExportFailed)),
       );
-  }
-
-  void _logUploadFailure(Object error, StackTrace stackTrace) {
-    if (error is NetworkException) {
-      debugPrint(
-        '[PhotoUpload] failed '
-        'type=${error.type.name} '
-        'status=${error.statusCode} '
-        'code=${error.code} '
-        'requestId=${error.requestId} '
-        'message=${error.message}',
-      );
-    } else {
-      debugPrint('[PhotoUpload] unexpected error: $error');
-    }
-    debugPrintStack(stackTrace: stackTrace);
   }
 
   void _setImageReady(bool isReady) {

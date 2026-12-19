@@ -175,7 +175,10 @@ final class _FakeHttpClientAdapter implements HttpClientAdapter {
 
 final class _FakePhotoRemoteDataSource implements PhotoRemoteDataSource {
   @override
-  Future<CreatePhotoDataDto> uploadPhoto(String imagePath) async {
+  Future<CreatePhotoDataDto> uploadPhoto(
+    String imagePath, {
+    void Function(int sentBytes, int totalBytes)? onSendProgress,
+  }) async {
     expect(imagePath, '/tmp/crop.png');
 
     return CreatePhotoDataDto(

@@ -16,6 +16,13 @@ abstract final class PhotoFlowCoordinator {
     context.push(AppRoutes.photoCrop, extra: imagePath);
   }
 
+  /// 사진을 올리며 분석을 기다리는 화면을 홈 위에 연다.
+  ///
+  /// 사진 고르기·자르기 화면을 쌓아 두지 않으므로 뒤로 가면 홈이다.
+  static void openUploading(BuildContext context) {
+    context.go(AppRoutes.photoUploading);
+  }
+
   static void openAnalysis(
     BuildContext context, {
     required String imagePath,
@@ -36,6 +43,21 @@ abstract final class PhotoFlowCoordinator {
     required PhotoUploadFailure failure,
   }) {
     context.pushReplacement(
+      AppRoutes.photoUploadFailure,
+      extra: PhotoUploadFailureRouteArgs(
+        imagePath: imagePath,
+        failure: failure,
+      ),
+    );
+  }
+
+  /// 홈 카드에서 업로드 실패 화면을 연다. 홈은 그대로 둔다.
+  static void openUploadFailureFromHome(
+    BuildContext context, {
+    required String imagePath,
+    required PhotoUploadFailure failure,
+  }) {
+    context.push(
       AppRoutes.photoUploadFailure,
       extra: PhotoUploadFailureRouteArgs(
         imagePath: imagePath,

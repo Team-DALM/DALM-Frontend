@@ -10,7 +10,10 @@ import 'package:dalm/features/photo/presentation/views/photo_record_screen.dart'
 import 'package:dalm/features/photo/presentation/views/photo_rejected_screen.dart';
 import 'package:dalm/features/photo/presentation/views/photo_upload_failure_screen.dart';
 import 'package:dalm/features/photo/presentation/views/photo_upload_screen.dart';
+import 'package:dalm/features/photo/presentation/states/photo_upload_task_state.dart';
+import 'package:dalm/features/photo/presentation/view_models/photo_upload_task_view_model.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 void _openPhotoCrop(BuildContext context, String imagePath) {
@@ -97,5 +100,25 @@ final photoRootRoutes = <RouteBase>[
         photoId: args.photoId,
       );
     },
+  ),
+];
+
+/// 홈 위에 덮어 여는 사진 화면. 뒤로 가기(스와이프 포함)를 하면 홈으로 간다.
+List<RouteBase> photoOverHomeRoutes({
+  required GlobalKey<NavigatorState> rootNavigatorKey,
+}) => [
+  GoRoute(
+    // AppRoutes.photoUploading의 홈 아래 경로
+    path: 'photo/uploading',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (context, state) {
+      // 올리는 사진 없이 직접 들어오면 홈으로 보낸다.
+      final task = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(photoUploadTaskProvider);
+      return task.phase == PhotoUploadTaskPhase.idle ? AppRoutes.home : null;
+    },
+    builder: (context, state) => const PhotoAnalysisScreen.uploading(),
   ),
 ];
