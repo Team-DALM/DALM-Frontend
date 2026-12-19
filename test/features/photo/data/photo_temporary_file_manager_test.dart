@@ -6,10 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('앱이 생성한 크롭 파일을 만들고 삭제한다', () async {
-    final path = await PhotoTemporaryFileManager.createPng(
+    final path = await PhotoTemporaryFileManager.createJpeg(
       Uint8List.fromList([1, 2, 3]),
     );
     final file = File(path);
+    expect(path, endsWith('.jpg'));
     addTearDown(() async {
       if (await file.exists()) await file.delete();
     });
