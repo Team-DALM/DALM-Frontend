@@ -2204,8 +2204,8 @@ abstract class AppLocalizations {
   /// No description provided for @photoAnalysisUploadingSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'다 올리면 바로 장면을 읽기 시작해요.'**
-  String get photoAnalysisUploadingSubtitle;
+  /// **'올리는 중 {percent}% · 다 올리면 바로 장면을 읽기 시작해요.'**
+  String photoAnalysisUploadingSubtitle(int percent);
 
   /// No description provided for @photoAnalysisWaitOnHome.
   ///

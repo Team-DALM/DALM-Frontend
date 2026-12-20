@@ -282,7 +282,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
         : _slow
         ? l10n.photoAnalysisSlowNotice
         : _isUploading
-        ? l10n.photoAnalysisUploadingSubtitle
+        ? l10n.photoAnalysisUploadingSubtitle(task?.sentPercent ?? 0)
         : l10n.photoAnalysisSubtitle;
 
     return Scaffold(

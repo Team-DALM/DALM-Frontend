@@ -350,7 +350,7 @@
   "photoAnalysisUploadPercentSemantics": "写真を送信中、{percent}パーセント",
   "photoAnalysisUploadRetrying": "接続が不安定なため、もう一度送っています（{attempt}/{total}）",
   "photoAnalysisUploadingHeadline": "写真を送っています。",
-  "photoAnalysisUploadingSubtitle": "送り終わるとすぐに場面を読み始めます。",
+  "photoAnalysisUploadingSubtitle": "送信中 {percent}% · 送り終わるとすぐに場面を読み始めます。",
   "photoAnalysisWaitOnHome": "ホームで待つ",
   "photoBackToTodayScreen": "今日の画面に戻る",
   "photoCameraPermissionAllow": "カメラの使用を許可",

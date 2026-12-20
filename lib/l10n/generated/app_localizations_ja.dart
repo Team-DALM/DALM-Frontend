@@ -1171,7 +1171,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoAnalysisUploadingHeadline => '写真を送っています。';
 
   @override
-  String get photoAnalysisUploadingSubtitle => '送り終わるとすぐに場面を読み始めます。';
+  String photoAnalysisUploadingSubtitle(int percent) {
+    return '送信中 $percent% · 送り終わるとすぐに場面を読み始めます。';
+  }
 
   @override
   String get photoAnalysisWaitOnHome => 'ホームで待つ';

@@ -1175,7 +1175,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photoAnalysisUploadingHeadline => '사진을 올리고 있어요.';
 
   @override
-  String get photoAnalysisUploadingSubtitle => '다 올리면 바로 장면을 읽기 시작해요.';
+  String photoAnalysisUploadingSubtitle(int percent) {
+    return '올리는 중 $percent% · 다 올리면 바로 장면을 읽기 시작해요.';
+  }
 
   @override
   String get photoAnalysisWaitOnHome => '홈에서 기다리기';

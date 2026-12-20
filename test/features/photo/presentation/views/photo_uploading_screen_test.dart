@@ -113,12 +113,15 @@ void main() {
 
     expect(find.text('사진을 올리고 있어요.'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
+    // 업로드가 순식간에 끝나 배지를 못 보더라도, 부제목에 글자로 진행률을 알린다.
+    expect(find.text('올리는 중 0% · 다 올리면 바로 장면을 읽기 시작해요.'), findsOneWidget);
     expect(find.text('앱을 닫아도 등록한 사진의 분석은 계속돼요.'), findsNothing);
     expect(_fillWidths(tester), [0, 0, 0, 0]);
 
     upload.progress!(450, 1000);
     await tester.pump();
     expect(find.text('45%'), findsOneWidget);
+    expect(find.text('올리는 중 45% · 다 올리면 바로 장면을 읽기 시작해요.'), findsOneWidget);
     expect(_fillWidths(tester).first, closeTo(0.45, 0.001));
 
     upload.complete();

@@ -350,7 +350,7 @@
   "photoAnalysisUploadPercentSemantics": "Uploading photo, {percent} percent",
   "photoAnalysisUploadRetrying": "The connection is unstable. Sending again ({attempt}/{total})",
   "photoAnalysisUploadingHeadline": "Uploading your photo.",
-  "photoAnalysisUploadingSubtitle": "We'll start reading the scene as soon as it's up.",
+  "photoAnalysisUploadingSubtitle": "Uploading {percent}% · We'll start reading the scene as soon as it's up.",
   "photoAnalysisWaitOnHome": "Wait on Home",
   "photoBackToTodayScreen": "Back to Today",
   "photoCameraPermissionAllow": "Allow camera access",

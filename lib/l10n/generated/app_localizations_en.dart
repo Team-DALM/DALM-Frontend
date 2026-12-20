@@ -1367,8 +1367,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoAnalysisUploadingHeadline => 'Uploading your photo.';
 
   @override
-  String get photoAnalysisUploadingSubtitle =>
-      'We\'ll start reading the scene as soon as it\'s up.';
+  String photoAnalysisUploadingSubtitle(int percent) {
+    return 'Uploading $percent% · We\'ll start reading the scene as soon as it\'s up.';
+  }
 
   @override
   String get photoAnalysisWaitOnHome => 'Wait on Home';
