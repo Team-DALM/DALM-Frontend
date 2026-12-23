@@ -25,7 +25,7 @@ void main() {
       deviceTokenRepository: repository,
       notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
-      onForegroundMessage: () {},
+      onForegroundMessage: (_) {},
       onNotificationOpened: (_, _) {},
     );
     addTearDown(controller.dispose);
@@ -44,6 +44,36 @@ void main() {
     ]);
   });
 
+  test('앱이 켜져 있을 때 받은 푸시의 대상 정보를 그대로 전달한다', () async {
+    final messaging = _FakeFcmMessagingService();
+    final received = <FcmNotificationData>[];
+    final controller = FcmRegistrationController(
+      permissionService: _FakeNotificationPermissionService(),
+      messagingService: messaging,
+      deviceTokenRepository: _FakeDeviceTokenRepository(),
+      notificationRepository: _FakeNotificationRepository(),
+      tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
+      onForegroundMessage: received.add,
+      onNotificationOpened: (_, _) {},
+    );
+    addTearDown(controller.dispose);
+
+    await controller.startAfterAuthentication();
+    messaging.foregroundMessageController.add(
+      const FcmNotificationData(
+        notificationId: 'notification-id',
+        type: 'VALIDATION_PASSED',
+        targetType: 'PHOTO',
+        targetId: 'photo-id',
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(received.single.type, 'VALIDATION_PASSED');
+    expect(received.single.targetType, 'PHOTO');
+    expect(received.single.targetId, 'photo-id');
+  });
+
   test('푸시 언어를 함께 보내고, 언어가 바뀌면 같은 토큰을 새 언어로 다시 등록한다', () async {
     var language = 'ko';
     final repository = _FakeDeviceTokenRepository();
@@ -53,7 +83,7 @@ void main() {
       deviceTokenRepository: repository,
       notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
-      onForegroundMessage: () {},
+      onForegroundMessage: (_) {},
       onNotificationOpened: (_, _) {},
       languageCode: () => language,
     );
@@ -75,7 +105,7 @@ void main() {
       deviceTokenRepository: repository,
       notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
-      onForegroundMessage: () {},
+      onForegroundMessage: (_) {},
       onNotificationOpened: (_, _) {},
       languageCode: () => 'en',
     );
@@ -97,7 +127,7 @@ void main() {
             deviceTokenRepository: repository,
             notificationRepository: _FakeNotificationRepository(),
             tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
-            onForegroundMessage: () {},
+            onForegroundMessage: (_) {},
             onNotificationOpened: (_, _) {},
           ),
         ),
@@ -145,7 +175,7 @@ void main() {
       deviceTokenRepository: repository,
       notificationRepository: _FakeNotificationRepository(),
       tokenStorage: _FakeTokenStorage(accessToken: null),
-      onForegroundMessage: () {},
+      onForegroundMessage: (_) {},
       onNotificationOpened: (_, _) {},
     );
     addTearDown(controller.dispose);
@@ -176,7 +206,8 @@ final class _FakeFcmMessagingService implements FcmMessagingService {
   bool removed = false;
 
   final tokenRefreshController = StreamController<String>.broadcast();
-  final foregroundMessageController = StreamController<void>.broadcast();
+  final foregroundMessageController =
+      StreamController<FcmNotificationData>.broadcast();
   final notificationOpenedController =
       StreamController<FcmNotificationData>.broadcast();
 
@@ -187,7 +218,8 @@ final class _FakeFcmMessagingService implements FcmMessagingService {
   Future<String?> getToken() async => 'current-token';
 
   @override
-  Stream<void> get onForegroundMessage => foregroundMessageController.stream;
+  Stream<FcmNotificationData> get onForegroundMessage =>
+      foregroundMessageController.stream;
 
   @override
   Stream<FcmNotificationData> get onNotificationOpened =>

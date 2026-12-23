@@ -26,7 +26,7 @@ final class FcmRegistrationController {
   final DeviceTokenRepository _deviceTokenRepository;
   final NotificationRepository _notificationRepository;
   final TokenStorage _tokenStorage;
-  final void Function() _onForegroundMessage;
+  final void Function(FcmNotificationData data) _onForegroundMessage;
   final void Function(FcmNotificationData data, bool isInitial)
   _onNotificationOpened;
 
@@ -125,7 +125,7 @@ final class FcmRegistrationController {
 
   void _listenForForegroundMessages() {
     _foregroundMessageSubscription ??= _messagingService.onForegroundMessage
-        .listen((_) => _onForegroundMessage());
+        .listen(_onForegroundMessage);
   }
 
   void _listenForNotificationOpened() {

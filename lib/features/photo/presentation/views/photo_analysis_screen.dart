@@ -16,6 +16,7 @@ import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis_steps.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PhotoAnalysisScreen extends ConsumerStatefulWidget {
@@ -37,9 +38,14 @@ class PhotoAnalysisScreen extends ConsumerStatefulWidget {
 
 class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     with SingleTickerProviderStateMixin {
+  static const _analysisDuration = Duration(seconds: 5);
+
+  /// 서버가 먼저 끝났을 때 남은 단계를 채우는 시간.
+  static const _finishDuration = Duration(milliseconds: 600);
+
   late final _analysisAnimation = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 5),
+    duration: _analysisDuration,
   )..addStatusListener(_onAnimationStatus);
   bool _transferredImage = false;
   bool _openedResult = false;
@@ -71,6 +77,30 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     );
   }
 
+  void _onProgress(PhotoAnalysisProgress? progress) {
+    if (progress != null && progress.isComplete) _finishSteps();
+    _openResultIfReady(progress);
+  }
+
+  /// 결과가 이미 나왔으면 남은 단계를 짧게 채운다. 동작 줄이기 설정이면 바로 채운다.
+  void _finishSteps() {
+    final animation = _analysisAnimation;
+    if (animation.isCompleted || !animation.isAnimating) return;
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      animation.value = animation.upperBound;
+      return;
+    }
+
+    final remaining = _analysisDuration * (1 - animation.value);
+    if (remaining <= _finishDuration) return;
+    animation.animateTo(
+      animation.upperBound,
+      duration: _finishDuration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _openResultIfReady(PhotoAnalysisProgress? progress) {
     if (!_analysisAnimation.isCompleted ||
         progress == null ||
@@ -93,12 +123,27 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
       photoId: widget.photoId,
     );
     _transferredImage = _openedResult && !goesHome;
+    if (_openedResult) _playResultHaptic(progress.status);
+  }
+
+  /// 결과 화면으로 넘어갈 때 손끝으로도 알려 준다.
+  void _playResultHaptic(PhotoAnalysisStatus status) {
+    switch (status) {
+      case PhotoAnalysisStatus.searching || PhotoAnalysisStatus.matched:
+        HapticFeedback.lightImpact();
+      case PhotoAnalysisStatus.rejected:
+        HapticFeedback.heavyImpact();
+      case PhotoAnalysisStatus.validating ||
+          PhotoAnalysisStatus.expired ||
+          PhotoAnalysisStatus.deleted:
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = photoAnalysisProgressProvider(widget.photoId);
-    ref.listen(provider, (_, next) => _openResultIfReady(next.asData?.value));
+    ref.listen(provider, (_, next) => _onProgress(next.asData?.value));
 
     final error = ref.watch(provider).error;
     if (error != null) {

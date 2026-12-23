@@ -11,18 +11,21 @@ import '../../domain/entities/photo_upload_status.dart';
 import '../../domain/repositories/photo_analysis_repository.dart';
 import '../datasources/photo_analysis_remote_data_source.dart';
 
-/// 분석이 끝날 때까지 사진 상태와 서버 분석 단계를 조회한다.
+/// 검증이 끝날 때까지 사진 상태와 서버 분석 단계를 조회한다.
 ///
-/// 서버 단계는 검증 → 특징 추출 순서다. 화면의 네 단계 중 앞 둘은 검증 중에,
-/// 뒤 둘은 특징 추출 중에 시간에 맞춰 채운다. 서버 단계를 알 수 없으면
-/// (기록 없음, 조회 실패) 예전처럼 네 단계를 시간에만 맞춰 채운다.
+/// 사용자가 기다릴 이유는 검증 결과(통과 또는 거절)뿐이다. 검증을 통과해
+/// 사진이 탐색 상태가 되면 바로 마치고, 특징 추출은 서버에서 이어서 진행한다.
+/// 화면의 네 단계 중 앞 둘은 검증 중에 시간에 맞춰 채운다. 서버 단계를 알 수
+/// 없으면(기록 없음, 조회 실패) 네 단계를 시간에만 맞춰 채운다.
+///
+/// [statusSignals]로 사진 푸시가 오면 폴링 주기를 기다리지 않고 바로 다시 조회한다.
 final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   const PhotoAnalysisRepositoryImpl(
     this._remoteDataSource, {
     this.pollInterval = const Duration(seconds: 2),
     this.waitLimit = const Duration(minutes: 3),
     this.stageDuration = const Duration(milliseconds: 900),
-    this.extractionWaitLimit = const Duration(seconds: 20),
+    this.statusSignals,
   });
 
   final PhotoAnalysisRemoteDataSource _remoteDataSource;
@@ -30,9 +33,8 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   final Duration stageDuration;
   final Duration waitLimit;
 
-  /// 검증을 통과한 뒤 특징 추출을 기다리는 최대 시간. 작업이 밀려도 사용자를
-  /// 분석 화면에 오래 붙잡지 않도록, 넘으면 탐색이 시작된 것으로 마친다.
-  final Duration extractionWaitLimit;
+  /// 상태가 바뀐 사진 id(푸시). 오면 다음 조회를 앞당긴다.
+  final Stream<String>? statusSignals;
 
   static const _visualProgress = [0.16, 0.38, 0.64, 0.86];
 
@@ -44,11 +46,23 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
   @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) async* {
     final elapsed = Stopwatch()..start();
-    // 사진이 검증을 통과해 탐색 상태가 된 시각.
-    Duration? searchingSince;
+    final wake = _PollWake(statusSignals, photoId);
 
+    try {
+      yield* _poll(photoId, elapsed, wake);
+    } finally {
+      await wake.dispose();
+    }
+  }
+
+  Stream<PhotoAnalysisProgress> _poll(
+    String photoId,
+    Stopwatch elapsed,
+    _PollWake wake,
+  ) async* {
     // 검증을 마쳤거나 사진이 종료 상태이면 폴링을 끝낸다.
     while (elapsed.elapsed < waitLimit) {
+      wake.reset();
       final PhotoDetailDto photo;
       try {
         photo = await _remoteDataSource
@@ -65,34 +79,25 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
       }
 
       switch (photo.status) {
-        case PhotoUploadStatus.validating:
         case PhotoUploadStatus.searching:
+          // 검증을 통과했다. 특징 추출은 기다리지 않고 탐색 시작으로 마친다.
+          yield const PhotoAnalysisProgress(
+            status: PhotoAnalysisStatus.searching,
+            progress: 1,
+            activeStep: 3,
+          );
+          return;
+        case PhotoUploadStatus.validating:
           final server = await _serverProgress(photoId);
-          if (photo.status == PhotoUploadStatus.searching) {
-            searchingSince ??= elapsed.elapsed;
-            final waitedTooLong =
-                elapsed.elapsed - searchingSince >= extractionWaitLimit;
-            // 서버 단계를 모르거나 특징 추출이 끝났으면 탐색을 시작한 것으로 마친다.
-            if (server == null ||
-                server.isUnknown ||
-                server.embeddingFinished ||
-                waitedTooLong) {
-              yield const PhotoAnalysisProgress(
-                status: PhotoAnalysisStatus.searching,
-                progress: 1,
-                activeStep: 3,
-              );
-              return;
-            }
-          }
-          // 분석 중이면 화면 상태를 갱신하고 2초 후 다시 조회한다.
+          // 검증 중이면 화면 상태를 갱신하고, 폴링 주기나 사진 푸시 중
+          // 먼저 오는 쪽에 맞춰 다시 조회한다.
           final stage = _stageFor(elapsed.elapsed, server);
           yield PhotoAnalysisProgress(
             status: PhotoAnalysisStatus.validating,
             progress: _visualProgress[stage],
             activeStep: stage,
           );
-          await Future<void>.delayed(pollInterval);
+          await wake.wait(pollInterval);
           continue;
         case PhotoUploadStatus.matched:
         case PhotoUploadStatus.expired:
@@ -148,5 +153,45 @@ final class PhotoAnalysisRepositoryImpl implements PhotoAnalysisRepository {
 
     final stage = elapsed.inMilliseconds ~/ stageDuration.inMilliseconds;
     return stage.clamp(min, max);
+  }
+}
+
+/// 폴링 사이의 대기. 정해진 주기가 지나거나, 이 사진의 상태 신호가 오면 끝난다.
+/// 조회 중에 온 신호도 기억해 두었다가 다음 대기를 바로 끝낸다.
+final class _PollWake {
+  _PollWake(Stream<String>? signals, String photoId) {
+    _subscription = signals?.where((id) => id == photoId).listen((_) {
+      _signaled = true;
+      final waiter = _waiter;
+      if (waiter != null && !waiter.isCompleted) waiter.complete();
+    });
+  }
+
+  StreamSubscription<String>? _subscription;
+  Completer<void>? _waiter;
+  var _signaled = false;
+
+  /// 새 조회를 시작할 때 부른다. 이전 신호는 이번 조회에 반영된다.
+  void reset() => _signaled = false;
+
+  Future<void> wait(Duration interval) async {
+    if (_signaled) return;
+    final waiter = Completer<void>();
+    _waiter = waiter;
+    final timer = Timer(interval, () {
+      if (!waiter.isCompleted) waiter.complete();
+    });
+    try {
+      await waiter.future;
+    } finally {
+      timer.cancel();
+      _waiter = null;
+    }
+  }
+
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+    final waiter = _waiter;
+    if (waiter != null && !waiter.isCompleted) waiter.complete();
   }
 }

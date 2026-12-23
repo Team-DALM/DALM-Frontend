@@ -35,7 +35,7 @@ abstract interface class FcmMessagingService {
 
   Stream<String> get onTokenRefresh;
 
-  Stream<void> get onForegroundMessage;
+  Stream<FcmNotificationData> get onForegroundMessage;
 
   Stream<FcmNotificationData> get onNotificationOpened;
 
@@ -82,8 +82,8 @@ final class FirebaseFcmMessagingService implements FcmMessagingService {
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   @override
-  Stream<void> get onForegroundMessage =>
-      FirebaseMessaging.onMessage.map((message) {});
+  Stream<FcmNotificationData> get onForegroundMessage =>
+      FirebaseMessaging.onMessage.map(FcmNotificationData.fromMessage);
 
   @override
   Stream<FcmNotificationData> get onNotificationOpened =>

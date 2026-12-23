@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/storage/token_storage_provider.dart';
+import '../../../photo/data/providers/photo_analysis_providers.dart';
 import '../../data/providers/notification_data_providers.dart';
 import '../routes/notification_target_location.dart';
 import 'unread_notification_count_provider.dart';
@@ -37,9 +38,14 @@ final fcmRegistrationControllerProvider = Provider<FcmRegistrationController>((
     deviceTokenRepository: ref.watch(deviceTokenRepositoryProvider),
     notificationRepository: ref.watch(notificationRepositoryProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
-    onForegroundMessage: () {
+    onForegroundMessage: (data) {
       ref.invalidate(notificationListViewModelProvider);
       ref.invalidate(unreadNotificationCountProvider);
+      // 사진 검증 결과 푸시면 분석 화면이 바로 다시 조회하게 한다.
+      final photoId = data.targetId;
+      if (data.targetType?.trim().toUpperCase() == 'PHOTO' && photoId != null) {
+        ref.read(photoStatusSignalsProvider).notifyChanged(photoId);
+      }
     },
     onNotificationOpened: (data, isInitial) {
       final location = notificationDataTargetLocation(

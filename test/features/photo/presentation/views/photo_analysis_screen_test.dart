@@ -8,6 +8,7 @@ import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart
 import 'package:dalm/features/photo/domain/repositories/photo_analysis_repository.dart';
 import 'package:dalm/features/photo/presentation/views/photo_analysis_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -78,99 +79,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (status, responseIsEarly) in [
-    (PhotoAnalysisStatus.searching, true),
-    (PhotoAnalysisStatus.searching, false),
-    (PhotoAnalysisStatus.rejected, true),
-    (PhotoAnalysisStatus.matched, false),
-    (PhotoAnalysisStatus.expired, true),
-    (PhotoAnalysisStatus.deleted, true),
+  for (final (status, haptic) in [
+    (PhotoAnalysisStatus.searching, 'HapticFeedbackType.lightImpact'),
+    (PhotoAnalysisStatus.matched, 'HapticFeedbackType.lightImpact'),
+    (PhotoAnalysisStatus.rejected, 'HapticFeedbackType.heavyImpact'),
+    (PhotoAnalysisStatus.expired, null),
+    (PhotoAnalysisStatus.deleted, null),
   ]) {
-    testWidgets(
-      '분석 진행은 5초 동안 차오르고 $status 응답을 기다린다 (빠른 응답: $responseIsEarly)',
-      (tester) async {
-        final responses = StreamController<PhotoAnalysisProgress>();
-        addTearDown(responses.close);
-        final router = GoRouter(
-          routes: [
-            GoRoute(
-              path: '/',
-              builder: (_, _) => PhotoAnalysisScreen(
-                imagePath: imageFile.path,
-                photoId: 'test-photo-id',
-                deleteImageOnDispose: false,
-              ),
-            ),
-            GoRoute(
-              path: AppRoutes.home,
-              builder: (_, _) => const Text('오늘 화면'),
-            ),
-            GoRoute(
-              path: AppRoutes.photoRecord,
-              builder: (_, _) => const Text('기록 화면'),
-            ),
-            GoRoute(
-              path: AppRoutes.photoRejected,
-              builder: (_, _) => const Text('재등록 안내 화면'),
-            ),
-          ],
-        );
-        addTearDown(router.dispose);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              photoAnalysisRepositoryProvider.overrideWithValue(
-                _StreamAnalysisRepository(responses.stream),
-              ),
-            ],
-            child: MaterialApp.router(routerConfig: router),
-          ),
-        );
+    testWidgets('분석 진행은 5초 동안 차오르고 늦게 온 $status 응답을 기다린 뒤 결과로 넘어간다', (
+      tester,
+    ) async {
+      final haptics = _recordHaptics(tester);
+      final responses = StreamController<PhotoAnalysisProgress>();
+      addTearDown(responses.close);
+      await _pumpAnalysisFlow(tester, imageFile.path, responses.stream);
 
-        final steps = find.byKey(const Key('photoAnalysisSteps'));
-        final fills = find.descendant(
-          of: steps,
-          matching: find.byType(FractionallySizedBox),
-        );
-        List<double?> fillWidths() => tester
-            .widgetList<FractionallySizedBox>(fills)
-            .map((child) => child.widthFactor)
-            .toList();
+      expect(_fillWidths(tester), [0, 0, 0]);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(_fillWidths(tester), [closeTo(0.6, 0.01), 0, 0]);
+      await tester.pump(const Duration(milliseconds: 3900));
+      expect(_fillWidths(tester), [1, 1, closeTo(0.94, 0.01)]);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_fillWidths(tester), [1, 1, 1]);
+      expect(haptics, isEmpty);
 
-        final response = PhotoAnalysisProgress(
-          status: status,
-          progress: 1,
-          activeStep: 3,
-        );
-        expect(fillWidths(), [0, 0, 0]);
-        if (responseIsEarly) responses.add(response);
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        expect(fillWidths(), [closeTo(0.6, 0.01), 0, 0]);
-        await tester.pump(const Duration(milliseconds: 3900));
-        expect(steps, findsOneWidget);
-        expect(fillWidths(), [1, 1, closeTo(0.94, 0.01)]);
-        await tester.pump(const Duration(milliseconds: 100));
+      responses.add(_completed(status));
+      await tester.pump();
+      await tester.pumpAndSettle();
 
-        if (!responseIsEarly) {
-          expect(steps, findsOneWidget);
-          expect(fillWidths(), [1, 1, 1]);
-          responses.add(response);
-          await tester.pump();
-        }
-
-        await tester.pumpAndSettle();
-        expect(
-          find.text(switch (status) {
-            PhotoAnalysisStatus.rejected => '재등록 안내 화면',
-            PhotoAnalysisStatus.searching => '기록 화면',
-            _ => '오늘 화면',
-          }),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(find.text(_resultScreenText(status)), findsOneWidget);
+      expect(haptics, haptic == null ? isEmpty : [haptic]);
+    });
   }
+
+  for (final status in [
+    PhotoAnalysisStatus.searching,
+    PhotoAnalysisStatus.rejected,
+  ]) {
+    testWidgets('$status 응답이 먼저 오면 남은 단계를 짧게 채우고 넘어간다', (tester) async {
+      final haptics = _recordHaptics(tester);
+      final responses = StreamController<PhotoAnalysisProgress>();
+      addTearDown(responses.close);
+      await _pumpAnalysisFlow(tester, imageFile.path, responses.stream);
+
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(_fillWidths(tester), [closeTo(0.6, 0.01), 0, 0]);
+
+      responses.add(_completed(status));
+      await tester.pump();
+      // 5초를 다 채우지 않고 0.6초 안에 남은 단계를 채운다.
+      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pump();
+
+      expect(find.text(_resultScreenText(status)), findsOneWidget);
+      expect(haptics, hasLength(1));
+    });
+  }
+
+  testWidgets('동작 줄이기 설정이면 결과가 오자마자 남은 단계를 바로 채운다', (tester) async {
+    final responses = StreamController<PhotoAnalysisProgress>();
+    addTearDown(responses.close);
+    await _pumpAnalysisFlow(
+      tester,
+      imageFile.path,
+      responses.stream,
+      disableAnimations: true,
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    responses.add(_completed(PhotoAnalysisStatus.searching));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('기록 화면'), findsOneWidget);
+  });
 
   testWidgets('상태 조회 오류가 발생하면 다시 확인 안내를 표시한다', (tester) async {
     await tester.pumpWidget(
@@ -243,4 +228,94 @@ final class _StreamAnalysisRepository implements PhotoAnalysisRepository {
 
   @override
   Stream<PhotoAnalysisProgress> watchProgress(String photoId) => progress;
+}
+
+PhotoAnalysisProgress _completed(PhotoAnalysisStatus status) {
+  return PhotoAnalysisProgress(status: status, progress: 1, activeStep: 3);
+}
+
+String _resultScreenText(PhotoAnalysisStatus status) {
+  return switch (status) {
+    PhotoAnalysisStatus.rejected => '재등록 안내 화면',
+    PhotoAnalysisStatus.searching => '기록 화면',
+    _ => '오늘 화면',
+  };
+}
+
+List<double?> _fillWidths(WidgetTester tester) {
+  final fills = find.descendant(
+    of: find.byKey(const Key('photoAnalysisSteps')),
+    matching: find.byType(FractionallySizedBox),
+  );
+  return tester
+      .widgetList<FractionallySizedBox>(fills)
+      .map((child) => child.widthFactor)
+      .toList();
+}
+
+List<String> _recordHaptics(WidgetTester tester) {
+  final haptics = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        haptics.add(call.arguments as String);
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return haptics;
+}
+
+Future<void> _pumpAnalysisFlow(
+  WidgetTester tester,
+  String imagePath,
+  Stream<PhotoAnalysisProgress> responses, {
+  bool disableAnimations = false,
+}) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => PhotoAnalysisScreen(
+          imagePath: imagePath,
+          photoId: 'test-photo-id',
+          deleteImageOnDispose: false,
+        ),
+      ),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const Text('오늘 화면')),
+      GoRoute(
+        path: AppRoutes.photoRecord,
+        builder: (_, _) => const Text('기록 화면'),
+      ),
+      GoRoute(
+        path: AppRoutes.photoRejected,
+        builder: (_, _) => const Text('재등록 안내 화면'),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        photoAnalysisRepositoryProvider.overrideWithValue(
+          _StreamAnalysisRepository(responses),
+        ),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: disableAnimations),
+          child: child!,
+        ),
+      ),
+    ),
+  );
 }
