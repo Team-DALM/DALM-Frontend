@@ -75,39 +75,56 @@ class _Photo extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: DalmColors.textInverse.withValues(alpha: .08),
             child: Center(
-              child: Icon(
-                Icons.broken_image_outlined,
-                color: MomentDetailContent._soft,
-                semanticLabel: context.l10n.commonPhotoLoadFailed,
+              child: TextButton(
+                onPressed: AuthenticatedNetworkImageProvider.retryFailed,
+                style: TextButton.styleFrom(
+                  foregroundColor: MomentDetailContent._soft,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.broken_image_outlined,
+                      semanticLabel: context.l10n.commonPhotoLoadFailed,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(context.l10n.commonRetry),
+                  ],
+                ),
               ),
             ),
           ),
         ),
         // 위쪽은 앱 바 글씨가 읽히도록 살짝, 아래쪽은 바탕색으로 완전히 스며들게.
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                DalmColors.primaryAction.withValues(alpha: .5),
-                DalmColors.primaryAction.withValues(alpha: 0),
-              ],
-              stops: const [0, .24],
+        // 사진을 받지 못했을 때 아래의 '다시 시도'가 눌리도록 터치는 지나가게 한다.
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  DalmColors.primaryAction.withValues(alpha: .5),
+                  DalmColors.primaryAction.withValues(alpha: 0),
+                ],
+                stops: const [0, .24],
+              ),
             ),
           ),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                DalmColors.primaryAction,
-                DalmColors.primaryAction.withValues(alpha: .86),
-                DalmColors.primaryAction.withValues(alpha: 0),
-              ],
-              stops: const [0, .18, .56],
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  DalmColors.primaryAction,
+                  DalmColors.primaryAction.withValues(alpha: .86),
+                  DalmColors.primaryAction.withValues(alpha: 0),
+                ],
+                stops: const [0, .18, .56],
+              ),
             ),
           ),
         ),

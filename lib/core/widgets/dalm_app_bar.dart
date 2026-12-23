@@ -68,6 +68,18 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
     GoRouter.maybeOf(context)?.go(AppRoutes.home);
   }
 
+  /// 글씨를 크게 키워도 오른쪽 행동이 뒤로 가기를 덮지 않게 한다.
+  static Widget _action(BuildContext context, Widget button) =>
+      MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.34,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width / 2,
+          ),
+          child: button,
+        ),
+      );
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
@@ -104,16 +116,26 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
 
       actions: [
         if (actionLabel != null)
-          TextButton(
-            onPressed: onActionPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: DalmColors.textSecondary,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-            ),
-            child: Text(
-              actionLabel!,
-              style: DalmTypography.caption.copyWith(
-                color: DalmColors.textSecondary,
+          _action(
+            context,
+            TextButton(
+              onPressed: onActionPressed,
+              style: TextButton.styleFrom(
+                foregroundColor: DalmColors.textSecondary,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              child: Text(
+                actionLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: onDark
+                    ? DalmTypography.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: foreground,
+                      )
+                    : DalmTypography.caption.copyWith(
+                        color: DalmColors.textSecondary,
+                      ),
               ),
             ),
           )

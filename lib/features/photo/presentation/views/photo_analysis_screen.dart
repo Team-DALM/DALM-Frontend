@@ -79,22 +79,34 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
 
   bool get _isUploading => _photoId == null;
 
+  /// 뒤로 나가는 움직임 중에도 화면은 잠깐 살아 있다. 그때 다음 화면을 열면
+  /// 아래의 홈이 바뀌므로, 맨 위에 있을 때만 연다.
+  bool get _isCurrent => ModalRoute.of(context)?.isCurrent ?? true;
+
   @override
   void initState() {
     super.initState();
     _uploadTask = ref.read(photoUploadTaskProvider.notifier);
+    if (widget.photoId == null) _uploadTask.screenOpened();
     _photoId = widget.photoId;
     _imagePath =
         widget.imagePath ?? ref.read(photoUploadTaskProvider).imagePath ?? '';
     _slowTimer = Timer(_slowAfter, () {
       if (mounted) setState(() => _slow = true);
     });
-    if (_isUploading) {
-      // 화면이 뜨기 전에 업로드가 이미 끝났을 수도 있다.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _onUploadTask(ref.read(photoUploadTaskProvider));
-      });
-    }
+  }
+
+  /// 화면이 뜨기 전이나 다른 화면에 가려진 동안 이미 끝났을 수 있어,
+  /// 맨 위에 올 때마다 온 결과를 확인한다.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isCurrent) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_isCurrent) return;
+      if (_isUploading) _onUploadTask(ref.read(photoUploadTaskProvider));
+      _onFinishStatus(_finishAnimation.status);
+    });
   }
 
   @override
@@ -104,7 +116,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
     _pulseAnimation.dispose();
     // 올리는 중에 나가면 업로드 작업이 사진 파일을 맡는다.
     final keptByUpload =
-        _isUploading && _uploadTask.keepImageAfterScreenCloses();
+        widget.photoId == null && _uploadTask.keepImageAfterScreenCloses();
     if (widget.deleteImageOnDispose && !_transferredImage && !keptByUpload) {
       _deleteTemporaryImage();
     }
@@ -138,6 +150,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
       case PhotoUploadTaskPhase.succeeded:
         setState(() => _photoId = task.result!.photoId);
       case PhotoUploadTaskPhase.failed:
+        if (!_isCurrent) return;
         // 다시 보낼 수 없거나 재시도도 실패하면 같은 사진으로 실패 화면을 연다.
         _openedResult = true;
         _transferredImage = true;
@@ -189,7 +202,8 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
         photoId == null ||
         progress == null ||
         !progress.isComplete ||
-        _openedResult) {
+        _openedResult ||
+        !_isCurrent) {
       return;
     }
 

@@ -79,7 +79,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   }
 
   void _showError(Object error) {
-    final message = error.toString().replaceFirst('NetworkException: ', '');
+    final message = HiddenItemsViewModel.messageFor(error);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -131,10 +131,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                 ),
                 error: (error, stackTrace) => [
                   _HiddenItemsError(
-                    message: error.toString().replaceFirst(
-                      'NetworkException: ',
-                      '',
-                    ),
+                    message: HiddenItemsViewModel.messageFor(error),
                     onRetry: _refresh,
                   ),
                 ],

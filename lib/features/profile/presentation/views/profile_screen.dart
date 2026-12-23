@@ -26,10 +26,13 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileViewModelProvider);
-    final profile = profileState.value;
+    // 계정이 바뀐 뒤 불러오는 동안 앞 계정의 이름이 남아 보이지 않게 한다.
+    final profile = profileState.asData?.value;
     final currentMonth =
         ref.watch(currentMonthMomentSummaryProvider).value?.month ??
         _monthKey(_nowInKorea());
+    // 이번 달 카드가 옆으로 밀려나 있을 때 다시 받다 실패해도 사진을 잃지 않게 한다.
+    ref.listen(currentMonthMomentsProvider, (_, _) {});
     final l10n = context.l10n;
 
     // 앱 바가 없는 화면이라 상태 바 글자색을 직접 정한다.
@@ -46,11 +49,27 @@ class ProfileScreen extends ConsumerWidget {
               Expanded(
                 child: DalmRefresh(
                   onRefresh: () async {
-                    ref.invalidate(currentMonthMomentsProvider);
-                    ref.invalidate(currentMonthMomentSummaryProvider);
-                    ref.invalidate(monthMomentsProvider);
-                    ref.invalidate(monthMomentSummaryProvider);
-                    await ref.read(profileViewModelProvider.notifier).refresh();
+                    final succeeded = await ref
+                        .read(profileViewModelProvider.notifier)
+                        .refresh();
+                    if (!context.mounted) return;
+                    if (succeeded) {
+                      // 화면 밖의 달은 버리는 순간 내용도 사라지므로,
+                      // 새로 받을 수 있을 때만 버린다.
+                      ref
+                        ..invalidate(currentMonthMomentsProvider)
+                        ..invalidate(currentMonthMomentSummaryProvider)
+                        ..invalidate(monthMomentsProvider)
+                        ..invalidate(monthMomentSummaryProvider);
+                      return;
+                    }
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(context.l10n.commonRefreshFailed),
+                        ),
+                      );
                   },
                   child: SingleChildScrollView(
                     key: const Key('profile-scroll-view'),

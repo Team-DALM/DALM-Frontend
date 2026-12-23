@@ -1,3 +1,4 @@
+import '../../../../core/error/network_exception.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
@@ -31,7 +32,12 @@ final class AuthRepositoryImpl implements AuthRepository {
     final refreshToken = await _tokenStorage.readRefreshToken();
 
     if (refreshToken != null && refreshToken.isNotEmpty) {
-      await _remoteDataSource.logout(refreshToken);
+      try {
+        await _remoteDataSource.logout(refreshToken);
+      } on NetworkException catch (error) {
+        // 서버에서 이미 끝난 로그인이면 끊을 것이 없으니 로그아웃된 것으로 본다.
+        if (error.statusCode != 401 && error.statusCode != 403) rethrow;
+      }
     }
 
     await _tokenStorage.clearTokens();

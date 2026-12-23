@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_language.dart';
 import '../l10n/l10n.dart';
 import 'language_change_sync.dart';
+import 'phone_portrait_lock.dart';
 import 'router/app_router.dart';
+import 'session_end_sync.dart';
 import 'theme/dalm_theme.dart';
 
 class DalmApp extends ConsumerWidget {
@@ -28,7 +30,11 @@ class DalmApp extends ConsumerWidget {
       builder: (context, child) {
         // 화면 밖에서 만드는 문구(오류, 날짜)도 같은 언어를 쓰게 한다.
         DalmL10n.current = context.l10n;
-        return LanguageChangeSync(child: child ?? const SizedBox.shrink());
+        return LanguageChangeSync(
+          child: SessionEndSync(
+            child: PhonePortraitLock(child: child ?? const SizedBox.shrink()),
+          ),
+        );
       },
     );
   }

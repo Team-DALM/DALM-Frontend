@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 바꾸면 사용자가 휴대폰 설정에서 고른 알림 방식이 처음으로 돌아간다. -->
+    <string name="notification_channel_id" translatable="false">dalm_updates</string>
+    <!-- 휴대폰 설정에 보이는 알림 종류 이름. 앱 화면처럼 한국어·일본어가 아니면 영어로 보인다. -->
+    <string name="notification_channel_name">Photos, matches and postcards</string>
+</resources>

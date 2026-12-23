@@ -28,7 +28,9 @@ final class ReportRecord {
   final String? detail;
 
   /// 접수 번호로 쓰는 짧은 식별자.
-  String get shortId => id.split('-').first.toUpperCase();
+  String get shortId => shortIdOf(id);
+
+  static String shortIdOf(String id) => id.split('-').first.toUpperCase();
 
   String displayId(AppLocalizations l10n) =>
       l10n.safetyReportDisplayId(shortId);

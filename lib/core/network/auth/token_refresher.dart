@@ -8,6 +8,10 @@ import '../dto/token_pair_dto.dart';
 final class TokenRefresher {
   TokenRefresher({required this._dio, required this._tokenStorage});
 
+  /// 지금 앱이 쓰는 것. 사진 요청은 Dio를 거치지 않지만, 재발급은 API 요청과
+  /// 한 번만 하도록 같은 것을 함께 쓴다(`tokenRefresherProvider`가 정해 둔다).
+  static TokenRefresher? current;
+
   final Dio _dio;
   final TokenStorage _tokenStorage;
 

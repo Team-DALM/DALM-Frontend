@@ -5,6 +5,8 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'authenticated_network_image_provider.dart';
+
 /// 당겨서 새로고침.
 ///
 /// 머티리얼의 흰 동그라미 대신, 목록이 내려오며 생긴 자리에 가는 선의 두 고리가
@@ -90,6 +92,7 @@ class _DalmRefreshState extends State<DalmRefresh>
 
   /// 금방 끝나는 새로고침도 고리가 한 번은 돌고 들어가게 잠깐 머문다.
   Future<void> _run() async {
+    AuthenticatedNetworkImageProvider.retryFailed();
     await widget.onRefresh();
     try {
       await _minimum.forward().orCancel;

@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
-import 'package:dalm/features/safety/domain/entities/report.dart';
-import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,43 +12,82 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
-import '../../../../core/widgets/dalm_sheet.dart';
+import '../../../home/presentation/view_models/home_view_model.dart';
+import '../../data/providers/match_data_providers.dart';
 import '../../domain/entities/match_detail.dart';
+import '../routes/match_management.dart';
 import '../view_models/match_detail_view_model.dart';
 import '../widgets/match_joined_photos.dart';
 import '../widgets/match_postcard_action.dart';
+import '../widgets/match_rating_prompt.dart';
 import '../widgets/match_similarity_radar.dart';
 
 import 'package:dalm/core/widgets/dalm_entrance.dart';
 
-class MatchDetailPage extends ConsumerWidget {
+class MatchDetailPage extends ConsumerStatefulWidget {
   const MatchDetailPage({
     super.key,
     required this.matchId,
     required this.onPostcardWrite,
+    required this.onRate,
+    required this.onReportPhoto,
   });
 
   final String matchId;
   final VoidCallback onPostcardWrite;
+  final VoidCallback onRate;
+  final VoidCallback onReportPhoto;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatchDetailPage> createState() => _MatchDetailPageState();
+}
+
+class _MatchDetailPageState extends ConsumerState<MatchDetailPage> {
+  String? _viewedMatchId;
+
+  /// 알림이나 순간들에서 바로 열면 공개 화면을 거치지 않는다.
+  /// 그래도 홈이 새 매칭으로 남겨 두지 않게 여기서 한 번 확인 기록을 남긴다.
+  Future<void> _markViewed(String matchId) async {
+    if (!mounted || ref.read(viewedMatchesProvider).contains(matchId)) return;
+    // 응답이 오기 전에 화면을 나가도 홈은 다시 불러오게 한다.
+    final container = ProviderScope.containerOf(context, listen: false);
+    try {
+      await ref.read(markMatchViewedProvider)(matchId);
+      if (container.exists(homeViewModelProvider)) {
+        await container
+            .read(homeViewModelProvider.notifier)
+            .refreshAfterChange();
+      }
+    } catch (_) {
+      // 확인 기록에 실패해도 이미 불러온 상세는 볼 수 있다.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final matchId = widget.matchId;
     final provider = matchDetailViewModelProvider(matchId);
     final state = ref.watch(provider);
     // 다 불러오면 사진이 화면 위를 덮는 먹색 화면으로 바뀐다.
     if (state case AsyncData(value: final detail?)) {
+      if (_viewedMatchId != matchId) {
+        _viewedMatchId = matchId;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _markViewed(matchId),
+        );
+      }
       return _MatchDetailContent(
         detail: detail,
-        onPostcardWrite: onPostcardWrite,
-        onReportUser: detail.partner == null
-            ? null
-            : () => openSafetyReport(
-                context,
-                ref,
-                targetType: ReportTargetType.user,
-                targetId: detail.partner!.id,
-                preview: detail.partner!.nickname,
-              ),
+        onPostcardWrite: widget.onPostcardWrite,
+        onRate: widget.onRate,
+        onMore: () => openMatchManagement(
+          context,
+          ref,
+          matchId: matchId,
+          partner: detail.partner,
+          onRate: widget.onRate,
+          onReportPhoto: widget.onReportPhoto,
+        ),
       );
     }
     return Scaffold(
@@ -81,15 +118,17 @@ class MatchDetailPage extends ConsumerWidget {
   }
 }
 
-/// 위 절반은 두 사진, 아래로 먹색에 녹아들며 그래프 → 닮은 이유 → 엽서 쓰기.
+/// 위 절반은 두 사진, 아래로 먹색에 녹아들며 그래프 → 닮은 이유 → 평가 → 엽서 쓰기.
 class _MatchDetailContent extends StatelessWidget {
   const _MatchDetailContent({
     required this.detail,
-    this.onReportUser,
+    required this.onMore,
+    required this.onRate,
     required this.onPostcardWrite,
   });
   final MatchDetail detail;
-  final VoidCallback? onReportUser;
+  final VoidCallback onMore;
+  final VoidCallback onRate;
   final VoidCallback onPostcardWrite;
 
   static const _ink = DalmColors.darkBackground;
@@ -120,6 +159,10 @@ class _MatchDetailContent extends StatelessWidget {
         ? l10n.matchDetailExplanationUnavailable
         : detail.explanation;
 
+    final foundOn = l10n.matchDetailFoundOn(
+      dalmMonthDay(detail.matchedAt ?? detail.myPhoto.registeredAt),
+    );
+
     return Scaffold(
       backgroundColor: _ink,
       extendBodyBehindAppBar: true,
@@ -127,27 +170,7 @@ class _MatchDetailContent extends StatelessWidget {
         title: '',
         showBackButton: true,
         onDark: true,
-        onMorePressed: onReportUser == null
-            ? null
-            : () => showDalmSheet<void>(
-                context,
-                builder: (sheetContext) => DalmSheetFrame(
-                  title: l10n.matchDetailSheetTitle,
-                  children: [
-                    const SizedBox(height: 14),
-                    const Divider(height: 1, color: DalmColors.border),
-                    DalmSheetRow(
-                      title: l10n.matchReportUser,
-                      description: l10n.commonReportAlsoBlocks,
-                      titleColor: DalmColors.destructive,
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        onReportUser!();
-                      },
-                    ),
-                  ],
-                ),
-              ),
+        onMorePressed: onMore,
       ),
       body: SafeArea(
         top: false,
@@ -161,12 +184,14 @@ class _MatchDetailContent extends StatelessWidget {
                   context,
                   box,
                   explanation: explanation,
+                  foundOn: foundOn,
+                  headline: l10n.matchDetailHeadline,
                   hasScores: scores.isNotEmpty,
-                  canSend: canSend,
+                  permission: detail.postcardPermission,
                 );
                 final photoHeight = fit.photo;
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 24),
+                  padding: EdgeInsets.only(bottom: _bottomSpace(canSend)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -235,29 +260,14 @@ class _MatchDetailContent extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    l10n.matchDetailFoundOn(
-                                      dalmMonthDay(
-                                        detail.matchedAt ??
-                                            detail.myPhoto.registeredAt,
-                                      ),
-                                    ),
+                                    foundOn,
                                     // 나의 순간 상세 머리글과 같은 글꼴.
-                                    style: DalmTypography.caption.copyWith(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: DalmColors.textInverse.withValues(
-                                        alpha: .86,
-                                      ),
-                                    ),
+                                    style: _dateStyle,
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     l10n.matchDetailHeadline,
-                                    style: DalmTypography.title.copyWith(
-                                      fontSize: 24,
-                                      height: 1.35,
-                                      color: DalmColors.textInverse,
-                                    ),
+                                    style: _headlineStyle,
                                   ),
                                 ],
                               ),
@@ -283,8 +293,9 @@ class _MatchDetailContent extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: _explanationStyle,
                             ),
+                            MatchRatingPrompt(onPressed: onRate),
                             if (!canSend) ...[
-                              const SizedBox(height: 24),
+                              const SizedBox(height: _noticeGap),
                               MatchPostcardAction(
                                 permission: detail.postcardPermission,
                                 onWrite: onPostcardWrite,
@@ -315,48 +326,99 @@ class _MatchDetailContent extends StatelessWidget {
     );
   }
 
+  static final _dateStyle = DalmTypography.caption.copyWith(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: DalmColors.textInverse.withValues(alpha: .86),
+  );
+  static final _headlineStyle = DalmTypography.title.copyWith(
+    fontSize: 24,
+    height: 1.35,
+    color: DalmColors.textInverse,
+  );
   static final _explanationStyle = DalmTypography.body.copyWith(
     fontSize: 14,
     height: 1.5,
     color: DalmColors.textInverse.withValues(alpha: .72),
   );
 
+  // 평가 줄은 누르는 높이 안에 이미 여백이 있어 그 아래 간격은 좁게 둔다.
+  static const _noticeGap = 12.0;
+  static double _bottomSpace(bool canSend) => canSend ? 8 : 24;
+
   /// 사진 높이와 그래프 반지름을 본문 높이에 맞춘다.
   static ({double photo, double radius}) _fit(
     BuildContext context,
     BoxConstraints box, {
     required String explanation,
+    required String foundOn,
+    required String headline,
     required bool hasScores,
-    required bool canSend,
+    required PostcardPermission permission,
   }) {
-    final scaler = MediaQuery.textScalerOf(context);
+    final canSend = permission == PostcardPermission.canSend;
+    final width = math.max(0.0, box.maxWidth - 40);
     final text = TextPainter(
       text: TextSpan(text: explanation, style: _explanationStyle),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout(maxWidth: math.max(0, box.maxWidth - 40));
-    // 사진 아래 여백 20 + 설명 + 맨 아래 24, 보낼 수 없을 때의 안내 두 줄.
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    // 사진 아래 여백 20 + 설명 + 평가 줄 + 맨 아래 여백,
+    // 보낼 수 없을 때는 그 까닭을 알리는 안내까지.
     final below =
         20 +
         text.height +
-        24 +
+        MatchRatingPrompt.heightFor(context, width) +
+        _bottomSpace(canSend) +
         (canSend
             ? 0
-            : 24 + scaler.scale(15) * 1.5 + 4 + scaler.scale(13) * 1.5);
+            : _noticeGap +
+                  MatchPostcardAction.darkNoticeHeightFor(
+                    context,
+                    permission,
+                    width,
+                  ));
     text.dispose();
+    double measure(String value, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: value,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: math.max(0, box.maxWidth - 48));
+      final result = painter.height;
+      painter.dispose();
+      return result;
+    }
+
+    // 사진 위 글이 앱 바 뒤로 올라가거나 잘리지 않을 높이.
+    final minPhoto =
+        MediaQuery.paddingOf(context).top +
+        measure(foundOn, _dateStyle) +
+        8 +
+        measure(headline, _headlineStyle) +
+        12;
     final height = box.maxHeight;
     if (!height.isFinite) return (photo: 360, radius: 80);
     final ideal = math.max(height * .56, 260.0);
     if (!hasScores) {
-      return (photo: math.max(height - below, 260.0), radius: 80);
+      return (
+        photo: math.max(height - below, math.max(260.0, minPhoto)),
+        radius: 80,
+      );
     }
     double radar(double r) => MatchSimilarityRadar.heightFor(context, r) + 16;
     final room = height - below - ideal;
     final unit = radar(1) - radar(0);
     final radius = ((room - radar(0)) / unit).clamp(60.0, 80.0);
-    final photo = math.max(height - below - radar(radius), 240.0);
-    return (photo: math.min(photo, height * .62), radius: radius);
+    final photo = math.max(height - below - radar(radius), 216.0);
+    return (
+      photo: math.max(math.min(photo, height * .62), minPhoto),
+      radius: radius,
+    );
   }
 }
 

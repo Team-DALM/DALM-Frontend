@@ -3,9 +3,11 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/match/presentation/views/match_evaluation_screen.dart';
 import 'package:dalm/features/postcard/presentation/views/postcard_write_screen.dart';
 import 'package:dalm/features/safety/presentation/routes/photo_report_complete_route_args.dart';
+import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_complete_screen.dart';
 import 'package:dalm/features/safety/presentation/views/photo_report_screen.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pages/match_detail_page.dart';
@@ -36,6 +38,18 @@ abstract final class MatchRouteLocations {
   static String reportComplete(String matchId) => '${report(matchId)}/complete';
 }
 
+Widget _buildDetail(BuildContext context, GoRouterState state) {
+  final matchId = state.pathParameters['matchId']!;
+
+  return MatchDetailPage(
+    matchId: matchId,
+    onPostcardWrite: () =>
+        context.push(MatchRouteLocations.postcardWrite(matchId)),
+    onRate: () => context.push(MatchRouteLocations.evaluation(matchId)),
+    onReportPhoto: () => context.push(MatchRouteLocations.report(matchId)),
+  );
+}
+
 final matchRootRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.matching,
@@ -52,27 +66,9 @@ final matchRootRoutes = <RouteBase>[
   ),
   GoRoute(
     path: MatchRouteLocations.detailPattern,
-    builder: (context, state) {
-      final matchId = state.pathParameters['matchId']!;
-
-      return MatchDetailPage(
-        matchId: matchId,
-        onPostcardWrite: () =>
-            context.push(MatchRouteLocations.postcardWrite(matchId)),
-      );
-    },
+    builder: _buildDetail,
     routes: [
-      GoRoute(
-        path: 'similarity',
-        builder: (context, state) {
-          final id = state.pathParameters['matchId']!;
-          return MatchDetailPage(
-            matchId: id,
-            onPostcardWrite: () =>
-                context.push(MatchRouteLocations.postcardWrite(id)),
-          );
-        },
-      ),
+      GoRoute(path: 'similarity', builder: _buildDetail),
       GoRoute(
         path: 'postcard/write',
         builder: (context, state) {
@@ -100,7 +96,11 @@ final matchRootRoutes = <RouteBase>[
           return PhotoReportScreen(
             matchId: matchId,
             onSubmit: (report, partnerUserId) {
-              context.pushReplacement(
+              // 신고한 매칭은 바로 숨겨진다. 완료 화면에서 뒤로 가도 그 사진이
+              // 다시 보이지 않게, 상세 위가 아니라 순간들 탭 위에 쌓는다.
+              final router = GoRouter.of(context);
+              router.go(AppRoutes.moments);
+              router.push<void>(
                 MatchRouteLocations.reportComplete(matchId),
                 extra: PhotoReportCompleteRouteArgs(
                   reportId: report.id,
@@ -119,7 +119,10 @@ final matchRootRoutes = <RouteBase>[
                   : null;
 
               return PhotoReportCompleteScreen(
-                reportId: args?.reportId ?? '-',
+                // 신고 내역에 보이는 번호와 같은 짧은 번호를 보여 준다.
+                reportId: args == null
+                    ? '-'
+                    : ReportRecord.shortIdOf(args.reportId),
                 partnerUserId: args?.partnerUserId,
               );
             },

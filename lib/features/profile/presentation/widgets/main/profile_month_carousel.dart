@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
@@ -27,8 +29,14 @@ class ProfileMonthCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final cardWidth = (screenWidth * 0.7).clamp(220.0, 300.0);
-    final cardHeight = cardWidth * 1.26;
+    // 글씨를 크게 쓰면 카드를 넓히고, 그래도 글이 넘치면 그만큼 높이를 늘린다.
+    final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final cardWidth = largeText
+        ? (screenWidth * 0.86).clamp(220.0, 360.0)
+        : (screenWidth * 0.7).clamp(220.0, 300.0);
+    final cardHeight = largeText
+        ? math.max(cardWidth * 1.26, _MonthCard.textHeight(context, cardWidth))
+        : cardWidth * 1.26;
     // 가입 전 달은 서버 조회 없이 빈 카드로만 표시한다.
     final first = showPreviousIfAlone && months.length == 1
         ? DateTime.tryParse('${months.first}-01')
@@ -49,18 +57,53 @@ class ProfileMonthCarousel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: cards.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, index) => SizedBox(
-          width: cardWidth,
-          child: _MonthCard(
+        itemBuilder: (context, index) {
+          final card = _MonthCard(
             month: cards[index],
             beforeSignup: index >= months.length,
             isCurrent: index == 0,
             onOpen: onOpen,
-          ),
-        ),
+          );
+          return SizedBox(
+            width: cardWidth,
+            child: index == 0 || index >= months.length
+                ? card
+                : _ReloadFailedMonth(month: cards[index], child: card),
+          );
+        },
       ),
     );
   }
+}
+
+/// 받지 못한 지난 달은 카드가 다시 화면에 들어올 때 새로 받는다.
+/// 이번 달은 나 탭에 들어올 때마다 새로 받으므로 필요 없다.
+class _ReloadFailedMonth extends ConsumerStatefulWidget {
+  const _ReloadFailedMonth({required this.month, required this.child});
+
+  final String month;
+  final Widget child;
+
+  @override
+  ConsumerState<_ReloadFailedMonth> createState() => _ReloadFailedMonthState();
+}
+
+class _ReloadFailedMonthState extends ConsumerState<_ReloadFailedMonth> {
+  @override
+  void initState() {
+    super.initState();
+    _reloadIfFailed(monthMomentsProvider(widget.month));
+    _reloadIfFailed(monthMomentSummaryProvider(widget.month));
+  }
+
+  void _reloadIfFailed<T>(FutureProvider<T> provider) {
+    if (!ref.exists(provider)) return;
+    final loaded = ref.read(provider);
+    if (loaded.hasError && !loaded.hasValue) ref.invalidate(provider);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _MonthCard extends ConsumerWidget {
@@ -77,6 +120,58 @@ class _MonthCard extends ConsumerWidget {
   final ValueChanged<String?> onOpen;
 
   static const _radius = BorderRadius.all(Radius.circular(18));
+  static const _padding = 18.0;
+  static const _gap = 8.0;
+  static const _arrowSize = 24.0;
+
+  static final _monthStyle = DalmTypography.bodyBold.copyWith(
+    color: DalmColors.textInverse,
+    fontSize: 13,
+  );
+  static final _headlineStyle = DalmTypography.title.copyWith(
+    color: DalmColors.textInverse,
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
+    height: 1.35,
+  );
+  static final _detailStyle = DalmTypography.caption.copyWith(
+    color: DalmColors.textInverse.withValues(alpha: 0.8),
+  );
+
+  /// 카드에 적을 수 있는 가장 긴 문구까지 잘리지 않고 들어가는 높이.
+  ///
+  /// 달마다 문구를 받아 오는 때가 달라, 받은 문구 대신 나올 수 있는 문구를 모두 잰다.
+  static double textHeight(BuildContext context, double cardWidth) {
+    final l10n = context.l10n;
+    final baseStyle = DefaultTextStyle.of(context).style;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final width = cardWidth - _padding * 2;
+
+    double measure(String text, TextStyle style, double maxWidth) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: baseStyle.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: textScaler,
+      )..layout(maxWidth: maxWidth);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    var tallest = 0.0;
+    for (final copy in _MonthCopy.all(l10n)) {
+      var height = 0.0;
+      if (copy.headline case final headline?) {
+        height += _gap + measure(headline, _headlineStyle, width);
+      }
+      if (copy.detail case final detail?) {
+        height += _gap + measure(detail, _detailStyle, width - _arrowSize);
+      }
+      tallest = math.max(tallest, height);
+    }
+    final month = measure(_monthLabel('12', l10n), _monthStyle, width);
+    return (_padding * 2 + month + tallest).ceilToDouble();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,48 +227,27 @@ class _MonthCard extends ConsumerWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+              padding: const EdgeInsets.all(_padding),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _monthLabel(month, l10n),
-                    style: DalmTypography.bodyBold.copyWith(
-                      color: DalmColors.textInverse,
-                      fontSize: 13,
-                    ),
-                  ),
+                  Text(_monthLabel(month, l10n), style: _monthStyle),
                   if (copy.headline != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      copy.headline!,
-                      style: DalmTypography.title.copyWith(
-                        color: DalmColors.textInverse,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      ),
-                    ),
+                    const SizedBox(height: _gap),
+                    Text(copy.headline!, style: _headlineStyle),
                   ],
                   if (copy.detail != null || canOpen) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: _gap),
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            copy.detail ?? '',
-                            style: DalmTypography.caption.copyWith(
-                              color: DalmColors.textInverse.withValues(
-                                alpha: 0.8,
-                              ),
-                            ),
-                          ),
+                          child: Text(copy.detail ?? '', style: _detailStyle),
                         ),
                         if (canOpen)
                           const Icon(
                             Icons.arrow_forward_rounded,
-                            size: 24,
+                            size: _arrowSize,
                             color: Colors.white,
                           ),
                       ],
@@ -204,6 +278,35 @@ final class _MonthCopy {
   factory _MonthCopy.empty(AppLocalizations l10n) =>
       _MonthCopy(headline: l10n.profileMonthCardEmptyHeadline);
 
+  factory _MonthCopy.top(
+    AppLocalizations l10n, {
+    required String label,
+    required int photoCount,
+    required int share,
+  }) => _MonthCopy(
+    headline: l10n.profileMonthCardTopHeadline(label),
+    detail: l10n.profileMonthCardTopDetail(photoCount, label, share),
+  );
+
+  factory _MonthCopy.pending(AppLocalizations l10n) => _MonthCopy(
+    headline: l10n.profileMonthCardPendingHeadline,
+    detail: l10n.profileMonthCardPendingDetail,
+  );
+
+  factory _MonthCopy.tooFew(AppLocalizations l10n, int photoCount) =>
+      _MonthCopy(
+        headline: l10n.profileMonthCardTooFewHeadline,
+        detail: l10n.profileMonthCardPhotoCount(photoCount),
+      );
+
+  /// 카드에 나올 수 있는 문구 모두. 이름은 서버가 주는 태그 중 가장 긴 축으로 채운다.
+  static List<_MonthCopy> all(AppLocalizations l10n) => [
+    _MonthCopy.empty(l10n),
+    _MonthCopy.pending(l10n),
+    _MonthCopy.tooFew(l10n, 2),
+    _MonthCopy.top(l10n, label: 'someone walking', photoCount: 31, share: 100),
+  ];
+
   final String? headline;
   final String? detail;
 
@@ -220,27 +323,17 @@ final class _MonthCopy {
       final share = (top.count / summary.analyzedPhotoCount * 100)
           .round()
           .clamp(0, 100);
-      return _MonthCopy(
-        headline: l10n.profileMonthCardTopHeadline(top.label),
-        detail: l10n.profileMonthCardTopDetail(
-          summary.photoCount,
-          top.label,
-          share,
-        ),
+      return _MonthCopy.top(
+        l10n,
+        label: top.label,
+        photoCount: summary.photoCount,
+        share: share,
       );
     }
-    if (isCurrent) {
-      return _MonthCopy(
-        headline: l10n.profileMonthCardPendingHeadline,
-        detail: l10n.profileMonthCardPendingDetail,
-      );
-    }
+    if (isCurrent) return _MonthCopy.pending(l10n);
     if (summary.photoCount == 0) {
       return _MonthCopy.empty(l10n);
     }
-    return _MonthCopy(
-      headline: l10n.profileMonthCardTooFewHeadline,
-      detail: l10n.profileMonthCardPhotoCount(summary.photoCount),
-    );
+    return _MonthCopy.tooFew(l10n, summary.photoCount);
   }
 }

@@ -4,6 +4,7 @@ import 'package:dalm/features/profile/presentation/widgets/shared/profile_toggle
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
 import 'package:flutter/material.dart';
 
+/// 알림 하나를 켜고 끄는 줄. 작은 스위치만이 아니라 줄 전체를 눌러 바꾼다.
 class ProfileNotificationToggleCard extends StatelessWidget {
   const ProfileNotificationToggleCard({
     super.key,
@@ -20,39 +21,50 @@ class ProfileNotificationToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 카드로 감싸지 않고 아래 줄로만 나눈다.
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final onChanged = this.onChanged;
+    // 화면 읽기에서 제목, 설명, 켜짐 여부, 누르기가 한 항목으로 읽히게 합친다.
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        enabled: onChanged != null,
+        child: InkWell(
+          onTap: onChanged == null ? null : () => onChanged(!value),
+          // 카드로 감싸지 않고 아래 줄로만 나눈다.
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: DalmColors.border)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    style: DalmTypography.body.copyWith(
-                      color: DalmColors.textPrimary,
-                      fontSize: 15,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: DalmTypography.body.copyWith(
+                            color: DalmColors.textPrimary,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          description,
+                          style: DalmTypography.caption.copyWith(
+                            color: DalmColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: DalmTypography.caption.copyWith(
-                      color: DalmColors.textSecondary,
-                    ),
-                  ),
+                  const SizedBox(width: 12),
+                  ProfileToggleSwitch(value: value),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            ProfileToggleSwitch(value: value, onChanged: onChanged),
-          ],
+          ),
         ),
       ),
     );

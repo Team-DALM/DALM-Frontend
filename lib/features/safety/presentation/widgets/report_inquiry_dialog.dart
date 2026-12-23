@@ -2,9 +2,9 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
+import 'package:dalm/core/config/support_email.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:dalm/app/theme/dalm_radius.dart';
 
 Future<void> showReportInquiryDialog(
@@ -45,25 +45,17 @@ class ReportInquiryDialog extends StatelessWidget {
 
   Future<void> _openEmailApp(BuildContext context) async {
     final l10n = context.l10n;
-    final uri = Uri(
-      scheme: 'mailto',
-      path: AppConfig.supportEmail,
-      queryParameters: {
-        'subject': l10n.safetyInquiryEmailSubject,
-        'body': l10n.safetyInquiryEmailBody(_reportNumber),
-      },
+    final opened = await openSupportEmail(
+      subject: l10n.safetyInquiryEmailSubject,
+      body: l10n.safetyInquiryEmailBody(_reportNumber),
     );
-
-    try {
-      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        if (context.mounted) Navigator.of(context).pop();
-        return;
-      }
-    } on Object {
-      // 이메일 앱을 열 수 없으면 아래에서 주소 복사로 대체한다.
+    if (!context.mounted) return;
+    if (opened) {
+      Navigator.of(context).pop();
+      return;
     }
 
-    if (!context.mounted) return;
+    // 이메일 앱을 열 수 없으면 주소 복사로 대체한다.
     await _copyEmail(context, message: l10n.safetyInquiryEmailAppUnavailable);
   }
 

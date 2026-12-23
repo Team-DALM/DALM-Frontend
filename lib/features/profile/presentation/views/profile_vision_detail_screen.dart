@@ -38,6 +38,9 @@ class _ProfileVisionDetailScreenState
   /// 사진 속 제목이 앱 바 글씨와 겹치지 않게 한다.
   double _shade = 0;
 
+  /// 이 화면에서 불러온 요약. 다시 불러오다 실패해도 보던 내용을 지우지 않는다.
+  MonthlyMomentSummary? _shown;
+
   bool _onScroll(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;
@@ -63,7 +66,12 @@ class _ProfileVisionDetailScreenState
     final provider = month == null
         ? currentMonthMomentSummaryProvider
         : monthMomentSummaryProvider(month);
-    final summaryState = ref.watch(provider);
+    final latest = ref.watch(provider);
+    if (latest case AsyncData(:final value)) _shown = value;
+    final summaryState = switch (_shown) {
+      final shown? => AsyncData(shown),
+      null => latest,
+    };
     // 내용이 뜨면 사진 위에 흰 앱 바를 얹고, 불러오는 동안은 보통 앱 바를 쓴다.
     final overPhoto = summaryState.hasValue && !_pastHero;
     final l10n = context.l10n;

@@ -70,6 +70,8 @@ class MomentGalleryTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticLabel,
+      // 아래 GestureDetector는 낭독에서 빠지므로 누르는 동작을 여기에 둔다.
+      onTap: onTap,
       child: ExcludeSemantics(
         child: GestureDetector(
           onTap: onTap,

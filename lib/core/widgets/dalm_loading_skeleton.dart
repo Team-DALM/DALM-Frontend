@@ -10,8 +10,6 @@ enum DalmLoadingLayout {
   matchDetail,
   matchReveal,
   postcardArchive,
-  postcardThread,
-  postcardWrite,
   profileInsight,
   photoReport,
 }
@@ -65,22 +63,6 @@ class DalmLoadingSkeleton extends StatelessWidget {
         _ListCard(imageWidth: 62, imageHeight: 77),
         _ListCard(imageWidth: 62, imageHeight: 77),
         _ListCard(imageWidth: 62, imageHeight: 77),
-      ],
-      DalmLoadingLayout.postcardThread => const [
-        // 다 불러온 뒤 사진이 튀지 않게 주고받은 엽서의 사진과 크기를 맞춘다
-        // (postcard_photo_pair.dart: 양옆 22, 최대 폭 360, 3:4, 사이 8).
-        _PhotoPair(inset: 22, maxWidth: 360, ratio: 3 / 4, gap: 8),
-        DalmSkeletonBlock(113, 15),
-        DalmSkeletonBlock(91, 12),
-        _Envelope(),
-        _Envelope(),
-        _Envelope(),
-      ],
-      DalmLoadingLayout.postcardWrite => const [
-        DalmSkeletonBlock(173, 24),
-        DalmSkeletonBlock(142, 12),
-        _Card(height: 340, child: _WritingPaper()),
-        DalmSkeletonBlock(double.infinity, 52),
       ],
       DalmLoadingLayout.profileInsight => const [
         DalmSkeletonBlock(125, 10),
@@ -177,33 +159,20 @@ class _Photo extends StatelessWidget {
 }
 
 class _PhotoPair extends StatelessWidget {
-  const _PhotoPair({
-    this.maxWidth = 380,
-    this.dark = false,
-    this.inset = 0,
-    this.ratio = .72,
-    this.gap = 12,
-  });
+  const _PhotoPair({this.dark = false});
 
-  final double maxWidth;
   final bool dark;
-  final double inset;
-  final double ratio;
-  final double gap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: inset),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Row(
-          children: [
-            Expanded(child: _Photo(ratio, dark: dark)),
-            SizedBox(width: gap),
-            Expanded(child: _Photo(ratio, dark: dark)),
-          ],
-        ),
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: Row(
+        children: [
+          Expanded(child: _Photo(.72, dark: dark)),
+          const SizedBox(width: 12),
+          Expanded(child: _Photo(.72, dark: dark)),
+        ],
       ),
     ),
   );
@@ -237,46 +206,5 @@ class _ListCard extends StatelessWidget {
         ),
       ],
     ),
-  );
-}
-
-class _Envelope extends StatelessWidget {
-  const _Envelope();
-
-  @override
-  Widget build(BuildContext context) => const Row(
-    children: [
-      DalmSkeletonBlock(8, 8),
-      SizedBox(width: 30),
-      Expanded(
-        child: _Card(
-          height: 98,
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: DalmSkeletonBlock(96, 12),
-          ),
-        ),
-      ),
-      SizedBox(width: 12),
-    ],
-  );
-}
-
-class _WritingPaper extends StatelessWidget {
-  const _WritingPaper();
-
-  @override
-  Widget build(BuildContext context) => const Column(
-    children: [
-      _PhotoPair(maxWidth: 146),
-      SizedBox(height: 20),
-      DalmSkeletonBlock(double.infinity, 3),
-      SizedBox(height: 24),
-      DalmSkeletonBlock(double.infinity, 3),
-      SizedBox(height: 24),
-      DalmSkeletonBlock(double.infinity, 3),
-      SizedBox(height: 24),
-      DalmSkeletonBlock(double.infinity, 3),
-    ],
   );
 }

@@ -1,6 +1,4 @@
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
-import 'package:dalm/features/safety/domain/entities/report.dart';
-import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
@@ -10,14 +8,9 @@ import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
 import 'package:dalm/features/match/data/providers/match_data_providers.dart';
+import 'package:dalm/features/match/presentation/routes/match_management.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/match/presentation/widgets/match_evaluation_option_card.dart';
-import 'package:dalm/features/match/presentation/widgets/match_management_bottom_sheet.dart';
-import 'package:dalm/features/moment/domain/entities/moment_status.dart';
-import 'package:dalm/features/moment/presentation/view_models/moment_list_view_model.dart';
-import 'package:dalm/features/moment/presentation/view_models/moment_tab_count_provider.dart';
-import 'package:dalm/features/safety/presentation/view_models/block_user_view_model.dart';
-import 'package:dalm/features/safety/presentation/widgets/block_user_dialog.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +35,6 @@ class MatchEvaluationScreen extends ConsumerStatefulWidget {
 
 class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   MatchEvaluationOption? _selectedOption;
-  bool _isHidingMatch = false;
   bool _isSubmitting = false;
 
   Future<void> _submit() async {
@@ -54,9 +46,20 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
       await ref.read(setMatchRatingProvider)(widget.matchId, option.apiValue);
       if (!mounted) return;
       widget.onSubmit?.call(option);
-      context.go(AppRoutes.home);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.matchEvaluationSaved)),
+        );
+      // 평가를 시작한 화면으로 돌아간다. 돌아갈 화면이 없을 때만 홈으로 보낸다.
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.home);
+      }
     } catch (error) {
       if (!mounted) return;
+      setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -66,73 +69,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
             ),
           ),
         );
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
-
-  void _showBlockDialog() {
-    final detailState = ref.read(
-      matchEvaluationViewModelProvider(widget.matchId),
-    );
-    final partnerUserId = detailState.value?.partner?.id;
-
-    if (partnerUserId == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.matchEvaluationBlockTargetMissing),
-          ),
-        );
-      return;
-    }
-
-    BlockUserDialog.show(context, onBlock: () => _blockUser(partnerUserId));
-  }
-
-  Future<void> _blockUser(String userId) async {
-    final succeeded = await ref
-        .read(blockUserViewModelProvider.notifier)
-        .block(userId);
-
-    if (!mounted) return;
-
-    if (succeeded) {
-      context.go(AppRoutes.moments);
-      return;
-    }
-
-    final message =
-        ref.read(blockUserViewModelProvider).errorMessage ??
-        context.l10n.matchEvaluationBlockFailed;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _hideMatch() async {
-    if (_isHidingMatch) return;
-    _isHidingMatch = true;
-
-    try {
-      await ref.read(updateMatchVisibilityProvider)(widget.matchId, true);
-      if (!mounted) return;
-      ref.invalidate(momentListViewModelProvider(MomentStatus.matched));
-      ref.invalidate(momentTabCountProvider(MomentStatus.matched));
-      context.go(AppRoutes.moments);
-    } on Object catch (error) {
-      if (!mounted) return;
-      final message = _errorMessage(
-        error,
-        context.l10n.matchEvaluationHideFailed,
-      );
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
-    } finally {
-      _isHidingMatch = false;
     }
   }
 
@@ -142,8 +78,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(blockUserViewModelProvider);
-
     final provider = matchEvaluationViewModelProvider(widget.matchId);
     final detailState = ref.watch(provider);
 
@@ -172,36 +106,31 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
   }
 
   Widget _buildScaffold({required Widget body}) {
-    return Scaffold(
-      backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: context.l10n.matchEvaluationTitle,
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-        onMorePressed: () {
-          final partner = ref
-              .read(matchEvaluationViewModelProvider(widget.matchId))
-              .value
-              ?.partner;
-          showMatchManagementBottomSheet(
-            context,
-            onHide: _hideMatch,
-            onReport: widget.onReport,
-            onBlock: _showBlockDialog,
-            onReportUser: partner == null
-                ? null
-                : () => openSafetyReport(
-                    context,
-                    ref,
-                    targetType: ReportTargetType.user,
-                    targetId: partner.id,
-                    preview: partner.nickname,
-                  ),
-          );
-        },
+    // 보내는 동안 나가면 응답 뒤에 엉뚱한 화면이 닫히므로 잠시 막는다.
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: Scaffold(
+        backgroundColor: DalmColors.background,
+        appBar: DalmAppBar(
+          title: context.l10n.matchEvaluationTitle,
+          showBackButton: true,
+          leadingWidth: 44,
+          dividerIndent: 20,
+          onMorePressed: () => _isSubmitting
+              ? null
+              : openMatchManagement(
+                  context,
+                  ref,
+                  matchId: widget.matchId,
+                  partner: ref
+                      .read(matchEvaluationViewModelProvider(widget.matchId))
+                      .value
+                      ?.partner,
+                  onReportPhoto: widget.onReport,
+                ),
+        ),
+        body: SafeArea(top: false, child: body),
       ),
-      body: SafeArea(top: false, child: body),
     );
   }
 

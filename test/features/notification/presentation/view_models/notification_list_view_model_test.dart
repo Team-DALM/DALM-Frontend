@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/domain/entities/notification_page.dart';
 import 'package:dalm/features/notification/domain/repositories/notification_repository.dart';
+import 'package:dalm/features/notification/presentation/view_models/notification_list_state.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,6 +151,122 @@ void main() {
     expect(await notifier.markAllAsRead(), isTrue);
     expect(repository.markAllAsReadCallCount, 1);
   });
+
+  test('다시 불러오지 못하면 보던 목록과 탭을 그대로 둔다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      notificationListViewModelProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    AsyncValue<NotificationListState> state() => subscription.read();
+
+    await container.read(notificationListViewModelProvider.future);
+    final notifier = container.read(notificationListViewModelProvider.notifier);
+    repository.failList = true;
+
+    // 당겨서 새로고침
+    expect(await notifier.refresh(), isFalse);
+    expect(state().hasError, isFalse);
+    expect(state().requireValue.items.single.id, 'notification-id');
+
+    // 탭 바꾸기
+    expect(await notifier.setUnreadOnly(true), isFalse);
+    expect(state().hasError, isFalse);
+    expect(state().requireValue.unreadOnly, isFalse);
+    expect(state().requireValue.items.single.id, 'notification-id');
+
+    // 푸시를 받아 목록을 버리고 다시 불러오기
+    container.invalidate(notificationListViewModelProvider);
+    await container.read(notificationListViewModelProvider.future);
+    expect(state().hasError, isFalse);
+    expect(state().isLoading, isFalse);
+    expect(state().requireValue.items.single.id, 'notification-id');
+  });
+
+  test('푸시를 받아 다시 불러와도 안 읽음 탭에 머문다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(notificationListViewModelProvider.future);
+    await container
+        .read(notificationListViewModelProvider.notifier)
+        .setUnreadOnly(true);
+    container.invalidate(notificationListViewModelProvider);
+    final result = await container.read(
+      notificationListViewModelProvider.future,
+    );
+
+    expect(repository.callCount, 3);
+    expect(repository.receivedUnreadOnly, isTrue);
+    expect(result.unreadOnly, isTrue);
+  });
+
+  test('계정이 바뀐 뒤 불러오지 못하면 앞 계정의 알림을 이어 보여 주지 않는다', () async {
+    final repository = _FakeNotificationRepository();
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        // 앱에서도 계정이 바뀌면 저장소가 새로 만들어진다.
+        notificationRepositoryProvider.overrideWith((ref) {
+          ref.watch(accountSessionProvider);
+          return _ForwardingRepository(repository);
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      notificationListViewModelProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+
+    await container.read(notificationListViewModelProvider.future);
+    repository.failList = true;
+    container.read(accountSessionProvider.notifier).reset();
+    await expectLater(
+      container.read(notificationListViewModelProvider.future),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(subscription.read(), isA<AsyncError<NotificationListState>>());
+  });
+}
+
+/// 계정이 바뀔 때마다 다른 저장소 객체가 되게 감싼다.
+final class _ForwardingRepository implements NotificationRepository {
+  _ForwardingRepository(this._inner);
+
+  final NotificationRepository _inner;
+
+  @override
+  Future<NotificationPage> getNotifications({
+    bool unreadOnly = false,
+    int size = 20,
+    String? cursor,
+  }) => _inner.getNotifications(
+    unreadOnly: unreadOnly,
+    size: size,
+    cursor: cursor,
+  );
+
+  @override
+  Future<AppNotification> markAsRead(String notificationId) =>
+      _inner.markAsRead(notificationId);
+
+  @override
+  Future<void> deleteNotification(String notificationId) =>
+      _inner.deleteNotification(notificationId);
+
+  @override
+  Future<void> markAllAsRead() => _inner.markAllAsRead();
 }
 
 final class _FakeNotificationRepository implements NotificationRepository {
@@ -159,6 +277,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
   int markAsReadCallCount = 0;
   int markAllAsReadCallCount = 0;
   Future<void>? pendingDelete;
+  bool failList = false;
 
   @override
   Future<NotificationPage> getNotifications({
@@ -170,6 +289,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
     receivedUnreadOnly = unreadOnly;
     receivedSize = size;
     receivedCursor = cursor;
+    if (failList) throw StateError('연결 끊김');
 
     if (cursor != null) {
       return NotificationPage(

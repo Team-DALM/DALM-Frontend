@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_bottom_navigation_bar.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_page.dart';
@@ -7,9 +11,12 @@ import 'package:dalm/features/profile/data/providers/profile_data_providers.dart
 import 'package:dalm/features/profile/domain/entities/profile_overview.dart';
 import 'package:dalm/features/profile/domain/repositories/profile_repository.dart';
 import 'package:dalm/features/profile/presentation/routes/profile_routes.dart';
+import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
 import 'package:dalm/features/profile/presentation/views/profile_screen.dart';
+import 'package:dalm/features/profile/presentation/widgets/main/profile_month_carousel.dart';
 import 'package:dalm/l10n/app_language.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -316,7 +323,197 @@ void main() {
     expect(find.text('INSIGHT'), findsOneWidget);
     expect(openedMonth, '2026-07');
   });
+
+  testWidgets('다시 불러오지 못해도 보던 기록 수와 이름을 지우지 않는다', (tester) async {
+    await tester.pumpWidget(
+      _app(child: const MaterialApp(home: ProfileScreen())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('23'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ProfileScreen)),
+    );
+    final repository =
+        container.read(profileRepositoryProvider) as _FakeProfileRepository;
+    repository.fail = true;
+    // 앱으로 돌아오거나 탭에 다시 들어올 때
+    container.invalidate(profileViewModelProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('23'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+
+    // 당겨서 새로고침. 직접 당겼으면 새로 받지 못했다고 알린다.
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.fling(
+      find.byKey(const Key('profile-scroll-view')),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('새로 불러오지 못했어요.'), findsOneWidget);
+    expect(find.text('23'), findsOneWidget);
+    expect(find.text('평행한 여행자 02'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+  });
+
+  testWidgets('계정이 바뀐 뒤 불러오지 못하면 앞 계정의 이름과 기록 수를 보여 주지 않는다', (tester) async {
+    var fail = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          // 앱에서도 계정이 바뀌면 저장소가 새로 만들어진다.
+          profileRepositoryProvider.overrideWith((ref) {
+            ref.watch(accountSessionProvider);
+            return _FakeProfileRepository(DateTime(2026, 8), '앞 사람')
+              ..fail = fail;
+          }),
+          currentMonthMomentsProvider.overrideWith(
+            (ref) async => const MomentPage(items: [], hasNext: false),
+          ),
+          currentMonthMomentSummaryProvider.overrideWith(
+            (ref) async => _emptySummary,
+          ),
+        ],
+        child: const MaterialApp(home: ProfileScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('앞 사람'), findsOneWidget);
+
+    fail = true;
+    ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)))
+        .read(accountSessionProvider.notifier)
+        .reset();
+    await tester.pumpAndSettle();
+
+    expect(find.text('앞 사람'), findsNothing);
+    expect(find.text('23'), findsNothing);
+    expect(find.text('—'), findsNWidgets(3));
+  });
+
+  group('달 카드의 큰 글씨', () {
+    setUpAll(() async {
+      // 실제 글꼴로 줄이 어떻게 바뀌는지 본다.
+      final loader = FontLoader(DalmTypography.pretendard);
+      for (final weight in ['Regular', 'Bold']) {
+        loader.addFont(
+          File('assets/fonts/Pretendard-$weight.otf')
+              .readAsBytes()
+              .then((bytes) => ByteData.sublistView(bytes)),
+        );
+      }
+      await loader.load();
+    });
+
+    Future<void> openAt(
+      WidgetTester tester, {
+      required Locale locale,
+      required double scale,
+      required MonthlyMomentSummary summary,
+    }) async {
+      // 카드 너비는 MediaQuery의 화면 너비로 정해져 화면 크기 자체를 바꾼다.
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      // 앞에서 불러온 요약이 남지 않게 비우고 새로 연다.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        _app(
+          summary: summary,
+          child: MaterialApp(
+            locale: locale,
+            supportedLocales: dalmSupportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: SingleChildScrollView(
+                    child: ProfileMonthCarousel(
+                      months: const ['2026-08'],
+                      onOpen: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final card = find.byKey(const Key('month-card-2026-08'));
+
+    for (final locale in dalmSupportedLocales) {
+      testWidgets('${locale.languageCode}: 두 배로 키워도 글이 잘리지 않는다', (
+        tester,
+      ) async {
+        for (final summary in [
+          _emptySummary,
+          _longLabelSummary(locale.languageCode),
+        ]) {
+          for (final scale in [1.3, 1.5, 1.8, 2.0]) {
+            await openAt(
+              tester,
+              locale: locale,
+              scale: scale,
+              summary: summary,
+            );
+            expect(tester.takeException(), isNull, reason: '$scale배');
+            expect(find.byType(Text), findsNWidgets(3));
+            final area = tester.getRect(card);
+            for (final text in find.byType(Text).evaluate()) {
+              final box = tester.getRect(find.byWidget(text.widget));
+              expect(box.top, greaterThanOrEqualTo(area.top + 18));
+              expect(box.bottom, lessThanOrEqualTo(area.bottom - 18 + 0.01));
+            }
+          }
+        }
+      });
+    }
+
+    testWidgets('보통 크기에서는 카드 크기가 그대로다', (tester) async {
+      for (final scale in [1.0, 1.3]) {
+        await openAt(
+          tester,
+          locale: const Locale('ko'),
+          scale: scale,
+          summary: _emptySummary,
+        );
+        final size = tester.getSize(card);
+        expect(size.width, closeTo(252, 0.01));
+        expect(size.height, closeTo(252 * 1.26, 0.01));
+      }
+    });
+  });
 }
+
+/// 서버가 주는 태그 중 가장 긴 이름을 담은 달.
+MonthlyMomentSummary _longLabelSummary(String languageCode) =>
+    MonthlyMomentSummary(
+      month: '2026-08',
+      photoCount: 31,
+      analyzedPhotoCount: 31,
+      registrationHours: const {},
+      featureCounts: const {
+        'objects': {'앉아 있는 사람': 31},
+      },
+      featureLabels: {
+        'objects': {
+          '앉아 있는 사람': ?const {
+            'en': 'someone sitting',
+            'ja': '座っている人',
+          }[languageCode],
+        },
+      },
+    );
 
 Widget _app({
   required Widget child,
@@ -367,9 +564,11 @@ final class _FakeProfileRepository implements ProfileRepository {
 
   final DateTime joinedAt;
   final String nickname;
+  bool fail = false;
 
   @override
   Future<ProfileOverview> getMyProfile() async {
+    if (fail) throw StateError('연결 끊김');
     return ProfileOverview(
       id: 'profile-id',
       nickname: nickname,

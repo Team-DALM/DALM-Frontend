@@ -11,6 +11,7 @@ import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_apple_button.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_kakao_button.dart';
 import 'package:dalm/features/auth/presentation/view_models/login_view_model.dart';
+import 'package:dalm/features/onboarding/domain/entities/onboarding_consents.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,11 @@ class LoginScreen extends ConsumerWidget {
   final VoidCallback? onTermsPressed;
   final VoidCallback? onPrivacyPressed;
 
-  Future<void> _loginWithApple(BuildContext context, WidgetRef ref) async {
+  Future<void> _loginWithApple(
+    BuildContext context,
+    WidgetRef ref,
+    OnboardingConsents consents,
+  ) async {
     if (onApplePressed != null) {
       onApplePressed!();
       return;
@@ -37,7 +42,7 @@ class LoginScreen extends ConsumerWidget {
 
     final result = await ref
         .read(loginViewModelProvider.notifier)
-        .loginWithApple();
+        .loginWithApple(consents);
 
     // 로그인 취소 시 안내 없이 기존 화면 유지
     if (!context.mounted || result == AppleLoginResult.cancelled) return;
@@ -55,6 +60,8 @@ class LoginScreen extends ConsumerWidget {
       AppleLoginResult.temporarilyUnavailable =>
         l10n.authLoginAppleTemporarilyUnavailable,
       AppleLoginResult.unavailable => l10n.authLoginAppleUnavailable,
+      AppleLoginResult.accountRestricted => l10n.authLoginAccountRestricted,
+      AppleLoginResult.accountWithdrawn => l10n.authLoginAccountWithdrawn,
       AppleLoginResult.failed => l10n.authLoginAppleFailed,
       AppleLoginResult.authenticated || AppleLoginResult.cancelled => '',
     };
@@ -63,10 +70,14 @@ class LoginScreen extends ConsumerWidget {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _loginWithKakao(BuildContext context, WidgetRef ref) async {
+  Future<void> _loginWithKakao(
+    BuildContext context,
+    WidgetRef ref,
+    OnboardingConsents consents,
+  ) async {
     final result = await ref
         .read(loginViewModelProvider.notifier)
-        .loginWithKakao();
+        .loginWithKakao(consents);
 
     // 로그인 취소 시 안내 없이 기존 화면 유지
     if (!context.mounted || result == KakaoLoginResult.cancelled) return;
@@ -118,11 +129,13 @@ class LoginScreen extends ConsumerWidget {
 
   Future<void> _confirmTermsAndLogin(
     BuildContext context,
-    Future<void> Function() login,
+    Future<void> Function(OnboardingConsents consents) login,
   ) async {
+    var confirmedAge14 = false;
     var agreedToTerms = false;
+    var agreedToPrivacyPolicy = false;
     var agreedToGeminiPhotoTransfer = false;
-    final accepted = await showDalmSheet<bool>(
+    final consents = await showDalmSheet<OnboardingConsents>(
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setState) => DalmSheetFrame(
@@ -131,26 +144,33 @@ class LoginScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 16),
             const Divider(height: 1, color: DalmColors.border),
-            DalmSheetRow(
-              title: context.l10n.authLoginTermsOfService,
-              onTap: () => _openExternalLink(
-                sheetContext,
-                uri: AppConfig.termsOfServiceUri,
-                callback: onTermsPressed,
-              ),
-            ),
-            DalmSheetRow(
-              title: context.l10n.commonPrivacyPolicy,
-              onTap: () => _openExternalLink(
-                sheetContext,
-                uri: AppConfig.privacyPolicyUri,
-                callback: onPrivacyPressed,
-              ),
+            _ConsentTile(
+              title: context.l10n.authLoginConsentAge,
+              value: confirmedAge14,
+              onChanged: (checked) => setState(() => confirmedAge14 = checked),
             ),
             _ConsentTile(
               title: context.l10n.authLoginConsentTerms,
               value: agreedToTerms,
               onChanged: (checked) => setState(() => agreedToTerms = checked),
+              documentLabel: context.l10n.authLoginTermsOfService,
+              onOpenDocument: () => _openExternalLink(
+                sheetContext,
+                uri: AppConfig.termsOfServiceUri,
+                callback: onTermsPressed,
+              ),
+            ),
+            _ConsentTile(
+              title: context.l10n.authLoginConsentPrivacy,
+              value: agreedToPrivacyPolicy,
+              onChanged: (checked) =>
+                  setState(() => agreedToPrivacyPolicy = checked),
+              documentLabel: context.l10n.commonPrivacyPolicy,
+              onOpenDocument: () => _openExternalLink(
+                sheetContext,
+                uri: AppConfig.privacyPolicyUri,
+                callback: onPrivacyPressed,
+              ),
             ),
             _ConsentTile(
               title: context.l10n.authLoginConsentGemini,
@@ -162,22 +182,32 @@ class LoginScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             DalmDialogButton(
               label: context.l10n.authLoginAgreeAndLogin,
-              onPressed: agreedToTerms && agreedToGeminiPhotoTransfer
-                  ? () => Navigator.of(sheetContext).pop(true)
+              onPressed:
+                  confirmedAge14 &&
+                      agreedToTerms &&
+                      agreedToPrivacyPolicy &&
+                      agreedToGeminiPhotoTransfer
+                  ? () => Navigator.of(sheetContext).pop(
+                      OnboardingConsents(
+                        age14Confirmed: confirmedAge14,
+                        serviceTermsAgreed: agreedToTerms,
+                        privacyPolicyAgreed: agreedToPrivacyPolicy,
+                      ),
+                    )
                   : null,
             ),
             const SizedBox(height: 8),
             DalmDialogButton(
               label: context.l10n.commonCancel,
               variant: DalmDialogButtonVariant.secondary,
-              onPressed: () => Navigator.of(sheetContext).pop(false),
+              onPressed: () => Navigator.of(sheetContext).pop(),
             ),
           ],
         ),
       ),
     );
 
-    if (accepted == true && context.mounted) await login();
+    if (consents != null && context.mounted) await login(consents);
   }
 
   @override
@@ -279,7 +309,7 @@ class LoginScreen extends ConsumerWidget {
                 isLoading: isLoginLoading,
                 onPressed: () => _confirmTermsAndLogin(
                   context,
-                  () => _loginWithApple(context, ref),
+                  (consents) => _loginWithApple(context, ref, consents),
                 ),
               ),
               const SizedBox(height: 11),
@@ -288,7 +318,7 @@ class LoginScreen extends ConsumerWidget {
               isLoading: isLoginLoading,
               onPressed: () => _confirmTermsAndLogin(
                 context,
-                () => _loginWithKakao(context, ref),
+                (consents) => _loginWithKakao(context, ref, consents),
               ),
             ),
             Center(
@@ -444,12 +474,15 @@ class _ConsentLink extends StatelessWidget {
 }
 
 /// 동의 항목 한 줄. 다른 줄과 같은 글자 크기와 아래 줄을 쓴다.
+/// 읽어 볼 문서가 있으면 오른쪽 끝 화살표로 연다.
 class _ConsentTile extends StatelessWidget {
   const _ConsentTile({
     required this.title,
     required this.value,
     required this.onChanged,
     this.subtitle,
+    this.documentLabel,
+    this.onOpenDocument,
   });
 
   final String title;
@@ -457,72 +490,99 @@ class _ConsentTile extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
+  /// 화살표로 여는 문서 이름. 화면 낭독이 읽는다.
+  final String? documentLabel;
+  final VoidCallback? onOpenDocument;
+
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final agreement = Semantics(
       checked: value,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: DalmColors.border)),
-        ),
-        child: InkWell(
-          onTap: () => onChanged(!value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 사진 신고 화면의 사유 고르기와 같은 동그라미.
-                Container(
-                  width: 20,
-                  height: 20,
-                  margin: const EdgeInsets.only(top: 1),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: value ? DalmColors.primaryAction : null,
-                    border: value
-                        ? null
-                        : Border.all(color: DalmColors.warmBorder, width: 1.5),
-                  ),
-                  child: value
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 14,
-                          color: DalmColors.textInverse,
-                        )
-                      : null,
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 사진 신고 화면의 사유 고르기와 같은 동그라미.
+              Container(
+                width: 20,
+                height: 20,
+                margin: const EdgeInsets.only(top: 1),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: value ? DalmColors.primaryAction : null,
+                  border: value
+                      ? null
+                      : Border.all(color: DalmColors.warmBorder, width: 1.5),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                child: value
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: DalmColors.textInverse,
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: DalmTypography.body.copyWith(
+                        fontSize: 15,
+                        height: 1.4,
+                        color: DalmColors.textPrimary,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        title,
-                        style: DalmTypography.body.copyWith(
-                          fontSize: 15,
-                          height: 1.4,
-                          color: DalmColors.textPrimary,
+                        subtitle!,
+                        style: DalmTypography.caption.copyWith(
+                          color: DalmColors.textSecondary,
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle!,
-                          style: DalmTypography.caption.copyWith(
-                            color: DalmColors.textSecondary,
-                          ),
-                        ),
-                      ],
                     ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DalmColors.border)),
+      ),
+      child: onOpenDocument == null
+          ? agreement
+          : Row(
+              children: [
+                Expanded(child: agreement),
+                IconButton(
+                  tooltip: context.l10n.authLoginOpenLink(documentLabel ?? ''),
+                  onPressed: onOpenDocument,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 48,
+                  ),
+                  alignment: Alignment.centerRight,
+                  icon: const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: DalmColors.textSecondary,
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }

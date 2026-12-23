@@ -26,7 +26,10 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewedMatches = ref.watch(viewedMatchesProvider);
     final homeState = ref.watch(homeViewModelProvider);
-    final unreadCount = ref.watch(unreadNotificationCountProvider).value;
+    final unreadCount = ref
+        .watch(unreadNotificationCountProvider)
+        .asData
+        ?.value;
     final hasUnreadNotification = (unreadCount ?? 0) > 0;
     final uploadTask = ref.watch(photoUploadTaskProvider);
     final pendingUpload = _pendingUpload(uploadTask);
@@ -53,8 +56,17 @@ class HomePage extends ConsumerWidget {
             todayMatchViewed:
                 home.todayPhoto?.match?.viewedAt != null ||
                 viewedMatches.contains(home.todayPhoto?.match?.matchId),
-            onRefresh: () {
-              return ref.read(homeViewModelProvider.notifier).refresh();
+            onRefresh: () async {
+              final succeeded = await ref
+                  .read(homeViewModelProvider.notifier)
+                  .refresh();
+              // 보여 주던 내용은 그대로 두므로, 받지 못했으면 짧게 알린다.
+              if (succeeded || !context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(content: Text(context.l10n.commonRefreshFailed)),
+                );
             },
             onPhotoUpload: () {
               // 오늘의 사진 등록 화면으로 이동

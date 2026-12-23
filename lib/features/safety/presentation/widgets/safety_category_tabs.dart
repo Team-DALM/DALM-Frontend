@@ -19,14 +19,15 @@ class SafetyCategoryTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    // 글자를 크게 키우면 한 줄에 다 들어가지 않아 다음 줄로 넘긴다.
+    return Wrap(
+      spacing: 24,
       children: [
         _Tab(
           label: context.l10n.safetyHiddenTabMoments(momentCount),
           isSelected: selectedIndex == 0,
           onTap: () => onSelected(0),
         ),
-        const SizedBox(width: 24),
         _Tab(
           label: context.l10n.safetyHiddenTabPostcards(postcardCount),
           isSelected: selectedIndex == 1,

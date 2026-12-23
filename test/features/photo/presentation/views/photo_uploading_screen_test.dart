@@ -193,6 +193,38 @@ void main() {
     expect(imageFile.existsSync(), isTrue);
   });
 
+  for (final (timing, wait) in [
+    ('나간 뒤', const Duration(seconds: 1)),
+    ('나가는 움직임이 끝나기 전에', const Duration(milliseconds: 150)),
+  ]) {
+    testWidgets('$timing 이 화면으로 돌아오면 다 올린 뒤에도 사진이 남아 있다', (tester) async {
+      final upload = ScriptedPhotoUploadRepository();
+      final container = await pumpUploading(tester, upload);
+      await tester.tap(find.byKey(const Key('photoAnalysisWaitOnHome')));
+      await tester.pump();
+      await tester.pump(wait);
+      tester.element(find.text('오늘 화면')).go(AppRoutes.photoUploading);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PhotoAnalysisScreen), findsOneWidget);
+
+      upload.complete();
+      await tester.pump();
+      // 지운다면 지워질 만큼 기다린다.
+      for (var i = 0; i < 20 && imageFile.existsSync(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(
+        container.read(photoUploadTaskProvider).phase,
+        PhotoUploadTaskPhase.succeeded,
+      );
+      expect(imageFile.existsSync(), isTrue);
+    });
+  }
+
   testWidgets('홈에서 기다리기를 누르면 홈으로 가고 업로드는 이어진다', (tester) async {
     final upload = ScriptedPhotoUploadRepository();
     final container = await pumpUploading(tester, upload);

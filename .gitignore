@@ -52,3 +52,11 @@ devtools_options.yaml
 # Android Gradle reports and generated host-specific network resources.
 /android/build/
 /android/app/build/
+
+# 발표·제출용 자료 (앱과 상관없는 큰 파일)
+/submission/
+/media/
+/demo-video/
+/figma-board/
+/ppt-screenshots/
+/DALM-Reel.mp4

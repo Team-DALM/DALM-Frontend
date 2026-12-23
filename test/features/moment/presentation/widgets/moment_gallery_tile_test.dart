@@ -168,6 +168,38 @@ void main() {
       }
     }
   });
+
+  testWidgets('낭독 기능에서도 사진 카드를 눌러 열 수 있다', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var opened = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: DalmTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: dalmSupportedLocales,
+        home: Center(
+          child: SizedBox(
+            width: 163,
+            child: MomentGalleryTile(
+              item: _searching('비가 그친 골목'),
+              onTap: () => opened++,
+            ),
+          ),
+        ),
+      ),
+    );
+    final node = tester.getSemantics(find.bySemanticsLabel(RegExp('비가 그친 골목')));
+    expect(node, isSemantics(isButton: true, hasTapAction: true));
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        type: SemanticsAction.tap,
+        viewId: tester.view.viewId,
+        nodeId: node.id,
+      ),
+    );
+    expect(opened, 1);
+    semantics.dispose();
+  });
 }
 
 MomentSummary _searching(String title, {int? remainingDays = 4}) =>

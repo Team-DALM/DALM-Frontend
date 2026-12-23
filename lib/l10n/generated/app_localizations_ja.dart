@@ -35,11 +35,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authLoginAppleUnavailable => '現在、Appleでのサインインはご利用いただけません。';
 
   @override
+  String get authLoginConsentAge => '【必須】満14歳以上です';
+
+  @override
   String get authLoginConsentGemini =>
       '【必須】AIによるタイトルとマッチの説明を作るために、写真をGoogle Geminiへ送ることに同意します';
 
   @override
   String get authLoginConsentGeminiReference => 'プライバシーポリシー 第6〜8章';
+
+  @override
+  String get authLoginConsentPrivacy => '【必須】プライバシーポリシーに基づく個人情報の収集・利用に同意します';
 
   @override
   String authLoginConsentSentence(String terms, String privacy) {
@@ -83,6 +89,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authLoginTermsOfService => 'サービス利用規約';
+
+  @override
+  String get authSessionExpired => 'ログインの有効期限が切れました。もう一度ログインしてください。';
 
   @override
   String get commonBack => '戻る';
@@ -136,6 +145,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonReceivedPostcard => '届いたポストカード';
+
+  @override
+  String get commonRefreshFailed => '更新できませんでした。';
 
   @override
   String get commonReportAlsoBlocks => '通報が受け付けられると、相手もあわせてブロックされます。';
@@ -288,7 +300,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeDataLoadFailed => 'ホームのデータを読み込めませんでした。';
 
   @override
-  String get homeEmptySearchingBody => '写真を残すと、近くから7日間探します。';
+  String get homeEmptySearchingBody => '写真を残すと、似た場面を7日間探します。';
 
   @override
   String get homeEmptySearchingTitle => 'まだ探している似た瞬間はありません。';
@@ -423,6 +435,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get matchDetailLoadFailed => '似た瞬間を読み込めませんでした。';
 
   @override
+  String get matchDetailRatePrompt => '二つの場面は似て見えますか？';
+
+  @override
   String get matchDetailSheetTitle => 'この似た瞬間';
 
   @override
@@ -433,12 +448,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get matchEvaluationAnonymousUser => '匿名ユーザー';
-
-  @override
-  String get matchEvaluationBlockFailed => 'ユーザーをブロックできませんでした。';
-
-  @override
-  String get matchEvaluationBlockTargetMissing => 'ブロックするユーザーの情報が見つかりません。';
 
   @override
   String get matchEvaluationHideFailed => 'この瞬間を非表示にできませんでした。もう一度お試しください。';
@@ -485,6 +494,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get matchEvaluationSaveFailed => '評価を保存できませんでした。もう一度お試しください。';
 
   @override
+  String get matchEvaluationSaved => '評価を送りました。';
+
+  @override
   String get matchEvaluationSubmit => '評価を送る';
 
   @override
@@ -506,13 +518,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get matchManagementHideDescription => '一覧から非表示にします。いつでも再表示できます。';
 
   @override
+  String get matchManagementRate => '似ている度合いを評価する';
+
+  @override
   String get matchManagementReportPhoto => '写真を通報する';
 
   @override
   String get matchManagementReportPhotoDescription => '問題のある写真と通報の理由を確認します。';
-
-  @override
-  String get matchManagementTitle => 'この何気ない瞬間の管理';
 
   @override
   String get matchNotFound => 'マッチが見つかりませんでした。';
@@ -1066,7 +1078,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingSecondDescription =>
-      '近くで記録された場面のなかから、\n構図や光、雰囲気の似た一枚と結びます。';
+      '誰かが記録した場面のなかから、\n構図や光、雰囲気の似た一枚と結びます。';
 
   @override
   String get onboardingSecondTitle => '7日間、似たまなざしを。';
@@ -1076,6 +1088,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingSplashCaption => 'それぞれ違う一日が、\nひととき似ていました。';
+
+  @override
+  String get onboardingSplashCheckFailed =>
+      'ログイン状態を確認できませんでした。\n接続を確認して、もう一度お試しください。';
 
   @override
   String get onboardingSplashTagline => '一枚の写真からはじまる偶然';
@@ -1543,9 +1559,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardComposeHint => '相手に届けたい気持ちを書いてください。';
 
   @override
-  String get postcardComposePostmarkLabel => 'DALMの消印';
-
-  @override
   String get postcardComposePrivacyDetail => '送ったあとは、修正や取り消しができません。';
 
   @override
@@ -1558,13 +1571,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardDetailLoadFailed => 'ポストカードを読み込めませんでした。';
 
   @override
-  String get postcardDetailLoadFailedRetry => 'ポストカードを読み込めませんでした。もう一度試す';
-
-  @override
   String get postcardDetailManageTitle => 'このポストカードの管理';
-
-  @override
-  String get postcardDetailNewestFirst => '新しい順';
 
   @override
   String get postcardDetailNotFound => 'ポストカードが見つかりませんでした。';
@@ -1635,6 +1642,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardOpenSealAction => '封を切って開く';
 
   @override
+  String get postcardOpenSealHint => '封を押すと、ポストカードが開きます。';
+
+  @override
   String get postcardOriginal => '原文';
 
   @override
@@ -1661,6 +1671,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardRetryFailedLoad => 'ポストカードをもう一度読み込む';
 
   @override
+  String get postcardSentDetail => '次は相手が送る番です。';
+
+  @override
+  String get postcardSentTitle => 'ポストカードを届けました';
+
+  @override
   String get postcardShowOriginal => '原文を見る';
 
   @override
@@ -1683,7 +1699,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardTranslating => '翻訳しています';
 
   @override
+  String get postcardTranslationRecheck => 'もう一度確認する';
+
+  @override
   String get postcardTranslationFailed => '翻訳できなかったため、原文を表示しています';
+
+  @override
+  String get postcardViewThread => '交わしたポストカードを見る';
+
+  @override
+  String get postcardViewThreadDescription => 'この相手と交わしたポストカードをすべて表示します。';
+
+  @override
+  String get postcardWriteErrorAlreadySent =>
+      '先に送ったポストカードがすでに届いています。今書いた文章は送らずに残してあります。';
 
   @override
   String get postcardWriteErrorConflict => 'すでに送信済みか、処理中のリクエストです。';
@@ -1707,12 +1736,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postcardWriteSend => 'このポストカードを送る';
 
   @override
+  String get postcardWriteSendShort => '送る';
+
+  @override
   String postcardWriteTranslationHint(String language) {
     return '相手には$languageに翻訳して届きます。';
   }
 
   @override
-  String get postcardWriteTurnNotice => 'ポストカードは、お互いに一通ずつ交代で送れます。';
+  String get postcardWriteViewSent => '送ったものを見る';
 
   @override
   String get profileAccountDelete => '退会';
@@ -1761,6 +1793,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileAccountTitle => 'アカウント';
+
+  @override
+  String get profileAppInfoContact => 'お問い合わせ';
+
+  @override
+  String get profileAppInfoContactSubject => '[DALMお問い合わせ]';
 
   @override
   String get profileAppInfoPrivacyPolicyOpenFailed => 'プライバシーポリシーを開けませんでした。';
@@ -1905,6 +1943,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String profileMonthName(String month) {
     return '$month月';
   }
+
+  @override
+  String get profileNotificationBlockedAllow => '通知を許可する';
+
+  @override
+  String get profileNotificationBlockedMessage =>
+      'スマートフォンでDALMの通知が許可されていないため、下でオンにしている通知も届きません。';
+
+  @override
+  String get profileNotificationBlockedOpenSettings => '設定を開く';
 
   @override
   String get profileNotificationLoadFailedRetry => '通知設定を読み込めませんでした。もう一度試す';
@@ -2240,7 +2288,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get safetyBlockErrorCheckUser => 'ブロックするユーザーの情報をご確認ください。';
 
   @override
-  String get safetyBlockErrorGeneric => 'ユーザーのブロック中にエラーが発生しました。';
+  String get safetyBlockErrorGeneric => 'ユーザーをブロックできませんでした。';
 
   @override
   String get safetyBlockErrorNotAllowed => 'このユーザーはブロックできません。';
@@ -2289,6 +2337,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String safetyDateTime(String date, String time) {
     return '$date · $time';
   }
+
+  @override
+  String get safetyHiddenErrorGeneric => '非表示の項目を処理できませんでした。もう一度お試しください。';
 
   @override
   String get safetyHiddenErrorMomentPagesRepeated =>
@@ -2379,9 +2430,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get safetyInquiryReportNumberLabel => '通報番号';
 
   @override
-  String get safetyReportCompleteBlockFailed => 'ユーザーをブロックできませんでした。';
-
-  @override
   String get safetyReportCompleteBlockToo => 'このユーザーもブロックする';
 
   @override
@@ -2389,9 +2437,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get safetyReportCompleteHeadline => '通報を受け付けました。';
-
-  @override
-  String get safetyReportCompleteNoUser => 'ブロックするユーザーの情報が見つかりません。';
 
   @override
   String get safetyReportCompleteTitle => '通報完了';

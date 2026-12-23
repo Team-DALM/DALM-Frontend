@@ -48,6 +48,23 @@ String _sectionEmpty(AppLocalizations l10n, MomentStatus status) {
   };
 }
 
+/// 당겨서 새로고침. 보여 주던 목록은 그대로 두므로, 받지 못했으면 짧게 알린다.
+Future<void> _refresh(
+  BuildContext context,
+  WidgetRef ref,
+  List<MomentStatus> statuses,
+) async {
+  final results = await Future.wait([
+    for (final status in statuses)
+      ref.read(momentListViewModelProvider(status).notifier).refresh(),
+  ]);
+  if (results.contains(false) && context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.commonRefreshFailed)));
+  }
+}
+
 class MomentPage extends ConsumerWidget {
   const MomentPage({
     super.key,
@@ -104,14 +121,7 @@ class MomentPage extends ConsumerWidget {
               if (!browse)
                 Expanded(
                   child: DalmRefresh(
-                    onRefresh: () async {
-                      await Future.wait([
-                        for (final s in momentTabs)
-                          ref
-                              .read(momentListViewModelProvider(s).notifier)
-                              .refresh(),
-                      ]);
-                    },
+                    onRefresh: () => _refresh(context, ref, momentTabs),
                     child: ListView(
                       key: ValueKey(month),
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -213,7 +223,10 @@ class _Gallery extends ConsumerWidget {
     final l10n = context.l10n;
     final provider = momentListViewModelProvider(status);
     final result = ref.watch(provider);
-    final items = result.isReloading ? null : result.value?.items;
+    final list = result.isReloading ? null : result.value;
+    final items = list != null && ref.read(provider.notifier).isCurrent(list)
+        ? list.items
+        : null;
     if (items == null || items.isEmpty) {
       final placeholder = SizedBox(
         height: 90,
@@ -238,7 +251,7 @@ class _Gallery extends ConsumerWidget {
       );
       if (preview) return placeholder;
       return DalmRefresh(
-        onRefresh: ref.read(provider.notifier).refresh,
+        onRefresh: () => _refresh(context, ref, [status]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [placeholder],
@@ -346,7 +359,7 @@ class _Gallery extends ConsumerWidget {
       );
     }
     return DalmRefresh(
-      onRefresh: ref.read(provider.notifier).refresh,
+      onRefresh: () => _refresh(context, ref, [status]),
       child: ListView(
         key: PageStorageKey((status, ref.watch(momentMonthProvider))),
         physics: const AlwaysScrollableScrollPhysics(),

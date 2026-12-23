@@ -6,6 +6,7 @@ import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
+import 'package:dalm/features/notification/presentation/view_models/notification_list_state.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ class NotificationScreen extends ConsumerStatefulWidget {
 
 class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   late final ScrollController _scrollController;
+  NotificationListState? _lastData;
 
   @override
   void initState() {
@@ -97,10 +99,22 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     return succeeded;
   }
 
-  void _setUnreadOnly(bool unreadOnly) {
-    ref
+  Future<void> _setUnreadOnly(bool unreadOnly) async {
+    final succeeded = await ref
         .read(notificationListViewModelProvider.notifier)
         .setUnreadOnly(unreadOnly);
+    if (!succeeded && mounted) {
+      _showErrorSnackBar(context.l10n.notificationLoadFailed);
+    }
+  }
+
+  Future<void> _refresh() async {
+    final succeeded = await ref
+        .read(notificationListViewModelProvider.notifier)
+        .refresh();
+    if (!succeeded && mounted) {
+      _showErrorSnackBar(context.l10n.notificationLoadFailed);
+    }
   }
 
   void _showErrorSnackBar(String message) {
@@ -112,7 +126,11 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     final notificationState = ref.watch(notificationListViewModelProvider);
-    final data = notificationState.value;
+    // 탭을 바꾸는 동안에는 보던 수를 그대로 둔다. 상태에 남은 앞 계정의 값이 섞이지
+    // 않게, 이 화면에서 받아 본 것만 이어 쓴다.
+    final data = _lastData =
+        notificationState.asData?.value ??
+        (notificationState.isLoading ? _lastData : null);
     final isLoading = notificationState.isLoading && data == null;
 
     return Scaffold(
@@ -151,9 +169,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                     ? _RefreshableEmptyNotificationView(
                         unreadOnly: state.unreadOnly,
                         onShowAll: () => _setUnreadOnly(false),
-                        onRefresh: () => ref
-                            .read(notificationListViewModelProvider.notifier)
-                            .refresh(),
+                        onRefresh: _refresh,
                       )
                     : _NotificationList(
                         notifications: state.items,
@@ -161,9 +177,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         isLoadingMore: state.isLoadingMore,
                         onNotificationPressed: _openNotification,
                         onNotificationDeleted: _deleteNotification,
-                        onRefresh: () => ref
-                            .read(notificationListViewModelProvider.notifier)
-                            .refresh(),
+                        onRefresh: _refresh,
                       ),
               ),
             ),

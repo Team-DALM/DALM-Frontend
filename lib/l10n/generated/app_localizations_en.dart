@@ -39,11 +39,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with Apple isn\'t available right now.';
 
   @override
+  String get authLoginConsentAge => '[Required] I am 14 or older';
+
+  @override
   String get authLoginConsentGemini =>
       '[Required] I agree to my photos being sent to Google Gemini to create AI titles and match descriptions';
 
   @override
   String get authLoginConsentGeminiReference => 'Privacy Policy, sections 6–8';
+
+  @override
+  String get authLoginConsentPrivacy =>
+      '[Required] I agree to the collection and use of my personal information as described in the Privacy Policy';
 
   @override
   String authLoginConsentSentence(String terms, String privacy) {
@@ -91,6 +98,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLoginTermsOfService => 'Terms of Service';
+
+  @override
+  String get authSessionExpired =>
+      'Your login has expired. Please log in again.';
 
   @override
   String get commonBack => 'Back';
@@ -152,6 +163,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonReceivedPostcard => 'Received postcard';
+
+  @override
+  String get commonRefreshFailed => 'Couldn\'t refresh.';
 
   @override
   String get commonReportAlsoBlocks =>
@@ -365,7 +379,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmptySearchingBody =>
-      'Keep a photo and we\'ll search for 7 days, starting nearby.';
+      'Keep a photo and we\'ll search for a similar one for 7 days.';
 
   @override
   String get homeEmptySearchingTitle =>
@@ -504,6 +518,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchDetailLoadFailed => 'We couldn\'t load this similar moment.';
 
   @override
+  String get matchDetailRatePrompt => 'Do these two scenes look alike?';
+
+  @override
   String get matchDetailSheetTitle => 'This similar moment';
 
   @override
@@ -514,13 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchEvaluationAnonymousUser => 'Anonymous user';
-
-  @override
-  String get matchEvaluationBlockFailed => 'We couldn\'t block this user.';
-
-  @override
-  String get matchEvaluationBlockTargetMissing =>
-      'We couldn\'t find the user to block.';
 
   @override
   String get matchEvaluationHideFailed =>
@@ -573,6 +583,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t save your rating. Please try again.';
 
   @override
+  String get matchEvaluationSaved => 'Your rating was sent.';
+
+  @override
   String get matchEvaluationSubmit => 'Send rating';
 
   @override
@@ -596,14 +609,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hides it from your list. You can show it again anytime.';
 
   @override
+  String get matchManagementRate => 'Rate this match';
+
+  @override
   String get matchManagementReportPhoto => 'Report photo';
 
   @override
   String get matchManagementReportPhotoDescription =>
       'Review the photo and your reason for reporting.';
-
-  @override
-  String get matchManagementTitle => 'Manage this ordinary moment';
 
   @override
   String get matchNotFound => 'We couldn\'t find this match.';
@@ -1247,7 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSecondDescription =>
-      'Among scenes recorded nearby, we connect you with one that\'s alike in composition, light, and mood.';
+      'Among scenes recorded by others, we connect you with one that\'s alike in composition, light, and mood.';
 
   @override
   String get onboardingSecondTitle => '7 days to find a similar view.';
@@ -1258,6 +1271,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSplashCaption =>
       'Two different days,\nalike for a moment.';
+
+  @override
+  String get onboardingSplashCheckFailed =>
+      'We couldn\'t check your login.\nCheck your connection and try again.';
 
   @override
   String get onboardingSplashTagline =>
@@ -1776,9 +1793,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Write what you\'d like to share with them.';
 
   @override
-  String get postcardComposePostmarkLabel => 'DALM postmark';
-
-  @override
   String get postcardComposePrivacyDetail =>
       'Once sent, it can\'t be edited or canceled.';
 
@@ -1793,14 +1807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardDetailLoadFailed => 'We couldn\'t load the postcards.';
 
   @override
-  String get postcardDetailLoadFailedRetry =>
-      'We couldn\'t load the postcard. Try again';
-
-  @override
   String get postcardDetailManageTitle => 'Manage this postcard';
-
-  @override
-  String get postcardDetailNewestFirst => 'Newest first';
 
   @override
   String get postcardDetailNotFound => 'We couldn\'t find the postcard.';
@@ -1874,6 +1881,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardOpenSealAction => 'Break the seal to open';
 
   @override
+  String get postcardOpenSealHint => 'Tap the seal to open it.';
+
+  @override
   String get postcardOriginal => 'Original';
 
   @override
@@ -1908,6 +1918,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardRetryFailedLoad => 'Try loading postcards again';
 
   @override
+  String get postcardSentDetail => 'Now it\'s their turn to write.';
+
+  @override
+  String get postcardSentTitle => 'Your postcard is on its way';
+
+  @override
   String get postcardShowOriginal => 'See original';
 
   @override
@@ -1930,8 +1946,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardTranslating => 'Translating…';
 
   @override
+  String get postcardTranslationRecheck => 'Check again';
+
+  @override
   String get postcardTranslationFailed =>
       'We couldn\'t translate this, so here\'s the original.';
+
+  @override
+  String get postcardViewThread => 'View exchanged postcards';
+
+  @override
+  String get postcardViewThreadDescription =>
+      'See every postcard you two have shared.';
+
+  @override
+  String get postcardWriteErrorAlreadySent =>
+      'The postcard you sent earlier already arrived. This text wasn\'t sent, but we\'ve kept it for you.';
 
   @override
   String get postcardWriteErrorConflict =>
@@ -1959,13 +1989,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardWriteSend => 'Send this postcard';
 
   @override
+  String get postcardWriteSendShort => 'Send';
+
+  @override
   String postcardWriteTranslationHint(String language) {
     return 'They\'ll read it translated into $language.';
   }
 
   @override
-  String get postcardWriteTurnNotice =>
-      'You take turns, sending one postcard at a time.';
+  String get postcardWriteViewSent => 'See sent postcard';
 
   @override
   String get profileAccountDelete => 'Delete account';
@@ -2017,6 +2049,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAccountTitle => 'Account';
+
+  @override
+  String get profileAppInfoContact => 'Contact us';
+
+  @override
+  String get profileAppInfoContactSubject => '[DALM inquiry]';
 
   @override
   String get profileAppInfoPrivacyPolicyOpenFailed =>
@@ -2269,6 +2307,16 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get profileNotificationBlockedAllow => 'Allow notifications';
+
+  @override
+  String get profileNotificationBlockedMessage =>
+      'Your phone isn\'t allowing notifications from DALM, so even the ones turned on below won\'t arrive.';
+
+  @override
+  String get profileNotificationBlockedOpenSettings => 'Open Settings';
 
   @override
   String get profileNotificationLoadFailedRetry =>
@@ -2727,8 +2775,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please check the user you\'re trying to block.';
 
   @override
-  String get safetyBlockErrorGeneric =>
-      'Something went wrong while blocking this user.';
+  String get safetyBlockErrorGeneric => 'We couldn\'t block this user.';
 
   @override
   String get safetyBlockErrorNotAllowed => 'This user can\'t be blocked.';
@@ -2781,6 +2828,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String safetyDateTime(String date, String time) {
     return '$date · $time';
   }
+
+  @override
+  String get safetyHiddenErrorGeneric =>
+      'Something went wrong with your hidden items. Please try again.';
 
   @override
   String get safetyHiddenErrorMomentPagesRepeated =>
@@ -2875,9 +2926,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get safetyInquiryReportNumberLabel => 'Report number';
 
   @override
-  String get safetyReportCompleteBlockFailed => 'Couldn\'t block this user.';
-
-  @override
   String get safetyReportCompleteBlockToo => 'Block this user too';
 
   @override
@@ -2886,10 +2934,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyReportCompleteHeadline => 'Your report has been received.';
-
-  @override
-  String get safetyReportCompleteNoUser =>
-      'We couldn\'t find the user to block.';
 
   @override
   String get safetyReportCompleteTitle => 'Report submitted';

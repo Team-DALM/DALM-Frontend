@@ -2,6 +2,7 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/network_exception.dart';
 import '../../../../core/network/dio_provider.dart';
 import '../../../../core/network/execute_api_call.dart';
 import '../../../moment/data/providers/moment_data_providers.dart';
@@ -96,6 +97,11 @@ final class HiddenItemsViewModel extends AsyncNotifier<HiddenItemsData> {
 
     return HiddenItemsData(moments: moments, postcards: postcards);
   }
+
+  /// 서버가 준 문구가 아니면 개발용 오류 내용 대신 안내 문구를 보여 준다.
+  static String messageFor(Object error) => error is NetworkException
+      ? error.message
+      : DalmL10n.current.safetyHiddenErrorGeneric;
 }
 
 final updatePostcardVisibilityProvider =

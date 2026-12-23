@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dalm/core/network/auth/session_end.dart';
 import 'package:dalm/core/network/auth/token_refresher.dart';
 import 'package:dalm/core/network/interceptors/auth_interceptor.dart';
 import 'package:dalm/core/storage/token_storage.dart';
@@ -13,8 +14,10 @@ void main() {
     late _MemoryTokenStorage tokenStorage;
     late Dio dio;
     late Dio refreshDio;
+    late List<SessionEndReason> sessionEnds;
 
     setUp(() {
+      sessionEnds = [];
       tokenStorage = _MemoryTokenStorage(
         accessToken: 'expired-access-token',
         refreshToken: 'valid-refresh-token',
@@ -33,6 +36,7 @@ void main() {
           dio: dio,
           tokenStorage: tokenStorage,
           tokenRefresher: tokenRefresher,
+          onSessionEnded: sessionEnds.add,
         ),
       );
     });
@@ -64,6 +68,7 @@ void main() {
         throwsA(isA<DioException>()),
       );
       expect(tokenStorage.accessToken, 'new-access-token');
+      expect(sessionEnds, isEmpty);
     });
 
     test('Access Token 만료 시 토큰을 재발급하고 원래 요청을 재시도한다', () async {
@@ -186,6 +191,7 @@ void main() {
 
       expect(apiCallCount, 2);
       expect(refreshCallCount, 1);
+      expect(sessionEnds, [SessionEndReason.expired]);
       expect(tokenStorage.clearCount, 1);
       expect(tokenStorage.accessToken, isNull);
       expect(tokenStorage.refreshToken, isNull);
@@ -219,9 +225,111 @@ void main() {
 
       expect(apiCallCount, 1);
       expect(refreshCallCount, 1);
+      expect(sessionEnds, [SessionEndReason.expired]);
       expect(tokenStorage.clearCount, 1);
       expect(tokenStorage.accessToken, isNull);
       expect(tokenStorage.refreshToken, isNull);
+    });
+
+    test('연결이 끊기거나 서버 오류로 재발급하지 못하면 로그인을 유지한다', () async {
+      dio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => _accessTokenExpiredResponse(),
+      );
+      for (final failRefresh in <_RequestHandler>[
+        (options) => throw DioException.connectionError(
+          requestOptions: options,
+          reason: '연결 없음',
+        ),
+        (_) => _jsonResponse(503, {}),
+      ]) {
+        refreshDio.httpClientAdapter = _FakeHttpClientAdapter(failRefresh);
+        await expectLater(
+          dio.get<void>('/photos/today'),
+          throwsA(isA<DioException>()),
+        );
+      }
+
+      expect(tokenStorage.refreshToken, 'valid-refresh-token');
+      expect(tokenStorage.clearCount, 0);
+      expect(sessionEnds, isEmpty);
+    });
+
+    test('이용이 제한된 계정이면 재발급하지 않고 로그인을 끝낸다', () async {
+      var refreshCallCount = 0;
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter((_) {
+        refreshCallCount++;
+        return _jsonResponse(500, {});
+      });
+      dio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => _accountRestrictedResponse(),
+      );
+
+      await expectLater(
+        dio.get<void>('/users/me'),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.response?.statusCode,
+            'statusCode',
+            403,
+          ),
+        ),
+      );
+
+      expect(refreshCallCount, 0);
+      expect(tokenStorage.refreshToken, isNull);
+      expect(sessionEnds, [SessionEndReason.restricted]);
+    });
+
+    test('재발급이 이용 제한으로 거절되면 만료가 아니라 제한으로 알린다', () async {
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => _accountRestrictedResponse(),
+      );
+      dio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => _accessTokenExpiredResponse(),
+      );
+
+      await expectLater(
+        dio.get<void>('/users/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(tokenStorage.refreshToken, isNull);
+      expect(sessionEnds, [SessionEndReason.restricted]);
+    });
+
+    test('늦게 온 이용 제한 응답은 그사이 새로 한 로그인을 지우지 않는다', () async {
+      dio.httpClientAdapter = _FakeHttpClientAdapter((_) async {
+        await tokenStorage.saveTokens(
+          accessToken: 'other-access-token',
+          refreshToken: 'other-refresh-token',
+        );
+        return _accountRestrictedResponse();
+      });
+
+      await expectLater(
+        dio.get<void>('/users/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(tokenStorage.refreshToken, 'other-refresh-token');
+      expect(sessionEnds, isEmpty);
+    });
+
+    test('로그인 요청의 이용 제한은 로그인 화면이 다루므로 여기서 알리지 않는다', () async {
+      dio.httpClientAdapter = _FakeHttpClientAdapter(
+        (_) => _accountRestrictedResponse(),
+      );
+
+      await expectLater(
+        dio.get<void>(
+          '/auth/kakao',
+          options: Options(extra: {AuthInterceptor.requiresAuthKey: false}),
+        ),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(tokenStorage.clearCount, 0);
+      expect(sessionEnds, isEmpty);
     });
 
     test('여러 요청이 동시에 401이어도 토큰 재발급은 한 번만 수행한다', () async {
@@ -330,6 +438,13 @@ ResponseBody _accessTokenExpiredResponse() {
       'code': 'ACCESS_TOKEN_EXPIRED',
       'message': 'Access Token이 만료되었습니다.',
     },
+  });
+}
+
+ResponseBody _accountRestrictedResponse() {
+  return _jsonResponse(403, {
+    'data': null,
+    'error': {'code': 'ACCOUNT_RESTRICTED', 'message': '이용이 제한된 계정입니다.'},
   });
 }
 

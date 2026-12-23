@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/core/storage/token_storage.dart';
 import 'package:dalm/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:dalm/features/auth/data/dtos/auth_login_result_dto.dart';
@@ -111,6 +112,54 @@ void main() {
     expect(tokenStorage.accessToken, isNull);
     expect(tokenStorage.refreshToken, isNull);
   });
+
+  for (final statusCode in [401, 403]) {
+    test('서버에서 이미 끝난 로그인($statusCode)이면 로그아웃된 것으로 본다', () async {
+      final tokenStorage = _MemoryTokenStorage()
+        ..accessToken = 'dalm-access-token'
+        ..refreshToken = 'dalm-refresh-token';
+      final repository = AuthRepositoryImpl(
+        _FakeAuthRemoteDataSource(
+          logoutError: NetworkException(
+            type: NetworkExceptionType.badResponse,
+            message: '인증 실패',
+            statusCode: statusCode,
+          ),
+        ),
+        tokenStorage,
+      );
+
+      await repository.logout();
+
+      expect(tokenStorage.accessToken, isNull);
+      expect(tokenStorage.refreshToken, isNull);
+    });
+  }
+
+  test('연결 문제나 서버 오류로 로그아웃하지 못하면 로그인을 유지한다', () async {
+    for (final error in [
+      const NetworkException(
+        type: NetworkExceptionType.connection,
+        message: '연결 없음',
+      ),
+      const NetworkException(
+        type: NetworkExceptionType.badResponse,
+        message: '서버 오류',
+        statusCode: 503,
+      ),
+    ]) {
+      final tokenStorage = _MemoryTokenStorage()
+        ..accessToken = 'dalm-access-token'
+        ..refreshToken = 'dalm-refresh-token';
+      final repository = AuthRepositoryImpl(
+        _FakeAuthRemoteDataSource(logoutError: error),
+        tokenStorage,
+      );
+
+      await expectLater(repository.logout(), throwsA(same(error)));
+      expect(tokenStorage.refreshToken, 'dalm-refresh-token');
+    }
+  });
 }
 
 typedef _RequestHandler = FutureOr<ResponseBody> Function(
@@ -136,6 +185,9 @@ final class _FakeHttpClientAdapter implements HttpClientAdapter {
 }
 
 final class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
+  _FakeAuthRemoteDataSource({this.logoutError});
+
+  final Object? logoutError;
   String? loggedOutRefreshToken;
 
   @override
@@ -167,6 +219,7 @@ final class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<void> logout(String refreshToken) async {
     loggedOutRefreshToken = refreshToken;
+    if (logoutError case final error?) throw error;
   }
 }
 

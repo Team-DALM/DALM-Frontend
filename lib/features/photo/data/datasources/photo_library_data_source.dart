@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 
+import 'photo_pick_size.dart';
+
 /// 기기의 사진 선택 기능 접근 규격
 abstract interface class PhotoLibraryDataSource {
   Future<XFile?> selectPhoto();
@@ -20,6 +22,8 @@ final class DevicePhotoLibraryDataSource implements PhotoLibraryDataSource {
   Future<XFile?> selectPhoto() {
     return _imagePicker.pickImage(
       source: ImageSource.gallery,
+      maxWidth: PhotoPickSize.maxWidth,
+      maxHeight: PhotoPickSize.maxHeight,
       imageQuality: 90,
       requestFullMetadata: false,
     );

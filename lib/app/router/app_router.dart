@@ -72,6 +72,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         (previousLocation == null || previousLocation == route.uri)) {
       return;
     }
+    // 시작 화면은 홈을 방금 미리 불러 두었으므로 버리고 다시 받지 않는다.
+    if (!resumed && previousLocation?.path == AppRoutes.splash) return;
 
     scheduleMicrotask(() {
       if (!ref.mounted || visibleLocation != route.uri) return;

@@ -26,45 +26,63 @@ final class NotificationListViewModel
       _isRefreshing;
 
   @override
-  Future<NotificationListState> build() {
+  Future<NotificationListState> build() async {
     ref.watch(notificationRepositoryProvider);
 
-    return _fetchFirstPage(unreadOnly: false);
+    // 보던 목록이 있는 채로 다시 불러오는 중(푸시를 받았을 때 등)이면 고른 탭을 지키고,
+    // 실패해도 목록을 지우지 않는다. 계정이 바뀌었을 때는 AsyncLoading이라 이어 쓰지 않는다.
+    final shown = state.asData?.value;
+    try {
+      return await _fetchFirstPage(unreadOnly: shown?.unreadOnly ?? false);
+    } on Object {
+      if (shown == null) rethrow;
+      return (state.value ?? shown).copyWith(isLoadingMore: false);
+    }
   }
 
-  Future<void> setUnreadOnly(bool unreadOnly) async {
-    if (state.isLoading || _isBusy) return;
+  /// 탭을 바꾼다. 불러오지 못하면 보던 탭으로 되돌리고 false를 돌려준다.
+  Future<bool> setUnreadOnly(bool unreadOnly) async {
+    if (state.isLoading || _isBusy) return true;
 
-    final current = state.value;
+    final current = state.asData?.value;
     if (current == null ||
         current.isLoadingMore ||
         current.unreadOnly == unreadOnly) {
-      return;
+      return true;
     }
 
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => _fetchFirstPage(unreadOnly: unreadOnly),
-    );
+    try {
+      state = AsyncData(await _fetchFirstPage(unreadOnly: unreadOnly));
+      return true;
+    } on Object {
+      state = AsyncData(current);
+      return false;
+    }
   }
 
-  Future<void> refresh() async {
-    if (_isBusy || state.isLoading || state.value?.isLoadingMore == true) {
-      return;
+  /// 첫 페이지부터 다시 불러온다. 실패하면 보던 목록을 그대로 두고 false를 돌려준다.
+  Future<bool> refresh() async {
+    if (_isBusy ||
+        state.isLoading ||
+        state.asData?.value.isLoadingMore == true) {
+      return true;
     }
-    final unreadOnly = state.value?.unreadOnly ?? false;
+    final unreadOnly = state.asData?.value.unreadOnly ?? false;
     _isRefreshing = true;
     try {
-      state = await AsyncValue.guard(
-        () => _fetchFirstPage(unreadOnly: unreadOnly),
-      );
+      state = AsyncData(await _fetchFirstPage(unreadOnly: unreadOnly));
+      return true;
+    } on Object catch (error, stackTrace) {
+      if (state is! AsyncData) state = AsyncError(error, stackTrace);
+      return false;
     } finally {
       _isRefreshing = false;
     }
   }
 
   Future<bool> loadMore() async {
-    final current = state.value;
+    final current = state.asData?.value;
 
     if (current == null ||
         state.isLoading ||
@@ -103,7 +121,7 @@ final class NotificationListViewModel
   }
 
   Future<bool> markAsRead(String notificationId) async {
-    final current = state.value;
+    final current = state.asData?.value;
     if (current == null) return false;
 
     final index = current.items.indexWhere((item) => item.id == notificationId);
@@ -137,7 +155,7 @@ final class NotificationListViewModel
     try {
       final repository = ref.read(notificationRepositoryProvider);
       final updated = await repository.markAsRead(notificationId);
-      final latest = state.value;
+      final latest = state.asData?.value;
 
       if (latest != null && !latest.unreadOnly) {
         state = AsyncData(
@@ -164,7 +182,7 @@ final class NotificationListViewModel
   }
 
   Future<bool> markAllAsRead() async {
-    final current = state.value;
+    final current = state.asData?.value;
     if (current == null || state.isLoading || current.isLoadingMore) {
       return false;
     }
@@ -206,7 +224,7 @@ final class NotificationListViewModel
           .read(notificationRepositoryProvider)
           .deleteNotification(notificationId);
       if (!ref.mounted) return true;
-      final latest = state.value;
+      final latest = state.asData?.value;
       if (latest == null ||
           !latest.items.any((item) => item.id == notificationId)) {
         return true;
@@ -229,7 +247,10 @@ final class NotificationListViewModel
       _isDeleting = false;
     }
 
-    if (state.value case NotificationListState(items: [], hasNext: true)) {
+    if (state.asData?.value case NotificationListState(
+      items: [],
+      hasNext: true,
+    )) {
       await refresh();
     }
     return true;

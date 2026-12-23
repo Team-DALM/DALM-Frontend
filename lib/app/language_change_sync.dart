@@ -79,6 +79,12 @@ void refreshForLanguageChange(WidgetRef ref) {
     // 엽서함 목록의 사진 제목. 최신 엽서가 그대로면 스스로 다시 받지 않는다.
     ..invalidate(postcardMatchedMomentsProvider);
   if (ref.exists(fcmRegistrationControllerProvider)) {
-    unawaited(ref.read(fcmRegistrationControllerProvider).onLanguageChanged());
+    try {
+      unawaited(
+        ref.read(fcmRegistrationControllerProvider).onLanguageChanged(),
+      );
+    } on Object {
+      // Firebase를 시작하지 못했으면 다시 등록할 토큰도 없다.
+    }
   }
 }

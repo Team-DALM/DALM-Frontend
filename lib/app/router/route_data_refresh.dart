@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
+import 'package:dalm/features/match/presentation/view_models/match_detail_view_model.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
 import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
@@ -18,9 +20,13 @@ import 'package:go_router/go_router.dart';
 import 'app_routes.dart';
 
 void refreshRouteData(Ref ref, GoRouterState route, {required bool resumed}) {
+  AuthenticatedNetworkImageProvider.retryFailed();
   switch (route.fullPath) {
     case AppRoutes.home:
-      _refreshCached(ref, homeViewModelProvider);
+      // 여기서 버리면(invalidate) 새로 받지 못했을 때 보여 주던 내용까지 사라진다.
+      if (ref.exists(homeViewModelProvider)) {
+        unawaited(ref.read(homeViewModelProvider.notifier).refresh());
+      }
       _refreshCached(ref, unreadNotificationCountProvider);
     case AppRoutes.moments:
     case MomentRouteLocations.browsePattern:
@@ -30,9 +36,8 @@ void refreshRouteData(Ref ref, GoRouterState route, {required bool resumed}) {
         MomentStatus.expired,
       ]) {
         final provider = momentListViewModelProvider(status);
-        if (ref.exists(provider) &&
-            ref.read(provider).value?.isLoadingMore != true) {
-          _refreshCached(ref, provider);
+        if (ref.exists(provider) && !ref.read(provider).isLoading) {
+          unawaited(ref.read(provider.notifier).refresh());
         }
       }
     case AppRoutes.postcards:
@@ -41,6 +46,7 @@ void refreshRouteData(Ref ref, GoRouterState route, {required bool resumed}) {
       final matchId = route.pathParameters['matchId'];
       if (matchId != null) {
         _refreshCached(ref, postcardConversationProvider(matchId));
+        _refreshCached(ref, matchDetailViewModelProvider(matchId));
       }
     case PostcardRouteLocations.detailPattern:
       final postcardId = route.pathParameters['postcardId'];
@@ -52,6 +58,7 @@ void refreshRouteData(Ref ref, GoRouterState route, {required bool resumed}) {
         _refreshCached(ref, provider);
         if (matchId != null) {
           _refreshCached(ref, postcardConversationProvider(matchId));
+          _refreshCached(ref, matchDetailViewModelProvider(matchId));
         } else if (resumed) {
           _refreshCached(ref, postcardArchiveProvider);
         }

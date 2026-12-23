@@ -7,8 +7,15 @@ import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:dalm/features/onboarding/data/nickname_words.dart';
 import 'package:dalm/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:dalm/features/onboarding/domain/entities/onboarding_consents.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+const _allAgreed = OnboardingConsents(
+  age14Confirmed: true,
+  serviceTermsAgreed: true,
+  privacyPolicyAgreed: true,
+);
 
 void main() {
   test('온보딩 완료 시 랜덤 닉네임과 필수 동의값을 multipart로 전달한다', () async {
@@ -48,8 +55,48 @@ void main() {
       random: Random(0),
     );
 
-    await repository.complete();
+    await repository.complete(_allAgreed);
     dio.close(force: true);
+  });
+
+  test('동의값은 늘 참으로 보내지 않고 사용자가 표시한 그대로 보낸다', () async {
+    for (final (consents, expected) in [
+      (
+        const OnboardingConsents(
+          age14Confirmed: false,
+          serviceTermsAgreed: true,
+          privacyPolicyAgreed: true,
+        ),
+        {'age': 'false', 'terms': 'true', 'privacy': 'true'},
+      ),
+      (
+        const OnboardingConsents(
+          age14Confirmed: true,
+          serviceTermsAgreed: false,
+          privacyPolicyAgreed: false,
+        ),
+        {'age': 'true', 'terms': 'false', 'privacy': 'false'},
+      ),
+    ]) {
+      late Map<String, String> fields;
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
+      addTearDown(dio.close);
+      dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+        fields = Map.fromEntries((options.data as FormData).fields);
+        return _jsonResponse(201, {'data': null, 'error': null});
+      });
+
+      await OnboardingRepositoryImpl(
+        DioOnboardingRemoteDataSource(dio),
+        random: Random(0),
+      ).complete(consents);
+
+      expect({
+        'age': fields['age_14_confirmed'],
+        'terms': fields['service_terms_agreed'],
+        'privacy': fields['privacy_policy_agreed'],
+      }, expected);
+    }
   });
 
   for (final (code, words, samples) in [
@@ -103,7 +150,7 @@ void main() {
         DioOnboardingRemoteDataSource(dio),
         random: Random(1),
         languageCode: () => code,
-      ).complete();
+      ).complete(_allAgreed);
       expect(words.all, contains(sent.single));
     }
   });
@@ -135,10 +182,10 @@ void main() {
       );
 
       if (conflicts < expectedRequests) {
-        await repository.complete();
+        await repository.complete(_allAgreed);
       } else {
         await expectLater(
-          repository.complete(),
+          repository.complete(_allAgreed),
           throwsA(
             isA<NetworkException>().having((error) => error.code, 'code', code),
           ),

@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 enum AppNotificationPermissionStatus {
   authorized,
@@ -11,6 +12,9 @@ abstract interface class NotificationPermissionService {
   Future<AppNotificationPermissionStatus> requestPermission();
 
   Future<AppNotificationPermissionStatus> getPermissionStatus();
+
+  /// 휴대폰 설정의 DALM 화면을 연다. 거절한 알림 권한은 그곳에서 켠다.
+  Future<bool> openSettings();
 }
 
 final class FirebaseNotificationPermissionService
@@ -36,6 +40,9 @@ final class FirebaseNotificationPermissionService
 
     return _mapStatus(settings.authorizationStatus);
   }
+
+  @override
+  Future<bool> openSettings() => openAppSettings();
 
   AppNotificationPermissionStatus _mapStatus(AuthorizationStatus status) {
     return switch (status) {

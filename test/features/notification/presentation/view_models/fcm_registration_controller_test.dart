@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dalm/app/language_change_sync.dart';
 import 'package:dalm/core/storage/token_storage.dart';
+import 'package:dalm/core/storage/token_storage_provider.dart';
+import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
 import 'package:dalm/features/notification/data/services/fcm_messaging_service.dart';
 import 'package:dalm/features/notification/data/services/notification_permission_service.dart';
 import 'package:dalm/features/notification/domain/entities/device_platform.dart';
@@ -184,19 +186,155 @@ void main() {
 
     expect(repository.tokens, isEmpty);
   });
+
+  test('앱을 연 알림은 권한 확인과 읽음 처리를 기다리지 않고 한 번만 전한다', () async {
+    final opened = <(String?, bool)>[];
+    final permission = _FakeNotificationPermissionService()
+      ..pending = Completer<AppNotificationPermissionStatus>();
+    final notifications = _FakeNotificationRepository()
+      ..pendingRead = Completer<Never>();
+    final messaging = _FakeFcmMessagingService()
+      ..initialNotification = const FcmNotificationData(
+        notificationId: 'n-1',
+        type: 'MATCH_CREATED',
+        targetType: 'MATCH',
+        targetId: 'm-1',
+      );
+    final controller = FcmRegistrationController(
+      permissionService: permission,
+      messagingService: messaging,
+      deviceTokenRepository: _FakeDeviceTokenRepository(),
+      notificationRepository: notifications,
+      tokenStorage: _FakeTokenStorage(accessToken: 'access-token'),
+      onForegroundMessage: (_) {},
+      onNotificationOpened: (data, isInitial) =>
+          opened.add((data.targetId, isInitial)),
+    );
+    addTearDown(controller.dispose);
+
+    await controller.checkInitialNotification();
+    expect(opened, [('m-1', true)]);
+    expect(notifications.readIds, ['n-1']);
+
+    // 이어서 등록을 시작해도 같은 알림을 다시 열지 않는다.
+    final registration = controller.startAfterAuthentication();
+    permission.pending!.complete(AppNotificationPermissionStatus.authorized);
+    await registration;
+    expect(opened, hasLength(1));
+
+    // 확인을 마친 뒤 누른 알림은 그대로 받는다.
+    messaging.notificationOpenedController.add(
+      const FcmNotificationData(
+        notificationId: 'n-2',
+        type: 'MATCH_CREATED',
+        targetType: 'MATCH',
+        targetId: 'm-2',
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(opened.last, ('m-2', false));
+    expect(opened, hasLength(2));
+  });
+
+  group('앱으로 돌아왔을 때', () {
+    late _FakeNotificationPermissionService permission;
+    late _FakeFcmMessagingService messaging;
+    late _FakeDeviceTokenRepository repository;
+
+    /// 앱처럼 provider로 푸시를 시작한다.
+    Future<void> start(WidgetTester tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          notificationPermissionServiceProvider.overrideWithValue(permission),
+          fcmMessagingServiceProvider.overrideWithValue(messaging),
+          deviceTokenRepositoryProvider.overrideWithValue(repository),
+          notificationRepositoryProvider.overrideWithValue(
+            _FakeNotificationRepository(),
+          ),
+          tokenStorageProvider.overrideWithValue(
+            _FakeTokenStorage(accessToken: 'access-token'),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(startFcmRegistrationProvider)();
+    }
+
+    Future<void> leaveAndReturn(WidgetTester tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+    }
+
+    setUp(() {
+      permission = _FakeNotificationPermissionService();
+      messaging = _FakeFcmMessagingService();
+      repository = _FakeDeviceTokenRepository();
+    });
+
+    testWidgets('휴대폰 설정에서 알림을 켰으면 묻지 않고 토큰을 등록한다', (tester) async {
+      permission.status = AppNotificationPermissionStatus.denied;
+      await start(tester);
+      await leaveAndReturn(tester);
+      expect(repository.tokens, isEmpty);
+
+      permission.status = AppNotificationPermissionStatus.authorized;
+      await leaveAndReturn(tester);
+      expect(repository.tokens, ['current-token']);
+      // 토큰 갱신도 이때부터 듣는다.
+      messaging.tokenRefreshController.add('refreshed-token');
+      await tester.pump();
+      expect(repository.tokens, ['current-token', 'refreshed-token']);
+      expect(permission.requestCount, 1);
+    });
+
+    testWidgets('한 번 등록했으면 권한도 토큰도 다시 확인하지 않는다', (tester) async {
+      await start(tester);
+      await leaveAndReturn(tester);
+      await leaveAndReturn(tester);
+
+      expect(repository.tokens, ['current-token']);
+      expect(permission.requestCount, 1);
+      expect(permission.checkCount, 0);
+    });
+
+    testWidgets('연결이 끊겨 등록하지 못했으면 돌아왔을 때 다시 등록한다', (tester) async {
+      repository.fail = true;
+      await start(tester);
+      expect(repository.tokens, isEmpty);
+
+      repository.fail = false;
+      await leaveAndReturn(tester);
+      expect(repository.tokens, ['current-token']);
+      expect(permission.requestCount, 1);
+    });
+  });
 }
 
 final class _FakeNotificationPermissionService
     implements NotificationPermissionService {
+  /// 있으면 사용자가 권한 창에 답할 때까지처럼 기다린다.
+  Completer<AppNotificationPermissionStatus>? pending;
+
+  var status = AppNotificationPermissionStatus.authorized;
+  int requestCount = 0;
+  int checkCount = 0;
+
   @override
   Future<AppNotificationPermissionStatus> getPermissionStatus() async {
-    return AppNotificationPermissionStatus.authorized;
+    checkCount++;
+    return status;
   }
 
   @override
   Future<AppNotificationPermissionStatus> requestPermission() async {
-    return AppNotificationPermissionStatus.authorized;
+    requestCount++;
+    if (pending case final pending?) return pending.future;
+    return status;
   }
+
+  @override
+  Future<bool> openSettings() async => true;
 }
 
 final class _FakeFcmMessagingService implements FcmMessagingService {
@@ -204,6 +342,7 @@ final class _FakeFcmMessagingService implements FcmMessagingService {
   Future<void> removeRegistration() async => removed = true;
 
   bool removed = false;
+  FcmNotificationData? initialNotification;
 
   final tokenRefreshController = StreamController<String>.broadcast();
   final foregroundMessageController =
@@ -226,13 +365,19 @@ final class _FakeFcmMessagingService implements FcmMessagingService {
       notificationOpenedController.stream;
 
   @override
-  Future<FcmNotificationData?> getInitialNotification() async => null;
+  Future<FcmNotificationData?> getInitialNotification() async =>
+      initialNotification;
 
   @override
   Stream<String> get onTokenRefresh => tokenRefreshController.stream;
 }
 
 final class _FakeNotificationRepository implements NotificationRepository {
+  final readIds = <String>[];
+
+  /// 있으면 읽음 처리가 끝나지 않은 채로 둔다.
+  Completer<Never>? pendingRead;
+
   @override
   Future<Never> getNotifications({
     bool unreadOnly = false,
@@ -241,7 +386,10 @@ final class _FakeNotificationRepository implements NotificationRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<Never> markAsRead(String notificationId) => throw UnimplementedError();
+  Future<Never> markAsRead(String notificationId) {
+    readIds.add(notificationId);
+    return pendingRead?.future ?? (throw UnimplementedError());
+  }
 
   @override
   Future<void> deleteNotification(String notificationId) async {}
@@ -252,6 +400,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
 
 final class _FakeDeviceTokenRepository implements DeviceTokenRepository {
   final tokens = <String>[];
+  bool fail = false;
   final removedTokens = <String>[];
 
   @override
@@ -266,6 +415,7 @@ final class _FakeDeviceTokenRepository implements DeviceTokenRepository {
     required DevicePlatform platform,
     required String locale,
   }) async {
+    if (fail) throw StateError('연결 끊김');
     tokens.add(token);
     platforms.add(platform);
     locales.add(locale);

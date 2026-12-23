@@ -10,11 +10,15 @@
         android:allowBackup="false"
         android:networkSecurityConfig="@xml/dalm_network_security_config"
         android:label="DALM"
-        android:name="${applicationName}"
+        android:name=".DalmApplication"
         android:icon="@mipmap/ic_launcher">
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_dalm_notification" />
+        <!-- 서버가 채널을 정하지 않고 보내므로, DalmApplication이 만든 채널로 받는다. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="@string/notification_channel_id" />
         <activity
             android:name="com.kakao.sdk.flutter.auth.AuthCodeHandlerActivity"
             android:exported="true">

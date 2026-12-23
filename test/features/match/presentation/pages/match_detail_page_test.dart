@@ -7,6 +7,7 @@ import 'package:dalm/features/match/presentation/pages/match_detail_page.dart';
 import 'package:dalm/features/match/presentation/routes/match_routes.dart';
 import 'package:dalm/features/match/presentation/widgets/match_joined_photos.dart';
 import 'package:dalm/features/match/presentation/widgets/match_postcard_action.dart';
+import 'package:dalm/features/match/presentation/widgets/match_rating_prompt.dart';
 import 'package:dalm/features/match/presentation/widgets/match_similarity_radar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,9 +56,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [matchRepositoryProvider.overrideWithValue(_Repository())],
-        child: MaterialApp(
-          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-        ),
+        child: MaterialApp(home: _page()),
       ),
     );
     await tester.pumpAndSettle();
@@ -88,9 +87,7 @@ void main() {
             _Repository(scores: const {'scene': .87}),
           ),
         ],
-        child: MaterialApp(
-          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-        ),
+        child: MaterialApp(home: _page()),
       ),
     );
     await tester.pump();
@@ -114,9 +111,7 @@ void main() {
             _Repository(scores: const {'scene': .87, 'color': .09}),
           ),
         ],
-        child: MaterialApp(
-          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-        ),
+        child: MaterialApp(home: _page()),
       ),
     );
     await tester.pumpAndSettle();
@@ -149,8 +144,12 @@ void main() {
       ProviderScope(
         overrides: [
           matchRepositoryProvider.overrideWithValue(_Repository()),
-          markMatchViewedProvider.overrideWithValue(
-            (id) async => viewed.add(id),
+          // 실제처럼 확인한 매칭으로도 남긴다. 그래야 상세가 다시 보내지 않는다.
+          markMatchViewedProvider.overrideWith(
+            (ref) => (id) async {
+              viewed.add(id);
+              ref.read(viewedMatchesProvider.notifier).markViewed(id);
+            },
           ),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -191,9 +190,7 @@ void main() {
             _Repository(withPartner: true),
           ),
         ],
-        child: MaterialApp(
-          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-        ),
+        child: MaterialApp(home: _page()),
       ),
     );
     await tester.pumpAndSettle();
@@ -214,11 +211,21 @@ void main() {
     expect(find.text('사용자 신고'), findsOneWidget);
   });
 
-  for (final screen in const [
-    (name: 'iPhone 17 Pro', size: Size(402, 874), top: 62.0, bottom: 34.0),
-    (name: 'iPhone SE', size: Size(375, 667), top: 20.0, bottom: 0.0),
+  for (final (screen, permission) in [
+    for (final screen in const [
+      (name: 'iPhone 17 Pro', size: Size(402, 874), top: 62.0, bottom: 34.0),
+      (name: 'iPhone SE', size: Size(375, 667), top: 20.0, bottom: 0.0),
+    ])
+      for (final permission in const [
+        PostcardPermission.canSend,
+        PostcardPermission.waitingForReply,
+        PostcardPermission.blocked,
+      ])
+        (screen, permission),
   ]) {
-    testWidgets('${screen.name}에서 그래프까지 스크롤 없이 한 화면에 들어온다', (tester) async {
+    testWidgets('${screen.name} ${permission.name}: 평가 줄까지 스크롤 없이 한 화면에 들어온다', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 3;
       tester.view.physicalSize = screen.size * 3;
       tester.view.padding = FakeViewPadding(
@@ -231,6 +238,7 @@ void main() {
           overrides: [
             matchRepositoryProvider.overrideWithValue(
               _Repository(
+                permission: permission,
                 scores: const {
                   'scene': .87,
                   'object': .63,
@@ -241,9 +249,7 @@ void main() {
               ),
             ),
           ],
-          child: MaterialApp(
-            home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-          ),
+          child: MaterialApp(home: _page()),
         ),
       );
       await tester.pumpAndSettle();
@@ -253,7 +259,43 @@ void main() {
           .position;
       expect(position.maxScrollExtent, 0);
       expect(find.byType(MatchSimilarityRadar), findsOneWidget);
+      final prompt = find.text('두 장면이 닮아 보이나요?');
+      expect(prompt.hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .getSize(
+              find.ancestor(of: prompt, matching: find.byType(TextButton)),
+            )
+            .height,
+        greaterThanOrEqualTo(44),
+      );
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final scale in const [1.0, 1.3, 2.0, 3.0]) {
+    testWidgets('평가 줄의 실제 높이가 계산과 같다 (글자 $scale배)', (tester) async {
+      late double expected;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Center(
+              child: SizedBox(
+                width: 320,
+                child: Builder(
+                  builder: (context) {
+                    expected = MatchRatingPrompt.heightFor(context, 320);
+                    return MatchRatingPrompt(onPressed: () {});
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(TextButton)).height, expected);
     });
   }
 
@@ -262,9 +304,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [matchRepositoryProvider.overrideWithValue(repository)],
-        child: MaterialApp(
-          home: MatchDetailPage(matchId: 'match-1', onPostcardWrite: () {}),
-        ),
+        child: MaterialApp(home: _page()),
       ),
     );
     await tester.pumpAndSettle();
@@ -276,6 +316,13 @@ void main() {
     expect(repository.calls, ['match-1', 'match-1']);
   });
 }
+
+MatchDetailPage _page() => MatchDetailPage(
+  matchId: 'match-1',
+  onPostcardWrite: () {},
+  onRate: () {},
+  onReportPhoto: () {},
+);
 
 GoRouter _router() =>
     GoRouter(initialLocation: '/matches/match-1', routes: matchRootRoutes);
@@ -293,8 +340,13 @@ Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {
 const _explanation = '창 너머 풍경과 손에 쥔 작은 물건이 닮았어요.';
 
 final class _Repository implements MatchRepository {
-  _Repository({this.scores = const {}, this.withPartner = false});
+  _Repository({
+    this.scores = const {},
+    this.withPartner = false,
+    this.permission = PostcardPermission.canSend,
+  });
   final Map<String, double> scores;
+  final PostcardPermission permission;
   final bool withPartner;
   final calls = <String>[];
   bool fail = false;
@@ -311,7 +363,7 @@ final class _Repository implements MatchRepository {
       similarityScores: scores,
       explanation: _explanation,
       matchedAt: DateTime(2026, 8, 6),
-      postcardPermission: PostcardPermission.canSend,
+      postcardPermission: permission,
     );
     if (!withPartner) return detail;
     return MatchDetail(

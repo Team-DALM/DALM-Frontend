@@ -35,11 +35,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authLoginAppleUnavailable => '현재 Apple 로그인을 이용할 수 없어요.';
 
   @override
+  String get authLoginConsentAge => '[필수] 만 14세 이상이에요';
+
+  @override
   String get authLoginConsentGemini =>
       '[필수] 사진을 Google Gemini로 보내 AI 제목과 매칭 설명을 만드는 데 동의해요';
 
   @override
   String get authLoginConsentGeminiReference => '개인정보 처리방침 6~8장';
+
+  @override
+  String get authLoginConsentPrivacy => '[필수] 개인정보 처리방침에 따른 개인정보 수집·이용에 동의해요';
 
   @override
   String authLoginConsentSentence(String terms, String privacy) {
@@ -83,6 +89,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authLoginTermsOfService => '서비스 이용약관';
+
+  @override
+  String get authSessionExpired => '로그인이 만료됐어요. 다시 로그인해 주세요.';
 
   @override
   String get commonBack => '뒤로 가기';
@@ -136,6 +145,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commonReceivedPostcard => '받은 엽서';
+
+  @override
+  String get commonRefreshFailed => '새로 불러오지 못했어요.';
 
   @override
   String get commonReportAlsoBlocks => '신고가 접수되면 상대도 함께 차단돼요.';
@@ -289,7 +301,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeDataLoadFailed => '홈 데이터를 불러오지 못했습니다.';
 
   @override
-  String get homeEmptySearchingBody => '사진을 남기면 가까운 곳부터 7일 동안 찾아요.';
+  String get homeEmptySearchingBody => '사진을 남기면 닮은 장면을 7일 동안 찾아요.';
 
   @override
   String get homeEmptySearchingTitle => '아직 찾고 있는 닮은 순간이 없어요.';
@@ -424,6 +436,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get matchDetailLoadFailed => '닮은 순간을 불러오지 못했어요.';
 
   @override
+  String get matchDetailRatePrompt => '두 장면이 닮아 보이나요?';
+
+  @override
   String get matchDetailSheetTitle => '이 닮은 순간';
 
   @override
@@ -434,12 +449,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get matchEvaluationAnonymousUser => '익명 사용자';
-
-  @override
-  String get matchEvaluationBlockFailed => '사용자를 차단하지 못했어요.';
-
-  @override
-  String get matchEvaluationBlockTargetMissing => '차단할 사용자 정보를 찾을 수 없어요.';
 
   @override
   String get matchEvaluationHideFailed => '이 순간을 숨기지 못했어요. 다시 시도해주세요.';
@@ -487,6 +496,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get matchEvaluationSaveFailed => '평가를 저장하지 못했어요. 다시 시도해주세요.';
 
   @override
+  String get matchEvaluationSaved => '평가를 보냈어요.';
+
+  @override
   String get matchEvaluationSubmit => '평가 보내기';
 
   @override
@@ -508,13 +520,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get matchManagementHideDescription => '목록에서 숨기며 언제든 다시 표시할 수 있어요.';
 
   @override
+  String get matchManagementRate => '닮은 정도 평가하기';
+
+  @override
   String get matchManagementReportPhoto => '사진 신고하기';
 
   @override
   String get matchManagementReportPhotoDescription => '문제되는 사진과 신고 사유를 확인해요.';
-
-  @override
-  String get matchManagementTitle => '이 평범한 순간 관리';
 
   @override
   String get matchNotFound => '매칭을 찾지 못했어요.';
@@ -1069,7 +1081,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingSecondDescription =>
-      '가까운 곳에서 기록된 장면 중\n구도와 빛, 분위기가 닮은 한 장을 연결해요.';
+      '다른 누군가가 기록한 장면 중\n구도와 빛, 분위기가 닮은 한 장을 연결해요.';
 
   @override
   String get onboardingSecondTitle => '7일 동안, 닮은 시선을 찾아요.';
@@ -1079,6 +1091,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingSplashCaption => '서로 다른 하루가\n잠시 서로를 닮았어요.';
+
+  @override
+  String get onboardingSplashCheckFailed =>
+      '로그인 상태를 확인하지 못했어요.\n연결을 확인하고 다시 시도해 주세요.';
 
   @override
   String get onboardingSplashTagline => '사진 한 장에서 시작되는 우연';
@@ -1548,9 +1564,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardComposeHint => '상대에게 건네고 싶은 마음을 적어주세요.';
 
   @override
-  String get postcardComposePostmarkLabel => 'DALM 우편 소인';
-
-  @override
   String get postcardComposePrivacyDetail => '보낸 후에는 수정하거나 취소할 수 없어요.';
 
   @override
@@ -1563,13 +1576,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardDetailLoadFailed => '엽서를 불러오지 못했어요.';
 
   @override
-  String get postcardDetailLoadFailedRetry => '엽서를 불러오지 못했어요. 다시 시도';
-
-  @override
   String get postcardDetailManageTitle => '이 엽서 관리';
-
-  @override
-  String get postcardDetailNewestFirst => '최근 엽서부터';
 
   @override
   String get postcardDetailNotFound => '엽서를 찾지 못했어요.';
@@ -1640,6 +1647,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardOpenSealAction => '봉인을 뜯어 엽서 열기';
 
   @override
+  String get postcardOpenSealHint => '봉인을 누르면 엽서가 열려요.';
+
+  @override
   String get postcardOriginal => '원문';
 
   @override
@@ -1666,6 +1676,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardRetryFailedLoad => '불러오지 못한 엽서 다시 시도';
 
   @override
+  String get postcardSentDetail => '다음 엽서는 상대가 보낼 차례예요.';
+
+  @override
+  String get postcardSentTitle => '엽서를 건넸어요';
+
+  @override
   String get postcardShowOriginal => '원문 보기';
 
   @override
@@ -1688,7 +1704,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardTranslating => '번역하는 중이에요';
 
   @override
+  String get postcardTranslationRecheck => '다시 확인하기';
+
+  @override
   String get postcardTranslationFailed => '번역하지 못해 원문으로 보여 드려요';
+
+  @override
+  String get postcardViewThread => '주고받은 엽서 보기';
+
+  @override
+  String get postcardViewThreadDescription => '이 사람과 나눈 엽서를 모두 보여 줘요.';
+
+  @override
+  String get postcardWriteErrorAlreadySent =>
+      '앞서 보낸 엽서가 이미 전해졌어요. 지금 쓴 글은 보내지 않고 남겨 뒀어요.';
 
   @override
   String get postcardWriteErrorConflict => '이미 엽서를 보냈거나 처리 중인 요청입니다.';
@@ -1712,12 +1741,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postcardWriteSend => '이 엽서 보내기';
 
   @override
+  String get postcardWriteSendShort => '보내기';
+
+  @override
   String postcardWriteTranslationHint(String language) {
     return '상대에게는 $language로 번역돼 전해져요.';
   }
 
   @override
-  String get postcardWriteTurnNotice => '엽서는 서로 한 장씩 번갈아 보낼 수 있어요.';
+  String get postcardWriteViewSent => '보낸 엽서 보기';
 
   @override
   String get profileAccountDelete => '회원 탈퇴';
@@ -1766,6 +1798,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profileAccountTitle => '계정';
+
+  @override
+  String get profileAppInfoContact => '문의하기';
+
+  @override
+  String get profileAppInfoContactSubject => '[DALM 문의]';
 
   @override
   String get profileAppInfoPrivacyPolicyOpenFailed => '개인정보 처리방침을 열지 못했어요.';
@@ -1910,6 +1948,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String profileMonthName(String month) {
     return '$month월';
   }
+
+  @override
+  String get profileNotificationBlockedAllow => '알림 허용하기';
+
+  @override
+  String get profileNotificationBlockedMessage =>
+      '휴대폰에서 DALM 알림이 허용되지 않아, 아래에서 켜 둔 알림도 오지 않아요.';
+
+  @override
+  String get profileNotificationBlockedOpenSettings => '설정 열기';
 
   @override
   String get profileNotificationLoadFailedRetry => '알림 설정을 불러오지 못했어요. 다시 시도';
@@ -2245,7 +2293,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get safetyBlockErrorCheckUser => '차단할 사용자 정보를 확인해주세요.';
 
   @override
-  String get safetyBlockErrorGeneric => '사용자를 차단하는 중 오류가 발생했습니다.';
+  String get safetyBlockErrorGeneric => '사용자를 차단하지 못했어요.';
 
   @override
   String get safetyBlockErrorNotAllowed => '해당 사용자를 차단할 수 없습니다.';
@@ -2294,6 +2342,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String safetyDateTime(String date, String time) {
     return '$date · $time';
   }
+
+  @override
+  String get safetyHiddenErrorGeneric => '숨긴 항목을 처리하지 못했어요. 다시 시도해주세요.';
 
   @override
   String get safetyHiddenErrorMomentPagesRepeated => '숨긴 순간 목록의 페이지가 반복됩니다.';
@@ -2381,9 +2432,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get safetyInquiryReportNumberLabel => '신고 번호';
 
   @override
-  String get safetyReportCompleteBlockFailed => '사용자를 차단하지 못했어요.';
-
-  @override
   String get safetyReportCompleteBlockToo => '이 사용자도 차단하기';
 
   @override
@@ -2391,9 +2439,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get safetyReportCompleteHeadline => '신고가 접수됐어요.';
-
-  @override
-  String get safetyReportCompleteNoUser => '차단할 사용자 정보를 찾을 수 없어요.';
 
   @override
   String get safetyReportCompleteTitle => '신고 완료';

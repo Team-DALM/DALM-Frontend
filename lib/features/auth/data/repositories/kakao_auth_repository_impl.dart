@@ -28,6 +28,12 @@ final class KakaoAuthRepositoryImpl implements KakaoAuthRepository {
     }
   }
 
+  @override
+  Future<void> unlink() async {
+    // 저장된 카카오 토큰도 SDK가 함께 지운다.
+    await UserApi.instance.unlink();
+  }
+
   Future<OAuthToken> _loginWithKakaoTalkOrAccount() async {
     try {
       return await UserApi.instance.loginWithKakaoTalk();

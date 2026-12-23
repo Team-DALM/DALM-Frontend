@@ -6,10 +6,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/core/network/auth/session_end.dart';
 import 'package:dalm/core/network/auth/token_refresher.dart';
 import 'package:dalm/core/network/dio_provider.dart';
 import 'package:dalm/core/storage/token_storage.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
+import 'package:dalm/features/home/domain/entities/home_overview.dart';
+import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
+import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
+import 'package:dalm/features/notification/presentation/providers/unread_notification_count_provider.dart';
 import 'package:dalm/features/onboarding/presentation/views/splash_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -106,12 +111,195 @@ void main() {
 
     dio.close(force: true);
   });
+
+  for (final (name, fail) in <(String, _RequestHandler)>[
+    (
+      '연결 없음',
+      (options) => throw DioException.connectionError(
+        requestOptions: options,
+        reason: '연결 없음',
+      ),
+    ),
+    (
+      '시간 초과',
+      (options) => throw DioException.receiveTimeout(
+        timeout: const Duration(seconds: 15),
+        requestOptions: options,
+      ),
+    ),
+    ('서버 오류', (_) => _jsonResponse(503, {})),
+    ('엉뚱한 응답', (_) => _jsonResponse(200, {'data': 'not a token'})),
+  ]) {
+    testWidgets('$name 때문에 확인하지 못하면 로그인을 유지하고, 다시 시도하면 홈으로 간다', (tester) async {
+      final tokenStorage = _MemoryTokenStorage(
+        accessToken: 'old-access-token',
+        refreshToken: 'old-refresh-token',
+      );
+      var online = false;
+      var requests = 0;
+      final dio = _createRefreshDio((options) {
+        requests++;
+        return online ? _refreshedResponse() : fail(options);
+      });
+      addTearDown(() => dio.close(force: true));
+
+      await _pumpSplash(tester, tokenStorage: tokenStorage, refreshDio: dio);
+
+      expect(find.text('LOGIN'), findsNothing);
+      expect(find.text(_checkFailed), findsOneWidget);
+      // 글자를 키우면 안내와 겹치므로 로고 아래 문구는 비켜 준다.
+      expect(find.textContaining('서로 다른 하루가'), findsNothing);
+      expect(tokenStorage.refreshToken, 'old-refresh-token');
+      expect(tokenStorage.clearCount, 0);
+
+      // 스스로 계속 다시 시도하지는 않는다.
+      await tester.pump(const Duration(minutes: 1));
+      expect(requests, 1);
+
+      // 다시 시도해도 안 되면 그대로 머문다.
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+      expect(requests, 2);
+      expect(find.text(_checkFailed), findsOneWidget);
+
+      online = true;
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME'), findsOneWidget);
+      expect(tokenStorage.refreshToken, 'new-refresh-token');
+    });
+  }
+
+  testWidgets('연결을 고치고 앱으로 돌아오면 누르지 않아도 한 번 더 확인한다', (tester) async {
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token');
+    var online = false;
+    final dio = _createRefreshDio(
+      (_) => online ? _refreshedResponse() : _jsonResponse(503, {}),
+    );
+    addTearDown(() => dio.close(force: true));
+    await _pumpSplash(tester, tokenStorage: tokenStorage, refreshDio: dio);
+    expect(find.text(_checkFailed), findsOneWidget);
+
+    online = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
+  testWidgets('기기 저장소를 못 읽으면 다시 시도하게 하고, 또 못 읽으면 로그인으로 보낸다', (tester) async {
+    await OnboardingIntroPreferences.markComplete();
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token')
+      ..readError = Exception('저장소 잠김');
+
+    await _pumpSplash(tester, tokenStorage: tokenStorage);
+    expect(find.text(_checkFailed), findsOneWidget);
+
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('LOGIN'), findsOneWidget);
+    // 잠깐 못 읽은 것일 수 있으므로 저장된 로그인은 지우지 않는다.
+    expect(tokenStorage.clearCount, 0);
+    expect(tokenStorage.refreshToken, 'old-refresh-token');
+  });
+
+  testWidgets('이용이 제한돼 로그인으로 가면 그 이유를 남긴다', (tester) async {
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token');
+    final dio = _createRefreshDio(
+      (_) => _jsonResponse(403, {
+        'data': null,
+        'error': {'code': 'ACCOUNT_RESTRICTED', 'message': '이용이 제한된 계정입니다.'},
+      }),
+    );
+    addTearDown(() => dio.close(force: true));
+
+    final container = await _pumpSplash(
+      tester,
+      tokenStorage: tokenStorage,
+      refreshDio: dio,
+    );
+
+    expect(find.text('LOGIN'), findsOneWidget);
+    expect(tokenStorage.refreshToken, isNull);
+    expect(container.read(sessionEndProvider), SessionEndReason.restricted);
+  });
+
+  testWidgets('푸시 등록이 끝나지 않아도 홈으로 넘어간다', (tester) async {
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token');
+    final dio = _createRefreshDio((_) => _refreshedResponse());
+    addTearDown(() => dio.close(force: true));
+    var started = false;
+
+    await _pumpSplash(
+      tester,
+      tokenStorage: tokenStorage,
+      refreshDio: dio,
+      startPush: () {
+        started = true;
+        return Completer<void>().future;
+      },
+    );
+
+    expect(started, isTrue);
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
+  testWidgets('앱을 연 알림을 확인하지 못해도 정해진 시간 안에 홈으로 넘어간다', (tester) async {
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token');
+    final dio = _createRefreshDio((_) => _refreshedResponse());
+    addTearDown(() => dio.close(force: true));
+
+    await _pumpSplash(
+      tester,
+      tokenStorage: tokenStorage,
+      refreshDio: dio,
+      checkInitialNotification: (_) => Completer<void>().future,
+    );
+
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
+  testWidgets('알림을 눌러 앱을 열었으면 관련 탭 위에 그 화면을 연다', (tester) async {
+    final tokenStorage = _MemoryTokenStorage(refreshToken: 'old-refresh-token');
+    final dio = _createRefreshDio((_) => _refreshedResponse());
+    addTearDown(() => dio.close(force: true));
+
+    await _pumpSplash(
+      tester,
+      tokenStorage: tokenStorage,
+      refreshDio: dio,
+      startPush: () => Completer<void>().future,
+      checkInitialNotification: (ref) async {
+        ref
+            .read(pendingNotificationLocationProvider.notifier)
+            .set('/matches/m-1');
+      },
+    );
+    expect(find.text('MATCH m-1'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('MOMENTS'), findsOneWidget);
+  });
 }
 
-Future<void> _pumpSplash(
+const _checkFailed = '로그인 상태를 확인하지 못했어요.\n연결을 확인하고 다시 시도해 주세요.';
+
+ResponseBody _refreshedResponse() => _jsonResponse(200, {
+  'data': {
+    'access_token': 'new-access-token',
+    'refresh_token': 'new-refresh-token',
+  },
+  'error': null,
+});
+
+Future<ProviderContainer> _pumpSplash(
   WidgetTester tester, {
   required _MemoryTokenStorage tokenStorage,
   Dio? refreshDio,
+  Future<void> Function()? startPush,
+  Future<void> Function(Ref ref)? checkInitialNotification,
 }) async {
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
@@ -132,10 +320,28 @@ Future<void> _pumpSplash(
         path: AppRoutes.home,
         builder: (context, state) => const Scaffold(body: Text('HOME')),
       ),
+      GoRoute(
+        path: AppRoutes.moments,
+        builder: (context, state) => const Scaffold(body: Text('MOMENTS')),
+      ),
+      GoRoute(
+        path: '/matches/:id',
+        builder: (context, state) =>
+            Scaffold(body: Text('MATCH ${state.pathParameters['id']}')),
+      ),
     ],
   );
 
-  final overrides = [tokenStorageProvider.overrideWithValue(tokenStorage)];
+  final overrides = [
+    tokenStorageProvider.overrideWithValue(tokenStorage),
+    homeViewModelProvider.overrideWithBuild((_, _) async => _emptyHome),
+    unreadNotificationCountProvider.overrideWithBuild((_, _) async => 0),
+    startFcmRegistrationProvider.overrideWithValue(startPush ?? () async {}),
+    checkInitialNotificationProvider.overrideWith(
+      (ref) =>
+          () async => checkInitialNotification?.call(ref),
+    ),
+  ];
 
   if (refreshDio != null) {
     overrides.add(
@@ -145,9 +351,10 @@ Future<void> _pumpSplash(
     );
   }
 
+  final container = ProviderContainer.test(overrides: overrides);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: overrides,
+    UncontrolledProviderScope(
+      container: container,
       child: MaterialApp.router(routerConfig: router),
     ),
   );
@@ -155,7 +362,16 @@ Future<void> _pumpSplash(
   await tester.pumpAndSettle();
 
   addTearDown(router.dispose);
+  return container;
 }
+
+const _emptyHome = HomeOverview(
+  canRegister: true,
+  todayPhoto: null,
+  searchingMoments: [],
+  recentMatch: null,
+  unviewedMatchCount: 0,
+);
 
 Dio _createRefreshDio(_RequestHandler handler) {
   final dio = Dio(BaseOptions(baseUrl: 'https://example.com/v1/'));
@@ -192,11 +408,17 @@ final class _MemoryTokenStorage implements TokenStorage {
   String? refreshToken;
   int clearCount = 0;
 
+  /// 있으면 저장소를 읽을 때 던진다.
+  Object? readError;
+
   @override
   Future<String?> readAccessToken() async => accessToken;
 
   @override
-  Future<String?> readRefreshToken() async => refreshToken;
+  Future<String?> readRefreshToken() async {
+    if (readError case final error?) throw error;
+    return refreshToken;
+  }
 
   @override
   Future<void> saveTokens({

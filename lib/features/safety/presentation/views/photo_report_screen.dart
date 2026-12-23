@@ -2,10 +2,12 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/features/match/presentation/routes/match_management.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
 import 'package:dalm/features/safety/presentation/view_models/photo_report_view_model.dart';
@@ -111,6 +113,10 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
 
     if (report != null) {
       ref.invalidate(reportHistoryProvider);
+      // 서버는 신고한 사진의 매칭을 내 목록에서 바로 숨긴다.
+      if (widget.targetType == ReportTargetType.photo) {
+        refreshMatchedLists(ref.invalidate);
+      }
       if (widget.targetId != null) {
         Navigator.of(context).pop(report);
       } else {
@@ -156,7 +162,9 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
           .when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, stackTrace) => _PhotoReportLoadFailure(
-              message: error.toString().replaceFirst('NetworkException: ', ''),
+              message: error is NetworkException
+                  ? error.message
+                  : l10n.matchEvaluationLoadFailed,
               onRetry: () => ref.invalidate(provider),
             ),
             data: (detail) => _buildReportContent(

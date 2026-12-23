@@ -42,17 +42,33 @@ final class FcmRegistrationController {
 
   /// 알림 권한을 받아 토큰을 등록하기 시작했는지.
   var _registering = false;
+
+  /// 토큰을 서버에 등록했는지. 등록한 뒤에는 앱으로 돌아와도 다시 하지 않는다.
+  var _registered = false;
   Future<void> _registration = Future<void>.value();
   final _deviceTokens = <String>{};
 
-  Future<void> startAfterAuthentication() async {
+  Future<void> startAfterAuthentication() => _start(askPermission: true);
+
+  /// 앱으로 돌아올 때마다 부른다. 그사이 휴대폰 설정에서 알림을 켰으면
+  /// 앱을 다시 켜지 않아도 토큰을 등록한다.
+  ///
+  /// 권한은 확인만 한다. 돌아올 때마다 묻는 창이 뜨면 안 된다.
+  Future<void> onAppResumed() async {
+    if (_registered) return;
+    await _start(askPermission: false);
+  }
+
+  Future<void> _start({required bool askPermission}) async {
     if (_isStarting || _stopped) return;
     _isStarting = true;
 
     try {
       if (_stopped || !await _isAuthenticated() || _stopped) return;
 
-      final permission = await _permissionService.requestPermission();
+      final permission = askPermission
+          ? await _permissionService.requestPermission()
+          : await _permissionService.getPermissionStatus();
       final canReceiveNotifications =
           permission == AppNotificationPermissionStatus.authorized ||
           permission == AppNotificationPermissionStatus.provisional;
@@ -63,13 +79,24 @@ final class FcmRegistrationController {
       _listenForTokenRefresh();
       _listenForForegroundMessages();
       _listenForNotificationOpened();
-      await _handleInitialNotification();
+      // 푸시를 눌러 앱을 켰는지는 처음 시작할 때만 확인한다.
+      if (askPermission) await _handleInitialNotification();
       await _registerCurrentToken();
     } on Object {
       // FCM 등록 실패가 로그인과 앱 진입을 막지 않도록 한다.
     } finally {
       _isStarting = false;
     }
+  }
+
+  /// 알림을 눌러 앱을 열었는지만 먼저 확인한다.
+  ///
+  /// 권한 확인과 토큰 등록은 몇 초씩 걸릴 수 있어, 시작 화면이 어디로 갈지
+  /// 정하는 데 필요한 이 부분만 따로 떼어 두었다.
+  Future<void> checkInitialNotification() async {
+    if (_stopped) return;
+    _listenForNotificationOpened();
+    await _handleInitialNotification();
   }
 
   /// 화면 언어가 바뀌면 같은 토큰을 새 언어로 다시 등록해
@@ -109,6 +136,7 @@ final class FcmRegistrationController {
       platform: platform,
       locale: _languageCode(),
     );
+    _registered = true;
   }
 
   void _listenForTokenRefresh() {
@@ -147,14 +175,16 @@ final class FcmRegistrationController {
   }) async {
     if (_stopped || !await _isAuthenticated() || _stopped) return;
     _onNotificationOpened(data, isInitial);
+    // 읽음 처리를 기다리느라 시작 화면이 늦게 넘어가지 않게 한다.
+    unawaited(_markAsRead(data.notificationId));
+  }
 
-    final notificationId = data.notificationId;
-    if (notificationId != null && notificationId.isNotEmpty) {
-      try {
-        await _notificationRepository.markAsRead(notificationId);
-      } on Object {
-        // 읽음 처리 실패가 알림 대상 화면 이동을 막지 않도록 한다.
-      }
+  Future<void> _markAsRead(String? notificationId) async {
+    if (notificationId == null || notificationId.isEmpty) return;
+    try {
+      await _notificationRepository.markAsRead(notificationId);
+    } on Object {
+      // 읽음 처리 실패가 알림 대상 화면 이동을 막지 않도록 한다.
     }
   }
 

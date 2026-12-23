@@ -5,8 +5,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
-import 'package:dalm/features/safety/presentation/view_models/block_user_view_model.dart';
-import 'package:dalm/features/safety/presentation/widgets/block_user_dialog.dart';
+import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_result_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,44 +20,15 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
   });
 
   final String reportId;
+
+  /// 없으면 차단 버튼을 빼고 돌아가기만 남긴다.
   final String? partnerUserId;
 
   /// 비워 두면 기본 안내("최대 24시간")를 화면 언어로 보여 준다.
   final String? processingTime;
 
-  Future<void> _blockUser(BuildContext context, WidgetRef ref) async {
-    final userId = partnerUserId;
-    if (userId == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(context.l10n.safetyReportCompleteNoUser)),
-        );
-      return;
-    }
-
-    final succeeded = await ref
-        .read(blockUserViewModelProvider.notifier)
-        .block(userId);
-
-    if (!context.mounted) return;
-
-    if (succeeded) {
-      context.go(AppRoutes.moments);
-      return;
-    }
-
-    final message =
-        ref.read(blockUserViewModelProvider).errorMessage ??
-        context.l10n.safetyReportCompleteBlockFailed;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(blockUserViewModelProvider);
     final l10n = context.l10n;
 
     return Scaffold(
@@ -106,19 +76,18 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
               label: l10n.commonBackToMoments,
               onPressed: () => context.go(AppRoutes.moments),
             ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => BlockUserDialog.show(
-                context,
-                onBlock: () => _blockUser(context, ref),
-              ),
-              child: Text(
-                l10n.safetyReportCompleteBlockToo,
-                style: DalmTypography.body.copyWith(
-                  color: DalmColors.destructive,
+            if (partnerUserId case final userId?) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => openBlockUser(context, ref, userId: userId),
+                child: Text(
+                  l10n.safetyReportCompleteBlockToo,
+                  style: DalmTypography.body.copyWith(
+                    color: DalmColors.destructive,
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

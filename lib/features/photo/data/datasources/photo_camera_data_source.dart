@@ -1,6 +1,8 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'photo_pick_size.dart';
+
 /// 기기의 카메라 권한과 촬영 기능 접근 규격
 abstract interface class PhotoCameraDataSource {
   Future<PermissionStatus> checkPermission();
@@ -34,6 +36,8 @@ final class DevicePhotoCameraDataSource implements PhotoCameraDataSource {
     return _imagePicker.pickImage(
       source: ImageSource.camera,
       preferredCameraDevice: CameraDevice.rear,
+      maxWidth: PhotoPickSize.maxWidth,
+      maxHeight: PhotoPickSize.maxHeight,
       imageQuality: 90,
     );
   }

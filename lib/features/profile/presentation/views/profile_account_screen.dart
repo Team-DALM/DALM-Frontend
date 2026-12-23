@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:dalm/app/session_end_sync.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/network/auth/session_end.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_dialog.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
+import 'package:dalm/features/postcard/data/postcard_draft_preferences.dart';
 import 'package:dalm/features/profile/data/providers/profile_data_providers.dart';
+import 'package:dalm/features/profile/domain/entities/profile_login_provider.dart';
 import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
 import 'package:dalm/features/profile/presentation/view_models/profile_view_model.dart';
 import 'package:dalm/features/profile/presentation/widgets/account/profile_account_menu.dart';
@@ -32,26 +36,20 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
   bool _isLoggingOut = false;
   bool _isDeletingAccount = false;
 
+  static const _kakaoUnlinkTimeout = Duration(seconds: 3);
+
   Future<void> _logout() async {
     if (_isLoggingOut || _isDeletingAccount) return;
 
     setState(() => _isLoggingOut = true);
 
-    try {
-      await _stopPush();
-      if (!mounted) return;
-      await ref.read(authRepositoryProvider).logout();
+    final left = await _leaveAccount(ref.read(authRepositoryProvider).logout);
+    if (left || !mounted) return;
 
-      _leaveAccount();
-    } catch (_) {
-      if (!mounted) return;
-
-      unawaited(ref.read(startFcmRegistrationProvider)());
-      setState(() => _isLoggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileAccountLogoutFailed)),
-      );
-    }
+    setState(() => _isLoggingOut = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.profileAccountLogoutFailed)),
+    );
   }
 
   Future<void> _confirmLogout() async {
@@ -82,38 +80,65 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
 
     setState(() => _isDeletingAccount = true);
 
-    try {
-      await _stopPush();
-      if (!mounted) return;
-      await ref.read(profileRepositoryProvider).withdrawMyAccount();
-      await ref.read(tokenStorageProvider).clearTokens();
+    final profileRepository = ref.read(profileRepositoryProvider);
+    final tokenStorage = ref.read(tokenStorageProvider);
+    final kakaoRepository = ref.read(kakaoAuthRepositoryProvider);
+    // 탈퇴한 뒤에는 서버에 물어볼 수 없어 미리 봐 둔다. 확실하지 않으면 끊지 않는다.
+    final usesKakao =
+        ref.read(profileLoginProviderProvider).asData?.value ==
+        ProfileLoginProvider.kakao;
 
-      _leaveAccount();
-    } catch (_) {
-      if (!mounted) return;
+    final left = await _leaveAccount(() async {
+      await profileRepository.withdrawMyAccount();
+      // 여기부터는 이미 탈퇴됐으므로, 무엇이 실패해도 탈퇴 실패로 보이지 않게 한다.
+      await _bestEffort(tokenStorage.clearTokens);
+      if (usesKakao) {
+        await _bestEffort(
+          () => kakaoRepository.unlink().timeout(_kakaoUnlinkTimeout),
+        );
+      }
+    });
+    if (left || !mounted) return;
 
-      unawaited(ref.read(startFcmRegistrationProvider)());
-      setState(() => _isDeletingAccount = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileAccountDeleteFailed)),
-      );
-    }
+    setState(() => _isDeletingAccount = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.profileAccountDeleteFailed)),
+    );
   }
 
-  Future<void> _stopPush() async {
+  /// 푸시를 끊고 [leave]를 마친 뒤 로그인 화면으로 보낸다.
+  /// 실패하면 푸시를 되살리고 `false`를 돌려준다.
+  ///
+  /// 기다리는 동안 이 화면을 떠나도 끝까지 마치도록 쓸 것을 미리 잡아 둔다.
+  Future<bool> _leaveAccount(Future<void> Function() leave) async {
+    final router = GoRouter.of(context);
+    final stopPush = ref.read(endFcmSessionProvider);
+    final startPush = ref.read(startFcmRegistrationProvider);
+    final dropSessionData = ref.read(dropSessionDataProvider);
+
     try {
-      await ref.read(endFcmSessionProvider)();
+      await ref.read(sessionEndProvider.notifier).leaveOnPurpose(() async {
+        // Logout still works when the old server or Firebase is unavailable.
+        await _bestEffort(stopPush);
+        await leave();
+        // 공용 기기에서 다음 사람에게 보이지 않게, 쓰던 엽서 글도 지운다.
+        unawaited(PostcardDraftPreferences.clear());
+        dropSessionData();
+      });
     } catch (_) {
-      // Logout still works when the old server or Firebase is unavailable.
+      unawaited(startPush());
+      return false;
     }
+    router.go(AppRoutes.login);
+    return true;
   }
 
-  void _leaveAccount() {
-    if (!mounted) return;
-    PaintingBinding.instance.imageCache.clear();
-    PaintingBinding.instance.imageCache.clearLiveImages();
-    ref.read(accountSessionProvider.notifier).reset();
-    context.go(AppRoutes.login);
+  Future<void> _bestEffort(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      // 실패해도 나가는 흐름을 막지 않는다.
+    }
   }
 
   Future<bool> _showConfirmationDialog({

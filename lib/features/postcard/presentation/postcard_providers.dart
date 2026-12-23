@@ -12,6 +12,11 @@ final postcardRepositoryProvider = Provider<PostcardRepository>(
 
 typedef PostcardMessage = ({Postcard postcard, PostcardFolder folder});
 
+extension PostcardMessageSeal on PostcardMessage {
+  /// 받았지만 아직 봉인을 떼지 않은 엽서.
+  bool get isSealed => folder == PostcardFolder.received && !postcard.isRead;
+}
+
 final class PostcardThread {
   const PostcardThread({required this.matchId, required this.messages});
 
@@ -34,19 +39,60 @@ final class PostcardThread {
       .map((message) => message.postcard.id);
 
   Iterable<String> get unreadIds => messages
-      .where(
-        (message) =>
-            message.folder == PostcardFolder.received &&
-            !message.postcard.isRead,
-      )
+      .where((message) => message.isSealed)
       .map((message) => message.postcard.id);
 }
 
-final postcardTargetProvider = FutureProvider.autoDispose
-    .family<Postcard, String>(
-      (ref, id) => ref.watch(postcardRepositoryProvider).detail(id),
+/// 엽서 한 장. 봉인을 떼고 읽는 화면에 쓴다.
+final postcardTargetProvider = AsyncNotifierProvider.autoDispose
+    .family<PostcardTargetController, Postcard, String>(
+      PostcardTargetController.new,
       retry: (_, _) => null,
     );
+
+final class PostcardTargetController extends AsyncNotifier<Postcard> {
+  PostcardTargetController(this.id);
+
+  final String id;
+
+  @override
+  Future<Postcard> build() => ref.watch(postcardRepositoryProvider).detail(id);
+
+  /// 읽음으로 바꾼다. 바꾸지 못하면 false.
+  Future<bool> markRead() =>
+      _replaceWith(ref.read(postcardRepositoryProvider).markRead);
+
+  /// 번역이 왔는지 다시 확인한다. 실패하면 지금 내용을 그대로 둔다.
+  Future<void> recheck() =>
+      _replaceWith(ref.read(postcardRepositoryProvider).detail);
+
+  Future<bool> _replaceWith(Future<Postcard> Function(String id) load) async {
+    // 응답이 오기 전에 화면을 나가도 떠 있는 목록에는 반영한다.
+    final keepAlive = ref.keepAlive();
+    try {
+      final postcard = await load(id);
+      if (!ref.mounted) return true;
+      state = AsyncData(postcard);
+      final matchId = postcard.matchId;
+      if (ref.exists(postcardArchiveProvider)) {
+        ref.read(postcardArchiveProvider.notifier)._recordUpdates({
+          id: postcard,
+        });
+      }
+      if (matchId != null &&
+          ref.exists(postcardConversationProvider(matchId))) {
+        ref.read(postcardConversationProvider(matchId).notifier)._recordUpdates(
+          {id: postcard},
+        );
+      }
+      return true;
+    } on Object {
+      return false;
+    } finally {
+      keepAlive.close();
+    }
+  }
+}
 
 final postcardArchiveProvider =
     AsyncNotifierProvider.autoDispose<
@@ -215,28 +261,6 @@ final class PostcardArchiveController extends AsyncNotifier<PostcardArchive> {
         hasError: true,
       );
     }
-  }
-
-  Future<Set<String>> markRead(Set<String> ids) async {
-    final repository = ref.read(postcardRepositoryProvider);
-    final generation = _generation;
-    final updated = <String, Postcard>{};
-    final failed = <String>{};
-    await Future.wait(
-      ids.map((id) async {
-        try {
-          updated[id] = await repository.markRead(id);
-        } on Object {
-          failed.add(id);
-        }
-      }),
-    );
-    if (!ref.mounted || generation != _generation) return failed;
-    _recordUpdates(updated);
-    if (matchId != null && ref.exists(postcardArchiveProvider)) {
-      ref.read(postcardArchiveProvider.notifier)._recordUpdates(updated);
-    }
-    return failed;
   }
 
   /// 엽서 몇 장만 다시 받아 바꿔 끼운다. 번역을 기다리는 엽서에 쓴다. 실패한 장은 그대로 둔다.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
 import '../storage/token_storage_provider.dart';
+import 'auth/session_end.dart';
 import 'auth/token_refresher.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/language_interceptor.dart';
@@ -34,12 +35,20 @@ final tokenRefresherProvider = Provider<TokenRefresher>((ref) {
   final refreshDio = ref.watch(refreshDioProvider);
   final tokenStorage = ref.watch(tokenStorageProvider);
 
-  return TokenRefresher(dio: refreshDio, tokenStorage: tokenStorage);
+  final refresher = TokenRefresher(dio: refreshDio, tokenStorage: tokenStorage);
+  TokenRefresher.current = refresher;
+  ref.onDispose(() {
+    if (identical(TokenRefresher.current, refresher)) {
+      TokenRefresher.current = null;
+    }
+  });
+  return refresher;
 });
 
 final dioProvider = Provider<Dio>((ref) {
   final tokenStorage = ref.watch(tokenStorageProvider);
   final tokenRefresher = ref.watch(tokenRefresherProvider);
+  final session = ref.watch(accountSessionProvider);
 
   final dio = Dio(_createBaseOptions());
 
@@ -49,6 +58,11 @@ final dioProvider = Provider<Dio>((ref) {
       dio: dio,
       tokenStorage: tokenStorage,
       tokenRefresher: tokenRefresher,
+      onSessionEnded: (reason) {
+        // 이미 끝난 로그인의 늦은 응답이 새 로그인을 끝내지 않게 한다.
+        if (!ref.mounted || ref.read(accountSessionProvider) != session) return;
+        ref.read(sessionEndProvider.notifier).report(reason);
+      },
     ),
   );
 

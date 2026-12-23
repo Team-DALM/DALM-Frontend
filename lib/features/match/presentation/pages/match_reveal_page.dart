@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/l10n/l10n.dart';
@@ -56,11 +58,21 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
     setState(() => _opening = true);
     try {
       await ref.read(markMatchViewedProvider)(widget.matchId);
-      if (mounted) ref.invalidate(homeViewModelProvider);
+      if (mounted && ref.exists(homeViewModelProvider)) {
+        unawaited(
+          ref.read(homeViewModelProvider.notifier).refreshAfterChange(),
+        );
+      }
     } catch (_) {
       // 확인 기록에 실패해도 이미 불러온 상세는 열 수 있다.
     }
-    if (mounted) widget.onOpen();
+    if (!mounted) return;
+    // 뒤로 나가는 움직임 중에 응답이 오면 상세를 열지 않는다. 열면 아래의 홈이 바뀐다.
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      widget.onOpen();
+    } else {
+      setState(() => _opening = false);
+    }
   }
 
   @override

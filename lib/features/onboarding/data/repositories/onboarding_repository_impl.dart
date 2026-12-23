@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/features/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:dalm/features/onboarding/data/nickname_words.dart';
+import 'package:dalm/features/onboarding/domain/entities/onboarding_consents.dart';
 import 'package:dalm/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:dalm/l10n/l10n.dart';
 
@@ -30,11 +31,14 @@ final class OnboardingRepositoryImpl implements OnboardingRepository {
   static List<String> get nicknames => NicknameWords.korean.all;
 
   @override
-  Future<void> complete() async {
+  Future<void> complete(OnboardingConsents consents) async {
     final candidates = _candidates();
     for (var index = 0; index < candidates.length; index++) {
       try {
-        await _remoteDataSource.complete(nickname: candidates[index]);
+        await _remoteDataSource.complete(
+          nickname: candidates[index],
+          consents: consents,
+        );
         return;
       } on NetworkException catch (error) {
         if (error.statusCode != 409 || error.code != 'NICKNAME_CONFLICT') {

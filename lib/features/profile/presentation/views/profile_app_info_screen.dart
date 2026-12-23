@@ -1,10 +1,12 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
+import 'package:dalm/core/config/support_email.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,7 +21,7 @@ final profileAppVersionProvider = FutureProvider<String>((ref) async {
       : '${packageInfo.version} ($buildNumber)';
 });
 
-/// 앱 버전과 약관. 계정과 상관없는 정보라 계정 화면과 따로 둔다.
+/// 앱 버전, 문의, 약관. 계정과 상관없는 정보라 계정 화면과 따로 둔다.
 class ProfileAppInfoScreen extends ConsumerWidget {
   const ProfileAppInfoScreen({super.key});
 
@@ -29,6 +31,19 @@ class ProfileAppInfoScreen extends ConsumerWidget {
     if (!opened) {
       messenger.showSnackBar(SnackBar(content: Text(failure)));
     }
+  }
+
+  /// 메일 앱으로 문의를 쓰게 하고, 열 수 없으면 주소를 복사해 준다.
+  Future<void> _contact(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    if (await openSupportEmail(subject: l10n.profileAppInfoContactSubject)) {
+      return;
+    }
+    await Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.safetyInquiryEmailAppUnavailable)),
+    );
   }
 
   @override
@@ -58,6 +73,12 @@ class ProfileAppInfoScreen extends ConsumerWidget {
                 loading: () => l10n.profileAppInfoVersionLoading,
                 error: (error, stackTrace) => l10n.profileAppInfoVersionFailed,
               ),
+            ),
+            ProfileMenuTile(
+              key: const Key('contact-tile'),
+              label: l10n.profileAppInfoContact,
+              caption: AppConfig.supportEmail,
+              onTap: () => _contact(context),
             ),
             ProfileMenuTile(
               key: const Key('terms-tile'),

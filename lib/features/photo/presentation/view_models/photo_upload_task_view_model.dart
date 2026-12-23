@@ -36,6 +36,10 @@ final class PhotoUploadTaskViewModel extends Notifier<PhotoUploadTaskState> {
   /// 업로드 중에 화면이 닫혀 임시 파일을 이 작업이 맡았는지.
   bool _ownsImage = false;
 
+  /// 지금 이 사진을 보여 주는 화면 수. 나가는 화면이 사라지기 전에 다시 열면
+  /// 잠깐 둘이 된다.
+  int _openScreens = 0;
+
   @override
   PhotoUploadTaskState build() => PhotoUploadTaskState.idle;
 
@@ -105,7 +109,10 @@ final class PhotoUploadTaskViewModel extends Notifier<PhotoUploadTaskState> {
   ///
   /// - 보내는 중: 다 보낸 뒤 이 작업이 지운다.
   /// - 실패: 홈 카드에서 같은 사진으로 다시 시도할 수 있게 남긴다.
+  /// - 그사이 새로 연 화면이 있음: 그 화면이 이어서 쓴다.
   bool keepImageAfterScreenCloses() {
+    if (_openScreens > 0) _openScreens--;
+    if (_openScreens > 0) return true;
     switch (state.phase) {
       case PhotoUploadTaskPhase.uploading || PhotoUploadTaskPhase.retrying:
         _ownsImage = true;
@@ -115,6 +122,13 @@ final class PhotoUploadTaskViewModel extends Notifier<PhotoUploadTaskState> {
       case PhotoUploadTaskPhase.idle || PhotoUploadTaskPhase.succeeded:
         return false;
     }
+  }
+
+  /// 올리는 화면이 열릴 때 부른다. 사진을 보여 주고 결과 화면에 넘기는 동안
+  /// 이 작업이 먼저 지우지 않게, 사진 파일을 화면이 맡는다.
+  void screenOpened() {
+    _openScreens++;
+    _ownsImage = false;
   }
 
   /// 결과를 다른 화면이 넘겨받은 뒤 상태를 비운다.

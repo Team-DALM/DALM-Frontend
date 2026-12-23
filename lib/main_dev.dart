@@ -12,6 +12,7 @@ import 'core/config/app_config.dart';
 import 'core/network/dio_provider.dart';
 import 'core/network/interceptors/auth_interceptor.dart';
 import 'core/network/interceptors/language_interceptor.dart';
+import 'core/network/retry_policy.dart';
 import 'core/storage/token_storage_provider.dart';
 import 'dev/preview_photos.dart';
 import 'features/home/data/providers/home_data_providers.dart';
@@ -37,7 +38,12 @@ import 'features/notification/domain/entities/app_notification.dart';
 import 'features/notification/domain/entities/notification_page.dart';
 import 'features/notification/domain/repositories/notification_repository.dart';
 import 'features/notification/presentation/providers/unread_notification_count_provider.dart';
+import 'features/postcard/data/providers/postcard_data_providers.dart'
+    as compose;
+import 'features/postcard/domain/entities/postcard.dart' as sent;
 import 'features/postcard/domain/postcard_repository.dart';
+import 'features/postcard/domain/repositories/postcard_repository.dart'
+    as compose;
 import 'features/postcard/presentation/postcard_providers.dart';
 import 'features/profile/data/providers/profile_data_providers.dart';
 import 'features/profile/domain/entities/profile_login_provider.dart';
@@ -256,9 +262,12 @@ Future<void> main() async {
   await _startPreviewPhotoServer();
   final previewMoments = _FakeMomentRepository();
   final previewHome = _FakeHomeRepository();
+  final previewMatches = _FakeMatchRepository();
+  final previewPostcards = _FakePostcardRepository();
 
   await bootstrap(
     app: ProviderScope(
+      retry: dalmRetry,
       overrides: [
         appInitialLocationProvider.overrideWithValue(
           _startAtSplash ? AppRoutes.splash : AppRoutes.moments,
@@ -271,11 +280,15 @@ Future<void> main() async {
         momentManagementRepositoryProvider.overrideWithValue(
           _FakeMomentManagementRepository(previewMoments, previewHome),
         ),
-        matchRepositoryProvider.overrideWithValue(_FakeMatchRepository()),
+        matchRepositoryProvider.overrideWithValue(previewMatches),
         markMatchViewedProvider.overrideWithValue((_) async {
           previewHome.hasViewedRecentMatch = true;
         }),
-        postcardRepositoryProvider.overrideWithValue(_FakePostcardRepository()),
+        postcardRepositoryProvider.overrideWithValue(previewPostcards),
+        // 엽서를 쓰고 보내면 서버 없이 대화에 바로 더한다.
+        compose.postcardRepositoryProvider.overrideWithValue(
+          _FakePostcardComposer(previewPostcards, previewMatches),
+        ),
         // 나 탭: 로그인 없이 달 카드와 기록 수를 확인한다.
         profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
         // 계정 화면의 로그인 정보도 서버 없이 보여 준다.
@@ -640,6 +653,9 @@ final class _FakeMomentRepository implements MomentRepository {
 
 /// 매칭 상세. 발송 권한은 답장할 차례(0·1번), 답장 기다림(2번), 차단(3번)을 보여 준다.
 final class _FakeMatchRepository implements MatchRepository {
+  /// 이번 실행에서 엽서를 보낸 매칭. 이제 답장을 기다린다.
+  final sentTo = <String>{};
+
   @override
   Future<MatchDetail> getMatchDetail(String matchId) async {
     final index = int.tryParse(matchId.replaceFirst('preview-match-', ''));
@@ -661,7 +677,9 @@ final class _FakeMatchRepository implements MatchRepository {
       },
       explanation: _matchExplanation(index),
       matchedAt: DateTime.now().subtract(Duration(days: index)),
-      postcardPermission: match.permission,
+      postcardPermission: sentTo.contains(matchId)
+          ? PostcardPermission.waitingForReply
+          : match.permission,
       partnerLanguage: match.partnerLanguage,
     );
   }
@@ -721,6 +739,9 @@ final class _FakeMomentManagementRepository
 
 final class _FakePostcardRepository implements PostcardRepository {
   final _readIds = <String>{'received-2'};
+
+  /// 이번 실행에서 보낸 엽서. 최신순이다.
+  final sent = <Postcard>[];
   final _previewTime = DateTime.now();
   // 번역이 필요한 받은 엽서는 처음에 번역 중으로 오고, 상세를 세 번 다시 받으면
   // (약 10초 뒤, 실제 AI 처리 시간쯤) 번역이 온다.
@@ -737,7 +758,12 @@ final class _FakePostcardRepository implements PostcardRepository {
       PostcardFolder.received => ['received-1', 'received-2'],
       PostcardFolder.sent => ['sent-1'],
     };
-    return PostcardPage(items: ids.map(_postcard).toList());
+    return PostcardPage(
+      items: [
+        if (folder == PostcardFolder.sent) ...sent,
+        ...ids.map(_postcard),
+      ],
+    );
   }
 
   @override
@@ -751,6 +777,9 @@ final class _FakePostcardRepository implements PostcardRepository {
     _readIds.add(id);
     return _postcard(id);
   }
+
+  static String partnerOf(String matchId) =>
+      matchId == 'preview-match-1' ? 'Dusk Wren' : '夕焼けの旅人';
 
   Postcard _postcard(String id) {
     final sent = id == 'sent-1';
@@ -782,10 +811,11 @@ final class _FakePostcardRepository implements PostcardRepository {
     final pending = needed && (_detailChecks[id] ?? 0) < 3;
     final match = _previewMatches[older ? 1 : 0];
     // 닉네임은 가입한 언어로 정해져 번역되지 않는다. 상대 닉네임도 그 사람 언어로 둔다.
-    final partner = older ? 'Dusk Wren' : '夕焼けの旅人';
+    final matchId = older ? 'preview-match-1' : 'preview-match-0';
+    final partner = partnerOf(matchId);
     return Postcard(
       id: id,
-      matchId: older ? 'preview-match-1' : 'preview-match-0',
+      matchId: matchId,
       sender: sent ? _myNickname() : partner,
       receiver: sent ? partner : _myNickname(),
       content: texts[source]!,
@@ -807,7 +837,60 @@ final class _FakePostcardRepository implements PostcardRepository {
   }
 }
 
-/// 서버를 직접 부르는 안전 화면(숨긴 엽서, 차단 목록, 신고 내역)에 샘플을 돌려준다.
+final class _FakePostcardComposer implements compose.PostcardRepository {
+  const _FakePostcardComposer(this.archive, this.matches);
+
+  final _FakePostcardRepository archive;
+  final _FakeMatchRepository matches;
+
+  @override
+  Future<sent.Postcard> sendPostcard({
+    required String matchId,
+    required String content,
+    required String idempotencyKey,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final match = await matches.getMatchDetail(matchId);
+    matches.sentTo.add(matchId);
+    final partner = _FakePostcardRepository.partnerOf(matchId);
+    final now = DateTime.now();
+    archive.sent.insert(
+      0,
+      Postcard(
+        id: 'sent-now-${now.microsecondsSinceEpoch}',
+        matchId: matchId,
+        sender: _myNickname(),
+        receiver: partner,
+        content: content,
+        isRead: false,
+        sentAt: now,
+        thumbnailUrl: match.myPhoto.imageUrl,
+      ),
+    );
+    return sent.Postcard(
+      id: archive.sent.first.id,
+      matchId: matchId,
+      sender: sent.PostcardUser(
+        id: 'preview-user',
+        nickname: _myNickname(),
+        profileImageUrl: null,
+      ),
+      receiver: sent.PostcardUser(
+        id: 'preview-partner',
+        nickname: partner,
+        profileImageUrl: null,
+      ),
+      content: content,
+      isRead: false,
+      readAt: null,
+      sentAt: now,
+      momentThumbnailUrl: match.myPhoto.imageUrl,
+    );
+  }
+}
+
+/// 서버를 직접 부르는 화면(매칭 평가와 숨기기, 숨긴 엽서, 차단 목록, 신고 내역)에
+/// 샘플을 돌려준다.
 /// 로그인 같은 그 밖의 요청은 그대로 실제 서버로 보낸다.
 final class _PreviewSafetyInterceptor extends Interceptor {
   @override
@@ -831,6 +914,15 @@ final class _PreviewSafetyInterceptor extends Interceptor {
     String ago(int days) =>
         now.subtract(Duration(days: days)).toIso8601String();
     final path = options.path;
+
+    // 매칭 평가와 숨기기: 저장하지 않고 받은 내용만 돌려준다.
+    if (path.startsWith('matches/') && options.method != 'GET') {
+      final body = options.data;
+      return {
+        'match_id': Uri.decodeComponent(path.split('/')[1]),
+        if (body is Map) ...Map<String, dynamic>.from(body),
+      };
+    }
 
     if (path == 'blocks') {
       return {

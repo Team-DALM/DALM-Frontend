@@ -87,6 +87,32 @@ void main() {
     expect(find.text('새 엽서가 도착했어요'), findsNothing);
   });
 
+  testWidgets('새로고침이나 탭 바꾸기에 실패하면 보던 목록을 두고 알려 준다', (tester) async {
+    final repository = _FakeNotificationRepository();
+    await _openScreen(tester, repository);
+    repository.failList = true;
+
+    await tester.drag(find.byType(ListView), const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(find.text('새 엽서가 도착했어요'), findsOneWidget);
+    expect(find.text('알림을 불러오지 못했어요.'), findsOneWidget);
+    expect(find.text('다시 시도'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.text('알림을 불러오지 못했어요.'), findsNothing);
+
+    await tester.tap(find.text('안 읽음'));
+    await tester.pumpAndSettle();
+    expect(find.text('새 엽서가 도착했어요'), findsOneWidget);
+    // 전체 탭에 그대로 있어 읽은 알림도 보인다.
+    expect(find.text('탐색을 시작했어요'), findsOneWidget);
+    expect(find.text('알림을 불러오지 못했어요.'), findsOneWidget);
+
+    repository.failList = false;
+    await tester.tap(find.text('안 읽음'));
+    await tester.pumpAndSettle();
+    expect(find.text('탐색을 시작했어요'), findsNothing);
+  });
+
   testWidgets('탐색 시작 알림은 읽음 처리하고 사진과 함께 목록에 머문다', (tester) async {
     final repository = _FakeNotificationRepository(searchRead: false);
     await _openApp(tester, repository);
@@ -109,7 +135,7 @@ void main() {
     );
   });
 
-  testWidgets('읽음 응답을 기다리지 않고 받은 엽서의 봉투를 펼친다', (tester) async {
+  testWidgets('읽음 응답을 기다리지 않고 받은 엽서를 연다', (tester) async {
     final pendingRead = Completer<void>();
     final repository = _FakeNotificationRepository()
       ..readResponse = pendingRead.future;
@@ -120,7 +146,6 @@ void main() {
 
     expect(repository.markedIds, ['postcard']);
     expect(pendingRead.isCompleted, isFalse);
-    expect(find.text('주고받은 엽서'), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
       '받은 엽서 본문',
@@ -293,6 +318,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
   final markedIds = <String>[];
   Future<void>? readResponse;
   bool failDelete = false;
+  bool failList = false;
   int requestCount = 0;
 
   @override
@@ -302,6 +328,7 @@ final class _FakeNotificationRepository implements NotificationRepository {
     String? cursor,
   }) async {
     requestCount++;
+    if (failList) throw StateError('연결 끊김');
     final unread = _items.where((item) => !item.isRead).toList();
     return NotificationPage(
       items: unreadOnly ? unread : List.of(_items),

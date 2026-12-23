@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -145,6 +148,12 @@ abstract class AppLocalizations {
   /// **'현재 Apple 로그인을 이용할 수 없어요.'**
   String get authLoginAppleUnavailable;
 
+  /// No description provided for @authLoginConsentAge.
+  ///
+  /// In ko, this message translates to:
+  /// **'[필수] 만 14세 이상이에요'**
+  String get authLoginConsentAge;
+
   /// No description provided for @authLoginConsentGemini.
   ///
   /// In ko, this message translates to:
@@ -156,6 +165,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'개인정보 처리방침 6~8장'**
   String get authLoginConsentGeminiReference;
+
+  /// No description provided for @authLoginConsentPrivacy.
+  ///
+  /// In ko, this message translates to:
+  /// **'[필수] 개인정보 처리방침에 따른 개인정보 수집·이용에 동의해요'**
+  String get authLoginConsentPrivacy;
 
   /// No description provided for @authLoginConsentSentence.
   ///
@@ -234,6 +249,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'서비스 이용약관'**
   String get authLoginTermsOfService;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인이 만료됐어요. 다시 로그인해 주세요.'**
+  String get authSessionExpired;
 
   /// No description provided for @commonBack.
   ///
@@ -336,6 +357,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'받은 엽서'**
   String get commonReceivedPostcard;
+
+  /// No description provided for @commonRefreshFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 불러오지 못했어요.'**
+  String get commonRefreshFailed;
 
   /// No description provided for @commonReportAlsoBlocks.
   ///
@@ -616,7 +643,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptySearchingBody.
   ///
   /// In ko, this message translates to:
-  /// **'사진을 남기면 가까운 곳부터 7일 동안 찾아요.'**
+  /// **'사진을 남기면 닮은 장면을 7일 동안 찾아요.'**
   String get homeEmptySearchingBody;
 
   /// No description provided for @homeEmptySearchingTitle.
@@ -847,6 +874,12 @@ abstract class AppLocalizations {
   /// **'닮은 순간을 불러오지 못했어요.'**
   String get matchDetailLoadFailed;
 
+  /// No description provided for @matchDetailRatePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'두 장면이 닮아 보이나요?'**
+  String get matchDetailRatePrompt;
+
   /// No description provided for @matchDetailSheetTitle.
   ///
   /// In ko, this message translates to:
@@ -870,18 +903,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'익명 사용자'**
   String get matchEvaluationAnonymousUser;
-
-  /// No description provided for @matchEvaluationBlockFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'사용자를 차단하지 못했어요.'**
-  String get matchEvaluationBlockFailed;
-
-  /// No description provided for @matchEvaluationBlockTargetMissing.
-  ///
-  /// In ko, this message translates to:
-  /// **'차단할 사용자 정보를 찾을 수 없어요.'**
-  String get matchEvaluationBlockTargetMissing;
 
   /// No description provided for @matchEvaluationHideFailed.
   ///
@@ -967,6 +988,12 @@ abstract class AppLocalizations {
   /// **'평가를 저장하지 못했어요. 다시 시도해주세요.'**
   String get matchEvaluationSaveFailed;
 
+  /// No description provided for @matchEvaluationSaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'평가를 보냈어요.'**
+  String get matchEvaluationSaved;
+
   /// No description provided for @matchEvaluationSubmit.
   ///
   /// In ko, this message translates to:
@@ -1009,6 +1036,12 @@ abstract class AppLocalizations {
   /// **'목록에서 숨기며 언제든 다시 표시할 수 있어요.'**
   String get matchManagementHideDescription;
 
+  /// No description provided for @matchManagementRate.
+  ///
+  /// In ko, this message translates to:
+  /// **'닮은 정도 평가하기'**
+  String get matchManagementRate;
+
   /// No description provided for @matchManagementReportPhoto.
   ///
   /// In ko, this message translates to:
@@ -1020,12 +1053,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'문제되는 사진과 신고 사유를 확인해요.'**
   String get matchManagementReportPhotoDescription;
-
-  /// No description provided for @matchManagementTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 평범한 순간 관리'**
-  String get matchManagementTitle;
 
   /// No description provided for @matchNotFound.
   ///
@@ -2006,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSecondDescription.
   ///
   /// In ko, this message translates to:
-  /// **'가까운 곳에서 기록된 장면 중\n구도와 빛, 분위기가 닮은 한 장을 연결해요.'**
+  /// **'다른 누군가가 기록한 장면 중\n구도와 빛, 분위기가 닮은 한 장을 연결해요.'**
   String get onboardingSecondDescription;
 
   /// No description provided for @onboardingSecondTitle.
@@ -2026,6 +2053,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'서로 다른 하루가\n잠시 서로를 닮았어요.'**
   String get onboardingSplashCaption;
+
+  /// No description provided for @onboardingSplashCheckFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인 상태를 확인하지 못했어요.\n연결을 확인하고 다시 시도해 주세요.'**
+  String get onboardingSplashCheckFailed;
 
   /// No description provided for @onboardingSplashTagline.
   ///
@@ -2855,12 +2888,6 @@ abstract class AppLocalizations {
   /// **'상대에게 건네고 싶은 마음을 적어주세요.'**
   String get postcardComposeHint;
 
-  /// No description provided for @postcardComposePostmarkLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'DALM 우편 소인'**
-  String get postcardComposePostmarkLabel;
-
   /// No description provided for @postcardComposePrivacyDetail.
   ///
   /// In ko, this message translates to:
@@ -2885,23 +2912,11 @@ abstract class AppLocalizations {
   /// **'엽서를 불러오지 못했어요.'**
   String get postcardDetailLoadFailed;
 
-  /// No description provided for @postcardDetailLoadFailedRetry.
-  ///
-  /// In ko, this message translates to:
-  /// **'엽서를 불러오지 못했어요. 다시 시도'**
-  String get postcardDetailLoadFailedRetry;
-
   /// No description provided for @postcardDetailManageTitle.
   ///
   /// In ko, this message translates to:
   /// **'이 엽서 관리'**
   String get postcardDetailManageTitle;
-
-  /// No description provided for @postcardDetailNewestFirst.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 엽서부터'**
-  String get postcardDetailNewestFirst;
 
   /// No description provided for @postcardDetailNotFound.
   ///
@@ -3035,6 +3050,12 @@ abstract class AppLocalizations {
   /// **'봉인을 뜯어 엽서 열기'**
   String get postcardOpenSealAction;
 
+  /// No description provided for @postcardOpenSealHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'봉인을 누르면 엽서가 열려요.'**
+  String get postcardOpenSealHint;
+
   /// No description provided for @postcardOriginal.
   ///
   /// In ko, this message translates to:
@@ -3083,6 +3104,18 @@ abstract class AppLocalizations {
   /// **'불러오지 못한 엽서 다시 시도'**
   String get postcardRetryFailedLoad;
 
+  /// No description provided for @postcardSentDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 엽서는 상대가 보낼 차례예요.'**
+  String get postcardSentDetail;
+
+  /// No description provided for @postcardSentTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'엽서를 건넸어요'**
+  String get postcardSentTitle;
+
   /// No description provided for @postcardShowOriginal.
   ///
   /// In ko, this message translates to:
@@ -3119,11 +3152,35 @@ abstract class AppLocalizations {
   /// **'번역하는 중이에요'**
   String get postcardTranslating;
 
+  /// No description provided for @postcardTranslationRecheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 확인하기'**
+  String get postcardTranslationRecheck;
+
   /// No description provided for @postcardTranslationFailed.
   ///
   /// In ko, this message translates to:
   /// **'번역하지 못해 원문으로 보여 드려요'**
   String get postcardTranslationFailed;
+
+  /// No description provided for @postcardViewThread.
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받은 엽서 보기'**
+  String get postcardViewThread;
+
+  /// No description provided for @postcardViewThreadDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 사람과 나눈 엽서를 모두 보여 줘요.'**
+  String get postcardViewThreadDescription;
+
+  /// No description provided for @postcardWriteErrorAlreadySent.
+  ///
+  /// In ko, this message translates to:
+  /// **'앞서 보낸 엽서가 이미 전해졌어요. 지금 쓴 글은 보내지 않고 남겨 뒀어요.'**
+  String get postcardWriteErrorAlreadySent;
 
   /// No description provided for @postcardWriteErrorConflict.
   ///
@@ -3167,17 +3224,23 @@ abstract class AppLocalizations {
   /// **'이 엽서 보내기'**
   String get postcardWriteSend;
 
+  /// No description provided for @postcardWriteSendShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get postcardWriteSendShort;
+
   /// No description provided for @postcardWriteTranslationHint.
   ///
   /// In ko, this message translates to:
   /// **'상대에게는 {language}로 번역돼 전해져요.'**
   String postcardWriteTranslationHint(String language);
 
-  /// No description provided for @postcardWriteTurnNotice.
+  /// No description provided for @postcardWriteViewSent.
   ///
   /// In ko, this message translates to:
-  /// **'엽서는 서로 한 장씩 번갈아 보낼 수 있어요.'**
-  String get postcardWriteTurnNotice;
+  /// **'보낸 엽서 보기'**
+  String get postcardWriteViewSent;
 
   /// No description provided for @profileAccountDelete.
   ///
@@ -3268,6 +3331,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'계정'**
   String get profileAccountTitle;
+
+  /// No description provided for @profileAppInfoContact.
+  ///
+  /// In ko, this message translates to:
+  /// **'문의하기'**
+  String get profileAppInfoContact;
+
+  /// No description provided for @profileAppInfoContactSubject.
+  ///
+  /// In ko, this message translates to:
+  /// **'[DALM 문의]'**
+  String get profileAppInfoContactSubject;
 
   /// No description provided for @profileAppInfoPrivacyPolicyOpenFailed.
   ///
@@ -3514,6 +3589,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{month}월'**
   String profileMonthName(String month);
+
+  /// No description provided for @profileNotificationBlockedAllow.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 허용하기'**
+  String get profileNotificationBlockedAllow;
+
+  /// No description provided for @profileNotificationBlockedMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰에서 DALM 알림이 허용되지 않아, 아래에서 켜 둔 알림도 오지 않아요.'**
+  String get profileNotificationBlockedMessage;
+
+  /// No description provided for @profileNotificationBlockedOpenSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get profileNotificationBlockedOpenSettings;
 
   /// No description provided for @profileNotificationLoadFailedRetry.
   ///
@@ -4000,7 +4093,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyBlockErrorGeneric.
   ///
   /// In ko, this message translates to:
-  /// **'사용자를 차단하는 중 오류가 발생했습니다.'**
+  /// **'사용자를 차단하지 못했어요.'**
   String get safetyBlockErrorGeneric;
 
   /// No description provided for @safetyBlockErrorNotAllowed.
@@ -4086,6 +4179,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{date} · {time}'**
   String safetyDateTime(String date, String time);
+
+  /// No description provided for @safetyHiddenErrorGeneric.
+  ///
+  /// In ko, this message translates to:
+  /// **'숨긴 항목을 처리하지 못했어요. 다시 시도해주세요.'**
+  String get safetyHiddenErrorGeneric;
 
   /// No description provided for @safetyHiddenErrorMomentPagesRepeated.
   ///
@@ -4237,12 +4336,6 @@ abstract class AppLocalizations {
   /// **'신고 번호'**
   String get safetyInquiryReportNumberLabel;
 
-  /// No description provided for @safetyReportCompleteBlockFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'사용자를 차단하지 못했어요.'**
-  String get safetyReportCompleteBlockFailed;
-
   /// No description provided for @safetyReportCompleteBlockToo.
   ///
   /// In ko, this message translates to:
@@ -4260,12 +4353,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'신고가 접수됐어요.'**
   String get safetyReportCompleteHeadline;
-
-  /// No description provided for @safetyReportCompleteNoUser.
-  ///
-  /// In ko, this message translates to:
-  /// **'차단할 사용자 정보를 찾을 수 없어요.'**
-  String get safetyReportCompleteNoUser;
 
   /// No description provided for @safetyReportCompleteTitle.
   ///

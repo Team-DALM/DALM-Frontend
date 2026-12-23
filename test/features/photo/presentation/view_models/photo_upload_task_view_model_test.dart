@@ -159,6 +159,31 @@ void main() {
     expect(await file.exists(), isFalse);
   });
 
+  test('홈에서 올리는 화면으로 돌아오면 다 보낸 뒤에도 사진을 지우지 않는다', () async {
+    final file = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}'
+      'dalm_photo_back_test_${DateTime.now().microsecondsSinceEpoch}.jpg',
+    );
+    await file.writeAsBytes([1, 2, 3]);
+    addTearDown(() async {
+      if (await file.exists()) await file.delete();
+    });
+    final upload = ScriptedPhotoUploadRepository();
+    final container = createContainer(upload);
+    final task = container.read(photoUploadTaskProvider.notifier);
+
+    final done = task.start(file.path);
+    await pumpEventQueue();
+    task
+      ..screenOpened()
+      ..keepImageAfterScreenCloses()
+      ..screenOpened();
+    upload.complete();
+    await done;
+
+    expect(await file.exists(), isTrue);
+  });
+
   test('실패한 사진은 홈에서 다시 시도할 수 있게 남긴다', () async {
     final upload = ScriptedPhotoUploadRepository(
       failures: [
