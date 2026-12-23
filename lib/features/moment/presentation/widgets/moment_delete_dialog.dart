@@ -11,6 +11,8 @@ import '../../domain/entities/moment_management.dart';
 import '../../domain/entities/moment_summary.dart';
 import '../view_models/moment_management_view_model.dart';
 
+import 'package:dalm/core/widgets/dalm_word_text.dart';
+
 class MomentDeleteDialog extends ConsumerStatefulWidget {
   const MomentDeleteDialog({super.key, required this.moment});
   final MomentSummary moment;
@@ -84,7 +86,7 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
             l10n.momentDeleteDialogNoteNoMatch,
           ]),
           const SizedBox(height: 14),
-          Text(
+          DalmWordText(
             l10n.momentDeleteDialogIrreversible,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.destructive,
@@ -92,7 +94,7 @@ class _MomentDeleteDialogState extends ConsumerState<MomentDeleteDialog> {
           ),
           if (_failed) ...[
             const SizedBox(height: 8),
-            Text(
+            DalmWordText(
               l10n.momentDeleteFailed,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.destructive,

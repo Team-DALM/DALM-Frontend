@@ -55,7 +55,7 @@ class MatchManagementBottomSheet extends StatelessWidget {
       title: l10n.matchDetailSheetTitle,
       children: [
         const SizedBox(height: 14),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         if (onRate case final rate?)
           DalmSheetRow(
             key: const Key('rateMatch'),

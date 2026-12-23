@@ -1,8 +1,11 @@
+import 'package:dalm/core/widgets/dalm_word_text.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
+import '../../../../core/widgets/dalm_photo_fade.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
@@ -72,6 +75,7 @@ class _Photo extends StatelessWidget {
           fit: BoxFit.cover,
           semanticLabel:
               moment.aiTitle ?? context.l10n.momentDetailPhotoSemantics,
+          frameBuilder: dalmPhotoFade,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: DalmColors.textInverse.withValues(alpha: .08),
             child: Center(
@@ -84,7 +88,7 @@ class _Photo extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.broken_image_outlined,
+                      CupertinoIcons.photo,
                       semanticLabel: context.l10n.commonPhotoLoadFailed,
                     ),
                     const SizedBox(height: 4),
@@ -197,7 +201,7 @@ class _Body extends StatelessWidget {
             _Note(l10n.momentDetailPrivacyNote),
           ],
           MomentStatus.matched => [
-            Text(
+            DalmWordText(
               l10n.momentDetailMatchedBody,
               style: DalmTypography.body.copyWith(
                 fontSize: 14,
@@ -213,7 +217,7 @@ class _Body extends StatelessWidget {
             _Note(l10n.momentDetailPrivacyNote),
           ],
           MomentStatus.hidden => [
-            Text(
+            DalmWordText(
               l10n.momentUnmatchedStillYours,
               style: DalmTypography.body.copyWith(
                 fontSize: 14,
@@ -237,7 +241,7 @@ class _Body extends StatelessWidget {
               (l10n.momentDetailRowResult, l10n.momentDetailRowResultUnmatched),
             ]),
             const SizedBox(height: 16),
-            Text(
+            DalmWordText(
               l10n.momentDetailExpiredStillYours,
               style: DalmTypography.bodyBold.copyWith(
                 color: DalmColors.textInverse,

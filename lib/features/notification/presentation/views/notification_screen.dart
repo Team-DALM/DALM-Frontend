@@ -1,14 +1,19 @@
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
+import 'package:dalm/core/widgets/dalm_photo_fade.dart';
+import 'package:dalm/core/widgets/dalm_spinner.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/notification/domain/entities/app_notification.dart';
 import 'package:dalm/features/notification/presentation/routes/notification_target_location.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_state.dart';
 import 'package:dalm/features/notification/presentation/view_models/notification_list_view_model.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +125,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: DalmWordText(message)));
   }
 
   @override
@@ -138,9 +143,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
       appBar: DalmAppBar(
         title: context.l10n.notificationTitle,
         showBackButton: true,
-        leadingWidth: 44,
         // 선은 제목 줄 대신 전체 · 안 읽음 탭 아래에 긋는다.
-        dividerColor: Colors.transparent,
+        showLineWhenScrolled: false,
         // 안 읽은 알림이 있을 때만 보인다. 없을 때 누를 수 없는 같은 글자를 두지 않는다.
         actionLabel: (data?.unreadCount ?? 0) > 0
             ? context.l10n.notificationMarkAllRead
@@ -268,16 +272,7 @@ class _LoadMoreIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 20),
-      child: Center(
-        child: SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: DalmColors.textSecondary,
-          ),
-        ),
-      ),
+      child: Center(child: DalmSpinner()),
     );
   }
 }
@@ -322,13 +317,8 @@ class _NotificationSkeletonList extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 4,
-      separatorBuilder: (context, index) => const Divider(
-        height: 1,
-        thickness: 1,
-        indent: 20,
-        endIndent: 20,
-        color: DalmColors.border,
-      ),
+      separatorBuilder: (context, index) =>
+          const Divider(height: 1, indent: 20, endIndent: 20),
       itemBuilder: (context, index) => const _NotificationSkeletonItem(),
     );
   }
@@ -432,9 +422,7 @@ class _NotificationToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: DalmColors.border)),
-    ),
+    decoration: const BoxDecoration(border: DalmLine.bottom),
     child: Row(
       children: [
         _NotificationFilter(
@@ -546,9 +534,7 @@ class _NotificationItem extends StatelessWidget {
     return DecoratedBox(
       // 줄 배경이 불투명해서, 아래 줄은 배경 위에 그려야 보인다.
       position: DecorationPosition.foreground,
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: ClipRect(
         child: Dismissible(
           key: ValueKey('dismiss-${notification.id}'),
@@ -566,9 +552,9 @@ class _NotificationItem extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      Icons.delete_outline_rounded,
+                      CupertinoIcons.trash,
                       color: DalmColors.textInverse,
-                      size: 20,
+                      size: 18,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -630,7 +616,7 @@ class _NotificationItem extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              DalmWordText(
                                 notification.title,
                                 style: DalmTypography.body.copyWith(
                                   fontSize: 16,
@@ -642,7 +628,7 @@ class _NotificationItem extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              DalmWordText(
                                 notification.message,
                                 style: DalmTypography.body.copyWith(
                                   fontSize: 14,
@@ -744,9 +730,15 @@ class _Photo extends StatelessWidget {
           fit: BoxFit.cover,
           // 불러오는 동안이나 실패하면 옅은 바탕만 둔다.
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-              frame == null && !wasSynchronouslyLoaded
-              ? const ColoredBox(color: DalmColors.surfaceMuted)
-              : child,
+              ColoredBox(
+                color: DalmColors.surfaceMuted,
+                child: dalmPhotoFade(
+                  context,
+                  child,
+                  frame,
+                  wasSynchronouslyLoaded,
+                ),
+              ),
           errorBuilder: (context, error, stackTrace) =>
               const ColoredBox(color: DalmColors.surfaceMuted),
         ),

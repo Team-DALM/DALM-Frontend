@@ -1,5 +1,8 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 설정 화면의 한 줄. 나 탭의 줄과 같이 카드로 감싸지 않고 아래 줄로만 나눈다.
@@ -28,9 +31,7 @@ class ProfileMenuTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: DalmColors.border)),
-        ),
+        decoration: const BoxDecoration(border: DalmLine.bottom),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 18),
           child: Row(
@@ -48,7 +49,7 @@ class ProfileMenuTile extends StatelessWidget {
                     ),
                     if (caption != null) ...[
                       const SizedBox(height: 4),
-                      Text(
+                      DalmWordText(
                         caption!,
                         style: DalmTypography.caption.copyWith(
                           color: DalmColors.textSecondary,
@@ -60,9 +61,9 @@ class ProfileMenuTile extends StatelessWidget {
               ),
               if (showChevron ?? onTap != null)
                 const Icon(
-                  Icons.chevron_right,
+                  CupertinoIcons.chevron_right,
                   color: DalmColors.textWarm,
-                  size: 20,
+                  size: 15,
                 ),
             ],
           ),

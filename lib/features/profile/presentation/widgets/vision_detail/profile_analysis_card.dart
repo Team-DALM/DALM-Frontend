@@ -21,7 +21,7 @@ class ProfileAnalysisCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         const SizedBox(height: 24),
         // 한 줄에 다 들어가면 오른쪽 끝에, 좁거나 글씨가 크면 다음 줄로 내린다.
         Wrap(

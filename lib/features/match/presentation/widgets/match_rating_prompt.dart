@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -63,7 +64,7 @@ class MatchRatingPrompt extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
-            Icon(Icons.chevron_right_rounded, size: _iconSize, color: _color),
+            Icon(CupertinoIcons.chevron_right, size: _iconSize, color: _color),
           ],
         ),
       ),

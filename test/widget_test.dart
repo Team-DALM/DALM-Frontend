@@ -10,6 +10,7 @@ import 'package:dalm/app/theme/dalm_theme.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_bottom_navigation_bar.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -155,7 +156,7 @@ void main() {
 
     final tab = find.text('발견');
     for (final target in [
-      find.byIcon(Icons.chevron_left_rounded),
+      find.byIcon(CupertinoIcons.chevron_back),
       find.text('모두 읽음'),
       find.text('완료'),
       // 하단 바에는 글자가 없어 아이콘 그림으로 찾는다.

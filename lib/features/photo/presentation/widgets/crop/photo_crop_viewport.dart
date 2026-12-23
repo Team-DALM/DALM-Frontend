@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 사진 확대와 이동을 지원하는 4:5 크롭 영역
@@ -90,7 +91,7 @@ class _PhotoCropViewportState extends State<PhotoCropViewport> {
                               color: DalmColors.photoEditorSurface,
                               child: Center(
                                 child: Icon(
-                                  Icons.broken_image_outlined,
+                                  CupertinoIcons.photo,
                                   color: DalmColors.textInverse.withValues(
                                     alpha: 0.54,
                                   ),

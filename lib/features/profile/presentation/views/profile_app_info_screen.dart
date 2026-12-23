@@ -1,8 +1,8 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
 import 'package:dalm/core/config/support_email.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_menu_tile.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +42,7 @@ class ProfileAppInfoScreen extends ConsumerWidget {
     }
     await Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.safetyInquiryEmailAppUnavailable)),
+      SnackBar(content: DalmWordText(l10n.safetyInquiryEmailAppUnavailable)),
     );
   }
 
@@ -53,15 +53,7 @@ class ProfileAppInfoScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: l10n.profileAppInfoTitle,
-        showBackButton: true,
-        dividerIndent: 20,
-        titleStyle: DalmTypography.bodyBold.copyWith(
-          color: DalmColors.textPrimary,
-          fontSize: 14,
-        ),
-      ),
+      appBar: DalmAppBar(title: l10n.profileAppInfoTitle, showBackButton: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         child: Column(

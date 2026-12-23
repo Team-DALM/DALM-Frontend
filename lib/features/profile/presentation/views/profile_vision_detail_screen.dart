@@ -2,14 +2,14 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_entrance.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_record_calendar.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_scene_card.dart';
-import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_time_card.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_vision_hero.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_vision_stats.dart';
-import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_weekday_card.dart';
+import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_when_card.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,7 +101,7 @@ class _ProfileVisionDetailScreenState
           error: (error, stackTrace) => Center(
             child: TextButton(
               onPressed: () => ref.invalidate(provider),
-              child: Text(l10n.profileVisionLoadFailedRetry),
+              child: DalmWordText(l10n.profileVisionLoadFailedRetry),
             ),
           ),
           data: (summary) => NotificationListener<ScrollNotification>(
@@ -188,11 +188,9 @@ class _SummaryContent extends ConsumerWidget {
                   features: summary.topFeatures,
                   analyzedPhotoCount: summary.analyzedPhotoCount,
                 ),
-                const SizedBox(height: 32),
-                ProfileTimeCard(hours: summary.registrationHours),
-                if (records != null && records.isNotEmpty) ...[
-                  const SizedBox(height: 32),
-                  ProfileWeekdayCard(month: date, records: records),
+                if (records != null) ...[
+                  const SizedBox(height: 40),
+                  ProfileWhenCard(records: records),
                 ],
               ],
             ),

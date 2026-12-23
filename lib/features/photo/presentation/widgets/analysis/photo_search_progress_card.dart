@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -55,7 +56,7 @@ class PhotoSearchProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          DalmWordText(
             l10n.photoSearchCompareNote(searchDays),
             style: DalmTypography.caption.copyWith(
               fontSize: 9,

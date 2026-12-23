@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,9 +40,9 @@ class MomentMonthFilter extends ConsumerWidget {
             ),
             const SizedBox(width: 2),
             const Icon(
-              Icons.keyboard_arrow_down_rounded,
+              CupertinoIcons.chevron_down,
               color: DalmColors.textPrimary,
-              size: 20,
+              size: 14,
             ),
           ],
         ),
@@ -82,7 +83,7 @@ class _SheetState extends ConsumerState<_Sheet> {
       onClose: () => Navigator.pop(context),
       children: [
         const SizedBox(height: 4),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -90,7 +91,7 @@ class _SheetState extends ConsumerState<_Sheet> {
             IconButton(
               tooltip: l10n.momentMonthPreviousYear,
               onPressed: year > 1 ? () => setState(() => year--) : null,
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(CupertinoIcons.chevron_back),
               color: DalmColors.textPrimary,
             ),
             Text(
@@ -105,7 +106,7 @@ class _SheetState extends ConsumerState<_Sheet> {
               onPressed: year < today.year
                   ? () => setState(() => year++)
                   : null,
-              icon: const Icon(Icons.chevron_right_rounded),
+              icon: const Icon(CupertinoIcons.chevron_right),
               color: DalmColors.textPrimary,
             ),
           ],
@@ -130,13 +131,13 @@ class _SheetState extends ConsumerState<_Sheet> {
           },
         ),
         const SizedBox(height: 14),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         DalmSheetRow(
           title: l10n.momentMonthAll,
           onTap: () => choose(null),
           trailing: selected == null
               ? const Icon(
-                  Icons.check_rounded,
+                  CupertinoIcons.checkmark_alt,
                   size: 20,
                   color: DalmColors.textPrimary,
                 )

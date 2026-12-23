@@ -1,5 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 설정으로 들어가는 한 줄. 카드로 감싸지 않고 아래 줄로만 나눈다.
@@ -22,9 +24,7 @@ class ProfileSettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: DalmColors.border)),
-        ),
+        decoration: const BoxDecoration(border: DalmLine.bottom),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 18),
           child: Row(
@@ -48,9 +48,9 @@ class ProfileSettingsTile extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               const Icon(
-                Icons.chevron_right,
+                CupertinoIcons.chevron_right,
                 color: DalmColors.textWarm,
-                size: 20,
+                size: 15,
               ),
             ],
           ),

@@ -1,4 +1,6 @@
+import 'package:dalm/core/widgets/dalm_photo_fade.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -89,11 +91,12 @@ class _Half extends StatelessWidget {
             image: image,
             fit: BoxFit.cover,
             excludeFromSemantics: true,
+            frameBuilder: dalmPhotoFade,
             errorBuilder: (context, error, stackTrace) => ColoredBox(
               color: DalmColors.surfaceMuted,
               child: Center(
                 child: Icon(
-                  Icons.broken_image_outlined,
+                  CupertinoIcons.photo,
                   color: DalmColors.textSecondary,
                   semanticLabel: context.l10n.commonPhotoLoadFailed,
                 ),

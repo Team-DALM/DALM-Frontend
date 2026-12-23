@@ -12,6 +12,7 @@ import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
+import '../../../../core/widgets/dalm_word_text.dart';
 import '../../../home/presentation/view_models/home_view_model.dart';
 import '../../data/providers/match_data_providers.dart';
 import '../../domain/entities/match_detail.dart';
@@ -265,7 +266,7 @@ class _MatchDetailContent extends StatelessWidget {
                                     style: _dateStyle,
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(
+                                  DalmWordText(
                                     l10n.matchDetailHeadline,
                                     style: _headlineStyle,
                                   ),
@@ -288,7 +289,7 @@ class _MatchDetailContent extends StatelessWidget {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            Text(
+                            DalmWordText(
                               explanation,
                               textAlign: TextAlign.center,
                               style: _explanationStyle,
@@ -359,7 +360,7 @@ class _MatchDetailContent extends StatelessWidget {
     final canSend = permission == PostcardPermission.canSend;
     final width = math.max(0.0, box.maxWidth - 40);
     final text = TextPainter(
-      text: TextSpan(text: explanation, style: _explanationStyle),
+      text: DalmWordText.span(explanation, _explanationStyle),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
@@ -382,9 +383,9 @@ class _MatchDetailContent extends StatelessWidget {
     text.dispose();
     double measure(String value, TextStyle style) {
       final painter = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: DefaultTextStyle.of(context).style.merge(style),
+        text: DalmWordText.span(
+          value,
+          DefaultTextStyle.of(context).style.merge(style),
         ),
         textDirection: TextDirection.ltr,
         textScaler: MediaQuery.textScalerOf(context),
@@ -435,7 +436,7 @@ class _ErrorContent extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            DalmWordText(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(

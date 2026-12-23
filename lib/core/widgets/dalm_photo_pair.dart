@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
@@ -104,7 +105,7 @@ class DalmPhotoPair extends StatelessWidget {
         color: DalmColors.surfaceMuted,
         child: Center(
           child: Icon(
-            Icons.broken_image_outlined,
+            CupertinoIcons.photo,
             color: DalmColors.textSecondary,
             semanticLabel: context.l10n.commonPhotoLoadFailed,
           ),

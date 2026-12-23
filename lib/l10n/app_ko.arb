@@ -101,7 +101,6 @@
   "coreNetworkSendTimeout": "요청 전송 시간이 초과되었습니다.",
   "coreNetworkTransformTimeout": "응답 데이터 처리 시간이 초과되었습니다.",
   "coreNetworkUnknownError": "알 수 없는 오류가 발생했습니다.",
-  "corePhotoLoading": "사진 로딩 중",
   "corePhotoPairHiddenLabel": "아직 가려진\n낯선 사람의 장면",
   "coreProgressDayLabel": "{day}일째",
   "@coreProgressDayLabel": {
@@ -232,6 +231,17 @@
   "homeTodayAnalyzing": "사진 분석 중",
   "homeTodayCannotRegister": "지금은 사진을 등록할 수 없어요.",
   "homeTodayChooseAnother": "다른 사진을 선택해 주세요.",
+  "homeTodayDate": "{date} {weekday, select, 0{일요일} 1{월요일} 2{화요일} 3{수요일} 4{목요일} 5{금요일} 6{토요일} other{}}",
+  "@homeTodayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
   "homeTodayLoadFailed": "오늘의 사진을 불러오지 못했어요.",
   "homeTodayMatchedTitle": "닮은 순간을 발견했어요",
   "homeTodayPrompt": "오늘은 어떤 장면을\n남기고 싶나요?",
@@ -849,14 +859,12 @@
       }
     }
   },
-  "photoUploadAlbumDescription": "최근 사진에서 한 장을 골라요.",
   "photoUploadAlbumOpenFailed": "앨범을 열지 못했어요. 잠시 후 다시 시도해 주세요.",
-  "photoUploadAlbumTitle": "앨범에서 선택하기",
-  "photoUploadCameraDescription": "지금 마주한 장면을 바로 남겨요.",
+  "photoUploadAlbumTitle": "앨범에서 고르기",
   "photoUploadCameraOpenFailed": "카메라를 열지 못했어요. 잠시 후 다시 시도해 주세요.",
   "photoUploadCameraPermissionCheckFailed": "카메라 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "photoUploadCameraPermissionRestricted": "이 기기에서는 카메라 권한을 변경할 수 없어요.",
-  "photoUploadCameraTitle": "카메라로 촬영하기",
+  "photoUploadCameraTitle": "카메라로 찍기",
   "photoUploadErrorRegisterFailed": "사진을 등록하지 못했습니다.",
   "photoUploadFailureBadCertificate": "서버와 안전하게 연결할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "photoUploadFailureBadRequest": "서버가 등록 요청을 받아들이지 않았어요. 사진을 다시 선택해 주세요.",
@@ -899,10 +907,8 @@
   "photoUploadFailureUnknown": "등록 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "photoUploadFailureUnsupportedFormat": "지원하지 않는 사진 형식이에요. JPEG, PNG 또는 WEBP 사진을 선택해 주세요.",
   "photoUploadLostPhotoRestoreFailed": "선택했던 사진을 복구하지 못했어요. 다시 선택해 주세요.",
-  "photoUploadPlaceholderRatioNote": "4:5 세로 비율로 기록돼요.",
-  "photoUploadPlaceholderSemantics": "앨범에서 사진 고르기",
-  "photoUploadPlaceholderTitle": "사진 한 장",
-  "photoUploadPrivacyNote": "사진은 공개 피드에 게시되지 않아요.",
+  "photoUploadPrivacyNote": "사진은 공개 피드에 올라가지 않아요.",
+  "photoUploadRatioNote": "세로 4:5로 잘라서 올려요.",
   "photoUploadRecoveryLogin": "다시 로그인하기",
   "photoUploadRecoveryRetry": "다시 시도하기",
   "postcardArchiveSectionReply": "답장할 차례 {count}",
@@ -1197,14 +1203,6 @@
   "profileNotificationTitle": "알림 설정",
   "profileNotificationValidationDescription": "사진 검증이 끝나면 결과를 알려드려요.",
   "profileNotificationValidationTitle": "사진 분석 결과",
-  "profilePhotoCount": "{count}장",
-  "@profilePhotoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profilePhotoCountCompact": "{count}장",
   "@profilePhotoCountCompact": {
     "placeholders": {
@@ -1226,7 +1224,7 @@
   "profilePrivacyMenuReports": "신고 내역",
   "profilePrivacyMenuReportsCaption": "처리 상태와 결과를 확인할 수 있어요.",
   "profilePrivacyTitle": "개인정보 및 안전",
-  "profileSceneAnalyzedCount": "분석한 사진 {count}장",
+  "profileSceneAnalyzedCount": "분석한 사진은 모두 {count}장이에요.",
   "@profileSceneAnalyzedCount": {
     "placeholders": {
       "count": {
@@ -1234,9 +1232,6 @@
       }
     }
   },
-  "profileSceneCategoryMood": "분위기",
-  "profileSceneCategoryObject": "사물",
-  "profileSceneCategoryScene": "장면",
   "profileSceneCellSemantics": "{label} {count}장",
   "@profileSceneCellSemantics": {
     "placeholders": {
@@ -1249,44 +1244,13 @@
     }
   },
   "profileSceneEmpty": "분석된 이미지 특징이 아직 없어요.",
-  "profileSceneFootnote": "매칭에 쓰인 이미지 특징을 달마다 모은 결과예요.",
-  "profileSceneLead": "가장 많이 담은 특징은 {label}",
+  "profileSceneLead": "{label} 사진 {count}장",
   "@profileSceneLead": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "profileSceneLeadSemantics": "가장 많이 담은 특징은 {label}, {count}장, 분석한 사진의 {percent}%",
-  "@profileSceneLeadSemantics": {
     "placeholders": {
       "label": {
         "type": "String"
       },
       "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSceneLeadWithCategory": "가장 많이 담은 특징은 {label} · {category}",
-  "@profileSceneLeadWithCategory": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "profileSceneShare": "분석한 사진의 {percent}%",
-  "@profileSceneShare": {
-    "placeholders": {
-      "percent": {
         "type": "int"
       }
     }
@@ -1296,60 +1260,6 @@
   "profileStatsReceivedPostcards": "받은 엽서",
   "profileStatsRecordedScenes": "기록한 장면",
   "profileTabTitle": "마이페이지",
-  "profileTimeEmpty": "기록 없음",
-  "profileTimeMostly": "주로 {period, select, morning{아침} afternoon{오후} evening{저녁} night{밤} other{}}에 기록했어요",
-  "@profileTimeMostly": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "profileTimePeakSemantics": "가장 자주 기록한 시간 {hour}시, {count}장",
-  "@profileTimePeakSemantics": {
-    "placeholders": {
-      "hour": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileTimePeakSentence": "{from}시부터 {to}시 사이에 {count}장을 올렸어요.",
-  "@profileTimePeakSentence": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileTimePeriodLabel": "{period, select, morning{아침} afternoon{오후} evening{저녁} night{밤} other{}}",
-  "@profileTimePeriodLabel": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "profileTimePeriodRange": "{from}–{to}시",
-  "@profileTimePeriodRange": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "profileTimeTitle": "자주 머문 시간",
   "profileVisionHeadlineAnalyzing": "이번 달의 기록을\n아직 분석하고 있어요.",
   "profileVisionHeadlinePastMonth": "{month}월 {count}개의 순간에\n나만의 시선이 담겼어요.",
   "@profileVisionHeadlinePastMonth": {
@@ -1429,40 +1339,6 @@
   },
   "profileVisionTitlePast": "지난 시선",
   "profileVisionTitleThisMonth": "이번 달의 시선",
-  "profileWeekdayMostOn": "{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일에 가장 많이",
-  "@profileWeekdayMostOn": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
-  "profileWeekdaySemantics": "요일별 기록: 일 {sun}장, 월 {mon}장, 화 {tue}장, 수 {wed}장, 목 {thu}장, 금 {fri}장, 토 {sat}장",
-  "@profileWeekdaySemantics": {
-    "placeholders": {
-      "sun": {
-        "type": "int"
-      },
-      "mon": {
-        "type": "int"
-      },
-      "tue": {
-        "type": "int"
-      },
-      "wed": {
-        "type": "int"
-      },
-      "thu": {
-        "type": "int"
-      },
-      "fri": {
-        "type": "int"
-      },
-      "sat": {
-        "type": "int"
-      }
-    }
-  },
   "profileWeekdayShort": "{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}",
   "@profileWeekdayShort": {
     "placeholders": {
@@ -1471,7 +1347,59 @@
       }
     }
   },
-  "profileWeekdayTitle": "자주 기록한 요일",
+  "profileWhenCellSemantics": "{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일 {period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}} {count}장",
+  "@profileWhenCellSemantics": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileWhenEmpty": "아직 올린 사진이 없어요.",
+  "profileWhenNoPeak": "정해진 때 없이 고르게",
+  "profileWhenNote": "점 하나가 사진 한 장이에요.",
+  "profileWhenPeak": "{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일 {period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}에 가장 자주",
+  "@profileWhenPeak": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "profileWhenPeakPeriod": "{period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}에 가장 자주",
+  "@profileWhenPeakPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "profileWhenPeakWeekday": "{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일에 가장 자주",
+  "@profileWhenPeakWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "profileWhenPeriod": "{period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}",
+  "@profileWhenPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "profileWhenTitle": "자주 올린 때",
   "safetyAnonymousUser": "익명 사용자",
   "safetyBlockDialogConfirm": "차단하기",
   "safetyBlockDialogMessage": "차단하면 서로의 사진이 다시 매칭되지 않으며 주고받은 엽서는 내 화면에서 숨겨져요.",

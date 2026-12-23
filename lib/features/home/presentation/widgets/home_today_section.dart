@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -13,6 +14,9 @@ import '../states/home_today_pending_upload.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import '../../domain/entities/home_today_photo.dart';
 import '../../../../app/theme/dalm_radius.dart';
+import '../../../../core/widgets/dalm_photo_fade.dart';
+import '../../../../core/widgets/dalm_spinner.dart';
+import '../../../../core/widgets/dalm_word_text.dart';
 
 class HomeTodaySection extends StatelessWidget {
   const HomeTodaySection({
@@ -51,12 +55,12 @@ class HomeTodaySection extends StatelessWidget {
           'assets/images/home_morning.png',
           fit: BoxFit.cover,
         ),
-        date: l10n.homeTodayStamp(dalmMonthDay(DateTime.now())),
+        date: _todayWithWeekday(l10n),
         title: failed ? l10n.homeTodayLoadFailed : l10n.homeTodayPrompt,
         footer: failed
-            ? _Action(l10n.commonRetry, onRetry, dark: true)
+            ? _MainAction(l10n.commonRetry, onRetry)
             : home.canRegister
-            ? _Action(l10n.homeTodayUpload, onUpload, dark: true, upload: true)
+            ? _MainAction(l10n.homeTodayUpload, onUpload)
             : Text(l10n.homeTodayCannotRegister),
       );
     }
@@ -88,7 +92,7 @@ class HomeTodaySection extends StatelessWidget {
           footer: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              DalmWordText(
                 photo.rejectionMessage ??
                     (retry
                         ? l10n.homeTodayRetryLater
@@ -151,6 +155,12 @@ class HomeTodaySection extends StatelessWidget {
     }
   }
 
+  /// `12월 23일 수요일`
+  static String _todayWithWeekday(AppLocalizations l10n) {
+    final now = DateTime.now();
+    return l10n.homeTodayDate(dalmMonthDay(now), '${now.weekday % 7}');
+  }
+
   Widget _pendingSlide(BuildContext context, HomeTodayPendingUpload pending) {
     final l10n = context.l10n;
     final onTap = onPendingUploadTap ?? () {};
@@ -158,7 +168,7 @@ class HomeTodaySection extends StatelessWidget {
     return _Slide(
       key: const Key('homeTodayPendingUpload'),
       background: ColoredBox(
-        color: DalmColors.secondaryAction,
+        color: DalmColors.photoPlaceholder,
         child: Image.file(
           File(pending.imagePath),
           fit: BoxFit.cover,
@@ -214,14 +224,15 @@ class HomePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: DalmColors.secondaryAction,
+    color: DalmColors.photoPlaceholder,
     child: Image(
       image: AuthenticatedNetworkImageProvider(url, size: DalmImageSize.medium),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
+      frameBuilder: dalmPhotoFade,
       errorBuilder: (_, _, _) => const Center(
-        child: Icon(Icons.image_outlined, color: Colors.white70),
+        child: Icon(CupertinoIcons.photo, color: Colors.white70),
       ),
     ),
   );
@@ -280,6 +291,8 @@ class _Slide extends StatelessWidget {
               alignment: Alignment.bottomLeft,
               child: SingleChildScrollView(
                 primary: false,
+                // 글씨를 크게 키워 넘치면 맨 아래 단추부터 보이게 한다.
+                reverse: true,
                 child: DefaultTextStyle(
                   style: DalmTypography.body.copyWith(color: color),
                   child: Column(
@@ -288,31 +301,20 @@ class _Slide extends StatelessWidget {
                     children: [
                       Text(
                         date,
-                        style: DalmTypography.bodyBold.copyWith(
-                          fontSize: 12,
-                          letterSpacing: .6,
-                          color: light
-                              ? DalmColors.secondaryAction
-                              : Colors.white,
+                        style: DalmTypography.body.copyWith(
+                          color: light ? DalmColors.textInk : Colors.white,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      DalmWordText(
                         title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            (light
-                                    ? DalmTypography.serifDisplay
-                                    : DalmTypography.title)
-                                .copyWith(
-                                  fontSize: light ? 27 : 29,
-                                  height: 1.27,
-                                  color: color,
-                                ),
+                        // 사진 제목은 길 수 있어 두 줄까지만 쓴다.
+                        maxLines: light ? null : 2,
+                        overflow: light ? null : TextOverflow.ellipsis,
+                        style: DalmTypography.display.copyWith(color: color),
                       ),
                       if (footer != null) ...[
-                        const SizedBox(height: 12),
+                        SizedBox(height: light ? 20 : 12),
                         footer!,
                       ],
                     ],
@@ -327,33 +329,45 @@ class _Slide extends StatelessWidget {
   }
 }
 
-class _Action extends StatelessWidget {
-  const _Action(
-    this.label,
-    this.onTap, {
-    this.dark = false,
-    this.upload = false,
-  });
+/// 오늘 사진을 올리는 이 화면의 가장 큰 행동.
+class _MainAction extends StatelessWidget {
+  const _MainAction(this.label, this.onTap);
   final String label;
   final VoidCallback onTap;
-  final bool dark;
-  final bool upload;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onTap,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, 52),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      textStyle: DalmTypography.button.copyWith(fontSize: 16),
+    ),
+    child: Text(label),
+  );
+}
+
+/// 사진 위에 얹는 작은 버튼.
+class _Action extends StatelessWidget {
+  const _Action(this.label, this.onTap);
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => FilledButton.icon(
     onPressed: onTap,
     style: FilledButton.styleFrom(
-      minimumSize: Size(0, dark ? 40 : 34),
+      minimumSize: const Size(0, 34),
       shape: DalmRadius.smallShape,
       tapTargetSize: MaterialTapTargetSize.padded,
-      backgroundColor: dark ? DalmColors.primaryAction : Colors.black45,
+      backgroundColor: Colors.black45,
       foregroundColor: Colors.white,
-      side: dark ? null : const BorderSide(color: Colors.white38),
-      textStyle: DalmTypography.button.copyWith(fontSize: dark ? 14 : 13),
-      padding: EdgeInsets.symmetric(horizontal: dark ? 16 : 14, vertical: 7),
+      side: const BorderSide(color: Colors.white38),
+      textStyle: DalmTypography.button.copyWith(fontSize: 13),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
     ),
-    iconAlignment: upload ? IconAlignment.start : IconAlignment.end,
-    icon: Icon(upload ? Icons.add : Icons.arrow_forward_rounded, size: 16),
+    iconAlignment: IconAlignment.end,
+    icon: const Icon(CupertinoIcons.arrow_right, size: 15),
     label: Text(label),
   );
 }
@@ -375,13 +389,7 @@ class _AnalyzingBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox.square(
-            dimension: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
-            ),
-          ),
+          const DalmSpinner(size: 16, color: Colors.white),
           const SizedBox(width: 7),
           Flexible(
             child: Text(

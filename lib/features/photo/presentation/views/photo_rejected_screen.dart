@@ -5,6 +5,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_rejected_image.dart';
@@ -64,7 +65,9 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(context.l10n.photoRejectedDeleteFailed)),
+          SnackBar(
+            content: DalmWordText(context.l10n.photoRejectedDeleteFailed),
+          ),
         );
     } finally {
       if (mounted) setState(() => _isDeleting = false);
@@ -84,8 +87,6 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
               ? l10n.photoRejectedTitleValidationFailed
               : l10n.photoRejectedTitle,
           showBackButton: true,
-          leadingWidth: 44,
-          dividerIndent: 20,
         ),
         body: SafeArea(
           top: false,
@@ -111,7 +112,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  DalmWordText(
                     validationFailed
                         ? l10n.photoRejectedBodyValidationFailed
                         : widget.rejectionMessage ??
@@ -128,7 +129,7 @@ class _PhotoRejectedScreenState extends ConsumerState<PhotoRejectedScreen> {
                   ),
                   if (!validationFailed) ...[
                     const SizedBox(height: 16),
-                    Text(
+                    DalmWordText(
                       l10n.photoRejectedNotStoredNote,
                       style: DalmTypography.caption.copyWith(
                         color: DalmColors.textSecondary,

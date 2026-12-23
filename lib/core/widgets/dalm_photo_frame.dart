@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
 import '../../l10n/l10n.dart';
+import 'dalm_photo_fade.dart';
 
 class DalmPhotoFrame extends StatelessWidget {
   const DalmPhotoFrame({
@@ -22,8 +24,9 @@ class DalmPhotoFrame extends StatelessWidget {
   static const BorderRadius _defaultBorderRadius = BorderRadius.all(
     Radius.circular(8),
   );
-  static const double _loadingIndicatorSize = 24;
-  static const double _errorIconSize = 28;
+
+  /// 매칭 공개 화면에서 앞 사진 뒤로 삐져나오지 않을 크기.
+  static const double _errorIconSize = 20;
 
   final ImageProvider image;
 
@@ -50,7 +53,8 @@ class DalmPhotoFrame extends StatelessWidget {
   /// 장식용 사진처럼 접근성 트리에서 제외해야 하는 경우 사용합니다.
   final bool excludeFromSemantics;
 
-  /// 화면별 로딩 표현이 필요할 때 기본 로딩 화면을 대체합니다.
+  /// 화면별 로딩 표현이 필요할 때 씁니다. 없으면 옅은 바탕만 보이다가
+  /// 사진이 서서히 나타납니다.
   final ImageLoadingBuilder? loadingBuilder;
 
   /// 화면별 실패 표현이 필요할 때 기본 실패 화면을 대체합니다.
@@ -65,44 +69,19 @@ class DalmPhotoFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            const ColoredBox(color: DalmColors.surfaceMuted),
             Image(
               image: image,
               fit: fit,
               alignment: alignment,
               semanticLabel: semanticLabel,
               excludeFromSemantics: excludeFromSemantics,
-              loadingBuilder: loadingBuilder ?? _buildDefaultLoading,
+              frameBuilder: dalmPhotoFade,
+              loadingBuilder: loadingBuilder,
               errorBuilder: errorBuilder ?? _buildDefaultError,
             ),
             ?overlay,
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDefaultLoading(
-    BuildContext context,
-    Widget child,
-    ImageChunkEvent? loadingProgress,
-  ) {
-    if (loadingProgress == null) {
-      return child;
-    }
-
-    return ExcludeSemantics(
-      excluding: excludeFromSemantics,
-      child: ColoredBox(
-        color: DalmColors.surfaceMuted,
-        child: Center(
-          child: SizedBox.square(
-            dimension: _loadingIndicatorSize,
-            child: CircularProgressIndicator(
-              color: DalmColors.secondaryAction,
-              strokeWidth: 2,
-              semanticsLabel: context.l10n.corePhotoLoading,
-            ),
-          ),
         ),
       ),
     );
@@ -119,7 +98,7 @@ class DalmPhotoFrame extends StatelessWidget {
         color: DalmColors.surfaceMuted,
         child: Center(
           child: Icon(
-            Icons.broken_image_outlined,
+            CupertinoIcons.photo,
             size: _errorIconSize,
             color: DalmColors.textSecondary,
             semanticLabel: context.l10n.commonPhotoLoadFailed,

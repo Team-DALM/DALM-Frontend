@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -333,15 +334,17 @@ class _PartnerPhoto extends ConsumerWidget {
   final DalmImageSize size;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final photo = ref
-        .watch(matchDetailViewModelProvider(id))
-        .value
-        ?.partnerPhoto;
+    final match = ref.watch(matchDetailViewModelProvider(id));
+    final photo = match.value?.partnerPhoto;
+    // 받는 동안에는 '사진 없음' 그림을 보이지 않는다.
+    if (match.isLoading && photo == null) {
+      return const ColoredBox(color: DalmColors.surfaceMuted);
+    }
     if (photo == null || photo.deleted || photo.imageUrl.isEmpty) {
       return const ColoredBox(
         color: DalmColors.border,
         child: Center(
-          child: Icon(Icons.image_outlined, color: DalmColors.textSecondary),
+          child: Icon(CupertinoIcons.photo, color: DalmColors.textSecondary),
         ),
       );
     }

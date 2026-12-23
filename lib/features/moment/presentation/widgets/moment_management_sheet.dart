@@ -1,10 +1,13 @@
 import 'package:dalm/core/widgets/dalm_dialog.dart';
 import 'package:dalm/core/widgets/dalm_loading_skeleton.dart';
 import 'package:dalm/core/widgets/dalm_sheet.dart';
+import 'package:dalm/core/widgets/dalm_switch.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
+import '../../../../app/theme/dalm_line.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../l10n/l10n.dart';
 import '../view_models/moment_management_view_model.dart';
@@ -47,7 +50,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
       title: l10n.momentManageSheetTitle,
       children: [
         const SizedBox(height: 14),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         settings.when(
           loading: () => Semantics(
             label: l10n.momentManageNotificationLoading,
@@ -94,9 +97,8 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
             description: value.isMixed
                 ? l10n.momentManageNotificationMixed
                 : l10n.momentManageNotificationDescription,
-            trailing: Switch.adaptive(
+            trailing: DalmSwitch(
               value: value.enabled,
-              activeTrackColor: DalmColors.secondaryAction,
               onChanged: _isSaving ? null : _setNotifications,
             ),
           ),
@@ -104,7 +106,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
         if (_saveFailed)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(
+            child: DalmWordText(
               l10n.momentManageNotificationSaveFailed,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.destructive,
@@ -120,7 +122,7 @@ class _MomentManagementSheetState extends ConsumerState<MomentManagementSheet> {
               : () => Navigator.of(context).pop(MomentManagementAction.delete),
         ),
         const SizedBox(height: 12),
-        Text(
+        DalmWordText(
           l10n.momentManageDeleteNote,
           style: DalmTypography.caption.copyWith(
             height: 1.45,
@@ -144,9 +146,7 @@ class _Line extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: DalmColors.border)),
-    ),
+    decoration: const BoxDecoration(border: DalmLine.bottom),
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: child,

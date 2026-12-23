@@ -1,13 +1,17 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../app/theme/dalm_colors.dart';
+import '../../app/theme/dalm_line.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../l10n/l10n.dart';
 
-class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
+/// 화면 위쪽 제목 줄. 제목은 가운데에 두고, 아래 선은 내용이 이 줄 밑으로
+/// 지나갈 때만 보인다.
+class DalmAppBar extends StatefulWidget implements PreferredSizeWidget {
   const DalmAppBar({
     super.key,
     required this.title,
@@ -19,12 +23,9 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onNotificationPressed,
     this.hasUnreadNotification = false,
     this.onMorePressed,
-    this.titleStyle,
-    this.leadingWidth,
-    this.dividerIndent = 0,
-    this.dividerColor = DalmColors.border,
     this.onDark = false,
     this.backgroundColor,
+    this.showLineWhenScrolled = true,
   }) : assert(
          actionLabel == null || onActionPressed != null,
          'actionLabel을 사용하려면 onActionPressed도 전달해야 합니다.',
@@ -46,16 +47,28 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onNotificationPressed;
   final bool hasUnreadNotification;
   final VoidCallback? onMorePressed;
-  final TextStyle? titleStyle;
-  final double? leadingWidth;
-  final double dividerIndent;
-  final Color dividerColor;
 
   /// 사진이나 먹색 바탕 위에 얹을 때: 바탕 없이 흰 글씨·아이콘, 아래 선 없음.
   final bool onDark;
 
   /// 바탕색을 따로 정할 때만 준다. 없으면 [onDark]에 따라 투명 또는 기본 바탕.
   final Color? backgroundColor;
+
+  /// 제목 아래에 따로 고정된 줄(탭 등)이 있어 내용이 그 밑으로 지나가면 끈다.
+  final bool showLineWhenScrolled;
+
+  /// 밝은 바탕의 상태 표시줄. 바탕이 투명하면 [AppBar]가 어두운 바탕으로 보고
+  /// 흰 글씨를 쓰므로 직접 정한다. 아래쪽 이동 막대는 건드리지 않는다.
+  static const _darkStatusBar = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+  );
+
+  static final titleStyle = DalmTypography.title.copyWith(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+  );
 
   /// 돌아갈 화면이 없으면(알림 등으로 바로 연 화면) 홈으로 보낸다.
   /// 그래야 뒤로가기 아이콘이 아무 반응 없이 멈추지 않는다.
@@ -84,48 +97,92 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
+  State<DalmAppBar> createState() => _DalmAppBarState();
+}
+
+class _DalmAppBarState extends State<DalmAppBar> {
+  ScrollNotificationObserverState? _scroll;
+  bool _scrolledUnder = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scroll?.removeListener(_onScroll);
+    _scroll = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _onScroll(ScrollNotification notification) {
+    if (notification is! ScrollUpdateNotification ||
+        notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical) {
+      return;
+    }
+    final under = notification.metrics.extentBefore > 0;
+    if (under != _scrolledUnder) setState(() => _scrolledUnder = under);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final onDark = widget.onDark;
+    final onMorePressed = widget.onMorePressed;
+    final onNotificationPressed = widget.onNotificationPressed;
     final foreground = onDark ? DalmColors.textInverse : DalmColors.textPrimary;
+    // 바탕 없이 얹은 앱 바도 내용이 밑으로 지나가면 바탕을 깔아 글이 겹치지 않게 한다.
+    final needsCover =
+        _scrolledUnder &&
+        !onDark &&
+        widget.backgroundColor == Colors.transparent;
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor:
-          backgroundColor ??
-          (onDark ? Colors.transparent : DalmColors.background),
+      backgroundColor: needsCover
+          ? DalmColors.background
+          : widget.backgroundColor ??
+                (onDark ? Colors.transparent : DalmColors.background),
       foregroundColor: foreground,
-      systemOverlayStyle: onDark ? SystemUiOverlayStyle.light : null,
+      systemOverlayStyle: onDark
+          ? SystemUiOverlayStyle.light
+          : DalmAppBar._darkStatusBar,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
-
-      leading: showBackButton
+      centerTitle: true,
+      shape: _scrolledUnder && !onDark && widget.showLineWhenScrolled
+          ? DalmLine.bottom
+          : null,
+      leading: widget.showBackButton
           ? IconButton(
-              onPressed: onBackPressed ?? () => _goBack(context),
-              icon: const Icon(Icons.chevron_left_rounded),
+              onPressed:
+                  widget.onBackPressed ?? () => DalmAppBar._goBack(context),
+              icon: const Icon(CupertinoIcons.chevron_back),
               tooltip: context.l10n.commonBack,
             )
           : null,
-      leadingWidth: leadingWidth,
-
-      titleSpacing: showBackButton ? 0 : 16,
+      titleSpacing: widget.showBackButton ? 0 : 16,
 
       title: Text(
-        title,
-        style: titleStyle ?? DalmTypography.title.copyWith(color: foreground),
+        widget.title,
+        style: DalmAppBar.titleStyle.copyWith(color: foreground),
       ),
 
       actions: [
-        if (actionLabel != null)
-          _action(
+        if (widget.actionLabel case final actionLabel?)
+          DalmAppBar._action(
             context,
             TextButton(
-              onPressed: onActionPressed,
+              onPressed: widget.onActionPressed,
               style: TextButton.styleFrom(
                 foregroundColor: DalmColors.textSecondary,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
               child: Text(
-                actionLabel!,
+                actionLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: onDark
@@ -139,7 +196,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           )
-        else if (infoLabel != null)
+        else if (widget.infoLabel case final infoLabel?)
           Padding(
             padding: EdgeInsets.only(
               left: 16,
@@ -147,7 +204,7 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             child: Center(
               child: Text(
-                infoLabel!,
+                infoLabel,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
                 ),
@@ -158,7 +215,8 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
           IconButton(
             onPressed: onMorePressed,
             icon: Icon(
-              Icons.more_horiz_rounded,
+              CupertinoIcons.ellipsis,
+              size: 22,
               color: onDark ? DalmColors.textInverse : DalmColors.textSecondary,
             ),
             tooltip: context.l10n.commonMore,
@@ -172,10 +230,11 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
                 clipBehavior: Clip.none,
                 children: [
                   const Icon(
-                    Icons.notifications_none_rounded,
+                    CupertinoIcons.bell,
+                    size: 23,
                     color: DalmColors.textPrimary,
                   ),
-                  if (hasUnreadNotification)
+                  if (widget.hasUnreadNotification)
                     const Positioned(
                       top: 1,
                       right: 1,
@@ -193,19 +252,6 @@ class DalmAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
       ],
-
-      bottom: onDark
-          ? null
-          : PreferredSize(
-              preferredSize: const Size.fromHeight(1),
-              child: Divider(
-                height: 1,
-                thickness: 1,
-                indent: dividerIndent,
-                endIndent: dividerIndent,
-                color: dividerColor,
-              ),
-            ),
     );
   }
 }

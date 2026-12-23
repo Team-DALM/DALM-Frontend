@@ -7,7 +7,6 @@ import 'package:dalm/features/photo/domain/entities/photo_camera_permission_stat
 import 'package:dalm/features/photo/domain/repositories/photo_camera_repository.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_library_repository.dart';
 import 'package:dalm/features/photo/presentation/views/photo_upload_screen.dart';
-import 'package:dalm/features/photo/presentation/widgets/upload/photo_empty_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,61 +17,17 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
 
     expect(find.text('오늘의 사진'), findsOneWidget);
-    expect(find.text('사진 한 장'), findsOneWidget);
-    expect(find.text('4:5 세로 비율로 기록돼요.'), findsOneWidget);
-    expect(find.text('카메라로 촬영하기'), findsOneWidget);
-    expect(find.text('앨범에서 선택하기'), findsOneWidget);
-    expect(find.text('사진은 공개 피드에 게시되지 않아요.'), findsOneWidget);
-  });
-
-  testWidgets('카메라와 앨범 선택 콜백을 호출한다', (tester) async {
-    var cameraPressed = false;
-    var galleryPressed = false;
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: DalmTheme.light,
-          home: PhotoUploadScreen(
-            onCameraPressed: () => cameraPressed = true,
-            onGalleryPressed: () => galleryPressed = true,
-          ),
-        ),
-      ),
-    );
-
-    await tester.ensureVisible(find.text('카메라로 촬영하기'));
-    await tester.tap(find.text('카메라로 촬영하기'));
-    await tester.ensureVisible(find.text('앨범에서 선택하기'));
-    await tester.tap(find.text('앨범에서 선택하기'));
-
-    expect(cameraPressed, isTrue);
-    expect(galleryPressed, isTrue);
-  });
-
-  testWidgets('빈 사진 영역을 누르면 앨범 선택 콜백을 호출한다', (tester) async {
-    var galleryPressed = false;
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: DalmTheme.light,
-          home: PhotoUploadScreen(
-            onGalleryPressed: () => galleryPressed = true,
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('사진 한 장'));
-
-    expect(galleryPressed, isTrue);
+    expect(find.text('오늘은 어떤 장면을\n남기고 싶나요?'), findsOneWidget);
+    expect(find.text('세로 4:5로 잘라서 올려요.'), findsOneWidget);
+    expect(find.text('카메라로 찍기'), findsOneWidget);
+    expect(find.text('앨범에서 고르기'), findsOneWidget);
+    expect(find.text('사진은 공개 피드에 올라가지 않아요.'), findsOneWidget);
   });
 
   testWidgets('앨범 선택 시 권한 안내 없이 시스템 사진 선택기를 연다', (tester) async {
@@ -88,15 +43,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: PhotoUploadScreen(
-            onPhotoSelected: (path) => selectedPath = path,
-          ),
+          home: PhotoUploadScreen(onPicked: (path) => selectedPath = path),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('앨범에서 선택하기'));
-    await tester.tap(find.text('앨범에서 선택하기'));
+    await tester.ensureVisible(find.text('앨범에서 고르기'));
+    await tester.tap(find.text('앨범에서 고르기'));
     await tester.pumpAndSettle();
 
     expect(find.text('사진 접근 권한이 필요해요'), findsNothing);
@@ -117,9 +70,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: PhotoUploadScreen(
-            onPhotoSelected: (path) => recoveredPath = path,
-          ),
+          home: PhotoUploadScreen(onPicked: (path) => recoveredPath = path),
         ),
       ),
     );
@@ -138,15 +89,15 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('앨범에서 선택하기'));
-    await tester.tap(find.text('앨범에서 선택하기'));
+    await tester.ensureVisible(find.text('앨범에서 고르기'));
+    await tester.tap(find.text('앨범에서 고르기'));
     await tester.pump();
-    await tester.tap(find.text('앨범에서 선택하기'));
+    await tester.tap(find.text('앨범에서 고르기'));
     await tester.pump();
 
     expect(repository.selectPhotoCount, 1);
@@ -166,13 +117,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('카메라로 촬영하기'));
-    await tester.tap(find.text('카메라로 촬영하기'));
+    await tester.ensureVisible(find.text('카메라로 찍기'));
+    await tester.tap(find.text('카메라로 찍기'));
     await tester.pumpAndSettle();
 
     expect(find.text('카메라 사용 권한이 필요해요'), findsOneWidget);
@@ -195,15 +146,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: PhotoUploadScreen(
-            onPhotoCaptured: (path) => capturedPhotoPath = path,
-          ),
+          home: PhotoUploadScreen(onPicked: (path) => capturedPhotoPath = path),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('카메라로 촬영하기'));
-    await tester.tap(find.text('카메라로 촬영하기'));
+    await tester.ensureVisible(find.text('카메라로 찍기'));
+    await tester.tap(find.text('카메라로 찍기'));
     await tester.pumpAndSettle();
 
     expect(repository.permissionRequestCount, 1);
@@ -226,13 +175,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('카메라로 촬영하기'));
-    await tester.tap(find.text('카메라로 촬영하기'));
+    await tester.ensureVisible(find.text('카메라로 찍기'));
+    await tester.tap(find.text('카메라로 찍기'));
     await tester.pumpAndSettle();
 
     expect(find.text('카메라 사용 권한이 필요해요'), findsNothing);
@@ -252,13 +201,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
 
-    await tester.ensureVisible(find.text('카메라로 촬영하기'));
-    await tester.tap(find.text('카메라로 촬영하기'));
+    await tester.ensureVisible(find.text('카메라로 찍기'));
+    await tester.tap(find.text('카메라로 찍기'));
     await tester.pumpAndSettle();
 
     expect(find.text('설정에서 카메라를 허용해 주세요'), findsOneWidget);
@@ -279,26 +228,93 @@ void main() {
     expect(repository.openSettingsCount, 1);
   });
 
-  testWidgets('휴대폰 화면 한 장에 4:5 빈 영역, 카드 두 장, 안내가 다 들어간다', (tester) async {
-    tester.view.physicalSize = const Size(1206, 2622);
-    tester.view.devicePixelRatio = 3;
-    tester.view.padding = const FakeViewPadding(top: 186, bottom: 102);
-    addTearDown(tester.view.reset);
+  testWidgets('앨범을 열지 못하면 그 자리에 이유를 적는다', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          photoLibraryRepositoryProvider.overrideWithValue(
+            _FakePhotoLibraryRepository(fails: true),
+          ),
+        ],
         child: MaterialApp(
           theme: DalmTheme.light,
-          home: const PhotoUploadScreen(),
+          home: PhotoUploadScreen(onPicked: (_) {}),
         ),
       ),
     );
+
+    await tester.ensureVisible(find.text('앨범에서 고르기'));
+    await tester.tap(find.text('앨범에서 고르기'));
     await tester.pumpAndSettle();
 
-    final box = tester.getRect(find.byType(PhotoEmptyPlaceholder));
-    final note = tester.getRect(find.text('사진은 공개 피드에 게시되지 않아요.'));
-    expect(box.width / box.height, closeTo(4 / 5, .01));
-    expect(box.width, greaterThan(260));
-    expect(note.bottom, lessThanOrEqualTo(874 - 34));
+    expect(find.textContaining('앨범을 열지 못했어요'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  for (final (name, size, scale) in [
+    ('휴대폰', const Size(402, 874), 1.0),
+    ('작은 휴대폰', const Size(320, 568), 1.0),
+    ('작은 휴대폰의 큰 글씨', const Size(320, 568), 2.0),
+  ]) {
+    testWidgets('$name에서 글이 넘치지 않고 안내까지 볼 수 있다', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: DalmTheme.light,
+            home: PhotoUploadScreen(onPicked: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final note = find.text('사진은 공개 피드에 올라가지 않아요.');
+      if (scale == 1 && size.height > 800) {
+        expect(tester.getRect(note).bottom, lessThanOrEqualTo(874 - 34));
+      }
+      await tester.ensureVisible(note);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(note).bottom, lessThanOrEqualTo(size.height - 34));
+    });
+  }
+
+  testWidgets('글씨가 커서 화면이 넘쳐도 오류를 보이는 곳까지 올린다', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(375, 667)
+      // 안드로이드의 아래쪽 이동 막대
+      ..padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          photoLibraryRepositoryProvider.overrideWithValue(
+            _FakePhotoLibraryRepository(fails: true),
+          ),
+        ],
+        child: MaterialApp(
+          theme: DalmTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: PhotoUploadScreen(onPicked: (_) {}),
+        ),
+      ),
+    );
+    await tester.ensureVisible(find.text('앨범에서 고르기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('앨범에서 고르기'));
+    await tester.pumpAndSettle();
+    final error = tester.getRect(find.textContaining('앨범을 열지 못했어요'));
+    expect(error.bottom, lessThanOrEqualTo(667 - 48));
   });
 }
 
@@ -342,16 +358,22 @@ final class _FakePhotoCameraRepository implements PhotoCameraRepository {
 }
 
 final class _FakePhotoLibraryRepository implements PhotoLibraryRepository {
-  _FakePhotoLibraryRepository({this.photoPath, this.recoveredPhotoPath});
+  _FakePhotoLibraryRepository({
+    this.photoPath,
+    this.recoveredPhotoPath,
+    this.fails = false,
+  });
 
   final String? photoPath;
   final String? recoveredPhotoPath;
+  final bool fails;
 
   int selectPhotoCount = 0;
 
   @override
   Future<String?> selectPhoto() async {
     selectPhotoCount += 1;
+    if (fails) throw StateError('no album');
     return photoPath;
   }
 

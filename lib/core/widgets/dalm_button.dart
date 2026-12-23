@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/dalm_colors.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../app/theme/dalm_radius.dart';
-import '../../l10n/l10n.dart';
+import 'dalm_spinner.dart';
 
 /// 버튼의 역할에 맞는 색상과 테두리 스타일을 선택합니다.
 enum DalmButtonVariant {
@@ -47,7 +47,6 @@ class DalmButton extends StatelessWidget {
 
   static const double _height = 56;
   static const double _horizontalPadding = 20;
-  static const double _loadingIndicatorSize = 20;
 
   Color get _backgroundColor {
     return switch (variant) {
@@ -108,14 +107,7 @@ class DalmButton extends StatelessWidget {
           ),
         ),
         child: isLoading
-            ? SizedBox.square(
-                dimension: _loadingIndicatorSize,
-                child: CircularProgressIndicator(
-                  color: _foregroundColor,
-                  strokeWidth: 2,
-                  semanticsLabel: context.l10n.coreLoading,
-                ),
-              )
+            ? DalmSpinner(color: _foregroundColor)
             : Text(label, textAlign: TextAlign.center),
       ),
     );

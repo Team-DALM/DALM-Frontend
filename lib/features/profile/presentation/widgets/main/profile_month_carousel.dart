@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
+import 'package:dalm/core/widgets/dalm_photo_fade.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/monthly_moment_summary.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -122,7 +125,7 @@ class _MonthCard extends ConsumerWidget {
   static const _radius = BorderRadius.all(Radius.circular(18));
   static const _padding = 18.0;
   static const _gap = 8.0;
-  static const _arrowSize = 24.0;
+  static const _arrowSize = 22.0;
 
   static final _monthStyle = DalmTypography.bodyBold.copyWith(
     color: DalmColors.textInverse,
@@ -149,7 +152,7 @@ class _MonthCard extends ConsumerWidget {
 
     double measure(String text, TextStyle style, double maxWidth) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: baseStyle.merge(style)),
+        text: DalmWordText.span(text, baseStyle.merge(style)),
         textDirection: Directionality.of(context),
         textScaler: textScaler,
       )..layout(maxWidth: maxWidth);
@@ -213,6 +216,7 @@ class _MonthCard extends ConsumerWidget {
                   size: DalmImageSize.medium,
                 ),
                 fit: BoxFit.cover,
+                frameBuilder: dalmPhotoFade,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             if (cover != null)
@@ -235,18 +239,21 @@ class _MonthCard extends ConsumerWidget {
                   Text(_monthLabel(month, l10n), style: _monthStyle),
                   if (copy.headline != null) ...[
                     const SizedBox(height: _gap),
-                    Text(copy.headline!, style: _headlineStyle),
+                    DalmWordText(copy.headline!, style: _headlineStyle),
                   ],
                   if (copy.detail != null || canOpen) ...[
                     const SizedBox(height: _gap),
                     Row(
                       children: [
                         Expanded(
-                          child: Text(copy.detail ?? '', style: _detailStyle),
+                          child: DalmWordText(
+                            copy.detail ?? '',
+                            style: _detailStyle,
+                          ),
                         ),
                         if (canOpen)
                           const Icon(
-                            Icons.arrow_forward_rounded,
+                            CupertinoIcons.arrow_right,
                             size: _arrowSize,
                             color: Colors.white,
                           ),

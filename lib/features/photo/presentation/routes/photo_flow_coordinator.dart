@@ -2,6 +2,7 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
 import 'package:dalm/features/photo/domain/entities/photo_upload_result.dart';
 import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dart';
+import 'package:dalm/features/photo/presentation/widgets/upload/photo_source_sheet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +13,13 @@ import 'photo_upload_failure_route_args.dart';
 
 /// 사진 등록 흐름의 화면 전환과 route 인자 구성을 한곳에서 관리합니다.
 abstract final class PhotoFlowCoordinator {
+  /// 지금 화면 위에 창을 열어 사진을 받고, 고르면 자르기로 이어 간다.
+  static Future<void> choosePhoto(BuildContext context) async {
+    final imagePath = await showPhotoSourceSheet(context);
+    if (imagePath == null || !context.mounted) return;
+    openCrop(context, imagePath);
+  }
+
   static void openCrop(BuildContext context, String imagePath) {
     context.push(AppRoutes.photoCrop, extra: imagePath);
   }

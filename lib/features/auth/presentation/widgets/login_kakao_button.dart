@@ -2,6 +2,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:dalm/app/theme/dalm_radius.dart';
+import 'package:dalm/core/widgets/dalm_spinner.dart';
 import 'package:dalm/l10n/l10n.dart';
 
 class LoginKakaoButton extends StatelessWidget {
@@ -37,14 +38,7 @@ class LoginKakaoButton extends StatelessWidget {
         ),
         // 로그인 중 로딩 표시
         child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: DalmColors.kakaoText,
-                ),
-              )
+            ? const DalmSpinner(color: DalmColors.kakaoText)
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

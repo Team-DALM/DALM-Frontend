@@ -17,7 +17,7 @@ class PhotoRejectionReasons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
@@ -47,7 +47,7 @@ class PhotoRejectionReasons extends StatelessWidget {
             ),
           ),
         ),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
       ],
     );
   }

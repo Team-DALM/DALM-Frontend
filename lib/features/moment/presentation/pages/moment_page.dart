@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../core/widgets/dalm_spinner.dart';
 import '../../../../core/widgets/dalm_tab_header.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/moment_status.dart';
@@ -237,10 +238,7 @@ class _Gallery extends ConsumerWidget {
                   child: Text(l10n.commonRetry),
                 )
               : result.isLoading
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+              ? const DalmSpinner()
               : Text(
                   _sectionEmpty(l10n, status),
                   style: DalmTypography.body.copyWith(

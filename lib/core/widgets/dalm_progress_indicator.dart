@@ -50,7 +50,7 @@ class DalmProgressIndicator extends StatelessWidget {
 
   Color get _restColor => onDark
       ? DalmColors.textInverse.withValues(alpha: .24)
-      : DalmColors.border;
+      : DalmColors.warmBorder;
 
   Color get _labelColor => onDark
       ? DalmColors.textInverse.withValues(alpha: .72)
@@ -61,13 +61,9 @@ class DalmProgressIndicator extends StatelessWidget {
   static const double _currentDotSize = 14;
   static const double _labelGap = 12;
 
-  static const LinearGradient _activeGradient = LinearGradient(
-    colors: [
-      DalmColors.secondaryAction,
-      DalmColors.emotionalAccent,
-      DalmColors.destructive,
-    ],
-  );
+  /// 지나온 날. 선과 점 모두 이 한 가지 색만 쓴다.
+  Color get _activeColor =>
+      onDark ? DalmColors.textInverse : DalmColors.textPrimary;
 
   double get _progress {
     return (currentDay - 1) / (totalDays - 1);
@@ -82,7 +78,12 @@ class DalmProgressIndicator extends StatelessWidget {
   }
 
   Widget _buildLinear() {
-    return _buildTrack(showDailyDots: false);
+    return DalmProgressLine(
+      // 첫날에도 채운 부분이 보이도록 오늘까지 넣어 센다.
+      value: currentDay / totalDays,
+      color: _activeColor,
+      restColor: _restColor,
+    );
   }
 
   Widget _buildDaily(BuildContext context) {
@@ -90,7 +91,7 @@ class DalmProgressIndicator extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildTrack(showDailyDots: true),
+        _buildTrack(),
 
         if (showDayLabels) ...[
           const SizedBox(height: _labelGap),
@@ -114,7 +115,7 @@ class DalmProgressIndicator extends StatelessWidget {
     );
   }
 
-  Widget _buildTrack({required bool showDailyDots}) {
+  Widget _buildTrack() {
     return SizedBox(
       height: _currentDotSize,
       child: LayoutBuilder(
@@ -133,25 +134,16 @@ class DalmProgressIndicator extends StatelessWidget {
                 child: Container(height: _trackHeight, color: _restColor),
               ),
 
-              // 현재 날짜까지 진행된 Gradient 선
+              // 현재 날짜까지 지나온 선
               Positioned(
                 left: _currentDotSize / 2,
                 width: currentPosition,
                 top: (_currentDotSize - _trackHeight) / 2,
-                child: Container(
-                  height: _trackHeight,
-                  decoration: BoxDecoration(
-                    color: isComplete ? DalmColors.secondaryAction : null,
-                    gradient: isComplete ? null : _activeGradient,
-                  ),
-                ),
+                child: Container(height: _trackHeight, color: _activeColor),
               ),
 
-              if (showDailyDots)
-                for (int index = 0; index < totalDays; index++)
-                  _buildDailyDot(index: index, availableWidth: availableWidth)
-              else
-                _buildCurrentDot(position: currentPosition),
+              for (int index = 0; index < totalDays; index++)
+                _buildDailyDot(index: index, availableWidth: availableWidth),
             ],
           );
         },
@@ -159,37 +151,16 @@ class DalmProgressIndicator extends StatelessWidget {
     );
   }
 
-  Widget _buildCurrentDot({required double position}) {
-    return Positioned(
-      left: position,
-      top: 0,
-      child: Container(
-        width: _currentDotSize,
-        height: _currentDotSize,
-        decoration: const BoxDecoration(
-          color: DalmColors.emotionalAccent,
-          shape: BoxShape.circle,
-        ),
-      ),
-    );
-  }
-
   Widget _buildDailyDot({required int index, required double availableWidth}) {
     final day = index + 1;
     final isCurrent = day == currentDay;
-    final isCompleted = day < currentDay;
-
     final dotSize = isCurrent ? _currentDotSize : _smallDotSize;
 
     final position = availableWidth * index / (totalDays - 1);
 
     final left = position + (_currentDotSize - dotSize) / 2;
 
-    final color = isCurrent
-        ? DalmColors.emotionalAccent
-        : isCompleted
-        ? DalmColors.secondaryAction
-        : _restColor;
+    final color = day <= currentDay ? _activeColor : _restColor;
 
     return Positioned(
       left: left,
@@ -198,6 +169,37 @@ class DalmProgressIndicator extends StatelessWidget {
         width: dotSize,
         height: dotSize,
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+    );
+  }
+}
+
+/// 탐색한 날만큼 채우는 가는 선. 손잡이 없이 한 가지 색만 쓴다.
+class DalmProgressLine extends StatelessWidget {
+  const DalmProgressLine({
+    super.key,
+    required this.value,
+    this.color = DalmColors.textPrimary,
+    this.restColor = DalmColors.warmBorder,
+  });
+
+  /// 채운 정도(0~1).
+  final double value;
+  final Color color;
+  final Color restColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: restColor,
+      child: SizedBox(
+        height: 2,
+        width: double.infinity,
+        child: FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: value.clamp(0, 1).toDouble(),
+          child: ColoredBox(color: color),
+        ),
       ),
     );
   }

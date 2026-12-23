@@ -4,6 +4,7 @@ import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_history_card.dart';
@@ -38,8 +39,6 @@ class ReportHistoryScreen extends ConsumerWidget {
       appBar: DalmAppBar(
         title: l10n.safetyReportHistoryTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -49,7 +48,7 @@ class ReportHistoryScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
-              Text(
+              DalmWordText(
                 l10n.safetyReportHistoryDescription,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
@@ -57,7 +56,7 @@ class ReportHistoryScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Divider(height: 1, color: DalmColors.border),
+              const Divider(height: 1),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   3,
@@ -130,7 +129,7 @@ class _ReportHistoryError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          DalmWordText(
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(

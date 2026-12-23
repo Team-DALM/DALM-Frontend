@@ -1,5 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:flutter/material.dart';
 
 /// 안전 화면의 한 줄 틀. 나 탭의 줄처럼 카드로 감싸지 않고 아래 줄로만 나눈다.
@@ -12,9 +14,7 @@ class SafetyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final row = DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: child,
@@ -52,7 +52,7 @@ class SafetyNote extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          DalmWordText(
             description,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.textSecondary,
@@ -60,7 +60,7 @@ class SafetyNote extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          DalmWordText(
             helper,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.secondaryAction,

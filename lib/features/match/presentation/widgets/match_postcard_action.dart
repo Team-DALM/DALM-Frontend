@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -53,7 +54,7 @@ class MatchPostcardAction extends StatelessWidget {
     if (notice == null) return 0;
     double measure(String text, TextStyle style) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
+        text: DalmWordText.span(text, style),
         textDirection: TextDirection.ltr,
         textScaler: MediaQuery.textScalerOf(context),
       )..layout(maxWidth: math.max(0, maxWidth));
@@ -136,14 +137,14 @@ class _StatusNotice extends StatelessWidget {
         padding: _darkPadding,
         child: Column(
           children: [
-            Text(
+            DalmWordText(
               message,
               textAlign: TextAlign.center,
               style: _darkMessageStyle,
             ),
             if (description case final text?) ...[
               const SizedBox(height: _darkGap),
-              Text(
+              DalmWordText(
                 text,
                 textAlign: TextAlign.center,
                 style: _darkDescriptionStyle,

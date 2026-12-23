@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 사진 크롭 화면의 초기화, 4:5 비율, 회전 도구
@@ -21,14 +22,14 @@ class PhotoCropToolbar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _CropToolButton(
-          icon: Icons.history,
+          icon: CupertinoIcons.arrow_counterclockwise,
           label: l10n.photoCropReset,
           tooltip: l10n.photoCropResetTooltip,
           onPressed: onReset,
         ),
         const _AspectRatioIndicator(),
         _CropToolButton(
-          icon: Icons.crop_rotate,
+          icon: CupertinoIcons.rotate_right,
           label: l10n.photoCropRotate,
           tooltip: l10n.photoCropRotateTooltip,
           onPressed: onRotate,
@@ -60,6 +61,7 @@ class _CropToolButton extends StatelessWidget {
       child: InkResponse(
         onTap: onPressed,
         radius: 32,
+        highlightColor: DalmColors.textInverse.withValues(alpha: .12),
         child: SizedBox(
           width: 72,
           child: Column(

@@ -8,6 +8,7 @@ import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
@@ -18,6 +19,7 @@ import 'package:dalm/features/photo/presentation/view_models/photo_upload_task_v
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis_image.dart';
 import 'package:dalm/features/photo/presentation/widgets/analysis/photo_analysis_steps.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -301,12 +303,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: l10n.photoAnalysisTitle,
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-      ),
+      appBar: DalmAppBar(title: l10n.photoAnalysisTitle, showBackButton: true),
       body: SafeArea(
         top: false,
         // 홈에서 기다리기는 화면 아래에 고정해 늘 보이게 한다.
@@ -373,7 +370,7 @@ class _PhotoAnalysisScreenState extends ConsumerState<PhotoAnalysisScreen>
             if (!_isUploading)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: DalmWordText(
                   l10n.photoAnalysisContinuesNote,
                   style: DalmTypography.caption.copyWith(
                     fontSize: 12,
@@ -421,8 +418,6 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
       appBar: DalmAppBar(
         title: l10n.photoAnalysisStatusTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -436,8 +431,8 @@ class _PhotoAnalysisErrorView extends StatelessWidget {
                 children: [
                   // 고치기 전에 쓰던 구름 아이콘을 글 위에 둔다.
                   const Icon(
-                    Icons.cloud_off_outlined,
-                    size: 52,
+                    CupertinoIcons.wifi_slash,
+                    size: 44,
                     color: DalmColors.textSecondary,
                   ),
                   const SizedBox(height: 20),

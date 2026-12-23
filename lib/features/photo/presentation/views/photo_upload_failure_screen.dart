@@ -7,6 +7,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/home/presentation/view_models/home_view_model.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
@@ -14,6 +15,7 @@ import 'package:dalm/features/photo/presentation/states/photo_upload_failure.dar
 import 'package:dalm/features/photo/presentation/view_models/photo_upload_view_model.dart';
 import 'package:dalm/features/photo/presentation/widgets/upload/photo_upload_failure_image.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,7 +96,9 @@ class _PhotoUploadFailureScreenState
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(context.l10n.photoUploadFailureTodayCheckFailed),
+              content: DalmWordText(
+                context.l10n.photoUploadFailureTodayCheckFailed,
+              ),
             ),
           );
         return;
@@ -104,7 +108,9 @@ class _PhotoUploadFailureScreenState
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(l10n.photoUploadFailureRetryUnconfirmed)),
+            SnackBar(
+              content: DalmWordText(l10n.photoUploadFailureRetryUnconfirmed),
+            ),
           );
       }
       _failure = failure;
@@ -135,8 +141,6 @@ class _PhotoUploadFailureScreenState
         appBar: DalmAppBar(
           title: l10n.photoUploadFailureTitle,
           showBackButton: true,
-          leadingWidth: 44,
-          dividerIndent: 20,
         ),
         body: SafeArea(
           top: false,
@@ -150,8 +154,8 @@ class _PhotoUploadFailureScreenState
                     imagePath: widget.imagePath,
                     width: 176,
                     icon: retry
-                        ? Icons.sync_problem_rounded
-                        : Icons.image_not_supported_outlined,
+                        ? CupertinoIcons.arrow_2_circlepath
+                        : CupertinoIcons.photo,
                     iconColor: retry
                         ? DalmColors.statusCautionForeground
                         : DalmColors.statusErrorForeground,
@@ -186,10 +190,11 @@ class _PhotoUploadFailureScreenState
                     style: DalmTypography.serifHeadline,
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    // 한국어에서만 낱말이 글자 사이에서 끊기지 않게 묶는다.
-                    l10n.localeName == 'ko' ? _keepWords(message) : message,
-                    semanticsLabel: message,
+                  DalmWordText(
+                    // 가운데 정렬이라 한국어는 문장마다 줄을 바꾼다.
+                    l10n.localeName == 'ko'
+                        ? message.replaceAll('. ', '.\n')
+                        : message,
                     textAlign: TextAlign.center,
                     style: DalmTypography.body.copyWith(
                       fontSize: 15,
@@ -200,7 +205,7 @@ class _PhotoUploadFailureScreenState
                   if (retry) ...[
                     const SizedBox(height: 18),
                     // 다시 보내도 두 번 올라가지 않는다는 것만 짧게 알린다.
-                    Text(
+                    DalmWordText(
                       l10n.photoUploadFailureRetryNote,
                       textAlign: TextAlign.center,
                       style: DalmTypography.caption.copyWith(
@@ -235,16 +240,3 @@ class _PhotoUploadFailureScreenState
     );
   }
 }
-
-/// 가운데 정렬 안내가 낱말 중간에서 끊기지 않게, 문장마다 줄을 바꾸고
-/// 낱말 안 글자 사이에는 줄바꿈하지 않는 공백을 넣는다.
-String _keepWords(String text) => text
-    .replaceAll('. ', '.\n')
-    .split('\n')
-    .map(
-      (line) => line
-          .split(' ')
-          .map((word) => word.characters.join('\u2060'))
-          .join(' '),
-    )
-    .join('\n');

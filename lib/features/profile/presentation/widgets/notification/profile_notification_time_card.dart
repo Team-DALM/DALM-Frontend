@@ -38,7 +38,7 @@ class ProfileNotificationTimeCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            const Divider(height: 1, color: DalmColors.warmBorder),
+            const Divider(height: 1),
             const SizedBox(height: 18),
             Row(
               children: [

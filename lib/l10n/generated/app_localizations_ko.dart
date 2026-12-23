@@ -250,9 +250,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coreNetworkUnknownError => '알 수 없는 오류가 발생했습니다.';
 
   @override
-  String get corePhotoLoading => '사진 로딩 중';
-
-  @override
   String get corePhotoPairHiddenLabel => '아직 가려진\n낯선 사람의 장면';
 
   @override
@@ -368,6 +365,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeTodayChooseAnother => '다른 사진을 선택해 주세요.';
+
+  @override
+  String homeTodayDate(String date, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '일요일',
+      '1': '월요일',
+      '2': '화요일',
+      '3': '수요일',
+      '4': '목요일',
+      '5': '금요일',
+      '6': '토요일',
+      'other': '',
+    });
+    return '$date $_temp0';
+  }
 
   @override
   String get homeTodayLoadFailed => '오늘의 사진을 불러오지 못했어요.';
@@ -1368,16 +1380,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get photoUploadAlbumDescription => '최근 사진에서 한 장을 골라요.';
-
-  @override
   String get photoUploadAlbumOpenFailed => '앨범을 열지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
-  String get photoUploadAlbumTitle => '앨범에서 선택하기';
-
-  @override
-  String get photoUploadCameraDescription => '지금 마주한 장면을 바로 남겨요.';
+  String get photoUploadAlbumTitle => '앨범에서 고르기';
 
   @override
   String get photoUploadCameraOpenFailed => '카메라를 열지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -1391,7 +1397,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서는 카메라 권한을 변경할 수 없어요.';
 
   @override
-  String get photoUploadCameraTitle => '카메라로 촬영하기';
+  String get photoUploadCameraTitle => '카메라로 찍기';
 
   @override
   String get photoUploadErrorRegisterFailed => '사진을 등록하지 못했습니다.';
@@ -1520,16 +1526,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '선택했던 사진을 복구하지 못했어요. 다시 선택해 주세요.';
 
   @override
-  String get photoUploadPlaceholderRatioNote => '4:5 세로 비율로 기록돼요.';
+  String get photoUploadPrivacyNote => '사진은 공개 피드에 올라가지 않아요.';
 
   @override
-  String get photoUploadPlaceholderSemantics => '앨범에서 사진 고르기';
-
-  @override
-  String get photoUploadPlaceholderTitle => '사진 한 장';
-
-  @override
-  String get photoUploadPrivacyNote => '사진은 공개 피드에 게시되지 않아요.';
+  String get photoUploadRatioNote => '세로 4:5로 잘라서 올려요.';
 
   @override
   String get photoUploadRecoveryLogin => '다시 로그인하기';
@@ -2007,11 +2007,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileNotificationValidationTitle => '사진 분석 결과';
 
   @override
-  String profilePhotoCount(int count) {
-    return '$count장';
-  }
-
-  @override
   String profilePhotoCountCompact(int count) {
     return '$count장';
   }
@@ -2059,17 +2054,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String profileSceneAnalyzedCount(int count) {
-    return '분석한 사진 $count장';
+    return '분석한 사진은 모두 $count장이에요.';
   }
-
-  @override
-  String get profileSceneCategoryMood => '분위기';
-
-  @override
-  String get profileSceneCategoryObject => '사물';
-
-  @override
-  String get profileSceneCategoryScene => '장면';
 
   @override
   String profileSceneCellSemantics(String label, int count) {
@@ -2080,26 +2066,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSceneEmpty => '분석된 이미지 특징이 아직 없어요.';
 
   @override
-  String get profileSceneFootnote => '매칭에 쓰인 이미지 특징을 달마다 모은 결과예요.';
-
-  @override
-  String profileSceneLead(String label) {
-    return '가장 많이 담은 특징은 $label';
-  }
-
-  @override
-  String profileSceneLeadSemantics(String label, int count, int percent) {
-    return '가장 많이 담은 특징은 $label, $count장, 분석한 사진의 $percent%';
-  }
-
-  @override
-  String profileSceneLeadWithCategory(String label, String category) {
-    return '가장 많이 담은 특징은 $label · $category';
-  }
-
-  @override
-  String profileSceneShare(int percent) {
-    return '분석한 사진의 $percent%';
+  String profileSceneLead(String label, int count) {
+    return '$label 사진 $count장';
   }
 
   @override
@@ -2116,51 +2084,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profileTabTitle => '마이페이지';
-
-  @override
-  String get profileTimeEmpty => '기록 없음';
-
-  @override
-  String profileTimeMostly(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': '아침',
-      'afternoon': '오후',
-      'evening': '저녁',
-      'night': '밤',
-      'other': '',
-    });
-    return '주로 $_temp0에 기록했어요';
-  }
-
-  @override
-  String profileTimePeakSemantics(int hour, int count) {
-    return '가장 자주 기록한 시간 $hour시, $count장';
-  }
-
-  @override
-  String profileTimePeakSentence(int from, int to, int count) {
-    return '$from시부터 $to시 사이에 $count장을 올렸어요.';
-  }
-
-  @override
-  String profileTimePeriodLabel(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': '아침',
-      'afternoon': '오후',
-      'evening': '저녁',
-      'night': '밤',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String profileTimePeriodRange(String from, String to) {
-    return '$from–$to시';
-  }
-
-  @override
-  String get profileTimeTitle => '자주 머문 시간';
 
   @override
   String get profileVisionHeadlineAnalyzing => '이번 달의 기록을\n아직 분석하고 있어요.';
@@ -2221,34 +2144,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileVisionTitleThisMonth => '이번 달의 시선';
 
   @override
-  String profileWeekdayMostOn(String weekday) {
-    String _temp0 = intl.Intl.selectLogic(weekday, {
-      '0': '일',
-      '1': '월',
-      '2': '화',
-      '3': '수',
-      '4': '목',
-      '5': '금',
-      '6': '토',
-      'other': '',
-    });
-    return '$_temp0요일에 가장 많이';
-  }
-
-  @override
-  String profileWeekdaySemantics(
-    int sun,
-    int mon,
-    int tue,
-    int wed,
-    int thu,
-    int fri,
-    int sat,
-  ) {
-    return '요일별 기록: 일 $sun장, 월 $mon장, 화 $tue장, 수 $wed장, 목 $thu장, 금 $fri장, 토 $sat장';
-  }
-
-  @override
   String profileWeekdayShort(String weekday) {
     String _temp0 = intl.Intl.selectLogic(weekday, {
       '0': '일',
@@ -2264,7 +2159,99 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get profileWeekdayTitle => '자주 기록한 요일';
+  String profileWhenCellSemantics(String weekday, String period, int count) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '일',
+      '1': '월',
+      '2': '화',
+      '3': '수',
+      '4': '목',
+      '5': '금',
+      '6': '토',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(period, {
+      'night': '새벽',
+      'morning': '아침',
+      'afternoon': '오후',
+      'evening': '저녁',
+      'other': '',
+    });
+    return '$_temp0요일 $_temp1 $count장';
+  }
+
+  @override
+  String get profileWhenEmpty => '아직 올린 사진이 없어요.';
+
+  @override
+  String get profileWhenNoPeak => '정해진 때 없이 고르게';
+
+  @override
+  String get profileWhenNote => '점 하나가 사진 한 장이에요.';
+
+  @override
+  String profileWhenPeak(String weekday, String period) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '일',
+      '1': '월',
+      '2': '화',
+      '3': '수',
+      '4': '목',
+      '5': '금',
+      '6': '토',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(period, {
+      'night': '새벽',
+      'morning': '아침',
+      'afternoon': '오후',
+      'evening': '저녁',
+      'other': '',
+    });
+    return '$_temp0요일 $_temp1에 가장 자주';
+  }
+
+  @override
+  String profileWhenPeakPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': '새벽',
+      'morning': '아침',
+      'afternoon': '오후',
+      'evening': '저녁',
+      'other': '',
+    });
+    return '$_temp0에 가장 자주';
+  }
+
+  @override
+  String profileWhenPeakWeekday(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '일',
+      '1': '월',
+      '2': '화',
+      '3': '수',
+      '4': '목',
+      '5': '금',
+      '6': '토',
+      'other': '',
+    });
+    return '$_temp0요일에 가장 자주';
+  }
+
+  @override
+  String profileWhenPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': '새벽',
+      'morning': '아침',
+      'afternoon': '오후',
+      'evening': '저녁',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profileWhenTitle => '자주 올린 때';
 
   @override
   String get safetyAnonymousUser => '익명 사용자';

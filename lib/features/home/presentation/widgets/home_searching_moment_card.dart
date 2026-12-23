@@ -1,11 +1,14 @@
 import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/widgets/dalm_progress_indicator.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
+import '../../../../core/widgets/dalm_photo_fade.dart';
+import '../../../../core/widgets/dalm_word_text.dart';
 import '../../domain/entities/home_searching_moment.dart';
 
 class HomeSearchingMomentCard extends StatelessWidget {
@@ -121,15 +124,15 @@ class HomeSearchingMomentCard extends StatelessWidget {
                 ),
               ),
               const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
+                CupertinoIcons.chevron_right,
+                size: 15,
                 color: DalmColors.textSecondary,
               ),
             ],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
+            child: DalmWordText(
               displayTitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -160,12 +163,13 @@ class _MomentImage extends StatelessWidget {
         size: DalmImageSize.thumb,
       ),
       fit: BoxFit.cover,
+      frameBuilder: dalmPhotoFade,
       errorBuilder: (context, error, stackTrace) {
         return const ColoredBox(
           color: DalmColors.surfaceMuted,
           child: Center(
             child: Icon(
-              Icons.image_outlined,
+              CupertinoIcons.photo,
               size: 28,
               color: DalmColors.textDisabled,
             ),
@@ -204,7 +208,7 @@ class _SearchProgress extends StatelessWidget {
             112 + MediaQuery.textScalerOf(context).scale(54)) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [progress, const SizedBox(height: 4), label],
+            children: [progress, const SizedBox(height: 8), label],
           );
         }
         return Row(

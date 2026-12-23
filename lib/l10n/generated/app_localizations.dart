@@ -562,12 +562,6 @@ abstract class AppLocalizations {
   /// **'알 수 없는 오류가 발생했습니다.'**
   String get coreNetworkUnknownError;
 
-  /// No description provided for @corePhotoLoading.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진 로딩 중'**
-  String get corePhotoLoading;
-
   /// No description provided for @corePhotoPairHiddenLabel.
   ///
   /// In ko, this message translates to:
@@ -753,6 +747,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다른 사진을 선택해 주세요.'**
   String get homeTodayChooseAnother;
+
+  /// No description provided for @homeTodayDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} {weekday, select, 0{일요일} 1{월요일} 2{화요일} 3{수요일} 4{목요일} 5{금요일} 6{토요일} other{}}'**
+  String homeTodayDate(String date, String weekday);
 
   /// No description provided for @homeTodayLoadFailed.
   ///
@@ -2558,12 +2558,6 @@ abstract class AppLocalizations {
   /// **'{total}일 탐색 중 {day}일 차'**
   String photoSearchTimelineSemantics(int total, int day);
 
-  /// No description provided for @photoUploadAlbumDescription.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 사진에서 한 장을 골라요.'**
-  String get photoUploadAlbumDescription;
-
   /// No description provided for @photoUploadAlbumOpenFailed.
   ///
   /// In ko, this message translates to:
@@ -2573,14 +2567,8 @@ abstract class AppLocalizations {
   /// No description provided for @photoUploadAlbumTitle.
   ///
   /// In ko, this message translates to:
-  /// **'앨범에서 선택하기'**
+  /// **'앨범에서 고르기'**
   String get photoUploadAlbumTitle;
-
-  /// No description provided for @photoUploadCameraDescription.
-  ///
-  /// In ko, this message translates to:
-  /// **'지금 마주한 장면을 바로 남겨요.'**
-  String get photoUploadCameraDescription;
 
   /// No description provided for @photoUploadCameraOpenFailed.
   ///
@@ -2603,7 +2591,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoUploadCameraTitle.
   ///
   /// In ko, this message translates to:
-  /// **'카메라로 촬영하기'**
+  /// **'카메라로 찍기'**
   String get photoUploadCameraTitle;
 
   /// No description provided for @photoUploadErrorRegisterFailed.
@@ -2816,29 +2804,17 @@ abstract class AppLocalizations {
   /// **'선택했던 사진을 복구하지 못했어요. 다시 선택해 주세요.'**
   String get photoUploadLostPhotoRestoreFailed;
 
-  /// No description provided for @photoUploadPlaceholderRatioNote.
-  ///
-  /// In ko, this message translates to:
-  /// **'4:5 세로 비율로 기록돼요.'**
-  String get photoUploadPlaceholderRatioNote;
-
-  /// No description provided for @photoUploadPlaceholderSemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'앨범에서 사진 고르기'**
-  String get photoUploadPlaceholderSemantics;
-
-  /// No description provided for @photoUploadPlaceholderTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진 한 장'**
-  String get photoUploadPlaceholderTitle;
-
   /// No description provided for @photoUploadPrivacyNote.
   ///
   /// In ko, this message translates to:
-  /// **'사진은 공개 피드에 게시되지 않아요.'**
+  /// **'사진은 공개 피드에 올라가지 않아요.'**
   String get photoUploadPrivacyNote;
+
+  /// No description provided for @photoUploadRatioNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'세로 4:5로 잘라서 올려요.'**
+  String get photoUploadRatioNote;
 
   /// No description provided for @photoUploadRecoveryLogin.
   ///
@@ -3698,12 +3674,6 @@ abstract class AppLocalizations {
   /// **'사진 분석 결과'**
   String get profileNotificationValidationTitle;
 
-  /// No description provided for @profilePhotoCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}장'**
-  String profilePhotoCount(int count);
-
   /// No description provided for @profilePhotoCountCompact.
   ///
   /// In ko, this message translates to:
@@ -3791,26 +3761,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileSceneAnalyzedCount.
   ///
   /// In ko, this message translates to:
-  /// **'분석한 사진 {count}장'**
+  /// **'분석한 사진은 모두 {count}장이에요.'**
   String profileSceneAnalyzedCount(int count);
-
-  /// No description provided for @profileSceneCategoryMood.
-  ///
-  /// In ko, this message translates to:
-  /// **'분위기'**
-  String get profileSceneCategoryMood;
-
-  /// No description provided for @profileSceneCategoryObject.
-  ///
-  /// In ko, this message translates to:
-  /// **'사물'**
-  String get profileSceneCategoryObject;
-
-  /// No description provided for @profileSceneCategoryScene.
-  ///
-  /// In ko, this message translates to:
-  /// **'장면'**
-  String get profileSceneCategoryScene;
 
   /// No description provided for @profileSceneCellSemantics.
   ///
@@ -3824,35 +3776,11 @@ abstract class AppLocalizations {
   /// **'분석된 이미지 특징이 아직 없어요.'**
   String get profileSceneEmpty;
 
-  /// No description provided for @profileSceneFootnote.
-  ///
-  /// In ko, this message translates to:
-  /// **'매칭에 쓰인 이미지 특징을 달마다 모은 결과예요.'**
-  String get profileSceneFootnote;
-
   /// No description provided for @profileSceneLead.
   ///
   /// In ko, this message translates to:
-  /// **'가장 많이 담은 특징은 {label}'**
-  String profileSceneLead(String label);
-
-  /// No description provided for @profileSceneLeadSemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'가장 많이 담은 특징은 {label}, {count}장, 분석한 사진의 {percent}%'**
-  String profileSceneLeadSemantics(String label, int count, int percent);
-
-  /// No description provided for @profileSceneLeadWithCategory.
-  ///
-  /// In ko, this message translates to:
-  /// **'가장 많이 담은 특징은 {label} · {category}'**
-  String profileSceneLeadWithCategory(String label, String category);
-
-  /// No description provided for @profileSceneShare.
-  ///
-  /// In ko, this message translates to:
-  /// **'분석한 사진의 {percent}%'**
-  String profileSceneShare(int percent);
+  /// **'{label} 사진 {count}장'**
+  String profileSceneLead(String label, int count);
 
   /// No description provided for @profileSceneTitle.
   ///
@@ -3883,48 +3811,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'마이페이지'**
   String get profileTabTitle;
-
-  /// No description provided for @profileTimeEmpty.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 없음'**
-  String get profileTimeEmpty;
-
-  /// No description provided for @profileTimeMostly.
-  ///
-  /// In ko, this message translates to:
-  /// **'주로 {period, select, morning{아침} afternoon{오후} evening{저녁} night{밤} other{}}에 기록했어요'**
-  String profileTimeMostly(String period);
-
-  /// No description provided for @profileTimePeakSemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'가장 자주 기록한 시간 {hour}시, {count}장'**
-  String profileTimePeakSemantics(int hour, int count);
-
-  /// No description provided for @profileTimePeakSentence.
-  ///
-  /// In ko, this message translates to:
-  /// **'{from}시부터 {to}시 사이에 {count}장을 올렸어요.'**
-  String profileTimePeakSentence(int from, int to, int count);
-
-  /// No description provided for @profileTimePeriodLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'{period, select, morning{아침} afternoon{오후} evening{저녁} night{밤} other{}}'**
-  String profileTimePeriodLabel(String period);
-
-  /// No description provided for @profileTimePeriodRange.
-  ///
-  /// In ko, this message translates to:
-  /// **'{from}–{to}시'**
-  String profileTimePeriodRange(String from, String to);
-
-  /// No description provided for @profileTimeTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'자주 머문 시간'**
-  String get profileTimeTitle;
 
   /// No description provided for @profileVisionHeadlineAnalyzing.
   ///
@@ -4010,37 +3896,65 @@ abstract class AppLocalizations {
   /// **'이번 달의 시선'**
   String get profileVisionTitleThisMonth;
 
-  /// No description provided for @profileWeekdayMostOn.
-  ///
-  /// In ko, this message translates to:
-  /// **'{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일에 가장 많이'**
-  String profileWeekdayMostOn(String weekday);
-
-  /// No description provided for @profileWeekdaySemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'요일별 기록: 일 {sun}장, 월 {mon}장, 화 {tue}장, 수 {wed}장, 목 {thu}장, 금 {fri}장, 토 {sat}장'**
-  String profileWeekdaySemantics(
-    int sun,
-    int mon,
-    int tue,
-    int wed,
-    int thu,
-    int fri,
-    int sat,
-  );
-
   /// No description provided for @profileWeekdayShort.
   ///
   /// In ko, this message translates to:
   /// **'{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}'**
   String profileWeekdayShort(String weekday);
 
-  /// No description provided for @profileWeekdayTitle.
+  /// No description provided for @profileWhenCellSemantics.
   ///
   /// In ko, this message translates to:
-  /// **'자주 기록한 요일'**
-  String get profileWeekdayTitle;
+  /// **'{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일 {period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}} {count}장'**
+  String profileWhenCellSemantics(String weekday, String period, int count);
+
+  /// No description provided for @profileWhenEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 올린 사진이 없어요.'**
+  String get profileWhenEmpty;
+
+  /// No description provided for @profileWhenNoPeak.
+  ///
+  /// In ko, this message translates to:
+  /// **'정해진 때 없이 고르게'**
+  String get profileWhenNoPeak;
+
+  /// No description provided for @profileWhenNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'점 하나가 사진 한 장이에요.'**
+  String get profileWhenNote;
+
+  /// No description provided for @profileWhenPeak.
+  ///
+  /// In ko, this message translates to:
+  /// **'{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일 {period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}에 가장 자주'**
+  String profileWhenPeak(String weekday, String period);
+
+  /// No description provided for @profileWhenPeakPeriod.
+  ///
+  /// In ko, this message translates to:
+  /// **'{period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}에 가장 자주'**
+  String profileWhenPeakPeriod(String period);
+
+  /// No description provided for @profileWhenPeakWeekday.
+  ///
+  /// In ko, this message translates to:
+  /// **'{weekday, select, 0{일} 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{}}요일에 가장 자주'**
+  String profileWhenPeakWeekday(String weekday);
+
+  /// No description provided for @profileWhenPeriod.
+  ///
+  /// In ko, this message translates to:
+  /// **'{period, select, night{새벽} morning{아침} afternoon{오후} evening{저녁} other{}}'**
+  String profileWhenPeriod(String period);
+
+  /// No description provided for @profileWhenTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'자주 올린 때'**
+  String get profileWhenTitle;
 
   /// No description provided for @safetyAnonymousUser.
   ///

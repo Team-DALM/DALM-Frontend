@@ -23,7 +23,7 @@ class ReportResultCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         _ResultRow(label: l10n.safetyReportResultNumberLabel, value: reportId),
         _ResultRow(
           label: l10n.safetyReportResultEstimateLabel,

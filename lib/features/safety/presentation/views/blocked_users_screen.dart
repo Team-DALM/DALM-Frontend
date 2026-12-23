@@ -4,6 +4,7 @@ import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/safety/presentation/view_models/blocked_users_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/blocked_user_card.dart';
 import 'package:dalm/features/safety/presentation/widgets/blocked_users_info_card.dart';
@@ -52,7 +53,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
     final message = BlockedUsersViewModel.messageFor(error);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: DalmWordText(message)));
   }
 
   @override
@@ -65,8 +66,6 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       appBar: DalmAppBar(
         title: context.l10n.safetyBlockedUsersTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -76,7 +75,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
-              Text(
+              DalmWordText(
                 context.l10n.safetyBlockedUsersDescription,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
@@ -84,7 +83,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Divider(height: 1, color: DalmColors.border),
+              const Divider(height: 1),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   2,
@@ -156,7 +155,7 @@ class _BlockedUsersError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          DalmWordText(
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(

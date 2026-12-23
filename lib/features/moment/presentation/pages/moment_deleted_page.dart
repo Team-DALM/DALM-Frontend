@@ -1,4 +1,5 @@
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -43,9 +44,7 @@ class MomentDeletedPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(
-                  child: DalmStatusMark(icon: Icons.hide_image_outlined),
-                ),
+                const Center(child: DalmStatusMark(icon: CupertinoIcons.photo)),
                 const SizedBox(height: 24),
                 Text(
                   l10n.momentDeletedHeadline,
@@ -64,7 +63,7 @@ class MomentDeletedPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 36),
                 // 무엇이 바뀌었는지는 아이콘 없이 선으로 나눈 줄로만 적는다.
-                const Divider(height: 1, color: DalmColors.border),
+                const Divider(height: 1),
                 _SummaryRow(
                   label: result.wasTodayPhoto
                       ? l10n.commonTodaysPhoto
@@ -72,19 +71,19 @@ class MomentDeletedPage extends StatelessWidget {
                   value: l10n.momentDeletedStatusDeleted,
                   color: DalmColors.statusErrorForeground,
                 ),
-                const Divider(height: 1, color: DalmColors.border),
+                const Divider(height: 1),
                 _SummaryRow(
                   label: l10n.momentDeletedSearchLabel,
                   value: l10n.momentDeletedStatusStopped,
                   color: DalmColors.textPrimary,
                 ),
-                const Divider(height: 1, color: DalmColors.border),
+                const Divider(height: 1),
                 _SummaryRow(
                   label: l10n.momentDeletedNextRecordLabel,
                   value: nextRecord,
                   color: DalmColors.textPrimary,
                 ),
-                const Divider(height: 1, color: DalmColors.border),
+                const Divider(height: 1),
               ],
             ),
           ),

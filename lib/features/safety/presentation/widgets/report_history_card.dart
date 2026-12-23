@@ -3,6 +3,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
 import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 class ReportHistoryItem {
@@ -79,8 +80,8 @@ class ReportHistoryCard extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             const Icon(
-              Icons.chevron_right,
-              size: 20,
+              CupertinoIcons.chevron_right,
+              size: 15,
               color: DalmColors.textWarm,
             ),
           ],

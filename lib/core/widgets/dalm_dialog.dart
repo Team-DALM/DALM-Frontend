@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
+import '../../app/theme/dalm_line.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../app/theme/dalm_radius.dart';
-import '../../l10n/l10n.dart';
+import 'dalm_spinner.dart';
+import 'dalm_word_text.dart';
 
 /// 확인 창의 공통 틀.
 ///
@@ -37,7 +39,7 @@ class DalmDialogFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleText = Text(
+    final titleText = DalmWordText(
       title,
       style: DalmTypography.title.copyWith(
         fontSize: 18,
@@ -70,7 +72,7 @@ class DalmDialogFrame extends StatelessWidget {
               ),
             if (message != null) ...[
               SizedBox(height: leading == null ? 8 : 14),
-              Text(
+              DalmWordText(
                 message!,
                 style: DalmTypography.caption.copyWith(
                   height: 1.45,
@@ -104,15 +106,13 @@ class DalmDialogNotes extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Divider(height: 1, color: DalmColors.border),
+          const Divider(height: 1),
           for (final note in notes)
             DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: DalmColors.border)),
-              ),
+              decoration: const BoxDecoration(border: DalmLine.bottom),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Text(
+                child: DalmWordText(
                   note,
                   style: DalmTypography.body.copyWith(
                     height: 1.45,
@@ -182,14 +182,7 @@ class DalmDialogButton extends StatelessWidget {
           ),
         ),
         child: isLoading
-            ? SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  color: foreground,
-                  strokeWidth: 2,
-                  semanticsLabel: context.l10n.coreLoading,
-                ),
-              )
+            ? DalmSpinner(color: foreground)
             : Text(label, textAlign: TextAlign.center),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:dalm/core/network/auth/session_end.dart';
 import 'package:dalm/core/network/dio_provider.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 
 import '../../data/onboarding_intro_preferences.dart';
 
@@ -208,7 +209,7 @@ class _CheckFailedNotice extends StatelessWidget {
       children: [
         Semantics(
           liveRegion: true,
-          child: Text(
+          child: DalmWordText(
             l10n.onboardingSplashCheckFailed,
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(

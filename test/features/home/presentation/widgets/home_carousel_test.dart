@@ -190,4 +190,30 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('오늘 사진이 없으면 날짜와 요일, 질문, 올리기 버튼을 왼쪽에 맞춰 보여 준다', (tester) async {
+    await show(tester);
+    final now = DateTime.now();
+    final weekday = '월화수목금토일'[now.weekday - 1];
+    final date = find.text('${now.month}월 ${now.day}일 $weekday요일');
+    final prompt = find.text('오늘은 어떤 장면을\n남기고 싶나요?');
+    final button = find.widgetWithText(FilledButton, '오늘 사진 올리기');
+    expect(tester.getTopLeft(date).dx, tester.getTopLeft(prompt).dx);
+    expect(tester.getTopLeft(button).dx, tester.getTopLeft(prompt).dx);
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(52));
+    expect(tester.widget<Text>(prompt).style?.fontFamily, 'Pretendard');
+  });
+
+  testWidgets('글씨를 두 배로 키워도 사진 올리기 단추가 처음부터 보인다', (tester) async {
+    for (final width in [360.0, 390.0]) {
+      await show(tester, count: 2, width: width, scale: 2);
+      final button = find.text('오늘 사진 올리기');
+      expect(
+        tester.getRect(button).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(PageView)).bottom),
+      );
+      await tester.tap(button);
+    }
+    expect(taps, ['add', 'add']);
+  });
 }

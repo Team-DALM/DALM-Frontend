@@ -18,6 +18,7 @@ import '../view_models/moment_detail_view_model.dart';
 import '../widgets/moment_detail_content.dart';
 
 import 'package:dalm/core/widgets/dalm_entrance.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 
 class MomentDetailPage extends ConsumerWidget {
   const MomentDetailPage({super.key, required this.photoId, this.onDeleted});
@@ -111,7 +112,7 @@ class _DetailMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            DalmWordText(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.bodyBold.copyWith(

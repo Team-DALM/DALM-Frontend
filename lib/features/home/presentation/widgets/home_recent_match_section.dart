@@ -1,5 +1,6 @@
 import 'package:dalm/core/formatters/dalm_date.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -105,7 +106,7 @@ class HomeRecentMatchSection extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           const Icon(
-                            Icons.arrow_forward,
+                            CupertinoIcons.arrow_right,
                             size: 16,
                             color: DalmColors.textPrimary,
                           ),

@@ -100,6 +100,27 @@ void main() {
       expect(router.state.uri.path, AppRoutes.postcards);
     });
 
+    testWidgets('열려 있던 창은 닫고 옮겨서 돌아왔을 때 남지 않는다', (tester) async {
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      router.go(AppRoutes.home);
+      await tester.pumpAndSettle();
+      showModalBottomSheet<void>(
+        context: router.routerDelegate.navigatorKey.currentContext!,
+        builder: (_) => const Text('사진 고르기'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('사진 고르기'), findsOneWidget);
+
+      openNotificationLocation(router, '/postcards/p-3');
+      await tester.pumpAndSettle();
+      expect(find.text('postcard p-3'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('사진 고르기'), findsNothing);
+      expect(find.text('postcards'), findsOneWidget);
+    });
+
     testWidgets('탭 화면은 그대로 이동한다', (tester) async {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 

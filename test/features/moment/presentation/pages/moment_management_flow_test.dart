@@ -11,6 +11,7 @@ import 'package:dalm/features/moment/domain/repositories/moment_repository.dart'
 import 'package:dalm/features/moment/presentation/routes/moment_routes.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_management_view_model.dart';
 import 'package:dalm/features/moment/presentation/widgets/moment_delete_dialog.dart';
+import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,15 +60,24 @@ void main() {
     final repository = _ManagementRepository();
     await _pump(tester, repository);
     await _openSheet(tester);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    await tester.tap(find.byType(Switch));
+    expect(
+      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch)).value,
+      isTrue,
+    );
+    await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
     expect(repository.notificationWrites, [false]);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(
+      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch)).value,
+      isFalse,
+    );
     await tester.tap(find.text('취소'));
     await tester.pumpAndSettle();
     await _openSheet(tester);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(
+      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch)).value,
+      isFalse,
+    );
     expect(repository.deletedIds, isEmpty);
   });
 
@@ -75,9 +85,12 @@ void main() {
     final repository = _ManagementRepository()..notificationError = true;
     await _pump(tester, repository);
     await _openSheet(tester);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(
+      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch)).value,
+      isTrue,
+    );
     expect(find.text('알림 설정을 저장하지 못했어요. 다시 시도해주세요.'), findsOneWidget);
   });
 

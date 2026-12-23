@@ -1,4 +1,5 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
 import 'package:dalm/l10n/l10n.dart';
@@ -29,9 +30,7 @@ class ProfileStats extends StatelessWidget {
     ];
     return DecoratedBox(
       decoration: const BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(color: DalmColors.border),
-        ),
+        border: Border.symmetric(horizontal: DalmLine.side),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -39,12 +38,7 @@ class ProfileStats extends StatelessWidget {
           child: Row(
             children: [
               for (final (index, (value, label)) in items.indexed) ...[
-                if (index > 0)
-                  const VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: DalmColors.border,
-                  ),
+                if (index > 0) const VerticalDivider(width: 1),
                 Expanded(
                   child: _StatItem(
                     value: value?.toString() ?? '—',

@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:dalm/core/widgets/dalm_refresh.dart';
 import 'package:dalm/core/widgets/dalm_wordmark.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/theme/dalm_colors.dart';
 import '../states/home_today_pending_upload.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/entities/home_searching_moment.dart';
@@ -298,7 +300,7 @@ class _HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = dark ? const Color(0xff11141b) : Colors.white;
+    final color = dark ? DalmColors.textPrimary : Colors.white;
     final l10n = context.l10n;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -309,17 +311,10 @@ class _HeroHeader extends StatelessWidget {
           tooltip: unread
               ? l10n.homeNotificationsUnreadTooltip
               : l10n.homeNotificationsTooltip,
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: dark ? .48 : .22),
-          ),
           icon: Badge(
             isLabelVisible: unread,
             backgroundColor: const Color(0xffefb84b),
-            child: Icon(
-              Icons.notifications_none_rounded,
-              color: color,
-              size: 24,
-            ),
+            child: Icon(CupertinoIcons.bell, color: color, size: 23),
           ),
         ),
       ],

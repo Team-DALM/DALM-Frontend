@@ -1,5 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
 import 'package:dalm/l10n/l10n.dart';
@@ -55,12 +56,7 @@ class ProfileVisionStats extends StatelessWidget {
         child: Row(
           children: [
             for (final (index, (value, label)) in items.indexed) ...[
-              if (index > 0)
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: DalmColors.border,
-                ),
+              if (index > 0) const VerticalDivider(width: 1),
               Expanded(
                 child: Column(
                   children: [
@@ -74,7 +70,7 @@ class ProfileVisionStats extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    DalmWordText(
                       label,
                       textAlign: TextAlign.center,
                       style: DalmTypography.caption.copyWith(

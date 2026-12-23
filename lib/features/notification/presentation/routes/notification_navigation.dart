@@ -1,4 +1,5 @@
 import 'package:dalm/app/router/app_routes.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// 알림으로 바로 연 화면에서 뒤로 갔을 때 돌아갈 탭 경로.
@@ -22,6 +23,11 @@ String? notificationBackLocation(String location) {
 /// 그러면 앱 바의 뒤로가기는 반응하지 않고 기기 뒤로가기는 앱을 닫는다.
 /// 그래서 관련 탭을 먼저 열고 그 위에 상세 화면을 쌓는다.
 void openNotificationLocation(GoRouter router, String location) {
+  // 열려 있던 창(사진 고르기, 확인 창)은 화면을 옮겨도 남아 있으므로 먼저 닫는다.
+  router.routerDelegate.navigatorKey.currentState?.popUntil(
+    (route) => route.settings is Page,
+  );
+
   final backLocation = notificationBackLocation(location);
   if (backLocation == null) {
     router.go(location);

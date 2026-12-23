@@ -126,6 +126,8 @@ class DalmBottomNavigationBar extends StatelessWidget {
         // 이름은 각 탭 화면의 제목이 알려 준다. 여기서는 화면 낭독용으로만 남긴다.
         child: InkWell(
           onTap: () => onTap(index),
+          // 고른 탭이 바로 진해지므로 누를 때 따로 칠하지 않는다.
+          highlightColor: Colors.transparent,
           child: ExcludeSemantics(
             child: Center(
               child: SizedBox.square(

@@ -1,6 +1,8 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
-import 'package:dalm/features/profile/presentation/widgets/shared/profile_toggle_switch.dart';
+import 'package:dalm/core/widgets/dalm_switch.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -31,9 +33,7 @@ class ProfileNotificationToggleCard extends StatelessWidget {
           onTap: onChanged == null ? null : () => onChanged(!value),
           // 카드로 감싸지 않고 아래 줄로만 나눈다.
           child: DecoratedBox(
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: DalmColors.border)),
-            ),
+            decoration: const BoxDecoration(border: DalmLine.bottom),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Row(
@@ -50,7 +50,7 @@ class ProfileNotificationToggleCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        DalmWordText(
                           description,
                           style: DalmTypography.caption.copyWith(
                             color: DalmColors.textSecondary,
@@ -60,7 +60,10 @@ class ProfileNotificationToggleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  ProfileToggleSwitch(value: value),
+                  // 읽어 주기는 이 줄이 맡는다.
+                  ExcludeSemantics(
+                    child: DalmSwitch(value: value, onChanged: onChanged),
+                  ),
                 ],
               ),
             ),
@@ -130,9 +133,7 @@ class _NotificationToggleCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Row(

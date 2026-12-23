@@ -9,6 +9,7 @@ import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
 import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -46,12 +47,7 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
     final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: l10n.commonTodaysRecord,
-        showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
-      ),
+      appBar: DalmAppBar(title: l10n.commonTodaysRecord, showBackButton: true),
       body: SafeArea(
         top: false,
         child: DalmFixedActions(
@@ -69,7 +65,7 @@ class _PhotoRecordScreenState extends State<PhotoRecordScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                DalmWordText(
                   l10n.photoRecordSubtitle,
                   style: DalmTypography.body.copyWith(
                     color: DalmColors.textSecondary,
@@ -127,7 +123,7 @@ class _SearchStartSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -158,9 +154,12 @@ class _SearchStartSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         const SizedBox(height: 16),
-        Text(l10n.photoSearchCompareNote(_searchDays), style: secondaryCaption),
+        DalmWordText(
+          l10n.photoSearchCompareNote(_searchDays),
+          style: secondaryCaption,
+        ),
       ],
     );
   }

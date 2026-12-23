@@ -5,6 +5,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/match/data/providers/match_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
 import 'package:dalm/features/moment/domain/entities/moment_status.dart';
@@ -82,7 +83,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
     final message = HiddenItemsViewModel.messageFor(error);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: DalmWordText(message)));
   }
 
   @override
@@ -95,8 +96,6 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       appBar: DalmAppBar(
         title: context.l10n.safetyHiddenItemsTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -113,7 +112,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                 postcardCount: data?.postcards.length ?? 0,
               ),
               const SizedBox(height: 4),
-              Text(
+              DalmWordText(
                 _selectedTab == 0
                     ? context.l10n.safetyHiddenMomentsDescription
                     : context.l10n.safetyHiddenPostcardsDescription,
@@ -123,7 +122,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Divider(height: 1, color: DalmColors.border),
+              const Divider(height: 1),
               ...state.when(
                 loading: () => List<Widget>.generate(
                   2,
@@ -225,7 +224,7 @@ class _HiddenItemsEmpty extends StatelessWidget {
       height: 700,
       child: Align(
         alignment: const Alignment(0, -0.25),
-        child: Text(
+        child: DalmWordText(
           message,
           style: DalmTypography.body.copyWith(
             fontSize: 15,
@@ -250,7 +249,7 @@ class _HiddenItemsError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          DalmWordText(
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(
@@ -351,7 +350,7 @@ class _PostcardRestoreNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 24),
-      child: Text(
+      child: DalmWordText(
         context.l10n.safetyHiddenPostcardDeleteNotice,
         style: DalmTypography.caption.copyWith(
           color: DalmColors.textSecondary,

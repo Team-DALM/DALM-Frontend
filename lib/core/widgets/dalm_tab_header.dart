@@ -35,6 +35,7 @@ class DalmTabHeader extends StatelessWidget {
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                     height: 1.3,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),

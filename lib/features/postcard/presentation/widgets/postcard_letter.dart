@@ -1,5 +1,7 @@
 import 'package:dalm/core/formatters/dalm_date.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -107,7 +109,7 @@ class PostcardLetterPhotos extends StatelessWidget {
       color: _placeholder,
       child: Center(
         child: Icon(
-          Icons.broken_image_outlined,
+          CupertinoIcons.photo,
           color: paperCaption,
           semanticLabel: context.l10n.commonPhotoLoadFailed,
         ),
@@ -231,7 +233,7 @@ class _PostcardMessageTextState extends State<PostcardMessageText> {
         // 상태는 왼쪽, 바꿔 보기는 오른쪽 끝에 둔다. 글씨를 키우면 왼쪽 글만 줄을 바꾼다.
         child: Row(
           children: [
-            Expanded(child: Text(note, style: style)),
+            Expanded(child: DalmWordText(note, style: style)),
             if (action != null && onAction != null) ...[
               const SizedBox(width: 12),
               PaperTextAction(

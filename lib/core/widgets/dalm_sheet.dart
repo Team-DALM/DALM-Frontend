@@ -1,12 +1,17 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/dalm_colors.dart';
+import '../../app/theme/dalm_line.dart';
 import '../../app/theme/dalm_typography.dart';
 import '../../l10n/l10n.dart';
+import 'dalm_word_text.dart';
 
 /// 아래에서 올라오는 창을 같은 모양으로 연다.
 ///
 /// 화면 바탕과 같은 색, 위쪽 모서리만 둥글게, 뒤는 같은 어둡기로 가린다.
+///
+/// 여닫는 움직임은 아이폰 창처럼 빠르게 나와 부드럽게 멈춘다.
 Future<T?> showDalmSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -21,6 +26,10 @@ Future<T?> showDalmSheet<T>(
     backgroundColor: DalmColors.background,
     barrierColor: DalmColors.overlay,
     clipBehavior: Clip.antiAlias,
+    sheetAnimationStyle: const AnimationStyle(
+      duration: Duration(milliseconds: 360),
+      reverseDuration: Duration(milliseconds: 260),
+    ),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -53,7 +62,7 @@ class DalmSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleText = Text(
+    final titleText = DalmWordText(
       title,
       style: DalmTypography.title.copyWith(
         fontSize: 18,
@@ -90,14 +99,14 @@ class DalmSheetFrame extends StatelessWidget {
                   IconButton(
                     tooltip: context.l10n.commonClose,
                     onPressed: onClose,
-                    icon: const Icon(Icons.close_rounded, size: 22),
+                    icon: const Icon(CupertinoIcons.xmark, size: 18),
                     color: DalmColors.textPrimary,
                   ),
                 ],
               ),
             if (message != null) ...[
               const SizedBox(height: 8),
-              Text(
+              DalmWordText(
                 message!,
                 style: DalmTypography.caption.copyWith(
                   height: 1.45,
@@ -122,8 +131,8 @@ class DalmSheetRow extends StatelessWidget {
     this.titleColor = DalmColors.textPrimary,
     this.onTap,
     this.trailing = const Icon(
-      Icons.chevron_right_rounded,
-      size: 20,
+      CupertinoIcons.chevron_right,
+      size: 15,
       color: DalmColors.textSecondary,
     ),
   });
@@ -140,9 +149,7 @@ class DalmSheetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -162,7 +169,7 @@ class DalmSheetRow extends StatelessWidget {
                     ),
                     if (description != null) ...[
                       const SizedBox(height: 4),
-                      Text(
+                      DalmWordText(
                         description!,
                         style: DalmTypography.caption.copyWith(
                           height: 1.45,

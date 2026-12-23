@@ -249,9 +249,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coreNetworkUnknownError => '不明なエラーが発生しました。';
 
   @override
-  String get corePhotoLoading => '写真を読み込み中';
-
-  @override
   String get corePhotoPairHiddenLabel => 'まだ隠れている\n見知らぬ人の場面';
 
   @override
@@ -367,6 +364,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeTodayChooseAnother => '別の写真を選んでください。';
+
+  @override
+  String homeTodayDate(String date, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '日曜日',
+      '1': '月曜日',
+      '2': '火曜日',
+      '3': '水曜日',
+      '4': '木曜日',
+      '5': '金曜日',
+      '6': '土曜日',
+      'other': '',
+    });
+    return '$date $_temp0';
+  }
 
   @override
   String get homeTodayLoadFailed => '今日の写真を読み込めません。';
@@ -1364,16 +1376,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get photoUploadAlbumDescription => '最近の写真から一枚を選びます。';
-
-  @override
   String get photoUploadAlbumOpenFailed => 'アルバムを開けませんでした。しばらくしてからもう一度お試しください。';
 
   @override
   String get photoUploadAlbumTitle => 'アルバムから選ぶ';
-
-  @override
-  String get photoUploadCameraDescription => '目の前の場面を、そのまま残します。';
 
   @override
   String get photoUploadCameraOpenFailed => 'カメラを開けませんでした。しばらくしてからもう一度お試しください。';
@@ -1386,7 +1392,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoUploadCameraPermissionRestricted => 'この端末ではカメラの権限を変更できません。';
 
   @override
-  String get photoUploadCameraTitle => 'カメラで撮影する';
+  String get photoUploadCameraTitle => 'カメラで撮る';
 
   @override
   String get photoUploadErrorRegisterFailed => '写真を登録できませんでした。';
@@ -1515,16 +1521,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '選んだ写真を復元できませんでした。もう一度選んでください。';
 
   @override
-  String get photoUploadPlaceholderRatioNote => '4:5の縦長の比率で記録されます。';
+  String get photoUploadPrivacyNote => '公開フィードに投稿されることはありません。';
 
   @override
-  String get photoUploadPlaceholderSemantics => 'アルバムから写真を選ぶ';
-
-  @override
-  String get photoUploadPlaceholderTitle => '写真を一枚';
-
-  @override
-  String get photoUploadPrivacyNote => '写真が公開フィードに投稿されることはありません。';
+  String get photoUploadRatioNote => '縦長の4:5に切り抜いて登録します。';
 
   @override
   String get photoUploadRecoveryLogin => 'もう一度ログインする';
@@ -2002,11 +2002,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileNotificationValidationTitle => '写真の分析結果';
 
   @override
-  String profilePhotoCount(int count) {
-    return '$count枚';
-  }
-
-  @override
   String profilePhotoCountCompact(int count) {
     return '$count枚';
   }
@@ -2054,17 +2049,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String profileSceneAnalyzedCount(int count) {
-    return '分析した写真 $count枚';
+    return '分析した写真は全部で$count枚です。';
   }
-
-  @override
-  String get profileSceneCategoryMood => '雰囲気';
-
-  @override
-  String get profileSceneCategoryObject => 'もの';
-
-  @override
-  String get profileSceneCategoryScene => '場面';
 
   @override
   String profileSceneCellSemantics(String label, int count) {
@@ -2075,26 +2061,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileSceneEmpty => '分析された写真の特徴はまだありません。';
 
   @override
-  String get profileSceneFootnote => 'マッチに使われた写真の特徴を、月ごとにまとめた結果です。';
-
-  @override
-  String profileSceneLead(String label) {
-    return 'いちばん多く写した特徴は $label';
-  }
-
-  @override
-  String profileSceneLeadSemantics(String label, int count, int percent) {
-    return 'いちばん多く写した特徴は$label、$count枚、分析した写真の$percent%';
-  }
-
-  @override
-  String profileSceneLeadWithCategory(String label, String category) {
-    return 'いちばん多く写した特徴は $label · $category';
-  }
-
-  @override
-  String profileSceneShare(int percent) {
-    return '分析した写真の$percent%';
+  String profileSceneLead(String label, int count) {
+    return '「$label」の写真 $count枚';
   }
 
   @override
@@ -2111,51 +2079,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileTabTitle => 'マイページ';
-
-  @override
-  String get profileTimeEmpty => '記録なし';
-
-  @override
-  String profileTimeMostly(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': '朝',
-      'afternoon': '午後',
-      'evening': '夕方',
-      'night': '夜',
-      'other': '',
-    });
-    return '主に$_temp0に記録しました';
-  }
-
-  @override
-  String profileTimePeakSemantics(int hour, int count) {
-    return 'いちばん多く記録した時間 $hour時、$count枚';
-  }
-
-  @override
-  String profileTimePeakSentence(int from, int to, int count) {
-    return '$from時から$to時のあいだに$count枚を記録しました。';
-  }
-
-  @override
-  String profileTimePeriodLabel(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': '朝',
-      'afternoon': '午後',
-      'evening': '夕方',
-      'night': '夜',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String profileTimePeriodRange(String from, String to) {
-    return '$from–$to時';
-  }
-
-  @override
-  String get profileTimeTitle => 'よく過ごした時間帯';
 
   @override
   String get profileVisionHeadlineAnalyzing => '今月の記録を\nまだ読み解いています。';
@@ -2216,34 +2139,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileVisionTitleThisMonth => '今月のまなざし';
 
   @override
-  String profileWeekdayMostOn(String weekday) {
-    String _temp0 = intl.Intl.selectLogic(weekday, {
-      '0': '日',
-      '1': '月',
-      '2': '火',
-      '3': '水',
-      '4': '木',
-      '5': '金',
-      '6': '土',
-      'other': '',
-    });
-    return '$_temp0曜日がいちばん多い';
-  }
-
-  @override
-  String profileWeekdaySemantics(
-    int sun,
-    int mon,
-    int tue,
-    int wed,
-    int thu,
-    int fri,
-    int sat,
-  ) {
-    return '曜日ごとの記録：日曜 $sun枚、月曜 $mon枚、火曜 $tue枚、水曜 $wed枚、木曜 $thu枚、金曜 $fri枚、土曜 $sat枚';
-  }
-
-  @override
   String profileWeekdayShort(String weekday) {
     String _temp0 = intl.Intl.selectLogic(weekday, {
       '0': '日',
@@ -2259,7 +2154,99 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get profileWeekdayTitle => 'よく記録した曜日';
+  String profileWhenCellSemantics(String weekday, String period, int count) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '日',
+      '1': '月',
+      '2': '火',
+      '3': '水',
+      '4': '木',
+      '5': '金',
+      '6': '土',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(period, {
+      'night': '未明',
+      'morning': '朝',
+      'afternoon': '午後',
+      'evening': '夜',
+      'other': '',
+    });
+    return '$_temp0曜日の$_temp1 $count枚';
+  }
+
+  @override
+  String get profileWhenEmpty => 'まだ写真がありません。';
+
+  @override
+  String get profileWhenNoPeak => '決まった時間はありません';
+
+  @override
+  String get profileWhenNote => '点ひとつが写真1枚です。';
+
+  @override
+  String profileWhenPeak(String weekday, String period) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '日',
+      '1': '月',
+      '2': '火',
+      '3': '水',
+      '4': '木',
+      '5': '金',
+      '6': '土',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(period, {
+      'night': '未明',
+      'morning': '朝',
+      'afternoon': '午後',
+      'evening': '夜',
+      'other': '',
+    });
+    return '$_temp0曜日の$_temp1がいちばん多い';
+  }
+
+  @override
+  String profileWhenPeakPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': '未明',
+      'morning': '朝',
+      'afternoon': '午後',
+      'evening': '夜',
+      'other': '',
+    });
+    return '$_temp0がいちばん多い';
+  }
+
+  @override
+  String profileWhenPeakWeekday(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': '日',
+      '1': '月',
+      '2': '火',
+      '3': '水',
+      '4': '木',
+      '5': '金',
+      '6': '土',
+      'other': '',
+    });
+    return '$_temp0曜日がいちばん多い';
+  }
+
+  @override
+  String profileWhenPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': '未明',
+      'morning': '朝',
+      'afternoon': '午後',
+      'evening': '夜',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profileWhenTitle => 'よく載せるとき';
 
   @override
   String get safetyAnonymousUser => '匿名ユーザー';

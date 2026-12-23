@@ -1,6 +1,6 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/moment/domain/entities/moment_management.dart';
 import 'package:dalm/features/moment/presentation/view_models/moment_management_view_model.dart';
 import 'package:dalm/features/notification/data/providers/notification_data_providers.dart';
@@ -76,7 +76,9 @@ class _ProfileNotificationScreenState
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileNotificationSaveFailed)),
+        SnackBar(
+          content: DalmWordText(context.l10n.profileNotificationSaveFailed),
+        ),
       );
     } finally {
       if (mounted) setState(() => _saving.remove(setting));
@@ -93,18 +95,13 @@ class _ProfileNotificationScreenState
       appBar: DalmAppBar(
         title: l10n.profileNotificationTitle,
         showBackButton: true,
-        dividerIndent: 20,
-        titleStyle: DalmTypography.bodyBold.copyWith(
-          color: DalmColors.textPrimary,
-          fontSize: 14,
-        ),
       ),
       body: settings.when(
         loading: () => const ProfileNotificationSettingsSkeleton(),
         error: (_, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(searchNotificationSettingsProvider),
-            child: Text(l10n.profileNotificationLoadFailedRetry),
+            child: DalmWordText(l10n.profileNotificationLoadFailedRetry),
           ),
         ),
         data: (settings) => SingleChildScrollView(

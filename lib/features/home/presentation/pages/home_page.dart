@@ -68,10 +68,8 @@ class HomePage extends ConsumerWidget {
                   SnackBar(content: Text(context.l10n.commonRefreshFailed)),
                 );
             },
-            onPhotoUpload: () {
-              // 오늘의 사진 등록 화면으로 이동
-              context.push(AppRoutes.photoUpload);
-            },
+            // 화면을 옮기지 않고 아래 창에서 사진을 고른다.
+            onPhotoUpload: () => PhotoFlowCoordinator.choosePhoto(context),
             onMatchTap: (matchId) {
               final todayMatch = home.todayPhoto?.match;
               final viewed =

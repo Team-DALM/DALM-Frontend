@@ -22,6 +22,7 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dalm/core/widgets/dalm_entrance.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:go_router/go_router.dart';
 
 /// 편지지에 엽서를 쓰고, 다 보내면 접어서 봉투에 넣고 왁스로 봉하는 화면.
@@ -568,10 +569,10 @@ class _PostcardWriteScreenState extends ConsumerState<PostcardWriteScreen>
           border: InputBorder.none,
           contentPadding: EdgeInsets.zero,
           // 어디에 쓰는지 알 수 있게 첫 줄에 안내를 둔다.
-          hintText: context.l10n.postcardComposeHint,
-          hintMaxLines: 3,
-          hintStyle: postcardLetterStyle.copyWith(
-            color: DalmColors.textDisabled,
+          hint: DalmWordText(
+            context.l10n.postcardComposeHint,
+            maxLines: 3,
+            style: postcardLetterStyle.copyWith(color: DalmColors.textDisabled),
           ),
         ),
       ),

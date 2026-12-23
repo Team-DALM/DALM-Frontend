@@ -38,15 +38,21 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    // 맨 위 큰 숫자 '2장'과 아래 칸의 긴 이름·'1장'이 모두 카드 안에 있어야 한다.
-    expect(tester.getRect(find.text('2장')).right, lessThanOrEqualTo(272));
-    expect(tester.getRect(find.text('1장')).right, lessThanOrEqualTo(272));
-    expect(tester.getRect(find.text(label)).right, lessThanOrEqualTo(272));
-    expect(
-      tester
-          .getRect(find.textContaining(label, findRichText: true).first)
-          .right,
-      lessThanOrEqualTo(272),
-    );
+    // 큰 한 줄과 막대마다의 이름·장수가 모두 영역 안에 있어야 한다.
+    for (final finder in [
+      find.text('2장'),
+      find.text('1장'),
+      find.text(label),
+      find.text('$label 사진 2장'),
+    ]) {
+      expect(finder, findsWidgets);
+      for (final element in finder.evaluate()) {
+        final box = element.renderObject! as RenderBox;
+        expect(
+          box.localToGlobal(Offset(box.size.width, 0)).dx,
+          lessThanOrEqualTo(272),
+        );
+      }
+    }
   });
 }

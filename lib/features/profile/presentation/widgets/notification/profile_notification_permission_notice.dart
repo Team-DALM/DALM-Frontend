@@ -1,5 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -20,14 +22,12 @@ class ProfileNotificationPermissionNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 14),
-          Text(
+          DalmWordText(
             context.l10n.profileNotificationBlockedMessage,
             style: DalmTypography.body.copyWith(
               color: DalmColors.textPrimary,

@@ -1,3 +1,5 @@
+import 'package:dalm/core/widgets/dalm_spinner.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -110,7 +112,7 @@ class PostcardStageMessage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  DalmWordText(
                     detail,
                     textAlign: TextAlign.center,
                     style: postcardStageCaption.copyWith(fontSize: 15),
@@ -130,13 +132,10 @@ class PostcardStageLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: SizedBox.square(
-      dimension: 24,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: DalmColors.textInverse,
-        semanticsLabel: context.l10n.coreLoadingContent,
-      ),
+    child: DalmSpinner(
+      size: 24,
+      color: DalmColors.textInverse,
+      semanticsLabel: context.l10n.coreLoadingContent,
     ),
   );
 }
@@ -155,7 +154,7 @@ class PostcardStageFailure extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          DalmWordText(
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.body.copyWith(color: DalmColors.textInverse),

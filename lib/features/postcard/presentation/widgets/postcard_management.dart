@@ -29,7 +29,7 @@ Future<void> openPostcardManagement(
       title: l10n.postcardDetailManageTitle,
       children: [
         const SizedBox(height: 14),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         if (onOpenThread != null)
           DalmSheetRow(
             title: l10n.postcardViewThread,

@@ -1,8 +1,10 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_sheet.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/app_language.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,14 +25,14 @@ class ProfileLanguageSheet extends ConsumerWidget {
       onClose: () => Navigator.of(context).pop(),
       children: [
         const SizedBox(height: 14),
-        const Divider(height: 1, color: DalmColors.border),
+        const Divider(height: 1),
         for (final language in AppLanguage.values)
           DalmSheetRow(
             key: Key('language-${language.name}'),
             title: language.nativeName ?? l10n.profileLanguageSystem,
             trailing: language == selected
                 ? Icon(
-                    Icons.check_rounded,
+                    CupertinoIcons.checkmark_alt,
                     size: 20,
                     color: DalmColors.textPrimary,
                     semanticLabel: l10n.commonSelected,
@@ -44,7 +46,7 @@ class ProfileLanguageSheet extends ConsumerWidget {
             },
           ),
         const SizedBox(height: 12),
-        Text(
+        DalmWordText(
           l10n.profileLanguageServerNote,
           style: DalmTypography.caption.copyWith(
             height: 1.45,

@@ -1,12 +1,14 @@
 import 'package:dalm/core/widgets/dalm_fixed_actions.dart';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/error/network_exception.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_pair.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/match/data/providers/match_data_providers.dart';
 import 'package:dalm/features/match/presentation/routes/match_management.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
@@ -64,7 +66,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(
+            content: DalmWordText(
               _errorMessage(error, context.l10n.matchEvaluationSaveFailed),
             ),
           ),
@@ -114,8 +116,6 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
         appBar: DalmAppBar(
           title: context.l10n.matchEvaluationTitle,
           showBackButton: true,
-          leadingWidth: 44,
-          dividerIndent: 20,
           onMorePressed: () => _isSubmitting
               ? null
               : openMatchManagement(
@@ -172,14 +172,14 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            DalmWordText(
               l10n.matchEvaluationPurpose,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
               ),
             ),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: DalmColors.border),
+            const Divider(height: 1),
             ...MatchEvaluationOption.values.map(
               (option) => MatchEvaluationOptionCard(
                 option: option,
@@ -198,7 +198,7 @@ class _MatchEvaluationScreenState extends ConsumerState<MatchEvaluationScreen> {
           onPressed: _selectedOption == null || _isSubmitting ? null : _submit,
         ),
         const SizedBox(height: 12),
-        Text(
+        DalmWordText(
           l10n.matchEvaluationPrivateNotice,
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
@@ -227,7 +227,7 @@ class _MatchEvaluationLoadFailure extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            DalmWordText(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(
@@ -342,7 +342,7 @@ class _MatchEvaluationSkeletonState extends State<_MatchEvaluationSkeleton>
             const SizedBox(height: 8),
             const _SkeletonBlock(width: 220, height: 12),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: DalmColors.border),
+            const Divider(height: 1),
             ...List.generate(
               MatchEvaluationOption.values.length,
               (index) => const _EvaluationOptionSkeleton(),
@@ -361,9 +361,7 @@ class _EvaluationOptionSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: const Row(
         children: [
           _SkeletonBlock(width: 20, height: 20, radius: 10),

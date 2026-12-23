@@ -1,3 +1,4 @@
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -14,14 +15,14 @@ class HomeEmptySearchingSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        DalmWordText(
           l10n.homeEmptySearchingTitle,
           style: DalmTypography.bodyBold.copyWith(
             color: DalmColors.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        DalmWordText(
           l10n.homeEmptySearchingBody,
           style: DalmTypography.caption.copyWith(
             color: DalmColors.textSecondary,

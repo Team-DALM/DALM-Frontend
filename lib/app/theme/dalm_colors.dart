@@ -20,6 +20,9 @@ abstract final class DalmColors {
   static const warmBorder = DalmPalette.warmBorder;
   static const navigationInactive = DalmPalette.stone;
 
+  /// 흰 글씨를 얹는 사진을 받는 동안의 바탕.
+  static const photoPlaceholder = DalmPalette.stone;
+
   static const primaryAction = DalmPalette.deepInk;
   static const accentAction = DalmPalette.amber;
   static const secondaryAction = DalmPalette.slateBlue;

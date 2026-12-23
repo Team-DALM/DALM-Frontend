@@ -276,9 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreNetworkUnknownError => 'An unknown error occurred.';
 
   @override
-  String get corePhotoLoading => 'Loading photo';
-
-  @override
   String get corePhotoPairHiddenLabel => 'A stranger\'s scene,\nstill hidden';
 
   @override
@@ -447,6 +444,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTodayChooseAnother => 'Please choose another photo.';
+
+  @override
+  String homeTodayDate(String date, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': 'Sunday',
+      '1': 'Monday',
+      '2': 'Tuesday',
+      '3': 'Wednesday',
+      '4': 'Thursday',
+      '5': 'Friday',
+      '6': 'Saturday',
+      'other': '',
+    });
+    return '$_temp0, $date';
+  }
 
   @override
   String get homeTodayLoadFailed => 'Couldn\'t load today\'s photo.';
@@ -1580,18 +1592,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoUploadAlbumDescription => 'Pick one of your recent photos.';
-
-  @override
   String get photoUploadAlbumOpenFailed =>
       'We couldn\'t open your album. Please try again in a moment.';
 
   @override
   String get photoUploadAlbumTitle => 'Choose from album';
-
-  @override
-  String get photoUploadCameraDescription =>
-      'Capture the scene in front of you.';
 
   @override
   String get photoUploadCameraOpenFailed =>
@@ -1745,19 +1750,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t restore the photo you chose. Please choose it again.';
 
   @override
-  String get photoUploadPlaceholderRatioNote =>
-      'It\'s saved in a 4:5 portrait ratio.';
+  String get photoUploadPrivacyNote => 'It isn\'t posted to a public feed.';
 
   @override
-  String get photoUploadPlaceholderSemantics =>
-      'Choose a photo from your album';
-
-  @override
-  String get photoUploadPlaceholderTitle => 'One photo';
-
-  @override
-  String get photoUploadPrivacyNote =>
-      'Your photo isn\'t posted to a public feed.';
+  String get photoUploadRatioNote => 'You\'ll crop it to a 4:5 portrait.';
 
   @override
   String get photoUploadRecoveryLogin => 'Log in again';
@@ -2370,17 +2366,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNotificationValidationTitle => 'Photo analysis results';
 
   @override
-  String profilePhotoCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count photos',
-      one: '$count photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String profilePhotoCountCompact(int count) {
     return '$count';
   }
@@ -2436,20 +2421,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos analyzed',
-      one: '$count photo analyzed',
+      other: '$count analyzed photos',
+      one: '$count analyzed photo',
     );
-    return '$_temp0';
+    return 'Out of $_temp0.';
   }
-
-  @override
-  String get profileSceneCategoryMood => 'Mood';
-
-  @override
-  String get profileSceneCategoryObject => 'Objects';
-
-  @override
-  String get profileSceneCategoryScene => 'Scene';
 
   @override
   String profileSceneCellSemantics(String label, int count) {
@@ -2466,33 +2442,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSceneEmpty => 'No image features have been analyzed yet.';
 
   @override
-  String get profileSceneFootnote =>
-      'These are the image features used for matching, gathered month by month.';
-
-  @override
-  String profileSceneLead(String label) {
-    return 'Your most captured feature is $label';
-  }
-
-  @override
-  String profileSceneLeadSemantics(String label, int count, int percent) {
+  String profileSceneLead(String label, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count photos',
       one: '$count photo',
     );
-    return 'Your most captured feature is $label, $_temp0, $percent% of analyzed photos';
-  }
-
-  @override
-  String profileSceneLeadWithCategory(String label, String category) {
-    return 'Your most captured feature is $label · $category';
-  }
-
-  @override
-  String profileSceneShare(int percent) {
-    return '$percent% of analyzed photos';
+    return '“$label” in $_temp0';
   }
 
   @override
@@ -2509,63 +2466,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTabTitle => 'Profile';
-
-  @override
-  String get profileTimeEmpty => 'No records';
-
-  @override
-  String profileTimeMostly(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': 'in the morning',
-      'afternoon': 'in the afternoon',
-      'evening': 'in the evening',
-      'night': 'at night',
-      'other': '',
-    });
-    return 'Mostly recorded $_temp0';
-  }
-
-  @override
-  String profileTimePeakSemantics(int hour, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count photos',
-      one: '$count photo',
-    );
-    return 'Most frequent hour: $hour:00, $_temp0';
-  }
-
-  @override
-  String profileTimePeakSentence(int from, int to, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You uploaded $count photos',
-      one: 'You uploaded $count photo',
-    );
-    return '$_temp0 between $from:00 and $to:00.';
-  }
-
-  @override
-  String profileTimePeriodLabel(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': 'Morning',
-      'afternoon': 'Afternoon',
-      'evening': 'Evening',
-      'night': 'Night',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String profileTimePeriodRange(String from, String to) {
-    return '$from–$to';
-  }
-
-  @override
-  String get profileTimeTitle => 'Your usual hours';
 
   @override
   String get profileVisionHeadlineAnalyzing =>
@@ -2700,34 +2600,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileVisionTitleThisMonth => 'This month\'s perspective';
 
   @override
-  String profileWeekdayMostOn(String weekday) {
-    String _temp0 = intl.Intl.selectLogic(weekday, {
-      '0': 'Sundays',
-      '1': 'Mondays',
-      '2': 'Tuesdays',
-      '3': 'Wednesdays',
-      '4': 'Thursdays',
-      '5': 'Fridays',
-      '6': 'Saturdays',
-      'other': '',
-    });
-    return 'Mostly on $_temp0';
-  }
-
-  @override
-  String profileWeekdaySemantics(
-    int sun,
-    int mon,
-    int tue,
-    int wed,
-    int thu,
-    int fri,
-    int sat,
-  ) {
-    return 'Photos by weekday: Sunday $sun, Monday $mon, Tuesday $tue, Wednesday $wed, Thursday $thu, Friday $fri, Saturday $sat';
-  }
-
-  @override
   String profileWeekdayShort(String weekday) {
     String _temp0 = intl.Intl.selectLogic(weekday, {
       '0': 'Sun',
@@ -2743,7 +2615,118 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileWeekdayTitle => 'Days you record most';
+  String profileWhenCellSemantics(String weekday, String period, int count) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': 'Sunday',
+      '1': 'Monday',
+      '2': 'Tuesday',
+      '3': 'Wednesday',
+      '4': 'Thursday',
+      '5': 'Friday',
+      '6': 'Saturday',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(period, {
+      'night': 'small hours',
+      'morning': 'morning',
+      'afternoon': 'afternoon',
+      'evening': 'evening',
+      'other': '',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '$count photo',
+    );
+    return '$_temp0 $_temp1, $_temp2';
+  }
+
+  @override
+  String get profileWhenEmpty => 'No photos yet.';
+
+  @override
+  String get profileWhenNoPeak => 'No set time';
+
+  @override
+  String get profileWhenNote => 'Each dot is one photo.';
+
+  @override
+  String profileWhenPeak(String weekday, String period) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': 'Sunday',
+      '1': 'Monday',
+      '2': 'Tuesday',
+      '3': 'Wednesday',
+      '4': 'Thursday',
+      '5': 'Friday',
+      '6': 'Saturday',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(weekday, {
+      '0': 'Sunday',
+      '1': 'Monday',
+      '2': 'Tuesday',
+      '3': 'Wednesday',
+      '4': 'Thursday',
+      '5': 'Friday',
+      '6': 'Saturday',
+      'other': '',
+    });
+    String _temp2 = intl.Intl.selectLogic(period, {
+      'morning': 'mornings',
+      'afternoon': 'afternoons',
+      'evening': 'evenings',
+      'other': '',
+    });
+    String _temp3 = intl.Intl.selectLogic(period, {
+      'night': 'in the small hours of $_temp0',
+      'other': '$_temp1 $_temp2',
+    });
+    return 'Mostly $_temp3';
+  }
+
+  @override
+  String profileWhenPeakPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': 'in the small hours',
+      'morning': 'in the morning',
+      'afternoon': 'in the afternoon',
+      'evening': 'in the evening',
+      'other': '',
+    });
+    return 'Mostly $_temp0';
+  }
+
+  @override
+  String profileWhenPeakWeekday(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '0': 'Sundays',
+      '1': 'Mondays',
+      '2': 'Tuesdays',
+      '3': 'Wednesdays',
+      '4': 'Thursdays',
+      '5': 'Fridays',
+      '6': 'Saturdays',
+      'other': '',
+    });
+    return 'Mostly on $_temp0';
+  }
+
+  @override
+  String profileWhenPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'night': 'Small hours',
+      'morning': 'Morning',
+      'afternoon': 'Afternoon',
+      'evening': 'Evening',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profileWhenTitle => 'When you upload';
 
   @override
   String get safetyAnonymousUser => 'Anonymous user';

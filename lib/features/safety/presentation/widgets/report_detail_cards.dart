@@ -1,8 +1,10 @@
 import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_status_badge.dart';
 import 'package:dalm/features/safety/presentation/widgets/safety_row.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 신고 상세 맨 위: 접수 번호와 상태, 지금 어떻게 됐는지 한 문장.
@@ -56,7 +58,7 @@ class ReportDetailSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          DalmWordText(
             description,
             style: DalmTypography.caption.copyWith(
               color: DalmColors.textSecondary,
@@ -116,7 +118,7 @@ class ReportTargetCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                DalmWordText(
                   reason,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.textSecondary,
@@ -173,7 +175,11 @@ class ReportHelpCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, size: 20, color: DalmColors.textWarm),
+          const Icon(
+            CupertinoIcons.chevron_right,
+            size: 15,
+            color: DalmColors.textWarm,
+          ),
         ],
       ),
     );

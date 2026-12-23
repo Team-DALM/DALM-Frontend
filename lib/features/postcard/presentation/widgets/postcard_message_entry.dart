@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
@@ -141,7 +142,7 @@ class PostcardSheet extends StatelessWidget {
                     height: 44,
                   ),
                   padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_horiz_rounded),
+                  icon: const Icon(CupertinoIcons.ellipsis),
                   color: paperCaption,
                   tooltip: l10n.commonMore,
                 ),

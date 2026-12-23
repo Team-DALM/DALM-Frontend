@@ -7,6 +7,8 @@ import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/core/widgets/dalm_photo_frame.dart';
+import 'package:dalm/core/widgets/dalm_spinner.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/match/presentation/routes/match_management.dart';
 import 'package:dalm/features/match/presentation/view_models/match_evaluation_view_model.dart';
 import 'package:dalm/features/safety/domain/entities/report.dart';
@@ -160,7 +162,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
       content = ref
           .watch(provider)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(child: DalmSpinner(size: 24)),
             error: (error, stackTrace) => _PhotoReportLoadFailure(
               message: error is NetworkException
                   ? error.message
@@ -194,8 +196,6 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             ReportTargetType.user => l10n.safetyReportTitleUser,
           },
           showBackButton: true,
-          leadingWidth: 44,
-          dividerIndent: 20,
         ),
         body: SafeArea(top: false, child: content),
       ),
@@ -218,7 +218,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
             summary,
             if (widget.targetType == ReportTargetType.user) ...[
               const SizedBox(height: 8),
-              Text(
+              DalmWordText(
                 l10n.commonReportAlsoBlocks,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
@@ -227,7 +227,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            const Divider(height: 1, color: DalmColors.border),
+            const Divider(height: 1),
             const SizedBox(height: 28),
             Text(
               l10n.safetyReportQuestion,
@@ -238,7 +238,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            DalmWordText(
               l10n.safetyReportQuestionHint,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
@@ -266,7 +266,7 @@ class _PhotoReportScreenState extends ConsumerState<PhotoReportScreen> {
           isLoading: isSubmitting,
         ),
         const SizedBox(height: 12),
-        Text(
+        DalmWordText(
           l10n.safetyReportFalseWarning,
           textAlign: TextAlign.center,
           style: DalmTypography.caption.copyWith(
@@ -292,7 +292,7 @@ class _PhotoReportLoadFailure extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            DalmWordText(
               message,
               textAlign: TextAlign.center,
               style: DalmTypography.body.copyWith(
@@ -351,7 +351,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              DalmWordText(
                 l10n.safetyReportHiddenUntilReviewed,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.textSecondary,
@@ -359,7 +359,7 @@ class _ReportedPhotoSummary extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
+              DalmWordText(
                 l10n.safetyReportReporterPrivate,
                 style: DalmTypography.caption.copyWith(
                   color: DalmColors.secondaryAction,

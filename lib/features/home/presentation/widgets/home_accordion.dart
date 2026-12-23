@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/formatters/dalm_date.dart';
+import '../../../../core/widgets/dalm_progress_indicator.dart';
+import '../../../../core/widgets/dalm_word_text.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import 'home_today_section.dart';
 
@@ -108,7 +111,7 @@ class _HomeAccordionState extends State<HomeAccordion> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(l10n.commonSeeAll, style: DalmTypography.caption),
-                    const Icon(Icons.chevron_right, size: 17),
+                    const Icon(CupertinoIcons.chevron_right, size: 15),
                   ],
                 ),
               ),
@@ -272,7 +275,7 @@ class _Panel extends StatelessWidget {
                             Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: DalmWordText(
                                     title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -282,7 +285,7 @@ class _Panel extends StatelessWidget {
                                   ),
                                 ),
                                 const Icon(
-                                  Icons.chevron_right,
+                                  CupertinoIcons.chevron_right,
                                   color: Colors.white,
                                   size: 18,
                                 ),
@@ -311,44 +314,8 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     duration: duration,
     curve: Curves.easeInOutCubic,
-    tween: Tween(end: ((7 - days) / 6).clamp(0.0, 1.0)),
-    builder: (context, value, _) => SizedBox(
-      height: 14,
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7),
-            child: Container(
-              height: 2,
-              width: double.infinity,
-              color: DalmColors.border,
-              child: FractionallySizedBox(
-                widthFactor: value,
-                alignment: Alignment.centerLeft,
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        DalmColors.secondaryAction,
-                        DalmColors.emotionalAccent,
-                        DalmColors.destructive,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment(value * 2 - 1, 0),
-            child: const CircleAvatar(
-              radius: 7,
-              backgroundColor: DalmColors.emotionalAccent,
-            ),
-          ),
-        ],
-      ),
-    ),
+    // 첫날에도 채운 부분이 보이도록 오늘까지 넣어 센다.
+    tween: Tween(end: ((8 - days) / 7).clamp(0.0, 1.0)),
+    builder: (context, value, _) => DalmProgressLine(value: value),
   );
 }

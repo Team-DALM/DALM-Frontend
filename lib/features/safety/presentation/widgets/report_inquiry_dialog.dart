@@ -1,11 +1,14 @@
 import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/config/app_config.dart';
 import 'package:dalm/core/config/support_email.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dalm/app/theme/dalm_radius.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 
 Future<void> showReportInquiryDialog(
   BuildContext context, {
@@ -87,13 +90,13 @@ class ReportInquiryDialog extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const Icon(CupertinoIcons.xmark, size: 18),
                   color: DalmColors.textWarm,
                   tooltip: l10n.commonClose,
                 ),
               ],
             ),
-            Text(
+            DalmWordText(
               l10n.safetyInquiryDescription,
               style: DalmTypography.caption.copyWith(
                 height: 1.45,
@@ -101,7 +104,7 @@ class ReportInquiryDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(height: 1, color: DalmColors.border),
+            const Divider(height: 1),
             _InquiryRow(
               label: l10n.safetyInquiryEmailLabel,
               value: AppConfig.supportEmail,
@@ -159,9 +162,7 @@ class _InquiryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(

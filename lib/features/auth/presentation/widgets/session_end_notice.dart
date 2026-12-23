@@ -1,4 +1,5 @@
 import 'package:dalm/core/network/auth/session_end.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,7 @@ class _SessionEndNoticeState extends ConsumerState<SessionEndNotice> {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(switch (reason) {
+          content: DalmWordText(switch (reason) {
             SessionEndReason.expired => l10n.authSessionExpired,
             SessionEndReason.restricted => l10n.authLoginAccountRestricted,
           }),

@@ -1,5 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePrivacyInfoCard extends StatelessWidget {
@@ -20,9 +22,7 @@ class ProfilePrivacyInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 18),
         child: Column(
@@ -36,7 +36,7 @@ class ProfilePrivacyInfoCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            DalmWordText(
               description,
               style: DalmTypography.caption.copyWith(
                 color: DalmColors.textSecondary,
@@ -44,7 +44,7 @@ class ProfilePrivacyInfoCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            DalmWordText(
               helperText,
               style: DalmTypography.caption.copyWith(
                 color: helperColor,

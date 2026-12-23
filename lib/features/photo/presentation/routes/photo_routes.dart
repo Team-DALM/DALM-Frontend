@@ -16,17 +16,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-void _openPhotoCrop(BuildContext context, String imagePath) {
-  PhotoFlowCoordinator.openCrop(context, imagePath);
-}
-
 final photoRootRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.photoUpload,
     builder: (context, state) {
       return PhotoUploadScreen(
-        onPhotoCaptured: (path) => _openPhotoCrop(context, path),
-        onPhotoSelected: (path) => _openPhotoCrop(context, path),
+        onPicked: (path) => PhotoFlowCoordinator.openCrop(context, path),
       );
     },
   ),

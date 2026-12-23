@@ -1,5 +1,4 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/features/profile/presentation/widgets/privacy/profile_privacy_menu.dart';
 import 'package:dalm/features/profile/presentation/widgets/privacy/profile_privacy_toggle_card.dart';
@@ -16,15 +15,7 @@ class ProfilePrivacyScreen extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: l10n.profilePrivacyTitle,
-        showBackButton: true,
-        dividerIndent: 20,
-        titleStyle: DalmTypography.bodyBold.copyWith(
-          color: DalmColors.textPrimary,
-          fontSize: 14,
-        ),
-      ),
+      appBar: DalmAppBar(title: l10n.profilePrivacyTitle, showBackButton: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         child: Column(

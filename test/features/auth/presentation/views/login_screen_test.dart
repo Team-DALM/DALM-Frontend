@@ -1,10 +1,12 @@
 import 'package:dalm/core/storage/token_storage_provider.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/auth/presentation/views/login_screen.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_apple_button.dart';
 import 'package:dalm/features/auth/presentation/widgets/login_kakao_button.dart';
 import 'package:dalm/features/onboarding/data/providers/onboarding_data_providers.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -183,7 +185,7 @@ void main() {
 
     expect(opened, ['terms', 'privacy']);
     // 문서를 열어 본 것만으로 동의한 것으로 치지 않는다.
-    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.byIcon(CupertinoIcons.checkmark_alt), findsNothing);
   });
 
   for (final language in ['ko', 'en', 'ja']) {
@@ -235,6 +237,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('동의 항목은 낱말 중간에서 줄을 바꾸지 않는다', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: LoginScreen())),
+    );
+    tester.takeException();
+    await tester.ensureVisible(find.byType(LoginKakaoButton));
+    await tester.tap(find.byType(LoginKakaoButton));
+    await tester.pumpAndSettle();
+    for (final consent in _requiredConsents) {
+      expect(tester.widget(find.text(consent)), isA<DalmWordText>());
+    }
+  });
 
   testWidgets('표시한 동의를 가입 요청까지 그대로 넘긴다', (tester) async {
     final onboarding = FakeOnboardingRepository(

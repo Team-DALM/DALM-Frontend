@@ -64,7 +64,7 @@ const _emptyPostcards = bool.fromEnvironment('DALM_PREVIEW_EMPTY_POSTCARDS');
 // --dart-define=DALM_PREVIEW_NO_SEARCHING=true
 const _noSearching = bool.fromEnvironment('DALM_PREVIEW_NO_SEARCHING');
 
-enum _TodayPreviewState { validating, rejected, searching, matched }
+enum _TodayPreviewState { none, validating, rejected, searching, matched }
 
 /// 서버가 요청 언어(Accept-Language)로 주는 문구를 흉내 낸다. 화면 언어에 맞는 것을 고른다.
 /// 데이터를 받을 때마다 부르므로 앱 언어를 바꾸면 다시 받은 데이터부터 새 언어로 나온다.
@@ -256,7 +256,11 @@ String _matchExplanation(int index) => switch (index) {
 /// 내 닉네임. 닉네임은 가입한 언어로 정해지므로, 화면 언어로 가입한 사람처럼 둔다.
 String _myNickname() => _t('하린', 'Dawn Reader', '朝霧の写真家');
 
-const _todayPreviewState = _TodayPreviewState.rejected;
+/// 홈의 오늘 사진 상태. `--dart-define=DALM_PREVIEW_TODAY=none`이면 아직 올리지
+/// 않은 상태(올리브 그림과 '오늘 사진 올리기')를 본다. 값은 [_TodayPreviewState] 이름.
+final _todayPreviewState = _TodayPreviewState.values.byName(
+  const String.fromEnvironment('DALM_PREVIEW_TODAY', defaultValue: 'rejected'),
+);
 
 Future<void> main() async {
   await _startPreviewPhotoServer();
@@ -429,12 +433,8 @@ const _twoMonthsAgoFeatures = {
 
 /// 달 카드 배경과 기록 달력에 쓸 그 달의 사진.
 moments.MomentPage _fakeMonthMoments(String month) {
+  if (month == _fakeMonthKey(0)) return _fakeThisMonthMoments();
   final images = switch (month) {
-    _ when month == _fakeMonthKey(0) => const [
-      _Photo.fireworksRooftop,
-      _Photo.palacePondNight,
-      _Photo.stoneWallGarden,
-    ],
     _ when month == _fakeMonthKey(1) => const [
       _Photo.hilltopSunset,
       _Photo.silverGrass,
@@ -457,6 +457,40 @@ moments.MomentPage _fakeMonthMoments(String month) {
   );
 }
 
+/// 이번 달은 요약의 12장에 맞춰 날과 시간을 흩어 둔다(시선의 '자주 올린 때').
+moments.MomentPage _fakeThisMonthMoments() {
+  const times = [
+    (1, 16),
+    (3, 9),
+    (5, 16),
+    (6, 17),
+    (9, 16),
+    (10, 17),
+    (12, 17),
+    (13, 9),
+    (15, 20),
+    (19, 16),
+    (21, 8),
+    (22, 16),
+  ];
+  final now = DateTime.now();
+  return moments.MomentPage(
+    hasNext: false,
+    items: [
+      for (final (index, (day, hour)) in times.indexed)
+        if (day <= now.day)
+          MomentSummary(
+            photoId: 'preview-this-month-$index',
+            imageUrl: _Photo.values[index % _Photo.values.length].url,
+            status: index % 4 == 1
+                ? MomentStatus.matched
+                : MomentStatus.expired,
+            registeredAt: DateTime(now.year, now.month, day, hour),
+          ),
+    ],
+  );
+}
+
 final class _FakeHomeRepository implements HomeRepository {
   bool hasViewedRecentMatch = false;
   @override
@@ -465,7 +499,10 @@ final class _FakeHomeRepository implements HomeRepository {
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
     return HomeOverview(
-      canRegister: _todayPreviewState == _TodayPreviewState.rejected,
+      canRegister: switch (_todayPreviewState) {
+        _TodayPreviewState.none || _TodayPreviewState.rejected => true,
+        _ => false,
+      },
       todayPhoto: _fakeTodayPhoto(),
       searchingMoments: [
         if (!_noSearching) ...[
@@ -502,10 +539,11 @@ final class _FakeHomeRepository implements HomeRepository {
   }
 }
 
-HomeTodayPhoto _fakeTodayPhoto() {
+HomeTodayPhoto? _fakeTodayPhoto() {
   final now = DateTime.now();
 
   return switch (_todayPreviewState) {
+    _TodayPreviewState.none => null,
     _TodayPreviewState.validating => HomeTodayPhoto(
       id: 'fake-today-photo-1',
       imageUrl: _Photo.fireworksRooftop.url,

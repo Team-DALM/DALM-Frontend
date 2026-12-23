@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../../../app/theme/dalm_colors.dart';
 import '../../../../app/theme/dalm_typography.dart';
+import '../../../../core/widgets/dalm_app_bar.dart';
 import '../../../../core/widgets/dalm_button.dart';
 import '../../../../core/widgets/dalm_overlapping_photos.dart';
+import '../../../../core/widgets/dalm_word_text.dart';
 import '../../../home/presentation/view_models/home_view_model.dart';
 import '../../data/providers/match_data_providers.dart';
 import '../view_models/match_detail_view_model.dart';
@@ -27,7 +29,7 @@ double _textHeight(
   double maxWidth,
 ) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: DalmWordText.span(text, style),
     textDirection: TextDirection.ltr,
     textScaler: textScaler,
   )..layout(maxWidth: maxWidth);
@@ -85,9 +87,11 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
     final partnerLabel = l10n.commonStrangerScene;
     return Scaffold(
       backgroundColor: DalmColors.primaryAction,
-      appBar: AppBar(
+      appBar: const DalmAppBar(
+        title: '',
+        showBackButton: true,
+        onDark: true,
         backgroundColor: DalmColors.primaryAction,
-        foregroundColor: DalmColors.textInverse,
       ),
       body: SafeArea(
         top: false,
@@ -198,7 +202,7 @@ class _MatchRevealPageState extends ConsumerState<MatchRevealPage> {
                             ),
                           ),
                           const SizedBox(height: _textGap),
-                          Text(headline, style: headlineStyle),
+                          DalmWordText(headline, style: headlineStyle),
                           const SizedBox(height: _bottom),
                         ],
                       ),

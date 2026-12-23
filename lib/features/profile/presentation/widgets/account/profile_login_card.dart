@@ -1,4 +1,5 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
+import 'package:dalm/app/theme/dalm_line.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/features/profile/domain/entities/profile_login_provider.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
@@ -15,9 +16,7 @@ class ProfileLoginCard extends StatelessWidget {
     final l10n = context.l10n;
     // 카드로 감싸지 않고 아래 줄로만 나눈다.
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
@@ -92,9 +91,7 @@ class _ProfileLoginCardSkeletonState extends State<ProfileLoginCardSkeleton>
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: DalmColors.border)),
-      ),
+      decoration: const BoxDecoration(border: DalmLine.bottom),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: AnimatedBuilder(

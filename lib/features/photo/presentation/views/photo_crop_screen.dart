@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/photo/data/services/photo_jpeg_encoder.dart';
 import 'package:dalm/features/photo/data/services/photo_temporary_file_manager.dart';
 import 'package:dalm/features/photo/presentation/routes/photo_flow_coordinator.dart';
@@ -10,8 +12,10 @@ import 'package:dalm/features/photo/presentation/view_models/photo_upload_task_v
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_toolbar.dart';
 import 'package:dalm/features/photo/presentation/widgets/crop/photo_crop_viewport.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 선택한 사진을 4:5 비율로 맞추는 화면
@@ -112,7 +116,7 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(context.l10n.photoCropExportFailed)),
+        SnackBar(content: DalmWordText(context.l10n.photoCropExportFailed)),
       );
   }
 
@@ -125,89 +129,96 @@ class _PhotoCropScreenState extends ConsumerState<PhotoCropScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_isExporting,
-      child: Scaffold(
-        backgroundColor: DalmColors.photoEditorBackground,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _CropHeader(
-                canProceed: !_isExporting && _isImageReady,
-                onBack: _isExporting
-                    ? null
-                    : () => Navigator.of(context).maybePop(),
-                onNext: _complete,
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cropAreaWidth = constraints.maxWidth.clamp(
-                      0.0,
-                      390.0,
-                    );
-                    final designScale = cropAreaWidth / 390;
-                    final cropAreaHeight = 490 * designScale;
-                    final cropWidth = (cropAreaWidth - 60).clamp(0.0, 330.0);
+      // 먹색 바탕이라 위쪽 시계와 배터리를 흰색으로 둔다.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: DalmColors.photoEditorBackground,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _CropHeader(
+                  canProceed: !_isExporting && _isImageReady,
+                  onBack: _isExporting
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
+                  onNext: _complete,
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cropAreaWidth = constraints.maxWidth.clamp(
+                        0.0,
+                        390.0,
+                      );
+                      final designScale = cropAreaWidth / 390;
+                      final cropAreaHeight = 490 * designScale;
+                      final cropWidth = (cropAreaWidth - 60).clamp(0.0, 330.0);
 
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Column(
-                          children: [
-                            PhotoCropViewport(
-                              imagePath: widget.imagePath,
-                              boundaryKey: _cropBoundaryKey,
-                              transformationController:
-                                  _transformationController,
-                              quarterTurns: _quarterTurns,
-                              areaWidth: cropAreaWidth,
-                              areaHeight: cropAreaHeight,
-                              cropWidth: cropWidth,
-                              onImageReadyChanged: _setImageReady,
-                            ),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              child: Center(
-                                child: _isExporting
-                                    ? const _RegistrationProgress()
-                                    : Text(
-                                        context.l10n.photoCropHint,
-                                        style: DalmTypography.caption.copyWith(
-                                          color: DalmColors
-                                              .photoEditorTextSecondary,
-                                        ),
-                                      ),
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Column(
+                            children: [
+                              PhotoCropViewport(
+                                imagePath: widget.imagePath,
+                                boundaryKey: _cropBoundaryKey,
+                                transformationController:
+                                    _transformationController,
+                                quarterTurns: _quarterTurns,
+                                areaWidth: cropAreaWidth,
+                                areaHeight: cropAreaHeight,
+                                cropWidth: cropWidth,
+                                onImageReadyChanged: _setImageReady,
                               ),
-                            ),
-                            SizedBox(
-                              width: (cropAreaWidth - 44).clamp(0.0, 346.0),
-                              child: Divider(
-                                key: const Key('photoCropToolbarDivider'),
-                                height: 1,
-                                thickness: 1,
-                                color: DalmColors.textInverse.withValues(
-                                  alpha: 0.18,
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Center(
+                                  child: _isExporting
+                                      ? const _RegistrationProgress()
+                                      : DalmWordText(
+                                          context.l10n.photoCropHint,
+                                          style: DalmTypography.caption
+                                              .copyWith(
+                                                color: DalmColors
+                                                    .photoEditorTextSecondary,
+                                              ),
+                                        ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: cropAreaWidth,
-                              child: PhotoCropToolbar(
-                                onReset: _reset,
-                                onRotate: _rotate,
+                              SizedBox(
+                                width: (cropAreaWidth - 44).clamp(0.0, 346.0),
+                                child: Divider(
+                                  key: const Key('photoCropToolbarDivider'),
+                                  height: 1,
+                                  thickness: 1,
+                                  color: DalmColors.textInverse.withValues(
+                                    alpha: 0.18,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 32),
-                          ],
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: cropAreaWidth,
+                                child: PhotoCropToolbar(
+                                  onReset: _reset,
+                                  onRotate: _rotate,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -235,7 +246,7 @@ class _RegistrationProgress extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             LinearProgressIndicator(
-              color: DalmColors.emotionalAccent,
+              color: DalmColors.textInverse,
               backgroundColor: DalmColors.photoEditorDivider,
               minHeight: 3,
               borderRadius: const BorderRadius.all(Radius.circular(2)),
@@ -268,37 +279,39 @@ class _CropHeader extends StatelessWidget {
       height: kToolbarHeight,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: context.l10n.commonBack,
-              onPressed: onBack,
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: DalmColors.textInverse,
-              ),
+        child: NavigationToolbar(
+          leading: IconButton(
+            tooltip: context.l10n.commonBack,
+            onPressed: onBack,
+            icon: const Icon(
+              CupertinoIcons.chevron_back,
+              color: DalmColors.textInverse,
             ),
-            Text(
+          ),
+          // 높이가 정해진 줄이라 앱 바처럼 글씨 키우기에 한도를 둔다.
+          middle: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.34,
+            child: Text(
               context.l10n.photoCropTitle,
-              style: DalmTypography.bodyBold.copyWith(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DalmAppBar.titleStyle.copyWith(
                 color: DalmColors.textInverse,
               ),
             ),
-            const Spacer(),
-            TextButton(
-              onPressed: canProceed ? onNext : null,
-              child: Text(
-                context.l10n.photoCropNext,
-                style: DalmTypography.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: canProceed
-                      ? DalmColors.emotionalAccent
-                      : DalmColors.photoEditorTextSecondary,
-                ),
+          ),
+          trailing: TextButton(
+            onPressed: canProceed ? onNext : null,
+            child: Text(
+              context.l10n.photoCropNext,
+              style: DalmTypography.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: canProceed
+                    ? DalmColors.emotionalAccent
+                    : DalmColors.photoEditorTextSecondary,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -15,6 +15,7 @@ import 'package:dalm/features/profile/presentation/view_models/profile_view_mode
 import 'package:dalm/features/profile/presentation/views/profile_screen.dart';
 import 'package:dalm/features/profile/presentation/widgets/main/profile_month_carousel.dart';
 import 'package:dalm/l10n/app_language.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,11 +207,11 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('language-system')),
-        matching: find.byIcon(Icons.check_rounded),
+        matching: find.byIcon(CupertinoIcons.checkmark_alt),
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.checkmark_alt), findsOneWidget);
 
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
@@ -242,7 +243,7 @@ void main() {
     expect(find.text('사진 23장 · 공간 70%'), findsOneWidget);
     expect(find.text('7월'), findsOneWidget);
     expect(find.text('남긴 장면이 없어요.'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.arrow_right), findsOneWidget);
     expect(
       tester.widget<InkWell>(find.byKey(const Key('month-card-2026-07'))).onTap,
       isNull,
@@ -250,7 +251,7 @@ void main() {
     expect(find.textContaining('#'), findsNothing);
     expect(find.text('기록이 쌓이면\n나의 시선을 분석해드려요.'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.tap(find.byIcon(CupertinoIcons.arrow_right));
     await tester.pumpAndSettle();
 
     expect(find.text('INSIGHT'), findsOneWidget);
@@ -467,9 +468,9 @@ void main() {
               summary: summary,
             );
             expect(tester.takeException(), isNull, reason: '$scale배');
-            expect(find.byType(Text), findsNWidgets(3));
+            expect(find.bySubtype<Text>(), findsNWidgets(3));
             final area = tester.getRect(card);
-            for (final text in find.byType(Text).evaluate()) {
+            for (final text in find.bySubtype<Text>().evaluate()) {
               final box = tester.getRect(find.byWidget(text.widget));
               expect(box.top, greaterThanOrEqualTo(area.top + 18));
               expect(box.bottom, lessThanOrEqualTo(area.bottom - 18 + 0.01));

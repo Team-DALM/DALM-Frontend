@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
+import 'package:dalm/core/widgets/dalm_photo_fade.dart';
 import 'package:flutter/material.dart';
 
 /// 월별 시선의 머리: 나 탭 달 카드와 같은 사진을 화면 맨 위까지 채우고
@@ -34,6 +35,7 @@ class ProfileVisionHero extends StatelessWidget {
                 ),
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
+                frameBuilder: dalmPhotoFade,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),

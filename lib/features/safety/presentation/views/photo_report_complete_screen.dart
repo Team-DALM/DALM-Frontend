@@ -5,6 +5,7 @@ import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_button.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/safety/presentation/routes/safety_routes.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_result_card.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +37,6 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
       appBar: DalmAppBar(
         title: l10n.safetyReportCompleteTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -56,7 +55,7 @@ class PhotoReportCompleteScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                DalmWordText(
                   l10n.safetyReportCompleteDescription,
                   style: DalmTypography.caption.copyWith(
                     color: DalmColors.textSecondary,

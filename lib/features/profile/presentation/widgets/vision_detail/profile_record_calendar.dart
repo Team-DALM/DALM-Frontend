@@ -1,7 +1,8 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_profile_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/authenticated_network_image_provider.dart';
+import 'package:dalm/core/widgets/dalm_photo_fade.dart';
+import 'package:dalm/core/widgets/dalm_spinner.dart';
 import 'package:dalm/features/moment/data/providers/moment_data_providers.dart';
 import 'package:dalm/features/moment/domain/entities/moment_summary.dart';
 import 'package:dalm/features/profile/presentation/widgets/vision_detail/profile_analysis_card.dart';
@@ -27,10 +28,9 @@ class ProfileRecordCalendar extends ConsumerWidget {
     return records.when(
       loading: () => ProfileAnalysisCard(
         title: l10n.profileCalendarTitle,
-        child: const LinearProgressIndicator(
-          minHeight: 2,
-          color: DalmColors.textPrimary,
-          backgroundColor: DalmColors.border,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 40),
+          child: DalmSpinner(),
         ),
       ),
       error: (_, _) => ProfileAnalysisCard(
@@ -144,9 +144,8 @@ class _DayCell extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // 사진이 없는 기록은 파스텔 청색으로 채워 기록한 날임을 보인다.
-              if (recorded)
-                const ColoredBox(color: DalmProfileColors.pastelBlue),
+              // 사진이 없는 기록도 회색으로 채워 기록한 날임을 보인다.
+              if (recorded) const ColoredBox(color: DalmColors.warmBorder),
               if (photoUrl case final url? when url.isNotEmpty)
                 Image(
                   image: AuthenticatedNetworkImageProvider(
@@ -155,27 +154,33 @@ class _DayCell extends StatelessWidget {
                   ),
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
+                  frameBuilder: dalmPhotoFade,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   color: Colors.black26,
                   colorBlendMode: BlendMode.darken,
                 ),
-              Center(
-                child: Text(
-                  '$day',
-                  semanticsLabel: recorded
-                      ? l10n.profileCalendarDayRecorded('$month', day)
-                      : l10n.profileCalendarDay('$month', day),
-                  style: DalmTypography.body.copyWith(
-                    fontSize: 15,
-                    height: 1.2,
-                    fontWeight: recorded ? FontWeight.w700 : FontWeight.w400,
-                    color: recorded
-                        ? (hasPhoto
-                              ? DalmColors.textInverse
-                              : DalmColors.textInk)
-                        : future
-                        ? DalmColors.textDisabled
-                        : DalmColors.textPrimary,
+              // 글씨를 크게 키워도 두 자리 날짜가 칸에서 잘리지 않게 한다.
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$day',
+                    semanticsLabel: recorded
+                        ? l10n.profileCalendarDayRecorded('$month', day)
+                        : l10n.profileCalendarDay('$month', day),
+                    style: DalmTypography.body.copyWith(
+                      fontSize: 15,
+                      height: 1.2,
+                      fontWeight: recorded ? FontWeight.w700 : FontWeight.w400,
+                      color: recorded
+                          ? (hasPhoto
+                                ? DalmColors.textInverse
+                                : DalmColors.textInk)
+                          : future
+                          ? DalmColors.textDisabled
+                          : DalmColors.textPrimary,
+                    ),
                   ),
                 ),
               ),

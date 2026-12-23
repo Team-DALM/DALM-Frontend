@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/app/session_end_sync.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
-import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/network/auth/session_end.dart';
 import 'package:dalm/core/storage/token_storage_provider.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
 import 'package:dalm/core/widgets/dalm_dialog.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/auth/data/providers/auth_data_providers.dart';
 import 'package:dalm/features/postcard/data/postcard_draft_preferences.dart';
 import 'package:dalm/features/profile/data/providers/profile_data_providers.dart';
@@ -48,7 +48,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
 
     setState(() => _isLoggingOut = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.profileAccountLogoutFailed)),
+      SnackBar(content: DalmWordText(context.l10n.profileAccountLogoutFailed)),
     );
   }
 
@@ -102,7 +102,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
 
     setState(() => _isDeletingAccount = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.profileAccountDeleteFailed)),
+      SnackBar(content: DalmWordText(context.l10n.profileAccountDeleteFailed)),
     );
   }
 
@@ -182,15 +182,7 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
 
     return Scaffold(
       backgroundColor: DalmColors.background,
-      appBar: DalmAppBar(
-        title: l10n.profileAccountTitle,
-        showBackButton: true,
-        dividerIndent: 20,
-        titleStyle: DalmTypography.bodyBold.copyWith(
-          color: DalmColors.textPrimary,
-          fontSize: 14,
-        ),
-      ),
+      appBar: DalmAppBar(title: l10n.profileAccountTitle, showBackButton: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         child: Column(
@@ -208,7 +200,9 @@ class _ProfileAccountScreenState extends ConsumerState<ProfileAccountScreen> {
               loading: () => const ProfileLoginCardSkeleton(),
               error: (error, stackTrace) => TextButton(
                 onPressed: () => ref.invalidate(profileLoginProviderProvider),
-                child: Text(l10n.profileAccountLoginInfoLoadFailedRetry),
+                child: DalmWordText(
+                  l10n.profileAccountLoginInfoLoadFailedRetry,
+                ),
               ),
             ),
             ProfileSectionLabel(l10n.profileAccountManageSection),

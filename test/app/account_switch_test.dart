@@ -390,7 +390,7 @@ void main() {
 }
 
 List<String> _texts(WidgetTester tester) => [
-  for (final text in tester.widgetList<Text>(find.byType(Text)))
+  for (final text in tester.widgetList<Text>(find.bySubtype<Text>()))
     text.data ?? '',
 ];
 

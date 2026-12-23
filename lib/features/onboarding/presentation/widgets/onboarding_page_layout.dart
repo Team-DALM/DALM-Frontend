@@ -1,6 +1,7 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_progress_indicator.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:flutter/material.dart';
 
 class OnboardingPageLayout extends StatelessWidget {
@@ -100,7 +101,7 @@ class _OnboardingPageText extends StatelessWidget {
           DalmProgressIndicator.daily(currentDay: currentDay!),
           const SizedBox(height: 24),
         ],
-        Text(
+        DalmWordText(
           title,
           style: DalmTypography.serifHeadline.copyWith(
             fontSize: 23,
@@ -108,7 +109,7 @@ class _OnboardingPageText extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 13),
-        Text(
+        DalmWordText(
           description,
           style: DalmTypography.body.copyWith(
             fontSize: 13,

@@ -3,6 +3,7 @@ import 'package:dalm/l10n/l10n.dart';
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
 import 'package:dalm/core/widgets/dalm_app_bar.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/safety/presentation/view_models/report_history_view_model.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_detail_cards.dart';
 import 'package:dalm/features/safety/presentation/widgets/report_inquiry_dialog.dart';
@@ -28,8 +29,6 @@ class ReportDetailScreen extends ConsumerWidget {
       appBar: DalmAppBar(
         title: context.l10n.safetyReportDetailTitle,
         showBackButton: true,
-        leadingWidth: 44,
-        dividerIndent: 20,
       ),
       body: SafeArea(
         top: false,
@@ -81,7 +80,7 @@ class _ReportDetailContent extends StatelessWidget {
           const SizedBox(height: 14),
           ReportProcessTimeline(steps: steps),
           const SizedBox(height: 22),
-          const Divider(height: 1, color: DalmColors.border),
+          const Divider(height: 1),
           ReportHelpCard(
             onContact:
                 onContact ??
@@ -182,7 +181,7 @@ class _ReportDetailError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          DalmWordText(
             message,
             textAlign: TextAlign.center,
             style: DalmTypography.caption.copyWith(

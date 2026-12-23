@@ -1,7 +1,9 @@
 import 'package:dalm/app/theme/dalm_colors.dart';
 import 'package:dalm/app/theme/dalm_typography.dart';
+import 'package:dalm/core/widgets/dalm_word_text.dart';
 import 'package:dalm/features/profile/presentation/widgets/shared/profile_skeleton_bar.dart';
 import 'package:dalm/l10n/l10n.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 /// 프로필 줄. 동그란 사람 모양 옆에 이름과 기록을 시작한 때를 적는다.
@@ -56,8 +58,8 @@ class ProfileIdentityRow extends StatelessWidget {
               border: Border.all(color: DalmColors.border),
             ),
             child: const Icon(
-              Icons.person_rounded,
-              size: 26,
+              CupertinoIcons.person,
+              size: 24,
               color: DalmColors.navigationInactive,
             ),
           ),
@@ -88,7 +90,7 @@ class ProfileIdentityRow extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 2),
-              Text(
+              DalmWordText(
                 joined == null
                     ? (isLoading ? ' ' : l10n.profileIdentityLoadFailed)
                     : l10n.profileIdentityRecordingSince(
@@ -103,7 +105,11 @@ class ProfileIdentityRow extends StatelessWidget {
           ),
         ),
         if (onTap != null)
-          const Icon(Icons.chevron_right, color: DalmColors.textWarm, size: 20),
+          const Icon(
+            CupertinoIcons.chevron_right,
+            color: DalmColors.textWarm,
+            size: 15,
+          ),
       ],
     );
   }
