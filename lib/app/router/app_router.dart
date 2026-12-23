@@ -21,7 +21,10 @@ import 'route_data_refresh.dart';
 final appInitialLocationProvider = Provider<String>((ref) => AppRoutes.splash);
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // 탭 위로 덮어 여는 하위 화면(예: 사진 올리는 중)을 위한 최상위 navigator.
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: ref.read(appInitialLocationProvider),
     routes: [
       // 바텀 네비게이션 없이 열리는 화면
@@ -46,7 +49,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
         branches: [
-          StatefulShellBranch(routes: homeShellRoutes),
+          StatefulShellBranch(
+            routes: homeShellRoutes(rootNavigatorKey: rootNavigatorKey),
+          ),
           StatefulShellBranch(routes: momentShellRoutes),
           StatefulShellBranch(routes: postcardShellRoutes),
           StatefulShellBranch(routes: profileShellRoutes),

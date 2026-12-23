@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -783,6 +780,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 사진 올리기'**
   String get homeTodayUpload;
+
+  /// No description provided for @homeTodayUploadFailedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 보내지 못했어요'**
+  String get homeTodayUploadFailedTitle;
+
+  /// No description provided for @homeTodayUploadRetrying.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 불안정해 다시 보내는 중'**
+  String get homeTodayUploadRetrying;
+
+  /// No description provided for @homeTodayUploading.
+  ///
+  /// In ko, this message translates to:
+  /// **'올리는 중 {percent}%'**
+  String homeTodayUploading(int percent);
+
+  /// No description provided for @homeTodayUploadingTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘의 장면을 올리고 있어요'**
+  String get homeTodayUploadingTitle;
 
   /// No description provided for @homeTodayValidatingTitle.
   ///
@@ -2084,6 +2105,12 @@ abstract class AppLocalizations {
   /// **'분석 중인 오늘의 장면'**
   String get photoAnalysisImageSemantics;
 
+  /// No description provided for @photoAnalysisSlowNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소보다 조금 더 걸리고 있어요. 홈에서 기다려도 괜찮아요.'**
+  String get photoAnalysisSlowNotice;
+
   /// No description provided for @photoAnalysisStatusFailedBody.
   ///
   /// In ko, this message translates to:
@@ -2138,6 +2165,12 @@ abstract class AppLocalizations {
   /// **'장면 이해'**
   String get photoAnalysisStepScene;
 
+  /// No description provided for @photoAnalysisStepUpload.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 올리기'**
+  String get photoAnalysisStepUpload;
+
   /// No description provided for @photoAnalysisSubtitle.
   ///
   /// In ko, this message translates to:
@@ -2149,6 +2182,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'장면을 읽는 중'**
   String get photoAnalysisTitle;
+
+  /// No description provided for @photoAnalysisUploadPercentSemantics.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 올리는 중 {percent}퍼센트'**
+  String photoAnalysisUploadPercentSemantics(int percent);
+
+  /// No description provided for @photoAnalysisUploadRetrying.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 불안정해 다시 보내고 있어요 ({attempt}/{total})'**
+  String photoAnalysisUploadRetrying(int attempt, int total);
+
+  /// No description provided for @photoAnalysisUploadingHeadline.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 올리고 있어요.'**
+  String get photoAnalysisUploadingHeadline;
+
+  /// No description provided for @photoAnalysisUploadingSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'올리는 중 {percent}% · 다 올리면 바로 장면을 읽기 시작해요.'**
+  String photoAnalysisUploadingSubtitle(int percent);
+
+  /// No description provided for @photoAnalysisWaitOnHome.
+  ///
+  /// In ko, this message translates to:
+  /// **'홈에서 기다리기'**
+  String get photoAnalysisWaitOnHome;
 
   /// No description provided for @photoBackToTodayScreen.
   ///

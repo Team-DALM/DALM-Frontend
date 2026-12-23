@@ -244,6 +244,17 @@
     }
   },
   "homeTodayUpload": "오늘 사진 올리기",
+  "homeTodayUploadFailedTitle": "사진을 보내지 못했어요",
+  "homeTodayUploadRetrying": "연결이 불안정해 다시 보내는 중",
+  "homeTodayUploading": "올리는 중 {percent}%",
+  "@homeTodayUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayUploadingTitle": "오늘의 장면을 올리고 있어요",
   "homeTodayValidatingTitle": "오늘의 장면을 살펴보고 있어요",
   "homeTodayWhySimilar": "두 사진이 닮은 이유",
   "matchDetailExplanationUnavailable": "매칭 이유를 아직 확인할 수 없어요.",
@@ -705,6 +716,7 @@
   "photoAnalysisErrorUnsupportedStatus": "지원하지 않는 사진 분석 상태입니다.",
   "photoAnalysisHeadline": "사진 속 빛과 구도를 읽고 있어요.",
   "photoAnalysisImageSemantics": "분석 중인 오늘의 장면",
+  "photoAnalysisSlowNotice": "평소보다 조금 더 걸리고 있어요. 홈에서 기다려도 괜찮아요.",
   "photoAnalysisStatusFailedBody": "사진은 이미 접수됐어요.\n다시 업로드할 필요 없이\n상태만 확인해 주세요.",
   "photoAnalysisStatusFailedHeadline": "사진 상태를 확인하지 못했어요.",
   "photoAnalysisStatusRecheck": "다시 확인하기",
@@ -714,8 +726,38 @@
   "photoAnalysisStepLightAndColor": "빛과 색",
   "photoAnalysisStepSafety": "안전 확인",
   "photoAnalysisStepScene": "장면 이해",
+  "photoAnalysisStepUpload": "사진 올리기",
   "photoAnalysisSubtitle": "잠시만 기다리면 오늘의 탐색이 시작돼요.",
   "photoAnalysisTitle": "장면을 읽는 중",
+  "photoAnalysisUploadPercentSemantics": "사진 올리는 중 {percent}퍼센트",
+  "@photoAnalysisUploadPercentSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "photoAnalysisUploadRetrying": "연결이 불안정해 다시 보내고 있어요 ({attempt}/{total})",
+  "@photoAnalysisUploadRetrying": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photoAnalysisUploadingHeadline": "사진을 올리고 있어요.",
+  "photoAnalysisUploadingSubtitle": "올리는 중 {percent}% · 다 올리면 바로 장면을 읽기 시작해요.",
+  "@photoAnalysisUploadingSubtitle": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "photoAnalysisWaitOnHome": "홈에서 기다리기",
   "photoBackToTodayScreen": "오늘 화면으로 돌아가기",
   "photoCameraPermissionAllow": "카메라 사용 허용",
   "photoCameraPermissionDeny": "지금은 허용하지 않기",

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dalm/l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../../../../app/theme/dalm_typography.dart';
 import '../../../../core/formatters/dalm_date.dart';
 import '../../../../core/widgets/authenticated_network_image_provider.dart';
 import '../../domain/entities/home_overview.dart';
+import '../states/home_today_pending_upload.dart';
 import '../../domain/entities/home_searching_moment.dart';
 import '../../domain/entities/home_today_photo.dart';
 import '../../../../app/theme/dalm_radius.dart';
@@ -21,6 +23,8 @@ class HomeTodaySection extends StatelessWidget {
     required this.onRetry,
     required this.onMatch,
     required this.onDetail,
+    this.pendingUpload,
+    this.onPendingUploadTap,
   });
   final HomeOverview home;
   final bool viewed;
@@ -28,10 +32,16 @@ class HomeTodaySection extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<String> onMatch;
   final ValueChanged<String> onDetail;
+  final HomeTodayPendingUpload? pendingUpload;
+  final VoidCallback? onPendingUploadTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // 기기에서 올리는 중인 사진이 서버의 오늘 상태보다 새롭다.
+    if (pendingUpload case final pending?) {
+      return _pendingSlide(context, pending);
+    }
     final photo = home.todayPhoto;
     if (photo == null) {
       final failed = home.failedSections.contains(HomeSection.today);
@@ -140,6 +150,37 @@ class HomeTodaySection extends StatelessWidget {
         );
     }
   }
+
+  Widget _pendingSlide(BuildContext context, HomeTodayPendingUpload pending) {
+    final l10n = context.l10n;
+    final onTap = onPendingUploadTap ?? () {};
+    final failed = pending.status == HomeTodayPendingUploadStatus.failed;
+    return _Slide(
+      key: const Key('homeTodayPendingUpload'),
+      background: ColoredBox(
+        color: DalmColors.secondaryAction,
+        child: Image.file(
+          File(pending.imagePath),
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+      ),
+      date: l10n.homeTodayStamp(dalmMonthDay(DateTime.now())),
+      title: failed
+          ? l10n.homeTodayUploadFailedTitle
+          : l10n.homeTodayUploadingTitle,
+      onTap: failed ? null : onTap,
+      footer: failed
+          ? _Action(l10n.commonRetry, onTap)
+          : _AnalyzingBadge(
+              label: pending.status == HomeTodayPendingUploadStatus.retrying
+                  ? l10n.homeTodayUploadRetrying
+                  : l10n.homeTodayUploading(pending.percent),
+            ),
+    );
+  }
 }
 
 class PreviousPhotoSlide extends StatelessWidget {
@@ -188,6 +229,7 @@ class HomePhoto extends StatelessWidget {
 
 class _Slide extends StatelessWidget {
   const _Slide({
+    super.key,
     required this.background,
     required this.date,
     required this.title,
@@ -317,7 +359,10 @@ class _Action extends StatelessWidget {
 }
 
 class _AnalyzingBadge extends StatelessWidget {
-  const _AnalyzingBadge();
+  const _AnalyzingBadge({this.label});
+
+  /// 없으면 사진 분석 중 문구를 쓴다.
+  final String? label;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -340,7 +385,7 @@ class _AnalyzingBadge extends StatelessWidget {
           const SizedBox(width: 7),
           Flexible(
             child: Text(
-              context.l10n.homeTodayAnalyzing,
+              label ?? context.l10n.homeTodayAnalyzing,
               style: DalmTypography.bodyBold.copyWith(
                 color: Colors.white,
                 fontSize: 13,

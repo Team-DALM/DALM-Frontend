@@ -13,7 +13,11 @@ const photoUploadSendTimeout = Duration(seconds: 120);
 
 /// 사진 등록 API 접근 규격
 abstract interface class PhotoRemoteDataSource {
-  Future<CreatePhotoDataDto> uploadPhoto(String imagePath);
+  /// [onSendProgress]는 보낸 바이트와 전체 바이트로 호출된다.
+  Future<CreatePhotoDataDto> uploadPhoto(
+    String imagePath, {
+    void Function(int sentBytes, int totalBytes)? onSendProgress,
+  });
 }
 
 /// Dio를 사용하는 사진 등록 API 데이터 소스
@@ -23,7 +27,10 @@ final class DioPhotoRemoteDataSource implements PhotoRemoteDataSource {
   final Dio _dio;
 
   @override
-  Future<CreatePhotoDataDto> uploadPhoto(String imagePath) {
+  Future<CreatePhotoDataDto> uploadPhoto(
+    String imagePath, {
+    void Function(int sentBytes, int totalBytes)? onSendProgress,
+  }) {
     return executeApiCall(() async {
       final formData = FormData.fromMap({
         'image': await MultipartFile.fromFile(
@@ -35,6 +42,7 @@ final class DioPhotoRemoteDataSource implements PhotoRemoteDataSource {
         'photos',
         data: formData,
         options: Options(sendTimeout: photoUploadSendTimeout),
+        onSendProgress: onSendProgress,
       );
       final responseBody = response.data;
 

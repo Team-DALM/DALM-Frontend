@@ -6,6 +6,7 @@ import 'package:dalm/app/router/app_routes.dart';
 import 'package:dalm/features/photo/data/providers/photo_analysis_providers.dart';
 import 'package:dalm/features/photo/domain/entities/photo_analysis_progress.dart';
 import 'package:dalm/features/photo/domain/repositories/photo_analysis_repository.dart';
+import 'package:dalm/core/widgets/dalm_button.dart';
 import 'package:dalm/features/photo/presentation/views/photo_analysis_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +53,7 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
     expect(find.text('사진 속 빛과 구도를 읽고 있어요.'), findsOneWidget);
     expect(find.text('잠시만 기다리면 오늘의 탐색이 시작돼요.'), findsOneWidget);
+    expect(find.text('사진 올리기'), findsOneWidget);
     expect(find.text('장면 이해'), findsOneWidget);
     expect(find.text('빛과 색'), findsOneWidget);
     expect(find.text('구도'), findsOneWidget);
@@ -86,7 +88,7 @@ void main() {
     (PhotoAnalysisStatus.expired, null),
     (PhotoAnalysisStatus.deleted, null),
   ]) {
-    testWidgets('분석 진행은 5초 동안 차오르고 늦게 온 $status 응답을 기다린 뒤 결과로 넘어간다', (
+    testWidgets('검증 중에는 진행선을 가짜로 채우지 않고, $status 결과가 오면 0.6초 안에 채우고 넘어간다', (
       tester,
     ) async {
       final haptics = _recordHaptics(tester);
@@ -94,49 +96,43 @@ void main() {
       addTearDown(responses.close);
       await _pumpAnalysisFlow(tester, imageFile.path, responses.stream);
 
-      expect(_fillWidths(tester), [0, 0, 0]);
+      // 사진 올리기는 끝났고, 검증은 시간을 모르므로 그 뒤 칸을 채우지 않는다.
       await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(_fillWidths(tester), [closeTo(0.6, 0.01), 0, 0]);
-      await tester.pump(const Duration(milliseconds: 3900));
-      expect(_fillWidths(tester), [1, 1, closeTo(0.94, 0.01)]);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(_fillWidths(tester), [1, 1, 1]);
+      expect(_fillWidths(tester), [1, 0, 0, 0]);
+      await tester.pump(const Duration(seconds: 8));
+      expect(_fillWidths(tester), [1, 0, 0, 0]);
       expect(haptics, isEmpty);
+
+      // 현재 점은 은은하게 깜빡인다.
+      final before = _activeStepColor(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(_activeStepColor(tester), isNot(before));
 
       responses.add(_completed(status));
       await tester.pump();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(_fillWidths(tester)[3], lessThan(1));
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
 
       expect(find.text(_resultScreenText(status)), findsOneWidget);
       expect(haptics, haptic == null ? isEmpty : [haptic]);
     });
   }
 
-  for (final status in [
-    PhotoAnalysisStatus.searching,
-    PhotoAnalysisStatus.rejected,
-  ]) {
-    testWidgets('$status 응답이 먼저 오면 남은 단계를 짧게 채우고 넘어간다', (tester) async {
-      final haptics = _recordHaptics(tester);
-      final responses = StreamController<PhotoAnalysisProgress>();
-      addTearDown(responses.close);
-      await _pumpAnalysisFlow(tester, imageFile.path, responses.stream);
+  testWidgets('10초가 넘으면 조금 더 걸린다고 알리고 홈에서 기다리기를 눈에 띄게 한다', (tester) async {
+    final responses = StreamController<PhotoAnalysisProgress>();
+    addTearDown(responses.close);
+    await _pumpAnalysisFlow(tester, imageFile.path, responses.stream);
+    await tester.pump();
 
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(_fillWidths(tester), [closeTo(0.6, 0.01), 0, 0]);
+    expect(find.widgetWithText(TextButton, '홈에서 기다리기'), findsOneWidget);
+    expect(find.textContaining('평소보다'), findsNothing);
 
-      responses.add(_completed(status));
-      await tester.pump();
-      // 5초를 다 채우지 않고 0.6초 안에 남은 단계를 채운다.
-      await tester.pump(const Duration(milliseconds: 650));
-      await tester.pump();
-
-      expect(find.text(_resultScreenText(status)), findsOneWidget);
-      expect(haptics, hasLength(1));
-    });
-  }
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('평소보다 조금 더 걸리고 있어요. 홈에서 기다려도 괜찮아요.'), findsOneWidget);
+    expect(find.widgetWithText(DalmButton, '홈에서 기다리기'), findsOneWidget);
+  });
 
   testWidgets('동작 줄이기 설정이면 결과가 오자마자 남은 단계를 바로 채운다', (tester) async {
     final responses = StreamController<PhotoAnalysisProgress>();
@@ -251,6 +247,13 @@ List<double?> _fillWidths(WidgetTester tester) {
       .widgetList<FractionallySizedBox>(fills)
       .map((child) => child.widthFactor)
       .toList();
+}
+
+Color? _activeStepColor(WidgetTester tester) {
+  final dot = tester.widget<Container>(
+    find.byKey(const Key('photoAnalysisActiveStep')),
+  );
+  return (dot.decoration! as BoxDecoration).color;
 }
 
 List<String> _recordHaptics(WidgetTester tester) {

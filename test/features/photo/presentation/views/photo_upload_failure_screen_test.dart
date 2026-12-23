@@ -289,7 +289,10 @@ final class _RecordingPhotoUploadRepository implements PhotoUploadRepository {
   String? uploadedImagePath;
 
   @override
-  Future<PhotoUploadResult> uploadPhoto(String imagePath) async {
+  Future<PhotoUploadResult> uploadPhoto(
+    String imagePath, {
+    PhotoUploadProgressCallback? onProgress,
+  }) async {
     uploadedImagePath = imagePath;
     if (failure case final error?) throw error;
     return PhotoUploadResult(

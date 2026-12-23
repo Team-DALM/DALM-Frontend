@@ -387,6 +387,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeTodayUpload => '오늘 사진 올리기';
 
   @override
+  String get homeTodayUploadFailedTitle => '사진을 보내지 못했어요';
+
+  @override
+  String get homeTodayUploadRetrying => '연결이 불안정해 다시 보내는 중';
+
+  @override
+  String homeTodayUploading(int percent) {
+    return '올리는 중 $percent%';
+  }
+
+  @override
+  String get homeTodayUploadingTitle => '오늘의 장면을 올리고 있어요';
+
+  @override
   String get homeTodayValidatingTitle => '오늘의 장면을 살펴보고 있어요';
 
   @override
@@ -1108,6 +1122,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photoAnalysisImageSemantics => '분석 중인 오늘의 장면';
 
   @override
+  String get photoAnalysisSlowNotice => '평소보다 조금 더 걸리고 있어요. 홈에서 기다려도 괜찮아요.';
+
+  @override
   String get photoAnalysisStatusFailedBody =>
       '사진은 이미 접수됐어요.\n다시 업로드할 필요 없이\n상태만 확인해 주세요.';
 
@@ -1136,10 +1153,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photoAnalysisStepScene => '장면 이해';
 
   @override
+  String get photoAnalysisStepUpload => '사진 올리기';
+
+  @override
   String get photoAnalysisSubtitle => '잠시만 기다리면 오늘의 탐색이 시작돼요.';
 
   @override
   String get photoAnalysisTitle => '장면을 읽는 중';
+
+  @override
+  String photoAnalysisUploadPercentSemantics(int percent) {
+    return '사진 올리는 중 $percent퍼센트';
+  }
+
+  @override
+  String photoAnalysisUploadRetrying(int attempt, int total) {
+    return '연결이 불안정해 다시 보내고 있어요 ($attempt/$total)';
+  }
+
+  @override
+  String get photoAnalysisUploadingHeadline => '사진을 올리고 있어요.';
+
+  @override
+  String photoAnalysisUploadingSubtitle(int percent) {
+    return '올리는 중 $percent% · 다 올리면 바로 장면을 읽기 시작해요.';
+  }
+
+  @override
+  String get photoAnalysisWaitOnHome => '홈에서 기다리기';
 
   @override
   String get photoBackToTodayScreen => '오늘 화면으로 돌아가기';

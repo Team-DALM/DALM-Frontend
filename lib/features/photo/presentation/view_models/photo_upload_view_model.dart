@@ -14,7 +14,10 @@ final class PhotoUploadViewModel {
 
   final PhotoUploadRepository _repository;
 
-  Future<PhotoUploadResult> uploadPhoto(String imagePath) {
-    return _repository.uploadPhoto(imagePath);
+  Future<PhotoUploadResult> uploadPhoto(
+    String imagePath, {
+    PhotoUploadProgressCallback? onProgress,
+  }) {
+    return _repository.uploadPhoto(imagePath, onProgress: onProgress);
   }
 }

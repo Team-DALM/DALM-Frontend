@@ -9,8 +9,14 @@ final class PhotoUploadRepositoryImpl implements PhotoUploadRepository {
   final PhotoRemoteDataSource _remoteDataSource;
 
   @override
-  Future<PhotoUploadResult> uploadPhoto(String imagePath) async {
-    final data = await _remoteDataSource.uploadPhoto(imagePath);
+  Future<PhotoUploadResult> uploadPhoto(
+    String imagePath, {
+    PhotoUploadProgressCallback? onProgress,
+  }) async {
+    final data = await _remoteDataSource.uploadPhoto(
+      imagePath,
+      onSendProgress: onProgress,
+    );
 
     return PhotoUploadResult(
       photoId: data.photoId,

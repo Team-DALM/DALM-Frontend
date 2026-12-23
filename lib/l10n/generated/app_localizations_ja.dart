@@ -386,6 +386,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeTodayUpload => '今日の写真を登録する';
 
   @override
+  String get homeTodayUploadFailedTitle => '写真を送れませんでした';
+
+  @override
+  String get homeTodayUploadRetrying => '接続が不安定なため再送信中';
+
+  @override
+  String homeTodayUploading(int percent) {
+    return '送信中 $percent%';
+  }
+
+  @override
+  String get homeTodayUploadingTitle => '今日の場面を送っています';
+
+  @override
   String get homeTodayValidatingTitle => '今日の場面を確認しています';
 
   @override
@@ -1104,6 +1118,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoAnalysisImageSemantics => '分析中の今日の場面';
 
   @override
+  String get photoAnalysisSlowNotice => 'いつもより少し時間がかかっています。ホームで待っても大丈夫です。';
+
+  @override
   String get photoAnalysisStatusFailedBody =>
       '写真はすでに受け付けました。\nアップロードし直さず、\n状態だけ確認してください。';
 
@@ -1132,10 +1149,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoAnalysisStepScene => '場面理解';
 
   @override
+  String get photoAnalysisStepUpload => '送信';
+
+  @override
   String get photoAnalysisSubtitle => 'もう少しで、今日の探索が始まります。';
 
   @override
   String get photoAnalysisTitle => '場面を読み取り中';
+
+  @override
+  String photoAnalysisUploadPercentSemantics(int percent) {
+    return '写真を送信中、$percentパーセント';
+  }
+
+  @override
+  String photoAnalysisUploadRetrying(int attempt, int total) {
+    return '接続が不安定なため、もう一度送っています（$attempt/$total）';
+  }
+
+  @override
+  String get photoAnalysisUploadingHeadline => '写真を送っています。';
+
+  @override
+  String photoAnalysisUploadingSubtitle(int percent) {
+    return '送信中 $percent% · 送り終わるとすぐに場面を読み始めます。';
+  }
+
+  @override
+  String get photoAnalysisWaitOnHome => 'ホームで待つ';
 
   @override
   String get photoBackToTodayScreen => '今日の画面に戻る';
