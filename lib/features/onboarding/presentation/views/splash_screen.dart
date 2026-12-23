@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dalm/features/notification/presentation/providers/fcm_registration_providers.dart';
+import 'package:dalm/features/notification/presentation/routes/notification_navigation.dart';
 import 'package:dalm/features/onboarding/presentation/widgets/dalm_intro_wordmark.dart';
 import 'package:dalm/l10n/l10n.dart';
 
@@ -41,8 +42,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     if (!mounted) return;
 
-    // 로그인 상태에 맞는 화면으로 이동
-    context.go(nextRoute);
+    // 로그인 상태에 맞는 화면으로 이동한다.
+    // 알림으로 앱을 열었으면 관련 탭 위에 알림 화면을 쌓아 뒤로 갈 곳을 남긴다.
+    openNotificationLocation(GoRouter.of(context), nextRoute);
   }
 
   Future<String> _resolveNextRoute() async {
